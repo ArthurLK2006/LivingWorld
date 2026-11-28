@@ -16,10 +16,18 @@ func _lot_rig(minute: int) -> FlowRig:
 	return rig
 
 
+## O primeiro lote do save (`{}` se não há lote: o teste reprova pela asserção, sem erro de índice).
+func _first(rig: FlowRig) -> Dictionary:
+	var lots: Array = _lots(rig.module)
+	if lots.is_empty():
+		return {}
+	return lots[0]
+
+
 ## O estado, a chegada e os minutos parados do primeiro lote, como estão no save.
 func _shape(rig: FlowRig) -> Array:
-	var lot: Dictionary = _lots(rig.module)[0]
-	return [lot["state"], lot["arrives_at"], lot["remaining_minutes"]]
+	var lot: Dictionary = _first(rig)
+	return [lot.get("state", "sem lote"), lot.get("arrives_at", -1), lot.get("remaining_minutes", -1)]
 
 
 ## Entrega um `RouteStateChanged` direto (o `world` só publica na mudança real): o evento repetido ou de um estado que não existe.
@@ -62,7 +70,7 @@ func test_a_closed_route_sends_nothing_and_reopening_sends_only_on_the_next_day(
 	assert_eq(_lots(rig.module).size(), 0, "reaberta no mesmo dia: o envio só vem no início do próximo")
 	rig.until(2 * DAY)
 	assert_eq(_lots(rig.module).size(), 1, "no início do dia seguinte sai o lote")
-	assert_eq(int(_lots(rig.module)[0]["departed_at"]), 2 * DAY)
+	assert_eq(int(_first(rig).get("departed_at", -1)), 2 * DAY)
 	_assert_consistent(rig)
 
 
@@ -108,10 +116,48 @@ func test_a_caravan_and_a_flow_lot_on_the_same_route_are_held_and_resumed_by_the
 	assert_true(rig.module.request_start_caravan(9000, rig.market_a, rig.market_b, "bread", 10).result.ok)
 	rig.until(1500)
 	rig.set_route(FlowRig.A_B, false)
-	assert_eq([rig.module.peek_caravan(9000).state, _lots(rig.module)[0]["state"]], ["held", "held"], "as caravanas e o fluxo param no mesmo evento")
+	assert_eq([rig.module.peek_caravan(9000).state, _first(rig).get("state", "")], ["held", "held"], "as caravanas e o fluxo param no mesmo evento")
 	rig.until(1700)
 	rig.set_route(FlowRig.A_B, true)
-	assert_eq([rig.module.peek_caravan(9000).state, _lots(rig.module)[0]["state"]], ["travelling", "travelling"], "e retomam no mesmo evento")
+	assert_eq([rig.module.peek_caravan(9000).state, _first(rig).get("state", "")], ["travelling", "travelling"], "e retomam no mesmo evento")
+	_assert_consistent(rig)
+
+
+## "A chave NÃO conta" (9.16.4): desligá-la com o lote a caminho não o tira da rota fechada; ele para, retoma e chega, a chave só barra o envio novo.
+func test_a_lot_in_flight_is_held_and_resumed_even_with_the_key_turned_off() -> void:
+	var rig: FlowRig = _lot_rig(1500)
+	var sent: int = int(_first(rig).get("quantity", 0))
+	var stock_b: int = _stock(rig, rig.market_b, "bread")
+	assert_true(rig.module.request_set_flow_enabled(FlowRig.A_B, false).ok, "desligar a chave com o lote a caminho")
+	rig.set_route(FlowRig.A_B, false)
+	assert_eq(_shape(rig), ["held", 0, ARRIVAL - 1500], "a chave desligada não tira o lote da rota fechada: ele para")
+	rig.until(1700)
+	rig.set_route(FlowRig.A_B, true)
+	assert_eq(_shape(rig), ["travelling", 1700 + ARRIVAL - 1500, 0], "reaberta, com a chave ainda desligada, ele segue")
+	rig.until(1800)
+	assert_eq([_lots(rig.module).size(), _stock(rig, rig.market_b, "bread")], [0, stock_b + sent], "e chega: a chave só barra o envio novo")
+	_assert_consistent(rig)
+
+
+## Dois lotes a caminho na MESMA rota: o lote 1 fica segurado na rota fechada (1500), a rota reabre às 2870 (ele chegaria às 2953) e o envio do início do dia (2880) sai com ele ainda a caminho. Fechar e reabrir de novo trata os DOIS, cada um com os minutos que faltavam.
+func test_every_lot_of_the_route_is_held_and_resumed_not_only_the_first() -> void:
+	var rig: FlowRig = _lot_rig(1500)
+	rig.set_route(FlowRig.A_B, false)
+	rig.until(2870)
+	rig.set_route(FlowRig.A_B, true)
+	assert_eq(_shape(rig), ["travelling", 2870 + ARRIVAL - 1500, 0], "o lote 1 volta chegando às 2953, depois do início do dia (2880)")
+	rig.until(2881)
+	assert_eq(_lots(rig.module).size(), 2, "o envio de 2880 sai com o lote 1 ainda a caminho: dois lotes na mesma rota")
+	var first_arrival: int = 2870 + ARRIVAL - 1500
+	var second_arrival: int = 2 * DAY + (ARRIVAL - DAY)
+	rig.until(2900)
+	rig.set_route(FlowRig.A_B, false)
+	var held: Array = _lots(rig.module).map(func(lot: Dictionary) -> Array: return [lot["state"], lot["arrives_at"], lot["remaining_minutes"]])
+	assert_eq(held, [["held", 0, first_arrival - 2900], ["held", 0, second_arrival - 2900]], "fechar segura os DOIS lotes, cada um com o que faltava")
+	rig.until(2950)
+	rig.set_route(FlowRig.A_B, true)
+	var resumed: Array = _lots(rig.module).map(func(lot: Dictionary) -> Array: return [lot["state"], lot["arrives_at"], lot["remaining_minutes"]])
+	assert_eq(resumed, [["travelling", 2950 + first_arrival - 2900, 0], ["travelling", 2950 + second_arrival - 2900, 0]], "reabrir retoma os DOIS, cada um com a chegada deslocada")
 	_assert_consistent(rig)
 
 

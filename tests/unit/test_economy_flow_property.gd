@@ -1,6 +1,6 @@
 extends FlowTestBase
 ## LW-100d2, T14 (docs/modules/economy.md, 9.16.8): PROPRIEDADE do fluxo com rotas FECHADAS e REABERTAS ao acaso, e a ORDEM do tick (9.16.2). Economia e `world` REAIS, só o fluxo (sem produção) com as três chaves ligadas, no `SimulationRunner` por 5 viradas de dia. O sorteio é do teste (uma `WorldRng` de semente fixa, fora do mundo): a cada 10 minutos os estoques de um bem podem ser remontados (sobra num mercado, falta noutro) e uma rota pode fechar ou reabrir. O ORÁCULO é do teste e não lê o código do fluxo: quem está fechada vem de um dicionário que o teste mesmo atualiza, o lote enviado tem de sair de rota aberta, o lote segurado não pode mudar em passo nenhum e o dono-trânsito tem de ser a soma dos lotes.
-## As conservações e o `validate` fecham A CADA passo; mesma semente, mesmo hash.
+## As conservações e o oráculo do teste fecham A CADA passo e o `validate` a cada 10 minutos; mesma semente, mesmo hash.
 
 const SEED: int = 1402
 const END: int = 7600
