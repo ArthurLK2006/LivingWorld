@@ -79,6 +79,13 @@ func test_a_use_adds_points_and_carries_the_rest_to_the_next_level() -> void:
 	assert_eq(_state(third), [1, 2, 4, 1] as Array[int], "12 pontos pagam os 10 do nível 0 e levam 2 para o nível 1.")
 
 
+func test_points_that_exactly_pay_a_level_climb_it() -> void:
+	var def: SkillDef = _def()
+	assert_eq(_state(SkillRule.apply_use(def, 0, 6, 0)), [1, 0, 4, 1] as Array[int], "6 + 4 = 10 pagam EXATAMENTE os 10 do nível 0: sobe e não sobra nada.")
+	assert_eq(_state(SkillRule.apply_use(def, 0, 5, 0)), [0, 9, 4, 0] as Array[int], "5 + 4 = 9 ainda não pagam os 10 do nível 0.")
+	assert_eq(_state(SkillRule.apply_use(def, 24, 54, 24)), [25, 0, 4, 1] as Array[int], "54 + 4 = 58 pagam exatamente o nível 24 (10 + 2 × 24).")
+
+
 func test_one_use_can_climb_several_levels() -> void:
 	var outcome: SkillRule.Outcome = SkillRule.apply_use(_def(), 0, 0, 100)
 	assert_eq(_state(outcome), [6, 14, 104, 6] as Array[int], "104 pontos: 10+12+14+16+18+20 = 90 pagam seis níveis e sobram 14 (o sétimo custa 22).")
