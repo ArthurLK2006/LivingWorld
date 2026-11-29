@@ -180,6 +180,25 @@ func test_the_carry_capacity_is_the_player_kind_and_the_exact_limit_passes_but_o
 	assert_eq(under.character.request_create_item(under.actors[0], SWORD, 50).result.code, CharacterModule.CODE_TOO_HEAVY, "Um a mais que a capacidade (%d contra %d) é recusado." % [exact, exact - 1])
 
 
+func test_a_player_capacity_of_zero_is_a_real_limit_and_not_the_absence_of_one() -> void:
+	var rig: Rig = _mount(_character_setup(), _economy_with_player_capacity(0))
+	var actor: int = rig.actors[0]
+	assert_eq(rig.character.peek_inventory(actor).capacity, 0, "A capacidade 0 do tipo do jogador chega ao módulo como 0, não como -1.")
+	var refused: ItemCreateResult = rig.character.request_create_item(actor, SWORD, 50)
+	assert_eq(refused.result.code, CharacterModule.CODE_TOO_HEAVY, "Com capacidade 0 nem a espada cabe.")
+	assert_eq(rig.character.peek_inventory(actor).items.size(), 0, "A recusa não deixa item.")
+
+
+func test_an_invalid_economy_with_a_valid_character_setup_fails_the_mount_without_crashing() -> void:
+	var broken: EconomySetup = EconomySetup.from_dir("res://tests/fixtures/world/pasta_que_nao_existe", true)
+	assert_false(broken.result.ok, "A economia de uma pasta que não existe falha.")
+	var runner: SimulationRunner = SimulationRunner.new(SEED, START_MINUTE)
+	_runners.append(runner)
+	var modules: GameModules = GameModules.register(runner, _terrain, [], null, broken, null, _character_setup())
+	assert_false(modules.result.ok, "A montagem falha de forma tratada.")
+	assert_eq(modules.result.code, EconomySetup.CODE_INVALID, "A falha é a da economia, e o personagem válido não a esconde nem a derruba.")
+
+
 func test_the_real_capacity_is_the_players_and_the_game_without_the_economy_has_none() -> void:
 	var setup: CharacterSetup = _character_setup()
 	var economy: EconomySetup = _economy()
