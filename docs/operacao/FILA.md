@@ -10,6 +10,7 @@ Reflete o roadmap oficial ([DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md)) 
 - Uma tarefa só inicia com: dependências satisfeitas (integradas no `main` com CI verde), escopo e contrato aprovados, arquivos sem conflito (matriz abaixo), worktree próprio e critério de aceite objetivo. Nada de antecipar fase nem decisão obrigatória.
 - Classes de risco (orientação; **não substituem o AGENTS.md**): 1 sem efeito no jogo (CI e conferência) · 2 código num módulo, sem mexer em contrato, save, evento, valor [HIP] ou design (mais revisor independente) · 3 contratos, save, eventos, balanceamento, design, vários módulos (revisor e aceite de Arthur) · 4 irreversível, custo, dependência, arquivo protegido, tag (Arthur antes e depois).
 - Só Arthur aceita (isso é o que conta no ROADMAP_STATUS). A seção 14.1 do AGENTS.md (Mandato de Execução) está **em vigor** desde 14/11 (PR #34): só as tarefas **nomeadas** no [MANDATO_1.md](MANDATO_1.md) começam sozinhas, nunca antes de contrato e escopo aprovados; integração de classe 3 só com o "APROVADO" dele e de classe 4 só com ordem expressa; antes de integrar, a verificação cobre a combinação com o `main` mais recente (regra 10.11, no AGENTS.md desde o PR #41).
+- **Regime de Autonomia Ampliada (aprovado por Arthur em 29/11/2026):** guia em [AUTONOMIA.md](AUTONOMIA.md); perguntas que dependem dele em [PENDENCIAS.md](PENDENCIAS.md); escolhas pequenas em [REGISTRO_DE_ESCOLHAS.md](REGISTRO_DE_ESCOLHAS.md).
 
 ## Em andamento
 | Tarefa | Frente | Classe | Estado | Ramo ou PR | Próximo passo |
