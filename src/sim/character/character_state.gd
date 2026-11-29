@@ -8,6 +8,8 @@ var position: Vector3
 var yaw: float
 ## O progresso das habilidades JÁ USADAS (id da habilidade -> nível e pontos; LW-147b). Uma habilidade nunca usada não tem linha aqui: vale o nível inicial dos dados com 0 pontos. Vazio num jogo novo: por isso o save e o hash não mudam enquanto ninguém usa nada.
 var skills: Dictionary[String, SkillProgress] = {}
+## As instâncias de item do personagem, por `item_id` (LW-148 parte 2a; o "inventário"). Vazio num jogo novo: por isso o save e o hash não mudam enquanto ninguém tem item.
+var items: Dictionary[int, ItemInstance] = {}
 
 
 func _init(start_position: Vector3, start_yaw: float) -> void:
