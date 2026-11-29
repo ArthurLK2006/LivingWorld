@@ -298,10 +298,7 @@ func _drive(now: int) -> void:
 			continue
 		_close_trip(trader_id)
 		var origin: int = _trader_market[trader_id]
-		var best: CaravanReplies.PlanQuery = null
-		for plan: CaravanReplies.PlanQuery in module.peek_trade_plans(trader_id, origin).plans:
-			if best == null or plan.net_profit > best.net_profit:
-				best = plan
+		var best: CaravanReplies.PlanQuery = best_plan_of(module.peek_trade_plans(trader_id, origin).plans)
 		if best == null:
 			continue
 		var held: int = _held(trader_id, best.good_id)
@@ -315,7 +312,16 @@ func _drive(now: int) -> void:
 		movements += 1
 
 
-## Fecha a viagem que acabou: entregue = lote menos o que sobrou no inventário (a venda na chegada deixa a sobra com o comerciante).
+## O plano de maior `net_profit`; no empate, o primeiro da lista: a MESMA escolha de `MerchantTrade.best_plan` (src/sim/npc/trade/merchant_trade.gd). Nulo se a lista é vazia.
+static func best_plan_of(plans: Array[CaravanReplies.PlanQuery]) -> CaravanReplies.PlanQuery:
+	var best: CaravanReplies.PlanQuery = null
+	for plan: CaravanReplies.PlanQuery in plans:
+		if best == null or plan.net_profit > best.net_profit:
+			best = plan
+	return best
+
+
+## Fecha a viagem que acabou: entregue = lote menos o que sobrou no inventário (a venda na chegada deixa a sobra com o comerciante). A viagem ainda na estrada quando a corrida termina NÃO fecha: o `enviado` de A a conta (na partida) e o `entregue`, não.
 func _close_trip(trader_id: int) -> void:
 	if not _trips.has(trader_id):
 		return

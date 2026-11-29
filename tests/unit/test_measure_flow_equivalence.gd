@@ -1,9 +1,18 @@
 extends GutTest
-## SP7 (LW-101): a ferramenta de medição da equivalência entre comerciantes e fluxo (`tools/measure/flow_equivalence_run.gd`). 3 dias nos dois cenários, com a economia e as rotas REAIS: determinismo (mesmo `state_hash` e mesmo CSV), isolamento (só a A-B aberta; a C não se mexe; a chave do fluxo só no cenário B), desvio inicial igual, conservação diária, volume nos dois, o minuto de cada ação (motorista a cada 10 minutos, produção às 12:00, amostra às 23:59 antes do `close_day`) e a estatística em pares sintéticos (conta à mão).
+## SP7 (LW-101): a ferramenta de medição da equivalência entre comerciantes e fluxo (`tools/measure/flow_equivalence_run.gd`). 3 dias nos dois cenários, com a economia e as rotas REAIS: determinismo (mesmo `state_hash` e mesmo CSV), isolamento (só a A-B aberta; a C não se mexe; a chave do fluxo só no cenário B), desvio inicial igual, conservação diária, volume nos dois, o minuto de cada ação (motorista a cada 10 minutos, produção às 12:00, amostra às 23:59 antes do `close_day`; os minutos e quantidades escritos à mão aqui), o dado real do fluxo intocado pelas trocas em memória, a escolha do plano (empate: o primeiro), o fecho da viagem (lote menos a sobra), as linhas do resumo (razão B sobre A e a faixa) e a estatística em pares sintéticos (conta à mão).
 
 const DAYS: int = 3
 const SEED: int = 1
-const DAY_ONE_NOON: int = FlowEquivalenceRun.FIRST_DAY_MINUTE + FlowEquivalenceRun.PRODUCTION_MINUTE
+## Os minutos do relógio e as quantidades, ESCRITOS À MÃO (não lidos da ferramenta), para o teste pegar quem os mexer: o dia 1 começa à 00:00 do minuto 24 x 60; a produção e o consumo são às 12:00; o motorista `--daytime` vale de 06:00 a 18:00 e age a cada 10 minutos; o pão sobe 20 e a lenha 15 por dia.
+const DAY_ONE_START: int = 24 * 60
+const DAY_ONE_NOON: int = DAY_ONE_START + 12 * 60
+const DAY_ONE_END: int = DAY_ONE_START + 24 * 60
+const DAYTIME_FROM: int = 6 * 60
+const DAYTIME_TO: int = 18 * 60
+const DRIVER_PERIOD: int = 10
+const BREAD_PER_DAY: int = 20
+const WOOD_PER_DAY: int = 15
+const FLOW_PARAMS_PATH: String = "res://data/economy/flow_params.json"
 const BOTH: Array[String] = [FlowEquivalenceRun.SCENARIO_CARAVANS, FlowEquivalenceRun.SCENARIO_FLOW]
 
 var _service: RouteService
@@ -143,12 +152,18 @@ func test_driver_acts_only_on_the_ten_minute_grid_and_by_day_when_asked() -> voi
 	var around_the_clock: FlowEquivalenceRun = _make(FlowEquivalenceRun.SCENARIO_CARAVANS)
 	assert_false(around_the_clock.departures.is_empty(), "o motorista partiu")
 	for minute: int in around_the_clock.departures:
-		assert_eq(minute % FlowEquivalenceRun.DRIVER_PERIOD_MIN, 0, "a partida do minuto %d cai na grade de 10 minutos" % minute)
+		assert_eq(minute % DRIVER_PERIOD, 0, "a partida do minuto %d cai na grade de 10 minutos" % minute)
+	var night_departures: int = 0
+	for minute: int in around_the_clock.departures:
+		var around_minute_of_day: int = minute % (24 * 60)
+		night_departures += 1 if around_minute_of_day < DAYTIME_FROM or around_minute_of_day >= DAYTIME_TO else 0
+	assert_gt(night_departures, 0, "sem --daytime o motorista também parte à noite (é o que o --daytime corta)")
 	var daytime_only: FlowEquivalenceRun = _make(FlowEquivalenceRun.SCENARIO_CARAVANS, DAYS, true)
 	assert_false(daytime_only.departures.is_empty(), "com --daytime o motorista também parte")
 	for minute: int in daytime_only.departures:
-		var minute_of_day: int = minute % FlowEquivalenceRun.MINUTES_PER_DAY
-		assert_true(minute_of_day >= FlowEquivalenceRun.DAYTIME_FROM_MIN and minute_of_day < FlowEquivalenceRun.DAYTIME_TO_MIN, "a partida do minuto %d é de dia" % minute)
+		var minute_of_day: int = minute % (24 * 60)
+		assert_eq(minute % DRIVER_PERIOD, 0, "e a do minuto %d também cai na grade de 10 minutos" % minute)
+		assert_true(minute_of_day >= DAYTIME_FROM and minute_of_day < DAYTIME_TO, "a partida do minuto %d (%d no dia) é de 06:00 a 18:00" % [minute, minute_of_day])
 
 
 func test_production_comes_at_noon_and_the_sample_is_taken_before_close_day() -> void:
@@ -159,25 +174,30 @@ func test_production_comes_at_noon_and_the_sample_is_taken_before_close_day() ->
 	var wood_a: int = _stocks(scenario_run, scenario_run.market_a)[FlowEquivalenceRun.WOOD]
 	var wood_b: int = _stocks(scenario_run, scenario_run.market_b)[FlowEquivalenceRun.WOOD]
 	scenario_run.advance_to(DAY_ONE_NOON + 1)
-	assert_eq(_stocks(scenario_run, scenario_run.market_a)[FlowEquivalenceRun.BREAD], bread_a + FlowEquivalenceRun.BREAD_PER_DAY, "12:00: pão +20 em A")
-	assert_eq(_stocks(scenario_run, scenario_run.market_b)[FlowEquivalenceRun.BREAD], maxi(bread_b - FlowEquivalenceRun.BREAD_PER_DAY, 0), "12:00: pão -20 em B, limitado ao estoque")
-	assert_eq(_stocks(scenario_run, scenario_run.market_a)[FlowEquivalenceRun.WOOD], maxi(wood_a - FlowEquivalenceRun.WOOD_PER_DAY, 0), "12:00: lenha -15 em A, limitado ao estoque")
-	assert_eq(_stocks(scenario_run, scenario_run.market_b)[FlowEquivalenceRun.WOOD], wood_b + FlowEquivalenceRun.WOOD_PER_DAY, "12:00: lenha +15 em B")
-	var day_end: int = FlowEquivalenceRun.FIRST_DAY_MINUTE + FlowEquivalenceRun.MINUTES_PER_DAY
-	scenario_run.advance_to(day_end - 1)
+	assert_eq(_stocks(scenario_run, scenario_run.market_a)[FlowEquivalenceRun.BREAD], bread_a + BREAD_PER_DAY, "12:00: pão +20 em A")
+	assert_eq(_stocks(scenario_run, scenario_run.market_b)[FlowEquivalenceRun.BREAD], maxi(bread_b - BREAD_PER_DAY, 0), "12:00: pão -20 em B, limitado ao estoque")
+	assert_eq(_stocks(scenario_run, scenario_run.market_a)[FlowEquivalenceRun.WOOD], maxi(wood_a - WOOD_PER_DAY, 0), "12:00: lenha -15 em A, limitado ao estoque")
+	assert_eq(_stocks(scenario_run, scenario_run.market_b)[FlowEquivalenceRun.WOOD], wood_b + WOOD_PER_DAY, "12:00: lenha +15 em B")
+	scenario_run.advance_to(DAY_ONE_END - 1)
 	var live_at_2359: Array[String] = _live_lines(scenario_run)
 	assert_true(scenario_run.samples.is_empty(), "as 23:59 a amostra do dia ainda não foi tirada")
-	scenario_run.advance_to(day_end)
+	scenario_run.advance_to(DAY_ONE_END)
 	assert_eq(_sample_lines(scenario_run, 1), live_at_2359, "a amostra do dia 1 é o que valia às 23:59")
 	assert_ne(_live_lines(scenario_run), live_at_2359, "depois do close_day o mercado mudou (a amostra não pode ser dali)")
 
 
 func test_flow_overrides_change_the_memory_copy_only() -> void:
+	var data_text_before: String = FileAccess.get_file_as_string(FLOW_PARAMS_PATH)
+	assert_false(data_text_before.is_empty(), "o dado real do fluxo existe e foi lido")
+	var cap_before: int = int(FlowParamsLoader.load_dir(EconomySetup.DEFAULT_DIR).params.to_record()["daily_cap_units"])
 	var default_run: FlowEquivalenceRun = _make(FlowEquivalenceRun.SCENARIO_FLOW)
 	var capped_run: FlowEquivalenceRun = _make(FlowEquivalenceRun.SCENARIO_FLOW, DAYS, false, {"daily_cap_units": 10})
 	assert_gt(capped_run.movements, 0, "com o teto de 10 o fluxo ainda envia")
 	assert_true(capped_run.sent <= 10 * capped_run.movements, "nenhum lote passa do teto de 10 unidades")
 	assert_gt(default_run.sent, 10 * default_run.movements, "com o teto dos dados (50) há lote maior que 10 (a prova que o teto de 10 é visível)")
+	assert_eq(FileAccess.get_file_as_string(FLOW_PARAMS_PATH), data_text_before, "o flow_params.json não mudou (a troca vale só na cópia em memória)")
+	assert_eq(int(FlowParamsLoader.load_dir(EconomySetup.DEFAULT_DIR).params.to_record()["daily_cap_units"]), cap_before, "e o teto lido do dado continua o de antes")
+	assert_ne(cap_before, 10, "o teto dos dados não é o 10 da troca (senão o teste não provaria nada)")
 
 
 func test_statistics_on_a_synthetic_pair_computed_by_hand() -> void:
@@ -237,3 +257,65 @@ func test_arguments_are_parsed_and_validated() -> void:
 	for bad: Array in [["--days", "abc"], ["--bogus", "1"], ["--days"], ["--days", "0"], ["--traders", "0"], ["--risk-bp", "-5"], ["--cap", "0"]]:
 		var refused: FlowEquivalenceRun.Options = FlowEquivalenceRun.Options.parse(PackedStringArray(bad))
 		assert_false(refused.error.is_empty(), "recusa %s" % [bad])
+
+
+## Um plano de viagem só com o que a escolha do motorista lê (destino e lucro líquido).
+func _plan(destination_market_id: int, net_profit: int) -> CaravanReplies.PlanQuery:
+	var plan: TradePlanner.Plan = TradePlanner.Plan.new()
+	plan.destination_market_id = destination_market_id
+	plan.good_id = FlowEquivalenceRun.BREAD
+	plan.net_profit = net_profit
+	return CaravanReplies.PlanQuery.new(plan)
+
+
+func test_the_driver_takes_the_best_plan_and_the_first_of_a_tie_like_the_game() -> void:
+	var plans: Array[CaravanReplies.PlanQuery] = [_plan(2, 10), _plan(3, 30), _plan(4, 30), _plan(5, 5)]
+	assert_eq(FlowEquivalenceRun.best_plan_of(plans).destination_market_id, 3, "o maior lucro líquido; no empate (30 e 30) o primeiro da lista, como o MerchantTrade.best_plan do jogo")
+	var all_equal: Array[CaravanReplies.PlanQuery] = [_plan(7, 8), _plan(6, 8)]
+	assert_eq(FlowEquivalenceRun.best_plan_of(all_equal).destination_market_id, 7, "todos iguais: o primeiro")
+	var rising: Array[CaravanReplies.PlanQuery] = [_plan(2, 1), _plan(3, 2), _plan(4, 3)]
+	assert_eq(FlowEquivalenceRun.best_plan_of(rising).destination_market_id, 4, "o maior mesmo sendo o último")
+	assert_null(FlowEquivalenceRun.best_plan_of([] as Array[CaravanReplies.PlanQuery]), "sem plano, nada")
+
+
+func test_a_closed_trip_counts_the_load_minus_what_stays_with_the_trader() -> void:
+	var scenario_run: FlowEquivalenceRun = _make(FlowEquivalenceRun.SCENARIO_CARAVANS, 0)
+	var trader_id: int = scenario_run.traders[0]
+	assert_true(scenario_run.module.request_transfer_goods(scenario_run.market_a, trader_id, FlowEquivalenceRun.BREAD, 7).ok, "7 pães ficam com o comerciante (a sobra de uma venda)")
+	scenario_run._trips[trader_id] = FlowEquivalenceRun.Trip.new(FlowEquivalenceRun.BREAD, 20, 0)
+	scenario_run._close_trip(trader_id)
+	assert_eq(scenario_run.delivered, 13, "lote de 20 menos a sobra de 7 (ele tinha 0 antes de partir)")
+	assert_false(scenario_run._trips.has(trader_id), "a viagem fechada sai da lista")
+	scenario_run._trips[trader_id] = FlowEquivalenceRun.Trip.new(FlowEquivalenceRun.BREAD, 20, 7)
+	scenario_run._close_trip(trader_id)
+	assert_eq(scenario_run.delivered, 33, "os 7 já eram dele antes de partir: não é sobra, o lote inteiro (20) foi entregue")
+	scenario_run._trips[trader_id] = FlowEquivalenceRun.Trip.new(FlowEquivalenceRun.BREAD, 5, 0)
+	scenario_run._close_trip(trader_id)
+	assert_eq(scenario_run.delivered, 33, "a sobra (7) maior que o lote (5): entregue 0, nunca negativo")
+	scenario_run._trips[trader_id] = FlowEquivalenceRun.Trip.new(FlowEquivalenceRun.BREAD, 20, 10)
+	scenario_run._close_trip(trader_id)
+	assert_eq(scenario_run.delivered, 53, "ele tinha 10 e tem 7: não há sobra, o lote inteiro (20), nunca mais que o lote")
+	scenario_run._close_trip(trader_id)
+	assert_eq(scenario_run.delivered, 53, "fechar sem viagem aberta não muda nada")
+
+
+func test_summary_lines_give_the_volume_ratio_as_b_over_a_and_judge_the_range() -> void:
+	var run_a: FlowEquivalenceRun = FlowEquivalenceRun.new()
+	var run_b: FlowEquivalenceRun = FlowEquivalenceRun.new()
+	run_a.sent = 100
+	run_a.delivered = 80
+	run_a.movements = 10
+	run_a.refused_starts = 2
+	run_b.sent = 95
+	run_b.delivered = 100
+	run_b.movements = 7
+	var outside: PackedStringArray = FlowEquivalenceRun.summary_lines(run_a, run_b)
+	assert_true(outside.has("#summary volume sent_a=100 sent_b=95 delivered_a=80 delivered_b=100 ratio_sent_b_over_a=0.950 ratio_delivered_b_over_a=1.250 trips_a=10 lots_b=7 refused_starts_a=2"), "o volume: B sobre A (95 sobre 100 e 100 sobre 80), viagens de A e lotes de B")
+	assert_true(outside[outside.size() - 1].contains("volume_b_over_a em [0.850, 1.150] FALHOU"), "o entregue em 1,250 reprova o volume, mesmo com o enviado em 0,950")
+	run_b.delivered = 88
+	var inside: PackedStringArray = FlowEquivalenceRun.summary_lines(run_a, run_b)
+	assert_true(inside.has("#summary volume sent_a=100 sent_b=95 delivered_a=80 delivered_b=88 ratio_sent_b_over_a=0.950 ratio_delivered_b_over_a=1.100 trips_a=10 lots_b=7 refused_starts_a=2"), "com 88 entregues a razão é 1,100")
+	assert_true(inside[inside.size() - 1].contains("volume_b_over_a em [0.850, 1.150] ok"), "as duas razões (0,950 e 1,100) dentro da faixa passam")
+	run_b.sent = 130
+	var too_much: PackedStringArray = FlowEquivalenceRun.summary_lines(run_a, run_b)
+	assert_true(too_much[too_much.size() - 1].contains("volume_b_over_a em [0.850, 1.150] FALHOU"), "o enviado em 1,300 reprova, mesmo com o entregue dentro")
