@@ -1,0 +1,5 @@
+[
+	{"id": "common", "name_key": "quality_tier.common.name", "min_quality": 1},
+	{"id": "well_made", "name_key": "quality_tier.well_made.name", "min_quality": 50},
+	{"id": "excellent", "name_key": "quality_tier.excellent.name", "min_quality": 80}
+]
