@@ -1,3 +1,5 @@
 Módulo `character` (camada 3). Contrato em `docs/modules/character.md`.
 
 Implementado (LW-035): `CharacterModule` (nascimento e posição validada), `CharacterState`, `SpawnResult` e `CharacterQuery`. Registrado no jogo desde a LW-048 (`GameModules` em `src/app/`); nascimento e relato de posição chegam pela ponte.
+
+Implementado (LW-147a, 29/11/2026): dados e regra pura das habilidades por uso, **inertes** (sem estado, comando, save nem evento: isso é a LW-147b). `data/character/skills.json` (`melee`, `bow`, `stealth` e `trade`) e `character_params.json` (`starting_skill_level`), lidos por `SkillDefsLoader` (`CHARACTER_DATA_INVALID`, com arquivo, item e campo) em `SkillDef`. `SkillRule` (só inteiros, sem estado, em `skills/`): `cost_to_next` (`cost_base + cost_step × nível`), `gain_for_use` (ganho ajustado pela dificuldade contra o nível, piso `min_gain`), `apply_use` (sobe vários níveis num uso, teto `max_level`) e `tier_of` (Aprendiz, Profissional e Mestre). Testes: `test_skill_defs.gd` e `test_skill_rule.gd`.
