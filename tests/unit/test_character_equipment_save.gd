@@ -259,6 +259,21 @@ func test_validate_covers_every_actor_and_lists_equipment_problems_by_actor_then
 		assert_string_contains(twice[1], "item 20")
 
 
+func test_validate_lists_the_slots_of_one_actor_in_ascending_order_whatever_the_insertion_order() -> void:
+	assert_true(_module.on_load(_save_two({"weapon": 20})).ok)
+	# Dois slots com defeito no MESMO ator, inseridos na ordem inversa do alfabeto (weapon e depois armor): a lista vem em ordem crescente do nome do slot.
+	_module._characters[2].equipped.clear()
+	_module._characters[2].equipped["weapon"] = 8
+	_module._characters[2].equipped["armor"] = 9
+	var problems: Array[String] = _module.validate()
+	assert_eq(problems.size(), 2, str(problems))
+	if problems.size() == 2:
+		assert_string_contains(problems[0], "slot 'armor'", "armor vem antes de weapon.")
+		assert_string_contains(problems[0], "item 9")
+		assert_string_contains(problems[1], "slot 'weapon'")
+		assert_string_contains(problems[1], "item 8")
+
+
 func test_a_module_without_the_item_catalog_refuses_the_equipped_key_and_debug_summary_does_not_change() -> void:
 	var bare: CharacterModule = _extra_module(null)
 	var refused: Result = bare.on_load({"characters": {"1": {"position": SAVED_POSITION, "yaw": SAVED_YAW, "equipped": {}}}})
