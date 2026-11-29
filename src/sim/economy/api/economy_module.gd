@@ -123,6 +123,8 @@ func validate() -> Array[String]:
 	var problems: Array[String] = EconomyPersistence.validation_problems(_state)
 	for problem: String in _caravan_runner().route_problems():
 		problems.append("[caravans] " + problem)
+	for problem: String in FlowRunner.new(_state, _world).route_problems():
+		problems.append("[trade_flow] " + problem)
 	return problems
 
 
