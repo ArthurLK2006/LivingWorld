@@ -10,6 +10,8 @@ var yaw: float
 var skills: Dictionary[String, SkillProgress] = {}
 ## As instâncias de item do personagem, por `item_id` (LW-148 parte 2a; o "inventário"). Vazio num jogo novo: por isso o save e o hash não mudam enquanto ninguém tem item.
 var items: Dictionary[int, ItemInstance] = {}
+## O que está EQUIPADO (LW-148 parte 2b): slot (`weapon` ou `armor`) -> `item_id` de uma instância que continua em `items` (equipar não a tira do inventário nem muda o peso). Vazio num jogo novo e enquanto ninguém equipa nada: por isso o save e o hash não mudam.
+var equipped: Dictionary[String, int] = {}
 
 
 func _init(start_position: Vector3, start_yaw: float) -> void:

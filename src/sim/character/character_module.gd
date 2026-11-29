@@ -16,9 +16,11 @@ const CODE_INVALID_VALUE: String = "CHARACTER_INVALID_VALUE"
 const CODE_INVALID_SAVE: String = "CHARACTER_INVALID_SAVE"
 const CODE_NO_ID: String = "CHARACTER_NO_ID"
 const CODE_DUPLICATE_ID: String = "CHARACTER_DUPLICATE_ID"
-## Códigos dos itens (LW-148 parte 2a; docs/modules/character.md, E7).
+## Códigos dos itens (LW-148 partes 2a e 2b; docs/modules/character.md, E7).
 const CODE_ITEM_UNKNOWN: String = "CHARACTER_ITEM_UNKNOWN"
 const CODE_TOO_HEAVY: String = "CHARACTER_TOO_HEAVY"
+const CODE_ITEM_NOT_HERE: String = "CHARACTER_ITEM_NOT_HERE"
+const CODE_SLOT_INVALID: String = "CHARACTER_SLOT_INVALID"
 ## `carry_capacity` negativo: o módulo não confere o peso (a ponte o confere antes; E1).
 const NO_CAPACITY: int = -1
 ## Orientação de quem acaba de nascer, em radianos. [HIP]
@@ -171,21 +173,46 @@ func request_create_item(actor_id: int, def_id: String, quality: int) -> ItemCre
 	return ItemCreateResult.new(Result.success(), item_id)
 
 
-## As instâncias do ator, em cópia e em ordem crescente de `item_id` (LW-148 parte 2a): cada uma com `quality_tier` (as faixas do catálogo) e `rarity` (da definição), mais o peso total e a capacidade configurada (`NO_CAPACITY` se não há). Ator inexistente e módulo sem catálogo de itens devolvem falha tratada. Só consulta: nunca cria linha no estado.
+## Equipa a instância `item_id` do ator no slot da DEFINIÇÃO (`weapon` ou `armor`; LW-148 parte 2b, E2). Recusa módulo sem `setup`, ator inexistente, módulo sem catálogo de itens, item que não é do ator (`CHARACTER_ITEM_NOT_HERE`) e item inoperante (durabilidade zero, `CHARACTER_INVALID_VALUE`; vale também para o quebrado que já está equipado). Equipar o que já está equipado é sucesso sem efeito e sem evento. [PROPOSTA, o contrato não diz] Com o slot ocupado por OUTRO item há TROCA: o antigo continua no inventário (o peso não muda). Publica `ItemEquipped` só quando algo mudou; uma recusa não altera o estado nem publica.
+func request_equip(actor_id: int, item_id: int) -> Result:
+	var access: Result = _ready_item_access("request_equip", actor_id)
+	if not access.ok:
+		return access
+	var outcome: EquipmentRule.EquipOutcome = EquipmentRule.equip(actor_id, _characters[actor_id], item_id, _items)
+	if outcome.changed:
+		_ctx.events.publish(ItemEquipped.new(item_id, actor_id, outcome.slot))
+	return outcome.result
+
+
+## Tira o item do slot (`weapon` ou `armor`; LW-148 parte 2b, E2): ele volta ao inventário (continua em `items`; o peso não muda). Slot inválido: `CHARACTER_SLOT_INVALID`; slot vazio: `CHARACTER_ITEM_NOT_HERE`; módulo sem `setup`, ator inexistente e módulo sem catálogo, como em `request_equip`. Sem evento (o contrato não cataloga um); uma recusa não altera o estado.
+func request_unequip(actor_id: int, slot: String) -> Result:
+	var access: Result = _ready_item_access("request_unequip", actor_id)
+	if not access.ok:
+		return access
+	return EquipmentRule.unequip(actor_id, _characters[actor_id], slot)
+
+
+## Gasta `amount` da durabilidade da instância, equipada ou não (LW-148 parte 2b, E2; quem chama é o `combat`). Devolve a durabilidade depois do desgaste e se ele a levou a zero: nesse caso publica `ItemBroken` UMA vez (desgastar de novo o que já está em zero é sucesso sem efeito e sem evento). O item quebrado continua onde estava, mantém o peso e não equipa de novo. Recusa item que não é do ator (`CHARACTER_ITEM_NOT_HERE`) e `amount` menor que 1 (`CHARACTER_INVALID_VALUE`), além dos casos de `request_equip`; uma recusa não altera o estado nem publica.
+func request_wear_item(actor_id: int, item_id: int, amount: int) -> ItemWearResult:
+	var access: Result = _ready_item_access("request_wear_item", actor_id)
+	if not access.ok:
+		return ItemWearResult.new(access, 0, false)
+	var worn: ItemWearResult = EquipmentRule.wear(actor_id, _characters[actor_id], item_id, amount)
+	if worn.broken:
+		_ctx.events.publish(ItemBroken.new(item_id, actor_id))
+	return worn
+
+
+## As instâncias do ator, em cópia e em ordem crescente de `item_id` (LW-148 parte 2a): cada uma com `quality_tier` (as faixas do catálogo), `rarity` (da definição) e `equipped_slot` (o slot em que está equipada, `weapon` ou `armor`; texto vazio = no inventário; LW-148 parte 2b, [PROPOSTA pequena]), mais o peso total (que soma também as equipadas) e a capacidade configurada (`NO_CAPACITY` se não há). Ator inexistente e módulo sem catálogo de itens devolvem falha tratada. Só consulta: nunca cria linha no estado.
 func peek_inventory(actor_id: int) -> CharacterInventoryQuery:
 	var access: Result = _item_access("peek_inventory", actor_id)
 	if not access.ok:
 		return CharacterInventoryQuery.new(access, [] as Array[ItemView], 0, _carry_capacity)
 	var state: CharacterState = _characters[actor_id]
-	var views: Array[ItemView] = []
-	for item_id: int in InventoryRule.sorted_ids(state.items):
-		var instance: ItemInstance = state.items[item_id]
-		var def: ItemDef = _items.def_of(instance.def_id)
-		views.append(ItemView.new(instance, _items.tier_of(instance.quality), "" if def == null else def.rarity))
-	return CharacterInventoryQuery.new(Result.success(), views, InventoryRule.total_weight(state.items), _carry_capacity)
+	return CharacterInventoryQuery.new(Result.success(), InventoryRule.views_of(state, _items), InventoryRule.total_weight(state.items), _carry_capacity)
 
 
-## IDs viram texto (assim o JSON guarda chaves) e entram em ordem crescente do número. As chaves "skills" e "items" só entram para quem já usou alguma habilidade ou já tem algum item: um jogo novo serializa (e entra no hash) como antes da LW-147b e da LW-148.
+## IDs viram texto (assim o JSON guarda chaves) e entram em ordem crescente do número. As chaves "skills", "items" e "equipped" só entram para quem já usou alguma habilidade, já tem algum item ou já equipou algum: um jogo novo serializa (e entra no hash) como antes da LW-147b e da LW-148.
 func serialize() -> Dictionary:
 	var saved: Dictionary = {}
 	for actor_id: int in _sorted_ids():
@@ -195,6 +222,8 @@ func serialize() -> Dictionary:
 			entry[KEY_SKILLS] = _serialize_skills(state)
 		if not state.items.is_empty():
 			entry[InventoryRule.KEY_ITEMS] = InventoryRule.serialize(state.items)
+		if not state.equipped.is_empty():
+			entry[EquipmentRule.KEY_EQUIPPED] = EquipmentRule.serialize(state.equipped)
 		saved[str(actor_id)] = entry
 	return {KEY_CHARACTERS: saved}
 
@@ -223,6 +252,8 @@ func on_load(data: Dictionary) -> Result:
 		if not skills_problem.is_empty():
 			return _invalid_save("ator %d: %s" % [actor_id, skills_problem])
 		var items_problem: String = InventoryRule.load_into(entries[key], state.items, _items, _carry_capacity, actor_id, owner_of)
+		if items_problem.is_empty():
+			items_problem = EquipmentRule.load_into(entries[key], state, _items)
 		if not items_problem.is_empty():
 			return _invalid_save("ator %d: %s" % [actor_id, items_problem])
 		loaded[actor_id] = state
@@ -231,7 +262,7 @@ func on_load(data: Dictionary) -> Result:
 
 
 ## Problemas do estado (lista vazia se estiver tudo certo). Posição fora do mapa é apontada aqui,
-## não recusada em on_load. As habilidades passam pela mesma régua do on_load (`_skill_problem`); os itens também (`InventoryRule.problems_of`: item em dois atores, valores fora da faixa e peso acima da capacidade).
+## não recusada em on_load. As habilidades passam pela mesma régua do on_load (`_skill_problem`); os itens também (`InventoryRule.problems_of`: item em dois atores, valores fora da faixa e peso acima da capacidade) e o equipamento (`EquipmentRule.problems_of`: slot inválido, item de outro dono ou de outro slot e o mesmo item em dois slots).
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if not _terrain_problem.is_empty():
@@ -251,6 +282,8 @@ func validate() -> Array[String]:
 				problems.append("personagem %d: %s." % [actor_id, skill_problem])
 		for item_problem: String in InventoryRule.problems_of(actor_id, state.items, _items, _carry_capacity, owner_of):
 			problems.append("personagem %d: %s." % [actor_id, item_problem])
+		for equipment_problem: String in EquipmentRule.problems_of(state.items, state.equipped, _items):
+			problems.append("personagem %d: %s." % [actor_id, equipment_problem])
 	return problems
 
 
@@ -306,6 +339,12 @@ func _item_access(caller: String, actor_id: int) -> Result:
 	if not _items.problem.is_empty():
 		return Result.failure(CODE_INVALID_VALUE, "CharacterModule.%s: itens indisponíveis (%s)." % [caller, _items.problem])
 	return Result.success()
+
+
+## O que os comandos de equipamento pedem antes de tudo: o módulo pronto (`setup`), o ator existe e há catálogo de itens. Sucesso ou a falha tratada.
+func _ready_item_access(caller: String, actor_id: int) -> Result:
+	var status: Result = _ready_status(caller)
+	return _item_access(caller, actor_id) if status.ok else status
 
 
 ## O progresso do ator na habilidade: a linha do estado, ou (nunca usada) o nível inicial dos dados com 0 pontos. Quem chama só LÊ o resultado; só o `request_use_skill` grava.
