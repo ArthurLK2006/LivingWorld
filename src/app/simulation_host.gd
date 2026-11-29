@@ -26,7 +26,8 @@ var economy: EconomyModule
 ## `start_minute` (LW-042b): tempo simulado em que o mundo novo começa, repassado ao `SimulationRunner`; o padrão 0 é 00:00 do dia 1.
 ## `economy_setup` (LW-093): os dados da economia já lidos; sem ele a `economy` nasce sem definições (sem bens, mercados nem dinheiro inicial), como antes.
 ## `world_setup` (LW-097c): as rotas já lidas e o sinal de build de desenvolvimento; sem ele o módulo `world` nasce sem rotas.
-func start_new_game(world_seed: int, terrain: TerrainData = null, points: Array[PointOfInterest] = [], npc_setup: NpcSetup = null, start_minute: int = 0, economy_setup: EconomySetup = null, world_setup: WorldSetup = null) -> void:
+## `character_setup` (LW-147 e LW-148, ligação): os catálogos de habilidades e de itens já lidos; sem ele o `character` nasce sem catálogos (os comandos de habilidade e de item recusam), como antes.
+func start_new_game(world_seed: int, terrain: TerrainData = null, points: Array[PointOfInterest] = [], npc_setup: NpcSetup = null, start_minute: int = 0, economy_setup: EconomySetup = null, world_setup: WorldSetup = null, character_setup: CharacterSetup = null) -> void:
 	if runner != null:
 		runner.finish()
 	character = null
@@ -35,7 +36,7 @@ func start_new_game(world_seed: int, terrain: TerrainData = null, points: Array[
 	economy = null
 	runner = SimulationRunner.new(world_seed, start_minute)
 	if terrain != null:
-		var modules: GameModules = GameModules.register(runner, terrain, points, npc_setup, economy_setup, world_setup)
+		var modules: GameModules = GameModules.register(runner, terrain, points, npc_setup, economy_setup, world_setup, character_setup)
 		if modules.result.ok:
 			character = modules.character
 			interaction = modules.interaction
