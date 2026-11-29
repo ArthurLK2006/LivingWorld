@@ -7,6 +7,7 @@ extends SimModule
 ## LW-147b: aqui também mora o progresso das habilidades por uso (nível e pontos por ator). O catálogo
 ## delas (LW-147a) entra pelo construtor, opcional; quem chama `request_use_skill` são os adaptadores
 ## do `app` e o `combat` (DEC-246): o módulo não ouve eventos de outros módulos.
+## LW-148 parte 2a: aqui também moram as INSTÂNCIAS de item de cada ator (o "inventário": estado, criação, consulta e save). O catálogo de itens (LW-148 parte 1) e a capacidade de carga entram pelo construtor, opcionais.
 
 const CODE_NOT_READY: String = "CHARACTER_NOT_READY"
 const CODE_UNKNOWN_ACTOR: String = "CHARACTER_UNKNOWN_ACTOR"
@@ -15,6 +16,11 @@ const CODE_INVALID_VALUE: String = "CHARACTER_INVALID_VALUE"
 const CODE_INVALID_SAVE: String = "CHARACTER_INVALID_SAVE"
 const CODE_NO_ID: String = "CHARACTER_NO_ID"
 const CODE_DUPLICATE_ID: String = "CHARACTER_DUPLICATE_ID"
+## Códigos dos itens (LW-148 parte 2a; docs/modules/character.md, E7).
+const CODE_ITEM_UNKNOWN: String = "CHARACTER_ITEM_UNKNOWN"
+const CODE_TOO_HEAVY: String = "CHARACTER_TOO_HEAVY"
+## `carry_capacity` negativo: o módulo não confere o peso (a ponte o confere antes; E1).
+const NO_CAPACITY: int = -1
 ## Orientação de quem acaba de nascer, em radianos. [HIP]
 const SPAWN_YAW: float = 0.0
 const KEY_CHARACTERS: String = "characters"
@@ -39,11 +45,16 @@ var _skill_defs: Dictionary[String, SkillDef] = {}
 var _starting_skill_level: int = 0
 var _skills_problem: String = "o módulo não recebeu o catálogo de habilidades"
 var _characters: Dictionary[int, CharacterState] = {}
+## O catálogo dos itens (`problem` não vazio = sem catálogo usável) e a capacidade de carga (`NO_CAPACITY` = o módulo não confere o peso).
+var _items: ItemCatalog
+var _carry_capacity: int = NO_CAPACITY
 
 
-## `skill_catalog` é opcional: sem ele o módulo é o de antes, sem habilidades (só o jogo montado pelo `app` com os dados o recebe).
-func _init(terrain: TerrainData, skill_catalog: SkillDefsLoader.LoadResult = null) -> void:
+## `skill_catalog`, `item_catalog` e `carry_capacity` são opcionais: sem eles o módulo é o de antes, sem habilidades nem itens (só o jogo montado pelo `app` com os dados os recebe). `carry_capacity` negativo = o módulo não confere o peso (a ponte o confere antes, E1).
+func _init(terrain: TerrainData, skill_catalog: SkillDefsLoader.LoadResult = null, item_catalog: ItemDefsLoader.LoadResult = null, carry_capacity: int = NO_CAPACITY) -> void:
 	_terrain = terrain
+	_items = ItemCatalog.new(item_catalog)
+	_carry_capacity = carry_capacity if carry_capacity >= 0 else NO_CAPACITY
 	if skill_catalog == null:
 		return
 	if not skill_catalog.result.ok:
@@ -134,7 +145,47 @@ func peek_skill(actor_id: int, skill_id: String) -> SkillQuery:
 	return SkillQuery.new(Result.success(), progress.level, progress.points, SkillRule.tier_of(_skill_defs[skill_id], progress.level))
 
 
-## IDs viram texto (assim o JSON guarda chaves) e entram em ordem crescente do número. A chave "skills" só entra para quem já usou alguma habilidade: um jogo novo serializa (e entra no hash) como antes da LW-147b.
+## [PROPOSTA, API nova da LW-148 parte 2a: não consta da tabela E7; é a base comum do kit inicial (LW-149) e da forja (contrato 4)] Cria UMA instância de item em poder do ator: `item_id` novo de `ctx.ids`, durabilidade e peso da definição, sem marca de origem. Recusa módulo sem `setup`, ator inexistente, módulo sem catálogo de itens, definição desconhecida (`CHARACTER_ITEM_UNKNOWN`), qualidade fora de 1 a 100, peso que passa da capacidade quando ela está configurada (`CHARACTER_TOO_HEAVY`; o limite exato passa, um a mais não) e ID esgotado; uma recusa não altera o estado nem gasta ID.
+func request_create_item(actor_id: int, def_id: String, quality: int) -> ItemCreateResult:
+	var status: Result = _ready_status("request_create_item")
+	if not status.ok:
+		return ItemCreateResult.new(status, IdGenerator.NO_ID)
+	var access: Result = _item_access("request_create_item", actor_id)
+	if not access.ok:
+		return ItemCreateResult.new(access, IdGenerator.NO_ID)
+	var def: ItemDef = _items.def_of(def_id)
+	if def == null:
+		return ItemCreateResult.new(Result.failure(CODE_ITEM_UNKNOWN, "CharacterModule.request_create_item: ator %d, definição '%s' desconhecida; esperada uma de %s." % [actor_id, def_id, str(_items.known_ids())]), IdGenerator.NO_ID)
+	if quality < ItemRule.QUALITY_MIN or quality > ItemRule.QUALITY_MAX:
+		return ItemCreateResult.new(Result.failure(CODE_INVALID_VALUE, "CharacterModule.request_create_item: ator %d, qualidade %d fora da faixa de %d a %d." % [actor_id, quality, ItemRule.QUALITY_MIN, ItemRule.QUALITY_MAX]), IdGenerator.NO_ID)
+	var state: CharacterState = _characters[actor_id]
+	var carried: int = InventoryRule.total_weight(state.items)
+	if _carry_capacity >= 0 and not ItemRule.fits_capacity(carried, def.weight, _carry_capacity):
+		return ItemCreateResult.new(Result.failure(CODE_TOO_HEAVY, "CharacterModule.request_create_item: ator %d, o item '%s' pesa %d e ele já carrega %d; a capacidade é %d (o limite exato passa, um a mais não)." % [actor_id, def_id, def.weight, carried, _carry_capacity]), IdGenerator.NO_ID)
+	var item_id: int = _ctx.ids.next_id()
+	if item_id == IdGenerator.NO_ID:
+		return ItemCreateResult.new(Result.failure(CODE_NO_ID, "CharacterModule.request_create_item: o contador de IDs esgotou; não há ID novo."), IdGenerator.NO_ID)
+	if InventoryRule.is_taken(_characters, item_id):
+		return ItemCreateResult.new(Result.failure(CODE_DUPLICATE_ID, "CharacterModule.request_create_item: o ID novo %d já pertence a um item (save inconsistente); nada foi sobrescrito." % item_id), IdGenerator.NO_ID)
+	state.items[item_id] = ItemInstance.new(item_id, def_id, quality, def.durability_max, def.weight)
+	return ItemCreateResult.new(Result.success(), item_id)
+
+
+## As instâncias do ator, em cópia e em ordem crescente de `item_id` (LW-148 parte 2a): cada uma com `quality_tier` (as faixas do catálogo) e `rarity` (da definição), mais o peso total e a capacidade configurada (`NO_CAPACITY` se não há). Ator inexistente e módulo sem catálogo de itens devolvem falha tratada. Só consulta: nunca cria linha no estado.
+func peek_inventory(actor_id: int) -> CharacterInventoryQuery:
+	var access: Result = _item_access("peek_inventory", actor_id)
+	if not access.ok:
+		return CharacterInventoryQuery.new(access, [] as Array[ItemView], 0, _carry_capacity)
+	var state: CharacterState = _characters[actor_id]
+	var views: Array[ItemView] = []
+	for item_id: int in InventoryRule.sorted_ids(state.items):
+		var instance: ItemInstance = state.items[item_id]
+		var def: ItemDef = _items.def_of(instance.def_id)
+		views.append(ItemView.new(instance, _items.tier_of(instance.quality), "" if def == null else def.rarity))
+	return CharacterInventoryQuery.new(Result.success(), views, InventoryRule.total_weight(state.items), _carry_capacity)
+
+
+## IDs viram texto (assim o JSON guarda chaves) e entram em ordem crescente do número. As chaves "skills" e "items" só entram para quem já usou alguma habilidade ou já tem algum item: um jogo novo serializa (e entra no hash) como antes da LW-147b e da LW-148.
 func serialize() -> Dictionary:
 	var saved: Dictionary = {}
 	for actor_id: int in _sorted_ids():
@@ -142,6 +193,8 @@ func serialize() -> Dictionary:
 		var entry: Dictionary = {KEY_POSITION: [state.position.x, state.position.y, state.position.z], KEY_YAW: state.yaw}
 		if not state.skills.is_empty():
 			entry[KEY_SKILLS] = _serialize_skills(state)
+		if not state.items.is_empty():
+			entry[InventoryRule.KEY_ITEMS] = InventoryRule.serialize(state.items)
 		saved[str(actor_id)] = entry
 	return {KEY_CHARACTERS: saved}
 
@@ -156,6 +209,7 @@ func on_load(data: Dictionary) -> Result:
 	var keys: Array = entries.keys()
 	keys.sort()
 	var loaded: Dictionary[int, CharacterState] = {}
+	var owner_of: Dictionary[int, int] = {}
 	for key: Variant in keys:
 		var actor_id: int = _read_actor_id(str(key))
 		if actor_id == IdGenerator.NO_ID:
@@ -168,17 +222,21 @@ func on_load(data: Dictionary) -> Result:
 		var skills_problem: String = _read_skills(entries[key], state)
 		if not skills_problem.is_empty():
 			return _invalid_save("ator %d: %s" % [actor_id, skills_problem])
+		var items_problem: String = InventoryRule.load_into(entries[key], state.items, _items, _carry_capacity, actor_id, owner_of)
+		if not items_problem.is_empty():
+			return _invalid_save("ator %d: %s" % [actor_id, items_problem])
 		loaded[actor_id] = state
 	_characters = loaded
 	return Result.success()
 
 
 ## Problemas do estado (lista vazia se estiver tudo certo). Posição fora do mapa é apontada aqui,
-## não recusada em on_load. As habilidades passam pela mesma régua do on_load (`_skill_problem`).
+## não recusada em on_load. As habilidades passam pela mesma régua do on_load (`_skill_problem`); os itens também (`InventoryRule.problems_of`: item em dois atores, valores fora da faixa e peso acima da capacidade).
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if not _terrain_problem.is_empty():
 		problems.append("terreno indisponível: %s" % _terrain_problem)
+	var owner_of: Dictionary[int, int] = {}
 	for actor_id: int in _sorted_ids():
 		var state: CharacterState = _characters[actor_id]
 		if actor_id < IdGenerator.FIRST_ID or actor_id > IdGenerator.MAX_ID:
@@ -191,6 +249,8 @@ func validate() -> Array[String]:
 			var skill_problem: String = _skill_problem(skill_id, state.skills[skill_id])
 			if not skill_problem.is_empty():
 				problems.append("personagem %d: %s." % [actor_id, skill_problem])
+		for item_problem: String in InventoryRule.problems_of(actor_id, state.items, _items, _carry_capacity, owner_of):
+			problems.append("personagem %d: %s." % [actor_id, item_problem])
 	return problems
 
 
@@ -236,6 +296,15 @@ func _skill_access(caller: String, actor_id: int, skill_id: String) -> Result:
 		return Result.failure(CODE_INVALID_VALUE, "CharacterModule.%s: habilidades indisponíveis (%s)." % [caller, _skills_problem])
 	if not _skill_defs.has(skill_id):
 		return Result.failure(CODE_INVALID_VALUE, "CharacterModule.%s: ator %d, habilidade '%s' desconhecida; esperada uma de %s." % [caller, actor_id, skill_id, str(_sorted_text_keys(_skill_defs))])
+	return Result.success()
+
+
+## O que o comando e a consulta de itens pedem antes de tudo: o ator existe e há catálogo de itens. Sucesso ou a falha tratada.
+func _item_access(caller: String, actor_id: int) -> Result:
+	if not _characters.has(actor_id):
+		return _unknown_actor(caller, actor_id)
+	if not _items.problem.is_empty():
+		return Result.failure(CODE_INVALID_VALUE, "CharacterModule.%s: itens indisponíveis (%s)." % [caller, _items.problem])
 	return Result.success()
 
 
