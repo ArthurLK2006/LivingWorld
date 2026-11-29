@@ -44,7 +44,7 @@ func _ready() -> void:
 ## usar um host próprio, sem reiniciar o mundo dos autoloads.
 func start_default_game(host: SimulationHostNode) -> void:
 	_places = _load_places()
-	host.start_new_game(DEFAULT_WORLD_SEED, _terrain_or_load(), _load_points(), _load_npc_setup(), NEW_GAME_START_MINUTE, _load_economy_setup(), _load_world_setup())
+	host.start_new_game(DEFAULT_WORLD_SEED, _terrain_or_load(), _load_points(), _load_npc_setup(), NEW_GAME_START_MINUTE, _load_economy_setup(), _load_world_setup(), _load_character_setup())
 
 
 func bind_host(host: SimulationHostNode) -> void:
@@ -126,6 +126,15 @@ func _load_economy_setup() -> EconomySetup:
 	var setup: EconomySetup = EconomySetup.from_dir(EconomySetup.DEFAULT_DIR, OS.is_debug_build())
 	if not setup.result.ok:
 		push_error("GameApp: dados da economia não carregados de '%s': %s" % [EconomySetup.DEFAULT_DIR, setup.result.message])
+		return null
+	return setup
+
+
+## Dados do personagem de `CharacterSetup.DEFAULT_DIR` (LW-147 e LW-148): habilidades e itens; nulo (depois de push_error) se não carregarem, e o jogo segue sem os catálogos (os comandos de habilidade e de item recusam, como antes).
+func _load_character_setup() -> CharacterSetup:
+	var setup: CharacterSetup = CharacterSetup.from_dir(CharacterSetup.DEFAULT_DIR)
+	if not setup.result.ok:
+		push_error("GameApp: dados do personagem não carregados de '%s': %s" % [CharacterSetup.DEFAULT_DIR, setup.result.message])
 		return null
 	return setup
 
