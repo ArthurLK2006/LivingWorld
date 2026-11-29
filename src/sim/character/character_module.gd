@@ -145,7 +145,7 @@ func peek_skill(actor_id: int, skill_id: String) -> SkillQuery:
 	return SkillQuery.new(Result.success(), progress.level, progress.points, SkillRule.tier_of(_skill_defs[skill_id], progress.level))
 
 
-## [PROPOSTA, API nova da LW-148 parte 2a: não consta da tabela E7; é a base comum do kit inicial (LW-149) e da forja (contrato 4)] Cria UMA instância de item em poder do ator: `item_id` novo de `ctx.ids`, durabilidade e peso da definição, sem marca de origem. Recusa módulo sem `setup`, ator inexistente, módulo sem catálogo de itens, definição desconhecida (`CHARACTER_ITEM_UNKNOWN`), qualidade fora de 1 a 100, peso que passa da capacidade quando ela está configurada (`CHARACTER_TOO_HEAVY`; o limite exato passa, um a mais não) e ID esgotado; uma recusa não altera o estado nem gasta ID.
+## [PROPOSTA, API nova da LW-148 parte 2a: não consta da tabela E7; é a base comum do kit inicial (LW-149) e da forja (contrato 4)] Cria UMA instância de item em poder do ator: `item_id` novo de `ctx.ids`, durabilidade e peso da definição, sem marca de origem. Recusa módulo sem `setup`, ator inexistente, módulo sem catálogo de itens, definição desconhecida (`CHARACTER_ITEM_UNKNOWN`), qualidade fora de 1 a 100, peso que passa da capacidade quando ela está configurada (`CHARACTER_TOO_HEAVY`; o limite exato passa, um a mais não) e ID esgotado; uma recusa não altera o estado nem gasta ID (a única exceção é `CHARACTER_DUPLICATE_ID`: o contador devolveu um ID já ocupado, save inconsistente; o ID é consumido e nada é sobrescrito, como no `request_spawn`).
 func request_create_item(actor_id: int, def_id: String, quality: int) -> ItemCreateResult:
 	var status: Result = _ready_status("request_create_item")
 	if not status.ok:
