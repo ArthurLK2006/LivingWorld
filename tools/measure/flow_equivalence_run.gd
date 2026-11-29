@@ -285,10 +285,15 @@ func _act(now: int) -> void:
 		_add_stock(market_b, BREAD, -BREAD_PER_DAY)
 		_add_stock(market_b, WOOD, WOOD_PER_DAY)
 		_add_stock(market_a, WOOD, -WOOD_PER_DAY)
-	if scenario == SCENARIO_CARAVANS and minute % DRIVER_PERIOD_MIN == 0 and (not _daytime or (minute >= DAYTIME_FROM_MIN and minute < DAYTIME_TO_MIN)):
+	if scenario == SCENARIO_CARAVANS and driver_acts_at(minute, _daytime):
 		_drive(now)
 	if minute == SAMPLE_MINUTE and now >= FIRST_DAY_MINUTE:
 		_sample(IntMath.floor_div(now, MINUTES_PER_DAY))
+
+
+## Se o motorista age no minuto `minute_of_day` (0 a 1439): nos múltiplos de 10 minutos; com `daytime`, só de 06:00 (inclusive) a 18:00 (exclusive).
+static func driver_acts_at(minute_of_day: int, daytime: bool) -> bool:
+	return minute_of_day % DRIVER_PERIOD_MIN == 0 and (not daytime or (minute_of_day >= DAYTIME_FROM_MIN and minute_of_day < DAYTIME_TO_MIN))
 
 
 ## O motorista: cada comerciante sem caravana, no mercado onde está, parte com o plano de maior `net_profit` (empate: o primeiro, o de menor destino).

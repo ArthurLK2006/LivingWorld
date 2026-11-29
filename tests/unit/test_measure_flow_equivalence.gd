@@ -166,6 +166,20 @@ func test_driver_acts_only_on_the_ten_minute_grid_and_by_day_when_asked() -> voi
 		assert_true(minute_of_day >= DAYTIME_FROM and minute_of_day < DAYTIME_TO, "a partida do minuto %d (%d no dia) é de 06:00 a 18:00" % [minute, minute_of_day])
 
 
+func test_the_driver_acts_every_ten_minutes_and_by_day_only_from_six_to_eighteen() -> void:
+	assert_true(FlowEquivalenceRun.driver_acts_at(0, false), "meia-noite, sem --daytime")
+	assert_true(FlowEquivalenceRun.driver_acts_at(23 * 60 + 50, false), "23:50, sem --daytime: a noite também vale")
+	assert_false(FlowEquivalenceRun.driver_acts_at(7, false), "o minuto 7 está fora da grade de 10 minutos")
+	assert_false(FlowEquivalenceRun.driver_acts_at(12 * 60 + 5, false), "12:05 também")
+	assert_false(FlowEquivalenceRun.driver_acts_at(5 * 60 + 50, true), "05:50 com --daytime: antes das 06:00")
+	assert_true(FlowEquivalenceRun.driver_acts_at(DAYTIME_FROM, true), "06:00 com --daytime: a primeira hora do dia (inclusive)")
+	assert_true(FlowEquivalenceRun.driver_acts_at(17 * 60 + 50, true), "17:50 com --daytime: ainda de dia")
+	assert_false(FlowEquivalenceRun.driver_acts_at(DAYTIME_TO, true), "18:00 com --daytime: já não (exclusivo)")
+	assert_false(FlowEquivalenceRun.driver_acts_at(19 * 60, true), "19:00 com --daytime: não")
+	assert_false(FlowEquivalenceRun.driver_acts_at(20 * 60, true), "20:00 com --daytime: não")
+	assert_false(FlowEquivalenceRun.driver_acts_at(6 * 60 + 3, true), "de dia, mas fora da grade de 10 minutos")
+
+
 func test_production_comes_at_noon_and_the_sample_is_taken_before_close_day() -> void:
 	var scenario_run: FlowEquivalenceRun = _make(FlowEquivalenceRun.SCENARIO_FLOW, 0)
 	scenario_run.advance_to(DAY_ONE_NOON - 1)
