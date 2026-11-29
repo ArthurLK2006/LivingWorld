@@ -1,0 +1,22 @@
+# Lista de pendências: decisões que dependem de Arthur
+
+> **PROPOSTA DE GOVERNANÇA (29/11/2026; aguarda a aprovação formal de Arthur).** Criada pelo PR de governança do Regime de Autonomia Ampliada ([AUTONOMIA.md](AUTONOMIA.md); `AGENTS.md` 14.2). Enquanto o regime não for aprovado, vale como lista das perguntas ao dono.
+
+**Como usar.** Surgiu decisão que depende de Arthur (lista de consulta da 14.2, decisão PENDENTE ou item [C] da 16.2)? O Maestro: (1) confere se a resposta já não está nas decisões, nos contratos ou no histórico (não repete pergunta); (2) acrescenta uma linha em "Abertas"; (3) marca as tarefas bloqueadas; (4) segue nas tarefas independentes, sem esperar. Respondida: a linha passa para "Respondidas", com a data e o lugar onde a resposta ficou registrada. Escolha pequena **não** entra aqui: vai para [REGISTRO_DE_ESCOLHAS.md](REGISTRO_DE_ESCOLHAS.md).
+
+## Abertas (semeadas em 29/11/2026)
+| Id | Pergunta (uma frase) | Tarefas bloqueadas | Recomendação do Maestro | Estado |
+|---|---|---|---|---|
+| P1 | Arthur aprova os contratos 2 e 4 (PRs #207 e #208) e responde os pontos em aberto (contrato 2: C2-1 a C2-15, por exemplo a "fraqueza temporária" da derrota; contrato 4: 8 pontos, por exemplo de onde vem o metal do jogador)? | LW-150 a 157 e 153b (combate), a forja da LW-148 e a LW-161 | Aprovar as recomendações em bloco, com as exceções que ele quiser | ABERTA (29/11/2026) |
+| P2 | Arthur autoriza regravar os valores de referência de hash que a LW-149 (origens e kit inicial) muda (DEC-175)? | LW-149 e o início do ciclo com equipamento | Autorizar uma regravação única, com a justificativa no PR | ABERTA (29/11/2026) |
+| P3 | Coleta (LW-160b a 160e): desacoplar a 160b da LW-160 (o roadmap, protegido, a faz depender da LW-160, que depende da LW-159 (portão A), LW-118, LW-121 e LW-157) ou concluir esses antes? | A coleta e o ciclo coletar-fabricar-vender | Sem recomendação registrada (o Maestro completa) | ABERTA (29/11/2026) |
+| P4 | `flow_params.json` ausente: manter que isso derrube a montagem do jogo (como o da caravana) ou só desligar o fluxo? | Nada | Manter | ABERTA (29/11/2026) |
+| P5 | Arthur dá o aceite formal das tarefas LW-100d2, 100e, 147a, 147b e LW-148 partes 1, 2a e 2b e autoriza atualizar o `ROADMAP_STATUS.md` (protegido)? | O placar de progresso | Sem recomendação registrada (o Maestro completa) | ABERTA (29/11/2026) |
+| P6 | Arthur autoriza a limpeza dos cerca de 20 worktrees `.worktrees/*` e dos branches criados (a remoção exige a autorização dele)? | Nada | Sem recomendação registrada (o Maestro completa) | ABERTA (29/11/2026) |
+| P7 | Arthur autoriza ativar a chave do fluxo no jogo real, depois do SP7/LW-101 (classe 4)? | A economia viva entre mercados | Sem recomendação registrada (o Maestro completa) | ABERTA (29/11/2026) |
+| P8 | LW-189: Arthur autoriza alterar o GDD e a linha 1276 do `TECHNICAL_ARCHITECTURE.md` (protegidos)? | A limpeza dos textos antigos | Sem recomendação registrada (o Maestro completa) | ABERTA (29/11/2026) |
+
+## Respondidas
+| Id | Resposta de Arthur | Data | Onde ficou registrada |
+|---|---|---|---|
+| (nenhuma ainda) | | | |

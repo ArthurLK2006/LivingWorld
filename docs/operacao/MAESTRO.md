@@ -1,6 +1,6 @@
 # Operação com o Maestro — Living World
 
-**Status:** configuração mínima aprovada como direção por Arthur em 12/11/2026 (chat). Em 14/11/2026 ele aprovou o método de execução otimizada: fila dinâmica ([FILA.md](FILA.md)), frentes A, B e C, as quatro classes de risco **como orientação** e a proteção do `main` (aplicada). A autonomia por mandato depende da emenda ao `AGENTS.md` ([proposta](EMENDA_AGENTS_PROPOSTA.md), não aplicada); até lá o `AGENTS.md` vale inteiro e, em conflito, vale o `AGENTS.md`. Este documento descreve o fluxo e não o substitui.
+**Status:** configuração mínima aprovada como direção por Arthur em 12/11/2026 (chat). Em 14/11/2026 ele aprovou o método de execução otimizada: fila dinâmica ([FILA.md](FILA.md)), frentes A, B e C, as quatro classes de risco **como orientação** e a proteção do `main` (aplicada). A autonomia por mandato (14.1) está em vigor ([emenda](EMENDA_AGENTS_PROPOSTA.md), aprovada em 14/11/2026). **PROPOSTA DE GOVERNANÇA (29/11/2026; aguarda a aprovação formal de Arthur):** o Regime de Autonomia Ampliada (`AGENTS.md` 14.2; guia em [AUTONOMIA.md](AUTONOMIA.md)) só vale depois de aprovado e integrado. Em conflito, vale o `AGENTS.md` inteiro. Este documento descreve o fluxo e não o substitui.
 
 ## 1. Modelo
 Uma única conversa com Arthur: o **Maestro** (Sonnet). Ele aciona agentes internos conforme a complexidade e nunca usa o `main` como área de trabalho.
@@ -21,18 +21,19 @@ Eficiência: tarefa trivial = o Maestro faz e confere de forma objetiva, sem age
 3. Implementação (o Maestro ou um implementador) e verificação local só com `--headless`: `godot --headless --path . --import` e depois `tools/check_all < /dev/null`.
 4. Revisão conforme a classe; achado importante volta ao implementador e gera nova revisão.
 5. Push do branch e PR (modelo em `.github/pull_request_template.md`); o CI `check_all` roda no PR.
-6. Com CI verde e revisão feita, o Maestro apresenta o resultado a Arthur; o merge só ocorre com a aprovação dele.
+6. Com CI verde e revisão feita, o merge segue a classe de risco (seção 3; `AGENTS.md` 14.1 e 14.2): o Maestro integra as classes 1 e 2 e a classe 3 que cumpre as seis condições do regime, e o diz no relatório seguinte; classe 4, ou condição não atendida, fica no ramo sem merge e a pergunta vai para as pendências.
 7. No fim de cada etapa, todo branch ativo está publicado e o registro de retomada está atualizado.
+8. Pergunta que depende de Arthur vai para [PENDENCIAS.md](PENDENCIAS.md) (pergunta, tarefas bloqueadas, recomendação) e o Maestro segue nas tarefas independentes, sem esperar; dúvida pequena de implementação o Maestro decide e registra em [REGISTRO_DE_ESCOLHAS.md](REGISTRO_DE_ESCOLHAS.md), sem interromper. As pendências novas entram em "decisões que dependem dele" do relatório (seção 4).
 
 ## 3. Classes de risco (orientação operacional aprovada por Arthur em 14/11/2026; não substituem o `AGENTS.md`, não autorizam mexer em arquivo protegido, contrato ou decisão sem a aprovação exigida)
 | Classe | O que é | Revisão |
 |---|---|---|
 | 1 | sem efeito no jogo: docs, testes novos, ferramentas, CI | CI e conferência objetiva do Maestro |
 | 2 | baixo risco: código dentro de um módulo, coberto por testes, sem mudar contrato, save, evento, valor [HIP] ou design | mais um revisor Sonnet independente |
-| 3 | médio ou alto: contratos, save, eventos, balanceamento, design, mais de um módulo | revisor e aprovação de Arthur (Opus só se for análise arquitetural) |
+| 3 | médio ou alto: contratos, save, eventos, balanceamento, design, mais de um módulo | revisor independente e as seis condições da 14.2, sem o "APROVADO" a cada merge; condição não atendida: o ramo continua sem merge (Opus só se for análise arquitetural) |
 | 4 | irreversível, custo, dependência, `AGENTS.md`, `DECISIONS.md` ou arquivo protegido | aprovação de Arthur antes e depois |
 
-A autonomia do Maestro nas classes 1 e 2 (merge sem nova ordem) só vale depois da emenda ao `AGENTS.md` aprovada por Arthur; a proteção do `main` já está ativa (14/11/2026).
+Merge pelo Maestro: classes 1 e 2 com as condições da 14.1 (CI verde na base atualizada; na classe 2, também revisão sem achado importante); classe 3 pelas seis condições da 14.2 (escopo definido, CI verde no commit final, revisão sem bloqueio, testes e invariantes preservados, sem mudança de arquitetura não aprovada, `main` protegida); classe 4 só com ordem expressa de Arthur. A classe é do Maestro e, na dúvida, sobe. A proteção do `main` está ativa desde 14/11/2026 (é a condição 6).
 
 ## 4. Relatório a Arthur e contexto
 Resumo curto: concluído; verificações e resultados; pendente; decisões que dependem dele; próxima ação. O relatório completo (AGENTS.md, seção 15) e as evidências ficam no PR. A conversa do Maestro continua e usa a compactação do Claude Code quando o contexto cresce; o que importa vive no GitHub.
@@ -49,6 +50,7 @@ Custo zero além da assinatura: GitHub Free com runner padrão (repositório pú
 Não vão ao Git, por desenho: `.godot/`, `export_presets.cfg`, `addons/terrain_3d/`, `user://`, capturas, credenciais e a memória local do Claude.
 
 ## 7. Propostas ainda não aplicadas (cada uma pede autorização de Arthur)
+- **Regime de Autonomia Ampliada (PROPOSTA DE GOVERNANÇA, 29/11/2026; aguarda a aprovação formal de Arthur):** emendas ao `AGENTS.md` (14.2 e correlatas), ao `CLAUDE.md` e a este documento, mais [AUTONOMIA.md](AUTONOMIA.md), [PENDENCIAS.md](PENDENCIAS.md) e [REGISTRO_DE_ESCOLHAS.md](REGISTRO_DE_ESCOLHAS.md), num único PR de governança (classe 4: só com ordem expressa dele). Aprovado e integrado, sai desta lista.
 - **Acompanhamento por GitHub Issues:** uma issue fixa "RETOMADA" (tarefas ativas, branches e PRs, decisões pendentes de Arthur, próximo passo, data) e uma issue por tarefa **ativa** (critérios, dependências, branch/PR e evidência do CI), fechada ao integrar. Nenhuma issue para o roadmap futuro, que continua em `docs/`. Rótulos mínimos: `ativa`, `aguarda-arthur`, `bloqueada`, `classe-1` a `classe-4`. O repositório é público: tudo fica visível.
 - **`.worktrees/` fora do Git:** (a) já vale: adicionar sempre por caminho (AGENTS.md 10.4), nunca `git add -A`, `git add .` nem `commit -a` no checkout principal, e trabalhar só em worktrees; (b) definitiva: a linha `.worktrees/` no `.gitignore` (arquivo protegido, precisa de autorização); (c) rede de segurança: passo no CI que falha se `.worktrees/` ou entradas de submódulo (modo 160000) entrarem no Git.
 - **Proteção do `main`: APLICADA em 14/11/2026** (autorizada por Arthur com as condições: efetiva, sem custo, sem travar o fluxo): PR obrigatório (0 aprovações, Arthur é a única conta), verificação `check_all` obrigatória (app GitHub Actions, sem exigir a base atualizada), sem force-push, sem exclusão do `main`, vale também para administradores. Para desfazer: `gh api -X DELETE repos/ArthurLK2006/LivingWorld/branches/main/protection`.
