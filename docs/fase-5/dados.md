@@ -39,7 +39,7 @@ Todo o SP6 vira linha de partida **sem mudar um número**; o resto é [HIP].
 | `damage`, `stamina_cost` | `INT` | 1 ou mais |
 | `armor_pierce_pct` | `INT` | 0 a 100: a parte da redução da armadura que o golpe **ignora** |
 
-Partida (SP6; preparo, recuperação, dano, estamina, perfura): `heavy_strike` 700, 900, 30, 30, 0; `quick_strike` 200, 400, 10, 12, 0; `piercing_strike` 400, 600, 16, 20, 50. **As teclas (Q, R, F) são da apresentação** (LW-153), não de dados.
+Partida (SP6; preparo, recuperação, dano, estamina, perfura): `heavy_strike` 700, 900, 30, 30, 0; `quick_strike` 200, 400, 10, 12, 0; `piercing_strike` 400, 600, 16, 20, 50. **As teclas são da apresentação** (LW-153), não de dados: **1 a 4** pela DEC-242 (as do SP6, Q, R e F, deixam de valer; **RASCUNHO do contrato 2**, `combat.md` 16.3, C2-5).
 
 **`weapons.json`**
 
@@ -69,6 +69,10 @@ Partida: `weapon_sword` (250, 100, `melee`, 1), `weapon_fists` (150, 50, `melee`
 | `max_hp` | `INT` | 1 ou mais |
 
 Partida: `loadout_guard` (`occupation` `guard`, `weapon_sword`, `armor_light`, 100), `loadout_soldier` (`soldier`, `weapon_sword`, `armor_light`, 110), `loadout_bandit` (`bandit`, `weapon_sword`, `armor_none`, 90) e **`loadout_civilian`** (`fallback`, `weapon_fists`, `armor_none`, 60: **todo ofício sem linha própria** luta assim, porque o `npc` pode decidir lutar em qualquer ofício); `loadout_guardian` (`creature_type` `creature_guardian`, `weapon_claws`, `armor_light`, 150), `loadout_predator` (`creature_predator`, `weapon_claws`, `armor_none`, 100) e `loadout_prey` (`creature_prey`, vazio, `armor_none`, 40). **Regras de teste:** exatamente **um** `fallback`; um sujeito não tem duas linhas; `weapon_id` vazio só em criatura de comportamento `flee`. As linhas de ofício nascem na **LW-155** (`soldier` e `bandit` são da Fase 4); as de criatura, na **LW-157**. T1 e criatura **não gastam durabilidade** (não têm instância). Vida e dano de T1 e de criatura são [HIP]: o SP6 só testou um boneco parado de 200 de vida.
+
+### 1.1 Emendas do contrato 2 (RASCUNHO, 29/11/2026; aguarda a aprovação de Arthur)
+
+**RASCUNHO do contrato 2.** Origem: DEC-240 e DEC-242; regras em `combat.md` seção 16. **Combate:** `weapons.json` ganha `weapon_axe` e, **só se C2-6 e C2-7 fecharem**, `weapon_bow`; `armors.json` ganha `armor_medium`; **os números são [EM ABERTO C2-8]** (nenhuma fonte os dá; regra de teste sem número: a média fica **entre** a leve, 25, e a pesada, 50). `combat_skills.json` e `position_zones.json` **não mudam**; `combat_params.json` ganha, no máximo, a coluna `skill_use_difficulty` (**[EM ABERTO C2-15]**). **Controles:** **não são dado**: são ações do `project.godot` (arquivo protegido) e código da apresentação (`presentation.md` P8a); as teclas 1 a 4 mapeiam `combat_skills` **pela ordem** (1 pesado, 2 rápido, 3 perfurante [HIP]; a 4 fica reservada). **Derrota única (DEC-240): saem** `character_params.ground_item_lifetime_hours` e `pickup_reach_cm`, o `bound` (já saído), a linha `ground_pile` e o `pile_params.json` (`economy.md` 18.2) e, no `npc`, `memory_kinds.item_taken` e `npc_params.witness_radius_m` (LW-156e); os pontos `respawn` e o `poi_params.respawn_min_distance_m` da seção 4 (LW-156c) **saem** como ponto de renascimento, mas o desenho pode ser **reaproveitado** como "local seguro" se C2-1 (b) ou (c) vencer. **Entram, conforme C2-1 a C2-3** (nenhum número aqui): a marca e o raio de "local seguro" (dados do `world`), a vida de reaparecimento e, se C2-2 (b) vencer, a duração e o efeito da fraqueza. **Criaturas:** `ecology.md` seção 15; sem coluna de drop (C2-11). A lista e a contagem dos arquivos novos (seção 5) são ajustadas no PR do contrato aprovado.
 
 ## 2. `character` (LW-147 a LW-149, LW-156 a LW-156c, LW-160; `character.md` E1 a E6)
 
@@ -230,8 +234,8 @@ Partida: `poor_harvest__start` (`apply_production_modifier`, `grain`, 5000) e `p
 
 Tabelas e linhas que a seção 18 prometeu sem formato. **O dono é a `economy`**; entram com a tarefa que cada uma cita.
 
-- **`owner_kinds.json`** (já existe, com 6 linhas depois da LW-098c, que acrescenta `merchant`; a do tesouro, a sétima, entra na Fase 4): **linha nova `ground_pile`**, a oitava (LW-156a, `economy.md` 18.2): `weight_capacity` 100000 [HIP] (grande: o monte não é depósito) e `initial_balance` 0. Nenhuma coluna nova.
-- **`pile_params.json`** (`id` = `piles`; LW-156a; `INT`, 1 ou mais): `pile_lifetime_hours` **24** (DEC-188) e `max_piles` 20.
+- **`owner_kinds.json`** (já existe, com 6 linhas depois da LW-098c, que acrescenta `merchant`; a do tesouro, a sétima, entra na Fase 4): **linha nova `ground_pile`** **[SAI no contrato 2: RASCUNHO, DEC-240; aguarda a aprovação de Arthur]**, a oitava (LW-156a, `economy.md` 18.2): `weight_capacity` 100000 [HIP] (grande: o monte não é depósito) e `initial_balance` 0. Nenhuma coluna nova.
+- **[SAI no contrato 2: RASCUNHO, DEC-240; aguarda a aprovação de Arthur]** **`pile_params.json`** (`id` = `piles`; LW-156a; `INT`, 1 ou mais): `pile_lifetime_hours` **24** (DEC-188) e `max_piles` 20.
 - **`modifier_params.json`** (`id` = `modifiers`; LW-162): `max_modifier_days` (`INT`, 1 ou mais; 30). **O mesmo limite da `politics`** entra como **coluna nova** `max_modifier_days` (30) em `stability_params.json` (seção 5 do `docs/fase-4/dados.md`; [PROPOSTA]): dois donos, dois arquivos.
 - **`forgeable_goods.json`** (LW-148): `id` (`forge_<bem>__<tipo de dono>`), `good_id` (ref `goods`) e `owner_kind_id` (ref `owner_kinds`): **o bem que um tipo de dono pode forjar**. Partida: `forge_metal__player` (`metal`, `player`). **[PROPOSTA]:** uma tabela só diz o bem e quem pode, **sem coluna nova em `owner_kinds.json`** (o contrato, 18.3, não diz como o dado é guardado). O NPC ferreiro seria uma linha nova.
 - **`buyback_params.json`** (`id` = `buyback`; tarefa nova da recompra, `economy.md` 18.5): `buyback_bp` (`INT`, 0 a 10000; 5000: o mercado paga metade do valor do item).
