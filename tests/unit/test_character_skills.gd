@@ -115,6 +115,10 @@ func _save_with(skills: Variant) -> Dictionary:
 	return {"characters": {"1": {"position": SAVED_POSITION, "yaw": SAVED_YAW, "skills": skills}}}
 
 
+func _saved_entry(skills: Variant) -> Dictionary:
+	return {"position": SAVED_POSITION, "yaw": SAVED_YAW, "skills": skills}
+
+
 func test_each_use_applies_the_rule_and_the_progress_is_kept_between_uses() -> void:
 	var actor: int = _spawn()
 	var def: SkillDef = _def(SKILL)
@@ -403,7 +407,7 @@ func test_validate_points_out_the_same_skill_problems_the_load_refuses() -> void
 		_module._characters[actor].skills[SKILL] = SkillProgress.new(pair[0], pair[1])
 		var problems: Array[String] = _module.validate()
 		assert_eq(problems.is_empty(), pair[2], "validate() com %s: %s" % [pair, problems])
-		if not pair[2]:
+		if not pair[2] and not problems.is_empty():
 			assert_string_contains(problems[0], "personagem %d" % actor)
 			assert_string_contains(problems[0], SKILL)
 	# Acesso direto ao Dictionary interno só aqui, para simular estado corrompido que on_load nunca aceita.
@@ -412,6 +416,39 @@ func test_validate_points_out_the_same_skill_problems_the_load_refuses() -> void
 	var unknown: String = str(_module.validate())
 	assert_string_contains(unknown, "alchemy")
 	assert_string_contains(unknown, "desconhecida")
+
+
+func test_on_load_names_the_wrong_actor_and_the_first_wrong_skill_in_sorted_order() -> void:
+	var def: SkillDef = _def(SKILL)
+	var too_high: Dictionary = {"level": def.max_level + 1, "points": 0}
+	# Dois atores no save e o erro só no ator 2: a mensagem aponta o 2 e não cita o 1.
+	var save: Dictionary = {"characters": {"1": _saved_entry({SKILL: {"level": 1, "points": 0}}), "2": _saved_entry({SKILL: too_high})}}
+	var refused: Result = _module.on_load(save)
+	assert_false(refused.ok, "O ator 2 tem nível acima do teto.")
+	assert_string_contains(refused.message, "ator 2")
+	assert_false(refused.message.contains("ator 1"), "O ator 1 está certo e não é citado: %s" % refused.message)
+	# Duas habilidades erradas no mesmo ator, escritas na ordem inversa do alfabeto (melee, bow): vale a primeira em ordem crescente.
+	var both: Result = _module.on_load({"characters": {"1": _saved_entry({SKILL: too_high, OTHER_SKILL: too_high})}})
+	assert_false(both.ok)
+	assert_string_contains(both.message, OTHER_SKILL, "A mensagem cita `bow`, a primeira em ordem crescente: %s" % both.message)
+
+
+func test_validate_covers_every_actor_and_lists_problems_by_actor_then_skill_in_order() -> void:
+	var first: int = _spawn()
+	var second: int = _spawn()
+	var def: SkillDef = _def(SKILL)
+	# Estado corrompido à força (o on_load nunca o aceitaria); as habilidades do ator 2 entram na ordem inversa do alfabeto de propósito.
+	_module._characters[second].skills[SKILL] = SkillProgress.new(def.max_level + 1, 0)
+	_module._characters[second].skills[OTHER_SKILL] = SkillProgress.new(def.max_level + 1, 0)
+	_module._characters[first].skills[SKILL] = SkillProgress.new(-1, 0)
+	var problems: Array[String] = _module.validate()
+	assert_eq(problems.size(), 3, str(problems))
+	if problems.size() == 3:
+		assert_string_contains(problems[0], "personagem %d" % first)
+		assert_string_contains(problems[1], "personagem %d" % second)
+		assert_string_contains(problems[1], OTHER_SKILL, "Do ator 2, `bow` vem antes de `melee`.")
+		assert_string_contains(problems[2], "personagem %d" % second)
+		assert_string_contains(problems[2], SKILL)
 
 
 func test_debug_summary_does_not_change_with_skills() -> void:
