@@ -358,7 +358,7 @@ O mandato **não dispensa nenhuma autorização obrigatória** e **não aprova a
 **Validade.** Arthur pode **suspender** o mandato a qualquer momento, por mensagem. O mandato **termina** quando todas as tarefas nomeadas forem concluídas (aceitas por Arthur), quando ele o **revogar** ou quando uma mudança relevante invalidar suas premissas (o Maestro para e avisa). **Tarefas novas não entram automaticamente:** só por novo mandato ou aditivo escrito de Arthur, também integrado ao `main`. Toda tarefa iniciada sob mandato é dita no relatório seguinte.
 
 ### 14.2 Regime de Autonomia Ampliada
-> **PROPOSTA DE GOVERNANÇA (29/11/2026; aguarda a aprovação formal de Arthur).** Só vale depois de aprovada por ele e integrada ao `main`, junto com as emendas correlatas (0.13, "Autorização válida", 10.2, 10.3, o último parágrafo desta seção 14 antes da 14.1, 15.1 e 16.2). Guia em linguagem simples: `docs/operacao/AUTONOMIA.md`.
+> **GOVERNANÇA APROVADA por Arthur em 29/11/2026 ("Autorizo e aprovo").** Vale a partir da integração deste PR no `main`, junto com as emendas correlatas (0.13, "Autorização válida", 10.2, 10.3, o último parágrafo desta seção 14 antes da 14.1, 15.1 e 16.2). Guia em linguagem simples: `docs/operacao/AUTONOMIA.md`.
 
 Regime **permanente**, pedido por Arthur em 29/11/2026: vale para o projeto todo, não para uma lista fechada de tarefas (como o Mandato, 14.1), até ele o **suspender** ou **revogar**, por mensagem.
 

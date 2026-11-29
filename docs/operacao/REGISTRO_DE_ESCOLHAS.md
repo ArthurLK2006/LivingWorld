@@ -1,6 +1,6 @@
 # Registro de escolhas pequenas (para auditoria posterior)
 
-> **PROPOSTA DE GOVERNANÇA (29/11/2026; aguarda a aprovação formal de Arthur).** Criado pelo PR de governança do Regime de Autonomia Ampliada ([AUTONOMIA.md](AUTONOMIA.md); `AGENTS.md` 14.2 e 16.2 [D]). Enquanto o regime não for aprovado, vale como registro das escolhas já feitas.
+> **GOVERNANÇA APROVADA por Arthur em 29/11/2026 ("Autorizo e aprovo").** Criado pelo PR de governança do Regime de Autonomia Ampliada ([AUTONOMIA.md](AUTONOMIA.md); `AGENTS.md` 14.2 e 16.2 [D]). Registra as escolhas feitas desde 28/11/2026.
 
 **Como usar.** Dúvida pequena de implementação (fora da lista de consulta da 14.2): o Maestro decide pela alternativa mais simples, estável, testável e extensível, **registra aqui** e segue, sem interromper. Uma linha por escolha, a mais recente no fim. Na dúvida entre escolha pequena e consulta, é consulta: vai para [PENDENCIAS.md](PENDENCIAS.md). Arthur audita quando quiser; discordou de uma escolha? Diga a data e a tarefa: o Maestro a ajusta em PR e registra a mudança. Nas entradas semeadas, "não registradas" em Alternativas quer dizer que a origem não as anotou.
 

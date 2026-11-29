@@ -1,6 +1,6 @@
 # Regime de Autonomia Ampliada: guia em linguagem simples
 
-> **PROPOSTA DE GOVERNANÇA (29/11/2026; aguarda a aprovação formal de Arthur).** Nada aqui vale até ele aprovar o PR de governança e o PR ser integrado ao `main`. Quem manda é o [AGENTS.md](../../AGENTS.md), seção 14.2 e emendas correlatas; este guia só explica, em palavras simples, e em conflito vale o `AGENTS.md`.
+> **GOVERNANÇA APROVADA por Arthur em 29/11/2026 ("Autorizo e aprovo").** Vale a partir da integração do PR de governança no `main`. Quem manda é o [AGENTS.md](../../AGENTS.md), seção 14.2 e emendas correlatas; este guia só explica, em palavras simples, e em conflito vale o `AGENTS.md`.
 
 ## 1. O que é e por quê
 Em 29/11/2026 Arthur pediu um regime **permanente** de autonomia ampliada: o LivingWorld é um projeto pessoal, ele prioriza velocidade, produtividade e execução autônoma, e o modelo anterior pedia aprovações demais e parava o trabalho nas ausências dele. Na prática: o Maestro e os agentes **fazem o que já está combinado**, **decidem e registram** as dúvidas pequenas e **só perguntam** nos casos de uma lista fechada, **sem parar o resto** enquanto esperam. Sem custo adicional e sem contornar limites de uso ou de segurança. Arthur pode suspender ou revogar o regime a qualquer momento, por mensagem.
@@ -127,7 +127,7 @@ Só texto proposto, verificado na documentação oficial em 29/11/2026; **nada f
 
 **Nas ausências:** o que está em `ask` continua pedindo confirmação mesmo no Auto e prende a sessão até ele responder. Recomendação: o Maestro não tenta essas ações com Arthur ausente; registra a pendência e segue nas independentes.
 
-## 9. Pontos em aberto (o texto de Arthur não resolve; decidir ao aprovar)
+## 9. Pontos que o texto de Arthur não resolve (aprovados com a leitura abaixo; reabra qualquer um por mensagem)
 O que está no `AGENTS.md` é a leitura mais conservadora de cada ponto; a recomendação diz o que eu manteria.
 - **A1. Quem aprova um contrato novo?** O texto autoriza *preparar*. Mantido: Arthur aprova (como no 14.1, alínea a). Recomendação: aprovar em bloco, como em P1; o Maestro segue nas tarefas independentes.
 - **A2. Limites sem definição:** "dúvida pequena" x "design significativo" e "arquitetura relevante" (condição 5). Mantido: na dúvida, consulta; arquitetura = camadas, `api`, dono de cada dado e três canais (AGENTS.md, seção 11). Recomendação: manter.

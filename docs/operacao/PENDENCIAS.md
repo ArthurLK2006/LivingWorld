@@ -1,6 +1,6 @@
 # Lista de pendências: decisões que dependem de Arthur
 
-> **PROPOSTA DE GOVERNANÇA (29/11/2026; aguarda a aprovação formal de Arthur).** Criada pelo PR de governança do Regime de Autonomia Ampliada ([AUTONOMIA.md](AUTONOMIA.md); `AGENTS.md` 14.2). Enquanto o regime não for aprovado, vale como lista das perguntas ao dono.
+> **GOVERNANÇA APROVADA por Arthur em 29/11/2026 ("Autorizo e aprovo").** Criada pelo PR de governança do Regime de Autonomia Ampliada ([AUTONOMIA.md](AUTONOMIA.md); `AGENTS.md` 14.2). É a lista das perguntas ao dono.
 
 **Como usar.** Surgiu decisão que depende de Arthur (lista de consulta da 14.2, decisão PENDENTE ou item [C] da 16.2)? O Maestro: (1) confere se a resposta já não está nas decisões, nos contratos ou no histórico (não repete pergunta); (2) acrescenta uma linha em "Abertas"; (3) marca as tarefas bloqueadas; (4) segue nas tarefas independentes, sem esperar. Respondida: a linha passa para "Respondidas", com a data e o lugar onde a resposta ficou registrada. Escolha pequena **não** entra aqui: vai para [REGISTRO_DE_ESCOLHAS.md](REGISTRO_DE_ESCOLHAS.md).
 
