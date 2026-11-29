@@ -119,11 +119,12 @@ func test_the_real_file_numbers_drive_the_rule() -> void:
 		assert_eq(ItemRule.tier_of_quality(loaded.tiers, pair[0]), pair[1], "Os limites do arquivo real: qualidade %d." % pair[0])
 	for quality: int in range(1, 101):
 		assert_ne(ItemRule.tier_of_quality(loaded.tiers, quality), "", "Toda qualidade de 1 a 100 tem faixa (qualidade %d)." % quality)
-	var total: int = 0
+	var weights: Dictionary[String, int] = {}
 	for def: ItemDef in loaded.items:
-		total += def.weight
+		weights[def.id] = def.weight
 		assert_true(ItemRule.fits_capacity(22 - def.weight, def.weight, 22), "%s: o peso (%d) completa 22 exatos." % [def.id, def.weight])
 		assert_false(ItemRule.fits_capacity(23 - def.weight, def.weight, 22), "%s: um a mais passa de 22." % def.id)
 		assert_eq(_wear(def.durability_max, def.durability_max - 1), [1, false] as Array, "%s: com 1 de durabilidade sobrando opera." % def.id)
 		assert_eq(_wear(def.durability_max, def.durability_max), [0, true] as Array, "%s: gastar a durabilidade toda quebra." % def.id)
-	assert_eq(total, 22, "Espada 4 + armadura leve 6 + armadura pesada 12.")
+	for pair: Array in [["item_sword", 4], ["item_armor_light", 6], ["item_armor_heavy", 12]]:
+		assert_eq(weights.get(pair[0], -1), pair[1], "Peso de partida de %s (dados.md)." % pair[0])
