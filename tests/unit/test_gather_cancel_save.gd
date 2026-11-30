@@ -7,6 +7,7 @@ const WOOD: String = ResourceRig.WOOD
 const TIER: String = ResourceRig.TIER
 const WOOD_MINUTES: int = 10
 const WOOD_YIELD: int = 3
+const REGROW_MINUTES: int = 60
 
 var _rigs: Array[ResourceRig] = []
 
@@ -98,3 +99,16 @@ func test_a_huge_yield_is_capped_at_the_full_stock_and_the_saved_activity_reload
 	var done: ActivityReplies.GatherResult = second.module.request_finish_gather(player)
 	assert_true(done.result.ok, done.result.message)
 	assert_eq(done.quantity, small_stock, "entrega o estoque inteiro, nunca mais")
+
+
+func test_cancel_does_not_materialize_the_node() -> void:
+	var rig: ResourceRig = _track(ResourceRig.with_module(START))
+	var player: int = rig.gather_start()
+	assert_true(rig.move(rig.node_owner(WOOD), rig.market_id(), "wood", 10).ok, "o nó perde 10: há regeneração por gravar")
+	rig.runner.run_steps(2 * REGROW_MINUTES)
+	var before: Dictionary = rig.module.serialize()
+	assert_true(rig.module.request_cancel_activity(player).ok)
+	var after: Dictionary = rig.module.serialize()
+	assert_eq(after["goods"], before["goods"], "cancelar não materializa a regeneração")
+	assert_eq(after["resource_nodes"], before["resource_nodes"], "nem mexe no relógio do nó")
+	assert_false(after.has("activities"), "só a atividade saiu do save")

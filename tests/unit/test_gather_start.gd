@@ -208,3 +208,10 @@ func test_a_drained_node_with_regrowth_due_passes_the_stock_check_by_the_project
 	var started: ActivityReplies.ActivityResult = rig.start(WOOD, later)
 	assert_true(started.result.ok, "a projeção já mostra a primeira unidade regenerada")
 	assert_eq([rig.stock_of(WOOD), rig.last_of(WOOD)], [node.regrow_units, later], "e a escrita da partida materializou")
+
+
+func test_a_module_without_setup_refuses_the_start_cleanly() -> void:
+	var module: EconomyModule = EconomyModule.new()
+	var refused: ActivityReplies.ActivityResult = module.request_start_gather(1, WOOD, TIER)
+	assert_false(refused.result.ok)
+	assert_eq([refused.result.code, refused.ends_minute], [EconomyCodes.DATA_INVALID, 0], "sem `setup` (sem IDs nem relógio): falha limpa, sem erro de script")
