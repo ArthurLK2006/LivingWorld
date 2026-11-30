@@ -59,6 +59,18 @@ class CountingEconomy:
 		return Result.success()
 
 
+## Um `InteractionService` falso: a decisão do alcance é a que o teste mandar, SEM olhar a distância (prova que a ponte PERGUNTA ao `world` e usa a resposta dele, em vez de medir por conta própria).
+class FakeReach:
+	extends InteractionService
+
+	var answer: Result = Result.success()
+	var asked: int = 0
+
+	func peek_within_reach(_actor_position: Vector3, _poi_id: String) -> Result:
+		asked += 1
+		return answer
+
+
 func before_all() -> void:
 	var loaded: TerrainLoader.LoadResult = TerrainLoader.load_dir(WORLD_DIR)
 	assert_true(loaded.result.ok, loaded.result.message)
@@ -434,3 +446,61 @@ func test_every_refusal_has_its_text_key_and_every_key_is_in_the_texts() -> void
 	for key: String in [KEY_STARTED, KEY_FINISHED, KEY_FAILED]:
 		assert_true(loaded.texts.has_key(key), "Falta a chave '%s' em data/text/pt_br.json." % key)
 		assert_ne(loaded.texts.get_text(key), "[%s]" % key, "A chave '%s' devolveu a própria chave." % key)
+
+
+func _fake_reach(answer: Result) -> FakeReach:
+	var fake: FakeReach = FakeReach.new([] as Array[PointOfInterest], null)
+	fake.answer = answer
+	return fake
+
+
+func test_the_bridge_asks_the_world_for_the_reach_and_uses_its_answer() -> void:
+	_open_game()
+	_give_tool()
+	assert_true(_move_far().ok, "O jogador está a 80 m do bosque.")
+	var generous: FakeReach = _fake_reach(Result.success())
+	var started: BridgePlayerGatheringReplies.StartReply = BridgePlayerGathering.start(_host.character, _host.economy, generous, _actor_id, WOOD_POI)
+	assert_true(started.result.ok, "O `world` (falso) diz que está ao alcance: a ponte confia nele e não mede a distância sozinha.")
+	assert_eq(generous.asked, 1, "Uma pergunta ao `world` no `start`.")
+	assert_false(BridgePlayerGathering.cancel_if_out_of_reach(_host.character, _host.economy, generous, _actor_id), "O `world` (falso) diz que continua ao alcance: não cancela, mesmo longe.")
+	assert_true(_bridge.peek_gather(_actor_id).active)
+	assert_eq(generous.asked, 2, "E uma pergunta no relato.")
+	var finished: BridgePlayerGatheringReplies.FinishReply = BridgePlayerGathering.finish(_host.character, _host.economy, generous, _actor_id)
+	assert_eq(finished.result.code, EconomyCodes.ACTIVITY_NOT_DONE, "O alcance do `world` (falso) passou: quem recusa agora é a economia, pelo tempo.")
+	assert_eq(generous.asked, 3, "E uma pergunta no `finish` com atividade.")
+	assert_true(_bridge.request_cancel_gather(_actor_id).ok)
+	assert_true(_move(Vector3(-BESIDE_M, 0.0, 0.0)).ok, "Agora o jogador está a 2 m do bosque.")
+	var strict: FakeReach = _fake_reach(Result.failure(InteractionService.CODE_TOO_FAR, "alcance recusado pelo `world` (falso)"))
+	var refused: BridgePlayerGatheringReplies.StartReply = BridgePlayerGathering.start(_host.character, _host.economy, strict, _actor_id, WOOD_POI)
+	assert_eq([refused.result.code, refused.text_key], [InteractionService.CODE_TOO_FAR, "gather.too_far"], "O `world` (falso) recusa: a ponte devolve a recusa dele, mesmo com o jogador a 2 m.")
+	assert_false(_bridge.peek_gather(_actor_id).active, "Recusa não muda nada.")
+
+
+func test_cancel_after_the_end_delivers_nothing() -> void:
+	_open_game()
+	_give_tool()
+	var started: BridgePlayerGatheringReplies.StartReply = _start_ok()
+	_advance_to(started.ends_minute)
+	var at_the_end: BridgePlayerGatheringReplies.GatherViewReply = _bridge.peek_gather(_actor_id)
+	assert_eq([at_the_end.active, at_the_end.remaining_minutes], [true, 0], "Pronta para terminar.")
+	assert_true(_bridge.request_cancel_gather(_actor_id).ok)
+	assert_eq(_owned(WOOD), 0, "Cancelar DEPOIS do fim também não entrega nada.")
+	assert_false(_bridge.peek_gather(_actor_id).active)
+	assert_eq(_bridge.request_finish_gather(_actor_id).result.code, EconomyCodes.NO_ACTIVITY, "Não há mais o que terminar.")
+
+
+func test_the_nodes_show_the_stock_after_a_delivered_gather() -> void:
+	_open_game()
+	_give_tool()
+	var started: BridgePlayerGatheringReplies.StartReply = _start_ok()
+	_advance_to(started.ends_minute)
+	var finished: BridgePlayerGatheringReplies.FinishReply = _bridge.request_finish_gather(_actor_id)
+	assert_true(finished.result.ok, finished.result.message)
+	assert_gt(finished.quantity, 0, "A coleta rendeu algo.")
+	var wood_entry: BridgePlayerGatheringReplies.GatherNodeEntry = null
+	for entry: BridgePlayerGatheringReplies.GatherNodeEntry in _bridge.peek_gather_nodes().nodes:
+		if entry.node_id == WOOD_NODE:
+			wood_entry = entry
+	assert_not_null(wood_entry)
+	assert_eq([wood_entry.opened, wood_entry.stock], [true, wood_entry.max_stock - finished.quantity], "O estoque projetado cai do estoque cheio pelo que foi entregue (e não repete o `max_stock`).")
+	assert_eq(wood_entry.stock, _host.economy.peek_resource_node(WOOD_NODE).stock, "É a mesma conta da consulta do nó.")
