@@ -27,10 +27,10 @@ static func start(character: CharacterModule, economy: EconomyModule, interactio
 	var reach: Result = interaction.peek_within_reach(known.position, poi_id)
 	if not reach.ok:
 		return BridgePlayerGatheringReplies.StartReply.new(reach)
-	var skill: SkillQuery = character.peek_skill(actor_id, SKILL_ID)
-	if not skill.result.ok:
-		return BridgePlayerGatheringReplies.StartReply.new(skill.result)
-	var started: ActivityReplies.ActivityResult = economy.request_start_gather(actor_id, node.node_id, skill.tier)
+	var known_skill: SkillQuery = character.peek_skill(actor_id, SKILL_ID)
+	if not known_skill.result.ok:
+		return BridgePlayerGatheringReplies.StartReply.new(known_skill.result)
+	var started: ActivityReplies.ActivityResult = economy.request_start_gather(actor_id, node.node_id, known_skill.tier)
 	return BridgePlayerGatheringReplies.StartReply.new(started.result, node.node_id, started.ends_minute)
 
 
@@ -86,6 +86,14 @@ static func view(character: CharacterModule, economy: EconomyModule, actor_id: i
 	if not node.result.ok:
 		return BridgePlayerGatheringReplies.GatherViewReply.new(node.result)
 	return BridgePlayerGatheringReplies.GatherViewReply.new(Result.success(), true, activity.target_id, node.poi_id, node.good_id, activity.started_minute, activity.ends_minute, activity.remaining_minutes, activity.quantity)
+
+
+## A habilidade de coleta (`gathering`) do ator, SÓ LEITURA e em cópia (LW-160e): o que `peek_skill` do `character` dá (nível, pontos e o id do patamar), sem conta nova de jogo. Ator desconhecido ou habilidade ausente: a falha do `character`.
+static func skill(character: CharacterModule, actor_id: int) -> BridgePlayerGatheringReplies.GatherSkillReply:
+	var query: SkillQuery = character.peek_skill(actor_id, SKILL_ID)
+	if not query.result.ok:
+		return BridgePlayerGatheringReplies.GatherSkillReply.new(query.result)
+	return BridgePlayerGatheringReplies.GatherSkillReply.new(Result.success(), query.level, query.points, query.tier)
 
 
 ## Os nós de recurso, SÓ LEITURA: uma linha por nó (`node_id`, `poi_id`, `good_id`, `stock`, `max_stock`, `opened`), na ordem em que a economia entrega (por `node_id` crescente), para a interface mostrar o estoque perto do ponto.

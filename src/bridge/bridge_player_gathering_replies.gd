@@ -116,3 +116,20 @@ class GatherNodesReply:
 	func _init(reply_result: Result, node_entries: Array[GatherNodeEntry] = []) -> void:
 		result = reply_result
 		nodes = node_entries
+
+
+## `peek_gather_skill` (LW-160e): a habilidade de coleta (`gathering`) do ator, SÓ LEITURA e em cópia (sem `text_key`: é consulta, não comando). `level`, `points` e `tier` (o id do patamar: `apprentice`, `professional` ou `master`) só valem se `result.ok`;
+## ator desconhecido ou habilidade ausente: a falha do `character`.
+class GatherSkillReply:
+	extends RefCounted
+
+	var result: Result
+	var level: int
+	var points: int
+	var tier: String
+
+	func _init(reply_result: Result, current_level: int = 0, current_points: int = 0, current_tier: String = "") -> void:
+		result = reply_result
+		level = current_level
+		points = current_points
+		tier = current_tier

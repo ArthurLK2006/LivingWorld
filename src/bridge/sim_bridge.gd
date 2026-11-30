@@ -309,6 +309,14 @@ func peek_gather(actor_id: int) -> BridgePlayerGatheringReplies.GatherViewReply:
 	return BridgePlayerGathering.view(character, economy, actor_id)
 
 
+## LW-160e: a habilidade de coleta do jogador (SÓ LEITURA; `BridgePlayerGatheringReplies.GatherSkillReply`, em cópia: nível, pontos e patamar), para a interface mostrar a proficiência.
+func peek_gather_skill(actor_id: int) -> BridgePlayerGatheringReplies.GatherSkillReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerGatheringReplies.GatherSkillReply.new(_missing_character("peek_gather_skill"))
+	return BridgePlayerGathering.skill(character, actor_id)
+
+
 ## LW-160d2: os nós de recurso (SÓ LEITURA; `BridgePlayerGatheringReplies.GatherNodesReply`, por `node_id`), com o ponto e o estoque, para a interface mostrar o estoque perto do ponto.
 func peek_gather_nodes() -> BridgePlayerGatheringReplies.GatherNodesReply:
 	var economy: EconomyModule = _economy()
