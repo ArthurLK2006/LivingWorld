@@ -52,9 +52,9 @@ class SpyBridge:
 		_note("request_converse")
 		return super.request_converse(actor_id, npc_id)
 
-	func request_spawn_character() -> BridgeReplies.SpawnCharacterReply:
+	func request_spawn_character(origin_id: String = "") -> BridgeReplies.SpawnCharacterReply:
 		_note("request_spawn_character")
-		return super.request_spawn_character()
+		return super.request_spawn_character(origin_id)
 
 	func request_report_position(actor_id: int, position: Vector3, yaw: float) -> Result:
 		_note("request_report_position")

@@ -272,10 +272,11 @@ func test_the_game_app_boot_gives_the_real_game_the_catalogs_and_the_player_capa
 	assert_not_null(host.npc, "É o jogo de verdade: com o terreno e os NPCs.")
 	var spawned: SpawnResult = host.character.request_spawn()
 	assert_true(spawned.result.ok, spawned.result.message)
+	var kit_items: int = host.character.peek_inventory(spawned.actor_id).items.size()
 	assert_true(host.character.request_use_skill(spawned.actor_id, SKILL, 0).result.ok, "O jogo real aceita o uso de habilidade.")
 	assert_true(host.character.request_create_item(spawned.actor_id, SWORD, 60).result.ok, "O jogo real cria a espada.")
 	var query: CharacterInventoryQuery = host.character.peek_inventory(spawned.actor_id)
-	assert_eq([query.result.ok, query.items.size(), query.capacity], [true, 1, _player_kind(_economy()).weight_capacity], "O inventário do jogo real tem a espada e a capacidade do tipo `player`.")
+	assert_eq([query.result.ok, query.items.size(), query.capacity], [true, kit_items + 1, _player_kind(_economy()).weight_capacity], "O inventário do jogo real tem o kit inicial (LW-149b: `kit_items`, derivado do nascimento) mais a espada e a capacidade do tipo `player`.")
 
 
 ## Pasta temporária com cópias dos arquivos de `data/character`; `text` é o texto novo de `file_name` (nulo: o arquivo não existe na cópia).

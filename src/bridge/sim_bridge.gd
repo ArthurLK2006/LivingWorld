@@ -155,13 +155,15 @@ func request_converse(actor_id: int, npc_id: int) -> BridgeReplies.ConverseReply
 	return BridgeReplies.ConverseReply.new(outcome.result, outcome.text_key, outcome.was_promoted)
 
 
-## Pede o nascimento de um personagem (ID novo, no ponto de nascimento do terreno). Quem pede é quem guarda o `actor_id`: a ponte
-## não é dona de "o jogador" e pode atender vários atores. `actor_id` só vale se `result.ok`.
-func request_spawn_character() -> BridgeReplies.SpawnCharacterReply:
+## Pede o nascimento de um personagem (ID novo). Quem pede é quem guarda o `actor_id`: a ponte não é dona de "o jogador" e pode atender
+## vários atores. `actor_id` só vale se `result.ok`. LW-149b: `origin_id` é repassado ao módulo (`CharacterModule.request_spawn`): vazio
+## = a origem padrão do jogo com catálogo (a primeira do arquivo) ou o ponto de nascimento do terreno (sem catálogo); desconhecida = recusa
+## `CHARACTER_ORIGIN_UNKNOWN`, sem gastar ID. Resposta e códigos são os do módulo.
+func request_spawn_character(origin_id: String = "") -> BridgeReplies.SpawnCharacterReply:
 	var character: CharacterModule = _character()
 	if character == null:
 		return BridgeReplies.SpawnCharacterReply.new(_missing_character("request_spawn_character"), IdGenerator.NO_ID)
-	var spawn: SpawnResult = character.request_spawn()
+	var spawn: SpawnResult = character.request_spawn(origin_id)
 	return BridgeReplies.SpawnCharacterReply.new(spawn.result, spawn.actor_id)
 
 
