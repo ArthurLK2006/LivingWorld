@@ -1,16 +1,18 @@
 class_name GoodsStore
 extends RefCounted
 ## Inventário por dono da economia (LW-089b; docs/modules/economy.md, seção 3): a quantidade inteira de cada bem em poder de cada dono do `OwnerBook`, com peso total ATÉ a capacidade do tipo do dono (0 = sem
-## inventário). O jogo só MOVE bens (`transfer`) ou os cria e destrói em dois pontos únicos, com motivo de um conjunto fechado: criar (`produced`, `game_start`) e destruir (`consumed`, `maintenance`, `spoiled`).
+## inventário). O jogo só MOVE bens (`transfer`) ou os cria e destrói em dois pontos únicos, com motivo de um conjunto fechado: criar (`produced`, `game_start`, `regrowth`) e destruir (`consumed`, `maintenance`, `spoiled`).
 ## Falha devolve `Result` e NÃO muda nada. Conservação por bem: soma de todos os donos = criado − destruído, inclusive o destruído por `maintenance`. Dono fechado (o NPC que morreu) não aceita operação, mas
 ## os bens dele continuam na soma. Quantidade zero não é guardada (um estado, uma forma, um hash). O dinheiro NÃO passa por aqui: é do `Ledger`.
 
 const REASON_PRODUCED: String = "produced"
 const REASON_GAME_START: String = "game_start"
+## Regeneração de um nó de recurso (LW-160b1): só o motivo, ainda sem quem o use (a LW-160b2 o usa). Entra em "criado", como `produced` e `game_start`.
+const REASON_REGROWTH: String = "regrowth"
 const REASON_CONSUMED: String = "consumed"
 const REASON_MAINTENANCE: String = "maintenance"
 const REASON_SPOILED: String = "spoiled"
-const CREATE_REASONS: Array[String] = [REASON_PRODUCED, REASON_GAME_START]
+const CREATE_REASONS: Array[String] = [REASON_PRODUCED, REASON_GAME_START, REASON_REGROWTH]
 const DESTROY_REASONS: Array[String] = [REASON_CONSUMED, REASON_MAINTENANCE, REASON_SPOILED]
 const KEY_STOCK: String = "stock"
 const KEY_CREATED: String = "created"

@@ -1,0 +1,4 @@
+[
+	{"id": "node_wood_a", "good_id": "wood", "poi_id": "poi_wood_a", "max_stock": 40, "regrow_units": 2, "regrow_minutes": 60, "yield_units": 3, "duration_minutes": 10, "difficulty": 5, "tool_good_id": "tool"},
+	{"id": "node_ore_b", "good_id": "ore", "poi_id": "poi_ore_b", "max_stock": 30, "regrow_units": 1, "regrow_minutes": 60, "yield_units": 2, "duration_minutes": 15, "difficulty": 10, "tool_good_id": "tool"}
+]
