@@ -204,9 +204,9 @@
 	"recipe.forge_tool.name": "Forjar ferramenta",
 	"recipe.weave_fabric.name": "Tecer tecido",
 	"origin.origin_field.name": "Campo",
-	"origin.origin_field.story": "Você nasceu entre lavouras e pastos, numa casa de família que vive do que a terra dá. Cresceu aprendendo a ler o tempo e a conhecer cada vizinho pelo nome.",
+	"origin.origin_field.story": "Você nasceu entre lavouras e pastos, numa casa de família que vive do que a terra dá. Cresceu entre vizinhos que se conhecem pelo nome, em dias que seguem o ritmo das estações.",
 	"origin.origin_city.name": "Cidade",
-	"origin.origin_city.story": "Você nasceu perto do mercado, entre barracas, balanças e vozes em disputa. Cresceu vendo a mercadoria chegar e partir, e aprendeu que todo preço tem uma história.",
+	"origin.origin_city.story": "Você nasceu perto do mercado, entre barracas, balanças e vozes em disputa. Cresceu vendo a mercadoria chegar e partir, num lugar onde todo preço vem com uma história.",
 	"origin.origin_road.name": "Estrada",
-	"origin.origin_road.story": "Você nasceu à beira de uma estrada, num abrigo de passagem onde os viajantes dormem e partem antes do amanhecer. Cresceu ouvindo notícias de longe e imaginando o que havia depois da próxima curva."
+	"origin.origin_road.story": "Você nasceu à beira de uma estrada, num abrigo de passagem onde os viajantes dormem e partem antes do amanhecer. Cresceu ouvindo notícias de longe e olhando para a próxima curva do caminho."
 }

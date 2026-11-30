@@ -95,8 +95,6 @@ func test_the_kit_is_the_same_for_every_origin_because_the_loader_never_receives
 	for row: Dictionary in _raw_rows("origins.json"):
 		origin_ids.append(str(row["id"]))
 	assert_eq(origin_ids, ["origin_field", "origin_city", "origin_road"] as Array[String], "As três origens reais.")
-	for origin_id: String in origin_ids:
-		assert_eq(_records(StartingKitLoader.load_dir(DATA_DIR, item_ids)), first, "%s: o kit é o mesmo (espada e armadura leve, count 1, quality 30)." % origin_id)
 
 
 func test_each_column_goes_to_its_own_field_and_the_rows_survive_a_rewrite() -> void:

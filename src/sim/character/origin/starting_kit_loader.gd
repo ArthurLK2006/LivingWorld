@@ -4,7 +4,6 @@ extends RefCounted
 ## Nunca executa nada do arquivo. A coluna `quality` não estava no desenho de dados.md (só `id`, `item_def_id` e `count`): é decisão do Maestro [HIP; 30 cai na faixa Comum], para o número não ficar escondido no código. INERTE até a LW-149b (criar as instâncias no jogo novo); mesmo padrão do `ItemDefsLoader`.
 
 const KIT_TABLE: String = "starting_kit"
-const DEFAULT_DIR: String = "res://data/character"
 const KIT_FILE: String = "starting_kit.json"
 const CODE_INVALID: String = "CHARACTER_DATA_INVALID"
 ## O id da linha é `kit__<item>` (dados.md): o prefixo mais o `item_def_id`.

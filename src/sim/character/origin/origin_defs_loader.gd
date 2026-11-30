@@ -4,7 +4,6 @@ extends RefCounted
 ## Nunca executa nada do arquivo. O esquema é fechado: coluna desconhecida (bônus, kit, nível ou relação) é recusada, porque a origem é EXCLUSIVAMENTE narrativa. NÃO confere as chaves de texto contra `pt_br.json` (o `character` não lê textos; o teste de dados confere). INERTE até a LW-149b (aplicar a origem no jogo novo); mesmo padrão do `ItemDefsLoader`.
 
 const ORIGINS_TABLE: String = "origins"
-const DEFAULT_DIR: String = "res://data/character"
 const ORIGINS_FILE: String = "origins.json"
 const CODE_INVALID: String = "CHARACTER_DATA_INVALID"
 ## O id da origem é `origin_<nome>` (dados.md).
