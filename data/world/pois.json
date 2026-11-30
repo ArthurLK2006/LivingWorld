@@ -1,4 +1,6 @@
 [
 	{"id": "test_marker_near", "kind": "test_marker", "x_cm": 12000, "z_cm": 51300, "text_key": "poi.test_marker_near"},
-	{"id": "test_marker_far", "kind": "test_marker", "x_cm": 22000, "z_cm": 51300, "text_key": "poi.test_marker_far"}
+	{"id": "test_marker_far", "kind": "test_marker", "x_cm": 22000, "z_cm": 51300, "text_key": "poi.test_marker_far"},
+	{"id": "poi_wood_a", "kind": "wood_node", "x_cm": 22500, "z_cm": 57500, "text_key": "poi.poi_wood_a"},
+	{"id": "poi_ore_b", "kind": "ore_node", "x_cm": 76000, "z_cm": 62500, "text_key": "poi.poi_ore_b"}
 ]

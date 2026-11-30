@@ -1,7 +1,7 @@
 extends SceneTree
 ## LW-093a (DEC-137): o verificador de ids de conteúdo. (1) Cada id de conteúdo escrito como CONSTANTE no código (`FLEE_ACTION_ID = "flee"`, `HELP_MEMORY_KIND`, `KIND_SITE`...) existe na tabela de `data/` que é dona dele; um id
 ## trocado ou removido em `data/` deixa de quebrar o código sem aviso. (2) Cada coluna que as tabelas da economia (e o `population.json`) usam para citar o id de OUTRO módulo existe na tabela do dono (`need_id`, `occupation_id`,
-## `settlement_id`, `place_id`, `work_place_id`, o `start_place_id` das origens e o `item_def_id` do kit inicial do personagem (LW-149a, contra os locais do `world` e os itens do `character`), e o `owner_kind` do ofício do comerciante contra os tipos de dono da economia; a economia não importa o `npc` nem o `world`, então o esquema dela deixa essas colunas como texto livre, D1); e cada local de produção ocupa um local `work` do próprio povoado, sem
+## `settlement_id`, `place_id`, `work_place_id`, o `start_place_id` das origens e o `item_def_id` do kit inicial do personagem (LW-149a, contra os locais do `world` e os itens do `character`), o `poi_id`, o `good_id` e o `tool_good_id` dos nós de recurso (LW-160b1, contra os pontos do `world` e os bens da economia), e o `owner_kind` do ofício do comerciante contra os tipos de dono da economia; a economia não importa o `npc` nem o `world`, então o esquema dela deixa essas colunas como texto livre, D1); e cada local de produção ocupa um local `work` do próprio povoado, sem
 ## repetir, com `workers_wanted` até a capacidade do local. Nenhum comportamento de jogo muda: só lê. Uso: tools/check_content_ids [raiz-do-projeto]. Código 0 (tudo existe) ou 1 (problemas, cada um com o arquivo e o id).
 
 const ID_FIELD: String = "id"
@@ -24,6 +24,9 @@ const REFERENCES: Array[Dictionary] = [
 	{"file": "occupations.json", "column": "owner_kind", "owner": "economy/owner_kinds.json"},
 	{"file": "character/origins.json", "column": "start_place_id", "owner": "world/places.json"},
 	{"file": "character/starting_kit.json", "column": "item_def_id", "owner": "character/items.json"},
+	{"file": "economy/resource_nodes.json", "column": "poi_id", "owner": "world/pois.json"},
+	{"file": "economy/resource_nodes.json", "column": "good_id", "owner": "economy/goods.json"},
+	{"file": "economy/resource_nodes.json", "column": "tool_good_id", "owner": "economy/goods.json"},
 ]
 const SITES_FILE: String = "economy/production_sites.json"
 const PLACES_FILE: String = "world/places.json"

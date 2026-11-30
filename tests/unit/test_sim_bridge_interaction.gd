@@ -57,7 +57,7 @@ func _spawned_actor_at(point: Vector3) -> int:
 func test_peek_points_of_interest_returns_the_two_markers_as_copies_with_ground_height_and_reach() -> void:
 	var reply: BridgeReplies.PointsReply = _bridge.peek_points_of_interest()
 	assert_true(reply.result.ok, reply.result.message)
-	assert_eq(reply.points.size(), 2)
+	assert_eq(reply.points.size(), _points.size(), "Todos os pontos do arquivo.")
 	var near: BridgeReplies.PointReply = reply.points[0]
 	assert_eq(near.id, "test_marker_near")
 	assert_eq(near.kind, "test_marker")
@@ -156,4 +156,4 @@ func test_the_real_boot_has_the_points_in_the_world_of_the_game() -> void:
 	assert_not_null(host.interaction, "O GameApp leu o pois.json ao iniciar o jogo.")
 	var reply: BridgeReplies.PointsReply = app.peek_bridge().peek_points_of_interest()
 	assert_true(reply.result.ok, reply.result.message)
-	assert_eq(reply.points.size(), 2)
+	assert_eq(reply.points.size(), _points.size(), "Todos os pontos do arquivo.")
