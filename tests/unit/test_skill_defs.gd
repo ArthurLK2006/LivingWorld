@@ -1,5 +1,5 @@
 extends GutTest
-## LW-147a: data/character/skills.json e character_params.json, lidos e validados pelo `SkillDefsLoader` (docs/fase-5/dados.md, seção 2). Os arquivos reais trazem as quatro habilidades de partida [HIP]; dado inválido falha apontando arquivo, item e campo, com tabelas montadas em memória (nada é gravado em disco).
+## LW-147a: data/character/skills.json e character_params.json, lidos e validados pelo `SkillDefsLoader` (docs/fase-5/dados.md, seção 2). Os arquivos reais trazem as cinco habilidades [HIP] (as quatro de partida e a `gathering`, da coleta, LW-160d1); dado inválido falha apontando arquivo, item e campo, com tabelas montadas em memória (nada é gravado em disco).
 
 const DATA_DIR: String = "res://data/character"
 const COLUMNS: Array[String] = ["name_key", "max_level", "cost_base", "cost_step", "gain_base", "harder_bonus_pct", "easier_penalty_pct", "min_gain", "professional_level", "master_level"]
@@ -29,7 +29,7 @@ func _expect_failure(label: String, loaded: SkillDefsLoader.LoadResult, fragment
 		assert_string_contains(loaded.result.message, fragment, "%s: a mensagem deveria citar '%s'." % [label, fragment])
 
 
-func test_the_real_files_load_the_four_starting_skills() -> void:
+func test_the_real_files_load_the_five_skills() -> void:
 	var loaded: SkillDefsLoader.LoadResult = SkillDefsLoader.load_dir()
 	assert_true(loaded.result.ok, loaded.result.message)
 	var ids: Array[String] = []
@@ -37,8 +37,8 @@ func test_the_real_files_load_the_four_starting_skills() -> void:
 		ids.append(def.id)
 		assert_eq(def.name_key, "skill.%s.name" % def.id)
 		assert_eq([def.max_level, def.cost_base, def.cost_step, def.gain_base, def.harder_bonus_pct, def.easier_penalty_pct, def.min_gain, def.professional_level, def.master_level], [100, 10, 2, 4, 25, 20, 1, 25, 60], "%s: os valores de partida [HIP] (patamares em 25 e 60)." % def.id)
-	var expected_ids: Array[String] = ["melee", "bow", "stealth", "trade"]
-	assert_eq(ids, expected_ids, "As quatro habilidades de partida, na ordem do arquivo.")
+	var expected_ids: Array[String] = ["melee", "bow", "stealth", "trade", "gathering"]
+	assert_eq(ids, expected_ids, "As cinco habilidades (as quatro de partida e a `gathering`, da coleta), na ordem do arquivo.")
 	assert_eq(loaded.starting_level, 0, "O mesmo nível inicial para toda habilidade, o mais baixo.")
 
 
