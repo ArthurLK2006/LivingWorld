@@ -840,7 +840,7 @@ Nova linha de dado: `owner_kinds.json` ganha `treasury`, com `weight_capacity` 0
 - **Dinheiro.** `item_sale` é transferência; nada cria nem destrói dinheiro. O teste de ouro soma **todas** as contas e continua valendo. **Bens.** `forged` e `spoiled` entram em "destruído"; o monte na soma; `peek_goods_conservation()` o confere por dia.
 - **Save.** O bloco `economy` ganha `piles` e `production_modifiers`, **só quando não vazios** (então o jogo sem eles salva e entra no hash como antes). **`save_version` continua em 2** (DEC-127); save antigo é rejeitado com mensagem clara (DEC-186).
 - **Hash.** Registrar a economia já mudou o hash na Fase 3; esta seção **não** registra módulo novo. Valor de hash **já aprovado** que mude **faz a tarefa parar e pedir** (DEC-175 e AGENTS 9.5), como nos marcos da Fase 5 (`app.md`, A2).
-- **Arquitetura.** A economia **não importa** `character`, `npc`, `world` nem `combat`: o `character` ouve o `GoodsForged` (18.3), a ponte junta as chamadas (18.2 e 18.5) e o adaptador de efeitos do `app` chama os comandos da 18.4 (`app.md` A5). Um teste do `check_architecture` **[PROPOSTA]** confere que só a ponte e o adaptador citam `request_open_pile`, `request_forge_goods`, `request_buy_back` e os dois de modificador.
+- **Arquitetura.** A economia **não importa** `character`, `npc`, `world` nem `combat`: o `character` NÃO ouve o `GoodsForged`: um adaptador do `app` assina o evento tipado e chama o comando público do `character` (18.3; DEC-246), a ponte junta as chamadas (18.2 e 18.5) e o adaptador de efeitos do `app` chama os comandos da 18.4 (`app.md` A5). Um teste do `check_architecture` **[PROPOSTA]** confere que só a ponte e o adaptador citam `request_open_pile`, `request_forge_goods`, `request_buy_back` e os dois de modificador.
 
 ### 18.7 Dado → dono (acréscimos à seção 12)
 
@@ -868,7 +868,7 @@ Nova linha de dado: `owner_kinds.json` ganha `treasury`, com `weight_capacity` 0
 2. **Saque de bem de NPC morto** (18.2): muda em parte a DEC-146; **só com decisão de Arthur**. Alternativa: o saque é só de instâncias (LW-156b).
 3. **NPC ferreiro** (18.3): recomendo **só o jogador** forjar na Fase 5; o NPC ferreiro é "depois".
 4. **Tarefa nova da recompra** (18.5), a registrar no roadmap por Arthur, **antes da LW-165b**.
-5. **A exceção à regra 4.17** para o `character` ouvir o `GoodsForged` por nome (18.3), que depende da DEC da conversa A (faixa 234 a 239).
+5. **Sem exceção à regra 4.17 para o `GoodsForged`:** pela DEC-246 (APROVADA), quem liga a economia ao `character` é um **adaptador do `app`** que assina o evento **tipado** e chama o comando público do `character` (18.10; `app.md` A7); o `character` não ouve o evento por nome.
 6. **Os valores [HIP]** (`pile_lifetime_hours`, `max_piles`, `max_modifier_days`, `forgeable_goods`, `buyback_bp`) seguem [HIP], em dados.
 7. **Nomes** dos comandos (`request_open_pile`, `request_forge_goods`, `request_apply_production_modifier`, `request_remove_production_modifier`, `request_buy_back`), dos motivos (`forged`, `item_sale`), dos eventos (`GoodsForged`, `ItemSold`) e dos códigos (`ECON_UNKNOWN_PILE`, `ECON_NOT_FORGEABLE`, `ECON_BAD_FACTOR`, `ECON_BAD_DURATION`, `ECON_BAD_VALUE`).
 
