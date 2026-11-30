@@ -34,3 +34,11 @@ const NO_ROUTE: String = "ECON_NO_ROUTE"
 const TRADER_NOT_ALLOWED: String = "ECON_TRADER_NOT_ALLOWED"
 ## Coleta (LW-160b2; 18.10): o nó de recurso não consta de `resource_nodes.json` (`ResourceNodes.open_if_needed` e `materialize`, `peek_resource_node`).
 const UNKNOWN_NODE: String = "ECON_UNKNOWN_NODE"
+## Os comandos da coleta do jogador (LW-160c2; 18.10): não é o jogador, ele já tem atividade, falta a ferramenta, o nó está vazio, patamar desconhecido, não há atividade para terminar e ainda não deu o tempo.
+const NOT_GATHERER: String = "ECON_NOT_GATHERER"
+const ACTIVITY_BUSY: String = "ECON_ACTIVITY_BUSY"
+const TOOL_MISSING: String = "ECON_TOOL_MISSING"
+const NODE_EMPTY: String = "ECON_NODE_EMPTY"
+const BAD_TIER: String = "ECON_BAD_TIER"
+const NO_ACTIVITY: String = "ECON_NO_ACTIVITY"
+const ACTIVITY_NOT_DONE: String = "ECON_ACTIVITY_NOT_DONE"

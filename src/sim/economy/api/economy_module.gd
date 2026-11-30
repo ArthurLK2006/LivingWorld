@@ -16,6 +16,7 @@ extends SimModule
 ## LW-098d2: a CHEGADA: o `tick` confere as caravanas a cada passo (`EconomyRuntime.check_arrivals`); ao fim do último trecho o `CaravanRunner` vende o lote, apaga o registro e a economia publica o `CaravanArrived` (em `api/`). Sem caravana no livro nada muda.
 ## LW-098e: a economia OUVE `RouteStateChanged` pelo NOME do evento (como o `NpcDied`; não publica evento novo): rota fechada sob a caravana a segura (`held`), rota reaberta a retoma e o fim de trecho com a rota seguinte fechada desvia (`CaravanRunner`). Sem caravana no livro nada muda.
 ## LW-099b1: a porta ganha `peek_caravans` (TODAS as caravanas, para a viagem visível) e a linha da caravana ganha `leg_minutes` e `leg_walked_min`; só leitura, nada novo no save nem no hash.
+## LW-160c2: os COMANDOS da coleta do jogador (`request_start_gather`, `request_finish_gather` e `request_cancel_activity`, feitos pelo `Gathering`) e o evento `GoodsGathered`, publicado UMA vez por coleta entregue; tudo por comando (sem tick) e, num jogo sem coleta, nada muda no estado, no save nem no hash.
 
 const CODE_INVALID_SAVE: String = EconomyCodes.INVALID_SAVE
 const KEY_OWNERS: String = EconomyPersistence.KEY_OWNERS
@@ -253,6 +254,26 @@ func request_start_caravan(trader_id: int, origin_market_id: int, destination_ma
 	if _clock == null:
 		return CaravanReplies.StartResult.new(Result.failure(EconomyCodes.NO_ROUTE, "EconomyModule.request_start_caravan: módulo sem setup (sem relógio); esperado um módulo registrado no World."))
 	return _caravan_runner().start(trader_id, origin_market_id, destination_market_id, good_id, quantity, _clock.total_minutes())
+
+
+## A PARTIDA da coleta do jogador (LW-160c2; 18.10), feita pelo `Gathering`: confere NESTA ORDEM, sem escrever, e só então abre o nó (no primeiro uso, com um ID de `ids`), materializa a regeneração e guarda a atividade. Devolve o minuto em que ela termina (`ends_minute`); a ferramenta é exigida e NÃO se gasta; o patamar `tier_id` vem da ponte (a economia só confere que existe). Falhas: `ECON_NOT_GATHERER`,
+## `ECON_UNKNOWN_NODE`, `ECON_ACTIVITY_BUSY`, `ECON_TOOL_MISSING`, `ECON_NODE_EMPTY`, `ECON_CAPACITY_EXCEEDED` e `ECON_BAD_TIER`; nada muda se falha (nem o nó abre, nem ID é gasto). O alcance do jogador ao nó é conferido pela ponte, não aqui.
+func request_start_gather(owner_id: int, node_id: String, tier_id: String) -> ActivityReplies.ActivityResult:
+	return Gathering.new(_state).start(owner_id, node_id, tier_id, _now(), _ids)
+
+
+## O FIM da coleta (LW-160c2; 18.10), feito pelo `Gathering`: no minuto de `ends_minute` ou depois, entrega `min(rendimento, estoque do nó, o que cabe)` por TRANSFERÊNCIA nó para jogador (materializa a regeneração antes) e encerra a atividade, UMA vez: o segundo pedido é `ECON_NO_ACTIVITY`. Nó vazio no fim encerra com `quantity` 0; nada cabe é `ECON_CAPACITY_EXCEEDED` e a atividade fica. Publica o `GoodsGathered` UMA vez, só se o resultado é ok e `quantity` é 1 ou mais, depois de o estado mudar.
+## Falhas: `ECON_NO_ACTIVITY`, `ECON_ACTIVITY_NOT_DONE`, `ECON_OWNER_CLOSED` (ou `ECON_UNKNOWN_OWNER`), `ECON_UNKNOWN_NODE` e `ECON_CAPACITY_EXCEEDED`; nada muda se falha.
+func request_finish_gather(owner_id: int) -> ActivityReplies.GatherResult:
+	var done: ActivityReplies.GatherResult = Gathering.new(_state).finish(owner_id, _now())
+	if done.result.ok and done.quantity >= 1:
+		_events.publish(GoodsGathered.new(owner_id, done.node_id, done.good_id, done.quantity, done.difficulty))
+	return done
+
+
+## CANCELA a atividade do dono (LW-160c2; 18.10): apaga o registro SEM entregar nada e sem mexer no nó; sem atividade (ou dono que nem existe) é sucesso sem efeito. Quem decide cancelar (o jogador saiu do alcance, abriu outra tela) é a ponte.
+func request_cancel_activity(owner_id: int) -> Result:
+	return Gathering.new(_state).cancel(owner_id)
 
 
 ## A mesma conta de `request_trade`, sem executar, PARA O ATOR (as regras de comércio podem depender de quem compra: proibição, tarifa, licença); serve à interface e ao `npc` para decidirem antes de pedir.
