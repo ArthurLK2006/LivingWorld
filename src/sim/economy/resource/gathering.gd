@@ -34,7 +34,7 @@ func start(owner_id: int, node_id: String, tier_id: String, now: int, ids: IdGen
 	if not opened.ok:
 		return ActivityReplies.ActivityResult.new(opened)
 	var ends_minute: int = now + node.duration_minutes
-	_state.activities.begin(owner_id, ActivityBook.KIND_GATHER, node_id, now, ends_minute, tier_id, _yield_of(node, _tier_of(tier_id)))
+	_state.activities.begin(owner_id, ActivityBook.ACTIVITY_GATHER, node_id, now, ends_minute, tier_id, _yield_of(node, _tier_of(tier_id)))
 	return ActivityReplies.ActivityResult.new(Result.success(), ends_minute)
 
 
@@ -92,7 +92,7 @@ func _check_start(owner_id: int, node_id: String, tier_id: String, now: int) -> 
 
 ## A primeira recusa do fim da coleta que vem ANTES das contas do estoque e da mochila (a, b, c e d do contrato); `row` é a atividade do dono (nula se não há).
 func _check_finish(owner_id: int, row: ActivityBook.ActivityRow, now: int) -> Result:
-	if row == null or row.kind != ActivityBook.KIND_GATHER:
+	if row == null or row.kind != ActivityBook.ACTIVITY_GATHER:
 		return Result.failure(EconomyCodes.NO_ACTIVITY, "Gathering.finish: o dono %d não tem coleta em curso." % owner_id)
 	if now < row.ends_minute:
 		return Result.failure(EconomyCodes.ACTIVITY_NOT_DONE, "Gathering.finish: a coleta do dono %d só termina no minuto %d (agora é %d)." % [owner_id, row.ends_minute, now])
