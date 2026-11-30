@@ -115,7 +115,7 @@ func player() -> int:
 
 ## A atividade de coleta do jogador (LW-160c1) direto no livro do estado montado à mão, de `started` a `ends`: o comando que parte é da 160c2. Falso se o jogador já tem uma.
 func begin_gather(node_id: String, started: int, ends: int, quantity: int = 5, tier_id: String = TIER) -> bool:
-	return state.activities.begin(player(), ActivityBook.KIND_GATHER, node_id, started, ends, tier_id, quantity)
+	return state.activities.begin(player(), ActivityBook.ACTIVITY_GATHER, node_id, started, ends, tier_id, quantity)
 
 
 ## Os bytes do bloco `economy` do estado montado à mão (chaves em ordem).
