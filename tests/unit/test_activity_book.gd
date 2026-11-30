@@ -4,7 +4,7 @@ extends GutTest
 const WOOD: String = ResourceRig.WOOD
 const ORE: String = ResourceRig.ORE
 const TIER: String = ResourceRig.TIER
-const GATHER: String = ActivityBook.KIND_GATHER
+const GATHER: String = ActivityBook.ACTIVITY_GATHER
 
 
 func _row(changes: Dictionary = {}) -> Dictionary:

@@ -1,6 +1,6 @@
 class_name ActivityBook
 extends RefCounted
-## O livro da atividade do jogador (LW-160c1; docs/modules/economy.md, 18.10): NO MÁXIMO UMA por dono do tipo `player`, com `kind` (hoje só `gather`; o contrato 4 acrescentará `craft`, então `KINDS` é o ÚNICO lugar da lista), `target_id` (o `node_id` da coleta), `started_minute`, `ends_minute`, `tier_id` e `quantity` (já calculada na partida). Vale o RELÓGIO DA SIMULAÇÃO (pausar congela; jogo fechado não avança) e nada se perde nem se duplica: a entrega só acontecerá no comando de terminar (LW-160c2); este livro só GUARDA o estado.
+## O livro da atividade do jogador (LW-160c1; docs/modules/economy.md, 18.10): NO MÁXIMO UMA por dono do tipo `player`, com `kind` (hoje só `gather`; o contrato 4 acrescentará `craft`, então `ACTIVITY_KINDS` é o ÚNICO lugar da lista), `target_id` (o `node_id` da coleta), `started_minute`, `ends_minute`, `tier_id` e `quantity` (já calculada na partida). Vale o RELÓGIO DA SIMULAÇÃO (pausar congela; jogo fechado não avança) e nada se perde nem se duplica: a entrega só acontecerá no comando de terminar (LW-160c2); este livro só GUARDA o estado.
 ## Sem preço, dinheiro nem bem. O livro nasce VIRGEM (`is_pristine`) e o `serialize` devolve `{}`: a chave `activities` do save só existe para o livro que NÃO é virgem, e um jogo novo salva e entra no hash exatamente como antes (DEC-175; `save_version` segue 2). O save é um objeto `{"<owner_id>": {kind, target_id, started_minute, ends_minute, tier_id, quantity}}`, com o ID do dono EM TEXTO, por ID crescente, só com textos e inteiros. O `load_from` confere tudo o que o livro sabe sozinho (chaves, campos, tipos, faixas e o tipo de atividade) e é TUDO OU NADA;
 ## o `validate` confere o livro contra o cadastro de donos e as definições (o dono existe, está aberto e é do tipo `player`; a coleta aponta um nó de `resource_nodes.json` e um patamar de `gather_tiers.json`). Duração e quantidade NÃO são conferidas contra os dados: um dado mudado entre dois builds não pode invalidar um save.
 
@@ -14,8 +14,8 @@ const KEY_QUANTITY: String = "quantity"
 const FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_STARTED, KEY_ENDS, KEY_TIER, KEY_QUANTITY]
 const TEXT_FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_TIER]
 ## Os tipos de atividade (18.10). O contrato 4 acrescentará `craft` AQUI, e só aqui.
-const KIND_GATHER: String = "gather"
-const KINDS: Array[String] = [KIND_GATHER]
+const ACTIVITY_GATHER: String = "gather"
+const ACTIVITY_KINDS: Array[String] = [ACTIVITY_GATHER]
 ## O id do tipo de dono que pode ter atividade (`owner_kinds.json`).
 const KIND_PLAYER: String = "player"
 
@@ -167,8 +167,8 @@ func _read_row(owner_id: int, raw_row: Variant) -> String:
 	var started_minute: int = EconomyJson.to_int(entry[KEY_STARTED])
 	var ends_minute: int = EconomyJson.to_int(entry[KEY_ENDS])
 	var quantity: int = EconomyJson.to_int(entry[KEY_QUANTITY])
-	if not KINDS.has(kind):
-		return "'%s' é '%s'; esperado um de: %s" % [KEY_KIND, kind, ", ".join(KINDS)]
+	if not ACTIVITY_KINDS.has(kind):
+		return "'%s' é '%s'; esperado um de: %s" % [KEY_KIND, kind, ", ".join(ACTIVITY_KINDS)]
 	if target_id.is_empty():
 		return "'%s' está vazio" % KEY_TARGET
 	if tier_id.is_empty():
@@ -191,7 +191,7 @@ func _activity_problem(owner_id: int) -> String:
 	if _owners.kind_of(owner_id) != KIND_PLAYER:
 		return "o dono %d é do tipo '%s'; esperado '%s'" % [owner_id, _owners.kind_of(owner_id), KIND_PLAYER]
 	var row: ActivityRow = _rows[owner_id]
-	if row.kind == KIND_GATHER:
+	if row.kind == ACTIVITY_GATHER:
 		if ResourceNodeBook.definition_in(_definitions, row.target_id) == null:
 			return "o dono %d: o nó '%s' não existe em resource_nodes.json" % [owner_id, row.target_id]
 		if not _has_tier(row.tier_id):

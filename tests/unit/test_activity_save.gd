@@ -5,7 +5,7 @@ const START: int = 1000
 const WOOD: String = ResourceRig.WOOD
 const ORE: String = ResourceRig.ORE
 const TIER: String = ResourceRig.TIER
-const GATHER: String = ActivityBook.KIND_GATHER
+const GATHER: String = ActivityBook.ACTIVITY_GATHER
 const KEY: String = EconomyPersistence.KEY_ACTIVITIES
 ## Os donos do cenário: dois jogadores (o de ID maior parte primeiro) e um `npc`, sem atividade, para os testes de recusa.
 const BIG: int = 12
