@@ -2,7 +2,15 @@
 
 Reflete o roadmap oficial ([DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md)) e o [ROADMAP_STATUS.md](../ROADMAP_STATUS.md); **não os substitui** (em conflito, valem eles). O Maestro a atualiza a cada PR. Método aprovado por Arthur em 14/11/2026 (Opção A: roadmap integral, sem corte nem antecipação de fase).
 
-**Atualizada em 26/11/2026 · `main` f8a720c (depois do #177), CI verde · proteção do `main` ativa (PR e `check_all` obrigatórios, sem force-push nem exclusão, inclui administradores) · cota semanal em 52% em 26/11 (reset em 29/11, uso extra desligado), teto de 3 agentes · Mandato 1 em vigor ([MANDATO_1.md](MANDATO_1.md)) · regra 10.11 do AGENTS.md em vigor (verificar o ramo combinado com o `main` mais recente; atualizar por `merge`, nunca `rebase`).**
+**Cabeçalho de 26/11/2026 (o estado de 30/11 está no bloco logo abaixo) · `main` f8a720c (depois do #177), CI verde · proteção do `main` ativa (PR e `check_all` obrigatórios, sem force-push nem exclusão, inclui administradores) · cota semanal em 52% em 26/11 (reset em 29/11, uso extra desligado), teto de 3 agentes · Mandato 1 em vigor ([MANDATO_1.md](MANDATO_1.md)) · regra 10.11 do AGENTS.md em vigor (verificar o ramo combinado com o `main` mais recente; atualizar por `merge`, nunca `rebase`).**
+
+
+## Estado em 30/11/2026 (leia primeiro; o resto deste arquivo é histórico até 26/11)
+**`main` 034a871 com CI verde** (depois dos PRs #211 a #214; o #215, só documento, espera o CI) · cota semanal em 9% (reset em 06/12, uso extra desligado) · Regime de Autonomia Ampliada em vigor (AGENTS.md 14.2): o Maestro integra PR de classe 1 a 3 quando as 6 condições valem; classe 4 e arquivo protegido só com ordem expressa de Arthur.
+- **Integrado desde 26/11:** o contrato do `TradeFlow` e a LW-100 inteira (#190 a #196, #202 e #203; a chave do fluxo está DESLIGADA no jogo real); os contratos 1 e 3 da LW-146 e as emendas das 38 decisões (#197 a #201); LW-147a e 147b (#204, #206); LW-148 partes 1, 2a e 2b (#205, #209, #210); a ligação do catálogo de habilidades e de itens ao `app` (#211); a governança do regime (#212); o SP7/LW-101, ferramenta e relatório (#213); as listas do regime (#214).
+- **Rascunhos esperando Arthur (NÃO integrar):** #207, contrato 2 (combate básico, controles e HUD; o GitHub o mostra em conflito com o `main`, a resolver quando ele responder a P1) e #208, contrato 4 (receitas, oficina e sessão de produção).
+- **Bloqueadas por decisão dele ([PENDENCIAS.md](PENDENCIAS.md)):** LW-149 (P2, regravar valor de hash); coleta, LW-160b a 160e (P3); fim da LW-148 e a forja (P1); LW-101 e LW-102, ligar o fluxo e o plano B do SP7 (P9 e P7); aceite das tarefas prontas (P5, [pacote de aceite 3](PACOTE_ACEITE_3.md)); limpeza de worktrees (P6); LW-189 (P8). A economia que se sustenta sozinha (LW-094, 095, 103 e 104) segue no bloqueio descrito mais abaixo: qualquer mudança nela mexe em hash e balanceamento, que são decisões dele.
+- **Ao chegar a resposta dele:** P1 faz dos contratos 2 e 4 tarefas (combate e forja); P2 libera a LW-149; P3 libera a coleta; P9 fecha a LW-101 e decide a LW-102; P5 atualiza o `ROADMAP_STATUS.md` (protegido, com a autorização dele). O que o Maestro podia fazer sozinho com os contratos aprovados já foi feito e integrado.
 
 
 ## Regras da fila
