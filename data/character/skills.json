@@ -1,0 +1,6 @@
+[
+	{"id": "melee", "name_key": "skill.melee.name", "max_level": 100, "cost_base": 10, "cost_step": 2, "gain_base": 4, "harder_bonus_pct": 25, "easier_penalty_pct": 20, "min_gain": 1, "professional_level": 25, "master_level": 60},
+	{"id": "bow", "name_key": "skill.bow.name", "max_level": 100, "cost_base": 10, "cost_step": 2, "gain_base": 4, "harder_bonus_pct": 25, "easier_penalty_pct": 20, "min_gain": 1, "professional_level": 25, "master_level": 60},
+	{"id": "stealth", "name_key": "skill.stealth.name", "max_level": 100, "cost_base": 10, "cost_step": 2, "gain_base": 4, "harder_bonus_pct": 25, "easier_penalty_pct": 20, "min_gain": 1, "professional_level": 25, "master_level": 60},
+	{"id": "trade", "name_key": "skill.trade.name", "max_level": 100, "cost_base": 10, "cost_step": 2, "gain_base": 4, "harder_bonus_pct": 25, "easier_penalty_pct": 20, "min_gain": 1, "professional_level": 25, "master_level": 60}
+]

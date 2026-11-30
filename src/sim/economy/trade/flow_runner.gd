@@ -110,6 +110,21 @@ func plan(route_id: String, ids: IdGenerator) -> FlowReplies.PlanQuery:
 	return reply
 
 
+## Invariante de 9.16.6 que o livro não confere (ele não tem a porta de rotas): a rota de CADA linha e de CADA lote existe no `world` (rota fechada ainda existe: o lote parado é legítimo). Sem a porta não há como conferir (lista vazia). Uma frase por problema, como as do livro e as de `CaravanRunner.route_problems`; o `EconomyModule.validate()` acrescenta o prefixo `[trade_flow]`. Só lê: não grava nada nem gasta ID.
+func route_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if _world == null:
+		return problems
+	for route_id: String in _state.flow.route_ids():
+		if not _world.peek_route(route_id).result.ok:
+			problems.append("a rota '%s' da linha do fluxo não existe no world" % route_id)
+	for lot_id: int in _state.flow.lot_ids():
+		var lot_route_id: String = _state.flow.lot_of(lot_id).route_id
+		if not _world.peek_route(lot_route_id).result.ok:
+			problems.append("o lote %d: a rota '%s' não existe no world" % [lot_id, lot_route_id])
+	return problems
+
+
 ## Há com que mover bens? A porta de rotas do `world`, os parâmetros do fluxo e da caravana (uma fonte só, 9.16.2) e o motor de ordens (que vem dos mercados).
 func _is_available() -> bool:
 	return _world != null and _flow != null and _caravan != null and _state.engine != null

@@ -83,10 +83,10 @@ func _stand_at(point: Vector3) -> void:
 
 
 func test_one_marker_is_created_per_point_once_and_sits_on_the_terrain_height() -> void:
-	assert_eq(_interaction.marker_count(), 2)
+	assert_eq(_interaction.marker_count(), _points.size(), "Um marcador por ponto do arquivo.")
 	for _round: int in range(3):
 		_interaction.refresh()
-	assert_eq(_interaction.marker_count(), 2, "Os marcadores são criados uma vez, não a cada quadro.")
+	assert_eq(_interaction.marker_count(), _points.size(), "Os marcadores são criados uma vez, não a cada quadro.")
 	for point: PointOfInterest in _points:
 		var marker: MeshInstance3D = _interaction.marker_of(point.id)
 		assert_not_null(marker, "Marcador do ponto '%s'." % point.id)

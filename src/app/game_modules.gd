@@ -30,12 +30,18 @@ var interaction: InteractionService
 ## `result` de falha, o `npc` nasce sem definições e sem nenhum NPC (o comportamento dos testes que não precisam de população). Terreno nulo
 ## ou runner já iniciado: falha tratada em `result`, sem módulo nenhum registrado. `economy_setup` (LW-090c): os dados da economia já lidos (EconomySetup); sem ele a `economy` nasce sem definições (sem bens e sem mercados, como a casca), porque o NPC ainda não usa a economia e criar os mercados gastaria os primeiros IDs do `core` (a ligação do jogo é da LW-093); com um EconomySetup de falha, falha tratada em `result`.
 ## `world_setup` (LW-097c): as rotas já lidas e o sinal de build de desenvolvimento (WorldSetup); sem ele o `world` nasce sem rotas, mas é registrado (tem o bloco dele no save). LW-098d3: a `economy` (com `economy_setup`) recebe esse `world` pelo construtor, a porta de rotas da caravana (economy.md, 9.2); sem `world_setup` ele é o `world` vazio e nenhuma caravana acha caminho.
-static func register(runner: SimulationRunner, terrain: TerrainData, points: Array[PointOfInterest] = [], npc_setup: NpcSetup = null, economy_setup: EconomySetup = null, world_setup: WorldSetup = null) -> GameModules:
+## `character_setup` (LW-147 e LW-148, ligação): os catálogos de habilidades e de itens já lidos (CharacterSetup); com ele o `character` os recebe, e a capacidade de carga é a `weight_capacity` do tipo de dono do jogador nas definições da `economy_setup` (sem a economia, ou sem esse tipo, -1: o módulo não confere o peso). Sem ele (ou nulo) o `character` nasce como antes, sem catálogos: `request_use_skill`, `request_create_item` e `peek_inventory` recusam. LW-149b: com `places` no setup ele traz também as origens e o kit inicial, que o `character` recebe (nulos = o personagem de antes). Com `result` de falha, falha tratada em `result` (o código e a mensagem do setup) ANTES de registrar qualquer módulo.
+static func register(runner: SimulationRunner, terrain: TerrainData, points: Array[PointOfInterest] = [], npc_setup: NpcSetup = null, economy_setup: EconomySetup = null, world_setup: WorldSetup = null, character_setup: CharacterSetup = null) -> GameModules:
 	var modules: GameModules = GameModules.new()
 	if terrain == null:
 		modules.result = Result.failure("GAME_MODULES_NO_TERRAIN", "GameModules.register: terreno nulo; esperado um TerrainData carregado para o módulo '%s'." % CHARACTER_NAME)
 		return modules
 	var character_module: CharacterModule = CharacterModule.new(terrain)
+	if character_setup != null:
+		if not character_setup.result.ok:
+			modules.result = character_setup.result
+			return modules
+		character_module = CharacterModule.new(terrain, character_setup.skills, character_setup.items, _player_capacity(economy_setup), character_setup.origins, character_setup.kit)
 	var registered: Result = runner.register_module(CHARACTER_NAME, character_module)
 	if not registered.ok:
 		modules.result = registered
@@ -73,3 +79,13 @@ static func register(runner: SimulationRunner, terrain: TerrainData, points: Arr
 	modules.npc = npc_module
 	modules.interaction = InteractionService.new(points, runner.world.context)
 	return modules
+
+
+## A capacidade de carga do personagem (LW-148): a `weight_capacity` do tipo de dono do jogador nas definições da economia, a mesma do inventário de mercadorias dele. Sem a economia (ou com ela inválida, que `register` aponta adiante) ou sem esse tipo: `CharacterModule.NO_CAPACITY`, o módulo não confere o peso.
+static func _player_capacity(economy_setup: EconomySetup) -> int:
+	if economy_setup == null or not economy_setup.result.ok:
+		return CharacterModule.NO_CAPACITY
+	for kind: OwnerKindDef in economy_setup.definitions.kinds:
+		if kind.id == ContractTemplateLoader.KIND_PLAYER:
+			return kind.weight_capacity
+	return CharacterModule.NO_CAPACITY

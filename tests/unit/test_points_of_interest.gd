@@ -93,7 +93,11 @@ func _assert_invalid(text: String, expected_parts: Array[String]) -> void:
 # ---------------------------------------------------------------- dados reais
 
 func test_the_real_file_has_the_two_test_markers_inside_the_map_with_ground_height() -> void:
-	assert_eq(_points.size(), 2)
+	var test_marker_count: int = 0
+	for marker: PointOfInterest in _points:
+		if marker.kind == "test_marker":
+			test_marker_count += 1
+	assert_eq(test_marker_count, 2, "Os dois marcos de teste; os pontos da coleta (LW-160b1) vêm depois deles.")
 	assert_eq(_points[0].id, "test_marker_near")
 	assert_eq(_points[1].id, "test_marker_far")
 	assert_eq(_points[0].kind, "test_marker")
@@ -285,12 +289,12 @@ func test_an_interaction_published_while_another_event_is_handled_gets_that_even
 
 func test_peek_points_returns_copies_in_file_order() -> void:
 	var first: Array[PointOfInterest] = _service.peek_points()
-	assert_eq(first.size(), 2)
+	assert_eq(first.size(), _points.size(), "Todos os pontos do arquivo, na ordem dele.")
 	assert_eq(first[0].id, "test_marker_near")
 	first[0].text_key = "alterado"
 	first[0].position = Vector3.ZERO
 	first.clear()
 	var second: Array[PointOfInterest] = _service.peek_points()
-	assert_eq(second.size(), 2)
+	assert_eq(second.size(), _points.size())
 	assert_eq(second[0].text_key, "poi.test_marker_near", "Mexer na cópia não altera o conteúdo.")
 	assert_ne(second[0].position, Vector3.ZERO)
