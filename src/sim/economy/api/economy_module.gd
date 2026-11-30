@@ -259,6 +259,8 @@ func request_start_caravan(trader_id: int, origin_market_id: int, destination_ma
 ## A PARTIDA da coleta do jogador (LW-160c2; 18.10), feita pelo `Gathering`: confere NESTA ORDEM, sem escrever, e só então abre o nó (no primeiro uso, com um ID de `ids`), materializa a regeneração e guarda a atividade. Devolve o minuto em que ela termina (`ends_minute`); a ferramenta é exigida e NÃO se gasta; o patamar `tier_id` vem da ponte (a economia só confere que existe). Falhas: `ECON_NOT_GATHERER`,
 ## `ECON_UNKNOWN_NODE`, `ECON_ACTIVITY_BUSY`, `ECON_TOOL_MISSING`, `ECON_NODE_EMPTY`, `ECON_CAPACITY_EXCEEDED` e `ECON_BAD_TIER`; nada muda se falha (nem o nó abre, nem ID é gasto). O alcance do jogador ao nó é conferido pela ponte, não aqui.
 func request_start_gather(owner_id: int, node_id: String, tier_id: String) -> ActivityReplies.ActivityResult:
+	if _ids == null or _clock == null:
+		return ActivityReplies.ActivityResult.new(Result.failure(EconomyCodes.DATA_INVALID, "EconomyModule.request_start_gather: módulo sem setup (sem relógio nem IDs); esperado um módulo registrado no World."))
 	return Gathering.new(_state).start(owner_id, node_id, tier_id, _now(), _ids)
 
 
@@ -266,7 +268,7 @@ func request_start_gather(owner_id: int, node_id: String, tier_id: String) -> Ac
 ## Falhas: `ECON_NO_ACTIVITY`, `ECON_ACTIVITY_NOT_DONE`, `ECON_OWNER_CLOSED` (ou `ECON_UNKNOWN_OWNER`), `ECON_UNKNOWN_NODE` e `ECON_CAPACITY_EXCEEDED`; nada muda se falha.
 func request_finish_gather(owner_id: int) -> ActivityReplies.GatherResult:
 	var done: ActivityReplies.GatherResult = Gathering.new(_state).finish(owner_id, _now())
-	if done.result.ok and done.quantity >= 1:
+	if done.result.ok and done.quantity >= 1 and _events != null:
 		_events.publish(GoodsGathered.new(owner_id, done.node_id, done.good_id, done.quantity, done.difficulty))
 	return done
 
