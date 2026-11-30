@@ -1,0 +1,206 @@
+class_name ActivityBook
+extends RefCounted
+## O livro da atividade do jogador (LW-160c1; docs/modules/economy.md, 18.10): NO MÁXIMO UMA por dono do tipo `player`, com `kind` (hoje só `gather`; o contrato 4 acrescentará `craft`, então `KINDS` é o ÚNICO lugar da lista), `target_id` (o `node_id` da coleta), `started_minute`, `ends_minute`, `tier_id` e `quantity` (já calculada na partida). Vale o RELÓGIO DA SIMULAÇÃO (pausar congela; jogo fechado não avança) e nada se perde nem se duplica: a entrega só acontecerá no comando de terminar (LW-160c2); este livro só GUARDA o estado.
+## Sem preço, dinheiro nem bem. O livro nasce VIRGEM (`is_pristine`) e o `serialize` devolve `{}`: a chave `activities` do save só existe para o livro que NÃO é virgem, e um jogo novo salva e entra no hash exatamente como antes (DEC-175; `save_version` segue 2). O save é um objeto `{"<owner_id>": {kind, target_id, started_minute, ends_minute, tier_id, quantity}}`, com o ID do dono EM TEXTO, por ID crescente, só com textos e inteiros. O `load_from` confere tudo o que o livro sabe sozinho (chaves, campos, tipos, faixas e o tipo de atividade) e é TUDO OU NADA;
+## o `validate` confere o livro contra o cadastro de donos e as definições (o dono existe, está aberto e é do tipo `player`; a coleta aponta um nó de `resource_nodes.json` e um patamar de `gather_tiers.json`). Duração e quantidade NÃO são conferidas contra os dados: um dado mudado entre dois builds não pode invalidar um save.
+
+const KEY_KIND: String = "kind"
+const KEY_TARGET: String = "target_id"
+const KEY_STARTED: String = "started_minute"
+const KEY_ENDS: String = "ends_minute"
+const KEY_TIER: String = "tier_id"
+const KEY_QUANTITY: String = "quantity"
+## Os campos exatos de cada linha do save (na ordem do `serialize`) e, entre eles, os que são texto (os outros são inteiros).
+const FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_STARTED, KEY_ENDS, KEY_TIER, KEY_QUANTITY]
+const TEXT_FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_TIER]
+## Os tipos de atividade (18.10). O contrato 4 acrescentará `craft` AQUI, e só aqui.
+const KIND_GATHER: String = "gather"
+const KINDS: Array[String] = [KIND_GATHER]
+## O id do tipo de dono que pode ter atividade (`owner_kinds.json`).
+const KIND_PLAYER: String = "player"
+
+var _rows: Dictionary[int, ActivityRow] = {}
+## Os livros de fora, só para as conferências cruzadas do `validate`; sem eles o livro guarda e serializa igual.
+var _owners: OwnerBook
+var _definitions: EconomyDefinitions
+
+
+func _init(owner_book: OwnerBook = null, economy_definitions: EconomyDefinitions = null) -> void:
+	_owners = owner_book
+	_definitions = economy_definitions
+
+
+## A linha da atividade de um dono: o que ele faz, onde, de quando a quando (minutos de simulação), o patamar e a quantidade já calculada.
+class ActivityRow:
+	extends RefCounted
+
+	var kind: String
+	var target_id: String
+	var started_minute: int
+	var ends_minute: int
+	var tier_id: String
+	var quantity: int
+
+	func _init(row_kind: String = "", row_target_id: String = "", row_started_minute: int = 0, row_ends_minute: int = 0, row_tier_id: String = "", row_quantity: int = 0) -> void:
+		kind = row_kind
+		target_id = row_target_id
+		started_minute = row_started_minute
+		ends_minute = row_ends_minute
+		tier_id = row_tier_id
+		quantity = row_quantity
+
+
+## Virgem: ninguém tem atividade (o jogo novo, e todo jogo em que o jogador nunca coletou).
+func is_pristine() -> bool:
+	return _rows.is_empty()
+
+
+## Os donos com atividade, por ID crescente (nunca a ordem do `Dictionary`, que muda depois de carregar um save).
+func owner_ids() -> Array[int]:
+	var ids: Array[int] = []
+	ids.assign(_rows.keys())
+	ids.sort()
+	return ids
+
+
+## A linha VIVA da atividade do dono (nula se não há).
+func row_of(owner_id: int) -> ActivityRow:
+	return _rows.get(owner_id)
+
+
+func has_activity(owner_id: int) -> bool:
+	return _rows.has(owner_id)
+
+
+## Guarda a atividade que acabou de partir; o dono que já tem uma NÃO a troca (falso e nada muda). A conta (duração, quantidade) e a conferência dos dados são do comando da 160c2.
+func begin(owner_id: int, kind: String, target_id: String, started_minute: int, ends_minute: int, tier_id: String, quantity: int) -> bool:
+	if _rows.has(owner_id):
+		return false
+	_rows[owner_id] = ActivityRow.new(kind, target_id, started_minute, ends_minute, tier_id, quantity)
+	return true
+
+
+## Apaga a atividade do dono (terminou ou foi cancelada); falso se ele não tinha.
+func end(owner_id: int) -> bool:
+	return _rows.erase(owner_id)
+
+
+## `{}` no livro virgem; senão um objeto por dono com atividade, por ID crescente: os mesmos bytes para os mesmos dados.
+func serialize() -> Dictionary:
+	var data: Dictionary = {}
+	for owner_id: int in owner_ids():
+		var row: ActivityRow = _rows[owner_id]
+		data[str(owner_id)] = {KEY_KIND: row.kind, KEY_TARGET: row.target_id, KEY_STARTED: row.started_minute, KEY_ENDS: row.ends_minute, KEY_TIER: row.tier_id, KEY_QUANTITY: row.quantity}
+	return data
+
+
+## Troca o estado pelo `data` (o formato de `serialize`) SE tudo conferir; senão o livro fica como estava (TUDO OU NADA: a leitura é feita num livro de rascunho). O objeto vazio é recusado: o livro virgem nem leva a chave no save.
+func load_from(data: Dictionary) -> Result:
+	var staged: ActivityBook = ActivityBook.new()
+	var problem: String = staged._load(data)
+	if not problem.is_empty():
+		return Result.failure(EconomyCodes.INVALID_SAVE, "ActivityBook.load_from: %s." % problem)
+	_rows = staged._rows
+	return Result.success()
+
+
+## As conferências do livro, uma frase por problema (o `EconomyPersistence` as chama no `validate()`, prefixo `[activity]`, e antes de trocar o estado ao carregar o save). Livro virgem: nada a conferir. Repete o que o `load_from` confere (reusa o `_load` num rascunho do próprio `serialize`) e, com os livros de fora, confere cada atividade contra o cadastro de donos e as definições.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if is_pristine():
+		return problems
+	var internal: String = ActivityBook.new()._load(serialize())
+	if not internal.is_empty():
+		problems.append(internal)
+	if _owners == null or _definitions == null:
+		return problems
+	for owner_id: int in owner_ids():
+		var problem: String = _activity_problem(owner_id)
+		if not problem.is_empty():
+			problems.append(problem)
+	return problems
+
+
+## Lê o `data` para ESTE livro e devolve o primeiro problema, uma frase (vazio se tudo confere). Chave que não é ID vem primeiro (a primeira por ordem de texto); depois as linhas, por ID crescente: o primeiro problema não depende da ordem do objeto.
+func _load(data: Dictionary) -> String:
+	if data.is_empty():
+		return "o objeto está vazio; o livro virgem nem leva a chave"
+	var ids: Array[int] = []
+	var bad_keys: Array[String] = []
+	for key: Variant in data.keys():
+		var owner_id: int = EconomyJson.id_of_key(key)
+		if owner_id == IdGenerator.NO_ID:
+			bad_keys.append(str(key))
+		else:
+			ids.append(owner_id)
+	if not bad_keys.is_empty():
+		bad_keys.sort()
+		return "a chave '%s' deve ser o ID inteiro canônico de um dono, de %d a %d" % [bad_keys[0], IdGenerator.FIRST_ID, IdGenerator.MAX_ID]
+	ids.sort()
+	for owner_id: int in ids:
+		var problem: String = _read_row(owner_id, data[str(owner_id)])
+		if not problem.is_empty():
+			return "o dono %d: %s" % [owner_id, problem]
+	return ""
+
+
+## Guarda a linha do registro cru e devolve o problema dela (vazio se está certa): campos exatos, tipos e faixas.
+func _read_row(owner_id: int, raw_row: Variant) -> String:
+	if typeof(raw_row) != TYPE_DICTIONARY:
+		return "esperado um objeto com %s" % ", ".join(FIELDS)
+	var entry: Dictionary = raw_row
+	for key: Variant in entry.keys():
+		if not FIELDS.has(key):
+			return "o campo '%s' não existe" % str(key)
+	for key: String in FIELDS:
+		if not entry.has(key):
+			return "falta o campo '%s'" % key
+	for key: String in FIELDS:
+		if TEXT_FIELDS.has(key):
+			if typeof(entry[key]) != TYPE_STRING:
+				return "'%s' deve ser um texto" % key
+		elif not EconomyJson.is_int_like(entry[key]):
+			return "'%s' deve ser um inteiro" % key
+	var kind: String = entry[KEY_KIND]
+	var target_id: String = entry[KEY_TARGET]
+	var tier_id: String = entry[KEY_TIER]
+	var started_minute: int = EconomyJson.to_int(entry[KEY_STARTED])
+	var ends_minute: int = EconomyJson.to_int(entry[KEY_ENDS])
+	var quantity: int = EconomyJson.to_int(entry[KEY_QUANTITY])
+	if not KINDS.has(kind):
+		return "'%s' é '%s'; esperado um de: %s" % [KEY_KIND, kind, ", ".join(KINDS)]
+	if target_id.is_empty():
+		return "'%s' está vazio" % KEY_TARGET
+	if tier_id.is_empty():
+		return "'%s' está vazio" % KEY_TIER
+	if started_minute < 0:
+		return "'%s' é %d; esperado 0 ou mais" % [KEY_STARTED, started_minute]
+	if ends_minute < started_minute:
+		return "'%s' é %d; esperado %d ('%s') ou mais" % [KEY_ENDS, ends_minute, started_minute, KEY_STARTED]
+	if quantity < 1 or quantity > ResourceNodeLoader.MAX_UNITS:
+		return "'%s' é %d; esperado de 1 a %d" % [KEY_QUANTITY, quantity, ResourceNodeLoader.MAX_UNITS]
+	_rows[owner_id] = ActivityRow.new(kind, target_id, started_minute, ends_minute, tier_id, quantity)
+	return ""
+
+
+## O primeiro problema da atividade do dono contra o cadastro e as definições (vazio se está certa).
+func _activity_problem(owner_id: int) -> String:
+	var opened: Result = _owners.check_open(owner_id)
+	if not opened.ok:
+		return opened.message.trim_suffix(".")
+	if _owners.kind_of(owner_id) != KIND_PLAYER:
+		return "o dono %d é do tipo '%s'; esperado '%s'" % [owner_id, _owners.kind_of(owner_id), KIND_PLAYER]
+	var row: ActivityRow = _rows[owner_id]
+	if row.kind == KIND_GATHER:
+		if ResourceNodeBook.definition_in(_definitions, row.target_id) == null:
+			return "o dono %d: o nó '%s' não existe em resource_nodes.json" % [owner_id, row.target_id]
+		if not _has_tier(row.tier_id):
+			return "o dono %d: o patamar '%s' não existe em gather_tiers.json" % [owner_id, row.tier_id]
+	return ""
+
+
+func _has_tier(tier_id: String) -> bool:
+	for tier: GatherTierDef in _definitions.gather_tiers:
+		if tier.id == tier_id:
+			return true
+	return false

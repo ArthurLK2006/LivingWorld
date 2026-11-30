@@ -8,6 +8,8 @@ const WOOD: String = "node_wood_a"
 const ORE: String = "node_ore_b"
 ## O tipo de dono do jogador: capacidade 60 em `owner_kinds.json` (cabem 12 de madeira, que pesa 5).
 const KIND_PLAYER: String = "player"
+## Um patamar real de `gather_tiers.json` (as atividades de teste da LW-160c1).
+const TIER: String = "apprentice"
 
 var definitions: EconomyDefinitions
 var state: EconomyState
@@ -109,6 +111,11 @@ func player() -> int:
 		if not state.book.open_owner(_player_id, KIND_PLAYER).ok:
 			push_error("ResourceRig: o dono do jogador não abriu.")
 	return _player_id
+
+
+## A atividade de coleta do jogador (LW-160c1) direto no livro do estado montado à mão, de `started` a `ends`: o comando que parte é da 160c2. Falso se o jogador já tem uma.
+func begin_gather(node_id: String, started: int, ends: int, quantity: int = 5, tier_id: String = TIER) -> bool:
+	return state.activities.begin(player(), ActivityBook.KIND_GATHER, node_id, started, ends, tier_id, quantity)
 
 
 ## Os bytes do bloco `economy` do estado montado à mão (chaves em ordem).
