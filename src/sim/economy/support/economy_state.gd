@@ -1,6 +1,6 @@
 class_name EconomyState
 extends RefCounted
-## O estado vivo da economia (LW-092f; divisão do `EconomyModule`, sem mudar comportamento): os livros que ela possui (donos, dinheiro, bens, mercados, locais de produção, contratos, desde a LW-098c as caravanas e, desde a LW-100c2, o livro do fluxo), o motor de comércio e o que os criou (as definições, a regra
+## O estado vivo da economia (LW-092f; divisão do `EconomyModule`, sem mudar comportamento): os livros que ela possui (donos, dinheiro, bens, mercados, locais de produção, contratos, desde a LW-098c as caravanas, desde a LW-100c2 o livro do fluxo e, desde a LW-160b2, o livro dos nós de recurso), o motor de comércio e o que os criou (as definições, a regra
 ## de comércio e o modo de teste do `Ledger`). `create` monta tudo vazio; um save que carrega recebe os livros por `EconomyPersistence.load_into`. Só guarda e monta: as regras estão nos livros. `markets`, `engine` e `production`
 ## são `null` quando as definições não têm o que eles precisam (sem constantes de preço, sem receitas).
 
@@ -17,6 +17,8 @@ var posts: ServicePostBook
 var contracts: ContractBook
 var caravans: CaravanBook
 var flow: FlowBook
+## Os nós de recurso já abertos (LW-160b2; 18.10): nasce VIRGEM (o nó só abre no primeiro uso do jogador).
+var nodes: ResourceNodeBook
 
 
 func _init(economy_definitions: EconomyDefinitions, trade_rules: TradeRules, history: bool) -> void:
@@ -38,6 +40,7 @@ static func create(economy_definitions: EconomyDefinitions, trade_rules: TradeRu
 	state.contracts = ContractBook.new(state.book, state.ledger, state.goods, state.production, state.posts, state.markets)
 	state.caravans = CaravanBook.new(state.book, state.markets)
 	state.flow = FlowBook.new(state.book, state.markets, state.goods)
+	state.nodes = ResourceNodeBook.new(state.book, state.goods, economy_definitions)
 	return state
 
 
