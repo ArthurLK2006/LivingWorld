@@ -22,6 +22,8 @@ const REFERENCES: Array[Dictionary] = [
 	{"file": "economy/production_sites.json", "column": "place_id", "owner": "world/places.json"},
 	{"file": "population.json", "column": "work_place_id", "owner": "world/places.json"},
 	{"file": "occupations.json", "column": "owner_kind", "owner": "economy/owner_kinds.json"},
+	{"file": "character/origins.json", "column": "start_place_id", "owner": "world/places.json"},
+	{"file": "character/starting_kit.json", "column": "item_def_id", "owner": "character/items.json"},
 ]
 const SITES_FILE: String = "economy/production_sites.json"
 const PLACES_FILE: String = "world/places.json"

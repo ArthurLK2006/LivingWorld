@@ -1,0 +1,4 @@
+[
+	{"id": "kit__item_sword", "item_def_id": "item_sword", "count": 1, "quality": 30},
+	{"id": "kit__item_armor_light", "item_def_id": "item_armor_light", "count": 1, "quality": 30}
+]
