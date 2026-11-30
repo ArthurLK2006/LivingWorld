@@ -1,6 +1,6 @@
 extends SceneTree
 ## LW-093a (DEC-137): o verificador de ids de conteúdo. (1) Cada id de conteúdo escrito como CONSTANTE no código (`FLEE_ACTION_ID = "flee"`, `HELP_MEMORY_KIND`, `KIND_SITE`...) existe na tabela de `data/` que é dona dele; um id
-## trocado ou removido em `data/` deixa de quebrar o código sem aviso. (2) Cada coluna que as tabelas da economia (e o `population.json`) usam para citar o id de OUTRO módulo existe na tabela do dono (`need_id`, `occupation_id`,
+## trocado ou removido em `data/` deixa de quebrar o código sem aviso. (2) Cada coluna que as tabelas da economia, o `population.json`, o `routine_blocks.json` e o `food_stub.json` (auditoria de 30/11/2026) usam para citar o id de OUTRA tabela, de outro módulo ou do próprio `npc`, existe na tabela do dono (`need_id`, `occupation_id`, `yield_occupation_id`, `action_id`,
 ## `settlement_id`, `place_id`, `work_place_id`, o `start_place_id` das origens e o `item_def_id` do kit inicial do personagem (LW-149a, contra os locais do `world` e os itens do `character`), e o `owner_kind` do ofício do comerciante contra os tipos de dono da economia; a economia não importa o `npc` nem o `world`, então o esquema dela deixa essas colunas como texto livre, D1); e cada local de produção ocupa um local `work` do próprio povoado, sem
 ## repetir, com `workers_wanted` até a capacidade do local. Nenhum comportamento de jogo muda: só lê. Uso: tools/check_content_ids [raiz-do-projeto]. Código 0 (tudo existe) ou 1 (problemas, cada um com o arquivo e o id).
 
@@ -13,7 +13,7 @@ const CONSTANT_RULES: Array[Dictionary] = [
 	{"name": "^(?!KEY_|CODE_)[A-Z0-9_]+_MEMORY_KIND$", "table": "memory_kinds.json", "scope": ""},
 	{"name": "^KIND_", "table": "economy/owner_kinds.json", "scope": "src/sim/economy/"},
 ]
-## Colunas que citam o id de outro módulo: `file` (em `data/`), `column`, tabela dona. Coluna ausente na linha é pulada (`need_id` só existe nos bens de comida; `work_place_id` entra com a LW-097; `owner_kind` só existe no ofício do comerciante, LW-098f1).
+## Colunas que citam o id de outra tabela: `file` (em `data/`), `column`, tabela dona. Coluna ausente na linha é pulada (`need_id` só existe nos bens de comida; `work_place_id` entra com a LW-097; `owner_kind` só existe no ofício do comerciante, LW-098f1).
 const REFERENCES: Array[Dictionary] = [
 	{"file": "economy/goods.json", "column": "need_id", "owner": "needs.json"},
 	{"file": "economy/recipes.json", "column": "occupation_id", "owner": "occupations.json"},
@@ -24,6 +24,15 @@ const REFERENCES: Array[Dictionary] = [
 	{"file": "occupations.json", "column": "owner_kind", "owner": "economy/owner_kinds.json"},
 	{"file": "character/origins.json", "column": "start_place_id", "owner": "world/places.json"},
 	{"file": "character/starting_kit.json", "column": "item_def_id", "owner": "character/items.json"},
+	{"file": "economy/service_posts.json", "column": "settlement_id", "owner": "world/settlements.json"},
+	{"file": "economy/service_posts.json", "column": "place_id", "owner": "world/places.json"},
+	{"file": "economy/service_posts.json", "column": "occupation_id", "owner": "occupations.json"},
+	{"file": "population.json", "column": "occupation_id", "owner": "occupations.json"},
+	{"file": "population.json", "column": "settlement_id", "owner": "world/settlements.json"},
+	{"file": "routine_blocks.json", "column": "occupation_id", "owner": "occupations.json"},
+	{"file": "routine_blocks.json", "column": "action_id", "owner": "actions.json"},
+	{"file": "food_stub.json", "column": "settlement_id", "owner": "world/settlements.json"},
+	{"file": "food_stub.json", "column": "yield_occupation_id", "owner": "occupations.json"},
 ]
 const SITES_FILE: String = "economy/production_sites.json"
 const PLACES_FILE: String = "world/places.json"
