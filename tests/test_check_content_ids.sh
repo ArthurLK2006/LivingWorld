@@ -1,6 +1,6 @@
 #!/bin/sh
 # LW-093a: prova que o verificador de ids de conteúdo passa com os dados certos e falha, apontando o arquivo e o id, quando um id citado some ou é trocado (constante do
-# código e cada coluna que cita o id de outro módulo: need_id, occupation_id, owner_kind (LW-098f1), settlement_id, place_id, work_place_id e workers_wanted), e que volta a passar ao consertar.
+# código e cada coluna que cita o id de outro módulo: need_id, occupation_id, owner_kind (LW-098f1), settlement_id, place_id, work_place_id, workers_wanted, start_place_id das origens e item_def_id do kit inicial (LW-149a)), e que volta a passar ao consertar.
 set -eu
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/lw093a.XXXXXX")
@@ -62,6 +62,10 @@ sites "$(site test_settlement_a a_work_01 13)"
 expect_invalid 'workers_wanted acima da capacidade' "campo 'workers_wanted'" 'passa da capacidade (12)'
 edit population.json 's/"work_place_id": "a_work_01"/"work_place_id": "ghost_place"/'
 expect_invalid 'work_place_id que não existe' 'population.json' "campo 'work_place_id'" 'ghost_place'
+edit character/origins.json 's/"start_place_id": "a_home_01"/"start_place_id": "ghost_place"/'
+expect_invalid 'start_place_id da origem que não existe' 'character/origins.json' "item 'origin_field'" "campo 'start_place_id'" 'ghost_place'
+edit character/starting_kit.json 's/"item_def_id": "item_sword"/"item_def_id": "item_ghost"/'
+expect_invalid 'item_def_id do kit que não existe' 'character/starting_kit.json' "item 'kit__item_sword'" "campo 'item_def_id'" 'item_ghost'
 grep -v '"id": "flee"' "$project_dir/data/actions.json" > "$tree/data/actions.json"
 expect_invalid 'id removido de actions.json' 'npc_thinker.gd' 'FLEE_ACTION_ID' '"flee"' 'data/actions.json'
 grep -v '"id": "site"' "$project_dir/data/economy/owner_kinds.json" > "$tree/data/economy/owner_kinds.json"
@@ -76,4 +80,4 @@ expect_invalid 'tabela ausente' 'data/economy/goods.json: arquivo ausente'
 printf 'const KEY_ACTION_ID: String = "action_id"\nconst CODE_UNKNOWN_MEMORY_KIND: String = "NPC_UNKNOWN_MEMORY_KIND"\n' > "$tree/src/sim/npc/keys.gd"
 printf 'const KIND_HOME: String = "home"\n' > "$tree/src/sim/world/place.gd"
 expect_valid 'nomes que não são ids de conteúdo'
-echo 'LW-093a e LW-098f1: 4 casos válidos e 15 quebras detectadas.'
+echo 'LW-093a, LW-098f1 e LW-149a: 4 casos válidos e 17 quebras detectadas.'
