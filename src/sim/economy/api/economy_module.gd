@@ -354,6 +354,15 @@ func peek_flow_plan(route_id: String) -> FlowReplies.PlanQuery:
 	return FlowRunner.new(_state, _world).plan(route_id, _ids)
 
 
+## As consultas dos NÓS DE RECURSO (LW-160b2; 18.10), só leitura, em cópias (`ResourceNodeReplies`). `peek_resource_node`: o bem, o estoque PROJETADO para agora (o que a regeneração criaria; nada é gravado), `max_stock`, o minuto da próxima unidade (`RegrowthRule.NONE` com o estoque cheio) e `opened` (falso antes do primeiro uso: o nó mostra o estoque cheio). `peek_resource_nodes`: todos os nós das definições, por `node_id`. Nó desconhecido: `ECON_UNKNOWN_NODE`.
+func peek_resource_node(node_id: String) -> ResourceNodeReplies.NodeQuery:
+	return ResourceNodes.new(_state).view_of(node_id, _now())
+
+
+func peek_resource_nodes() -> ResourceNodeReplies.NodesQuery:
+	return ResourceNodes.new(_state).views(_now())
+
+
 func peek_balance(owner_id: int) -> EconomyReplies.BalanceQuery:
 	return EconomyQueries.peek_balance(_state, owner_id)
 
