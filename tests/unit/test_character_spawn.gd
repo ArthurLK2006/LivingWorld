@@ -211,6 +211,42 @@ func test_a_capacity_below_the_kit_weight_refuses_the_spawn_and_the_exact_limit_
 	assert_eq([inventory.total_weight, inventory.capacity, exact.validate()], [KIT_WEIGHT, KIT_WEIGHT, [] as Array[String]], "Carrega exatamente a capacidade.")
 
 
+func test_the_kit_weight_counts_every_instance_of_a_line_and_the_exact_limit_passes() -> void:
+	var two_swords: StartingKitLoader.LoadResult = _kit_from([{"id": "kit__item_sword", "item_def_id": SWORD, "count": 2, "quality": KIT_QUALITY}])
+	assert_true(two_swords.result.ok, "O carregador aceita a linha: " + two_swords.result.message)
+	var weight: int = 2 * _items.items[_item_ids().find(SWORD)].weight
+	var tight: CharacterModule = CharacterModule.new(_terrain, _skills, _items, weight - 1, _origins, two_swords)
+	var world: World = _mount(tight)
+	var hash_before: String = world.state_hash()
+	var ids_before: Dictionary = world.context.ids.serialize()
+	var refused: SpawnResult = tight.request_spawn("")
+	assert_eq([refused.result.code, refused.actor_id], [CharacterModule.CODE_TOO_HEAVY, IdGenerator.NO_ID], "Duas espadas pesam %d e a capacidade é %d: recusa." % [weight, weight - 1])
+	assert_eq([world.state_hash() == hash_before, world.context.ids.serialize() == ids_before, tight.debug_summary()["count"]], [true, true, 0], "Sem ator, sem item e sem ID gasto.")
+	var exact: CharacterModule = CharacterModule.new(_terrain, _skills, _items, weight, _origins, two_swords)
+	_mount(exact)
+	var spawned: SpawnResult = exact.request_spawn("")
+	assert_true(spawned.result.ok, "O limite exato (%d) passa: %s" % [weight, spawned.result.message])
+	assert_eq([exact.peek_inventory(spawned.actor_id).items.size(), exact.peek_inventory(spawned.actor_id).total_weight], [2, weight], "As duas espadas e o peso das duas.")
+
+
+func test_a_kit_line_out_of_range_that_the_loader_never_lets_through_is_still_refused_by_the_module() -> void:
+	var cases: Dictionary = {
+		"quantidade 0": {"id": "kit__item_sword", "item_def_id": SWORD, "count": 0, "quality": KIT_QUALITY},
+		"quantidade negativa": {"id": "kit__item_sword", "item_def_id": SWORD, "count": -1, "quality": KIT_QUALITY},
+		"qualidade 0": {"id": "kit__item_sword", "item_def_id": SWORD, "count": 1, "quality": 0},
+		"qualidade 101": {"id": "kit__item_sword", "item_def_id": SWORD, "count": 1, "quality": 101},
+	}
+	for label: String in cases:
+		var entries: Array[KitEntry] = [KitEntry.new(cases[label])]
+		var module: CharacterModule = CharacterModule.new(_terrain, _skills, _items, CharacterModule.NO_CAPACITY, _origins, StartingKitLoader.LoadResult.new(Result.success(), entries))
+		var world: World = _mount(module)
+		var hash_before: String = world.state_hash()
+		var ids_before: Dictionary = world.context.ids.serialize()
+		var refused: SpawnResult = module.request_spawn("")
+		assert_eq([refused.result.code, refused.actor_id], [CharacterModule.CODE_DATA_INVALID, IdGenerator.NO_ID], "%s: recusado com o código de dados inválidos." % label)
+		assert_eq([world.state_hash() == hash_before, world.context.ids.serialize() == ids_before, module.debug_summary()["count"]], [true, true, 0], "%s: nada nasceu e nenhum ID foi gasto." % label)
+
+
 func test_a_kit_the_item_catalog_cannot_back_is_refused_and_nothing_is_born() -> void:
 	var ghost: StartingKitLoader.LoadResult = _kit_from([{"id": "kit__item_ghost", "item_def_id": "item_ghost", "count": 1, "quality": 30}])
 	assert_true(ghost.result.ok, "O carregador aceita o item que a lista dada tem: " + ghost.result.message)

@@ -36,8 +36,8 @@ func check(items: ItemCatalog, capacity: int) -> Result:
 		var def: ItemDef = items.def_of(entry.item_def_id)
 		if def == null:
 			return Result.failure(CharacterModule.CODE_DATA_INVALID, "CharacterModule.request_spawn: a linha '%s' do kit cita o item '%s', que não consta do catálogo de itens; esperado um de %s." % [entry.id, entry.item_def_id, str(items.known_ids())])
-		if entry.count < 1 or entry.quality < ItemRule.QUALITY_MIN or entry.quality > ItemRule.QUALITY_MAX:
-			return Result.failure(CharacterModule.CODE_DATA_INVALID, "CharacterModule.request_spawn: a linha '%s' do kit tem quantidade %d e qualidade %d; esperado 1 ou mais e de %d a %d." % [entry.id, entry.count, entry.quality, ItemRule.QUALITY_MIN, ItemRule.QUALITY_MAX])
+		if entry.count < StartingKitLoader.MIN_COUNT or entry.quality < ItemRule.QUALITY_MIN or entry.quality > ItemRule.QUALITY_MAX:
+			return Result.failure(CharacterModule.CODE_DATA_INVALID, "CharacterModule.request_spawn: a linha '%s' do kit tem quantidade %d e qualidade %d; esperado %d ou mais e de %d a %d." % [entry.id, entry.count, entry.quality, StartingKitLoader.MIN_COUNT, ItemRule.QUALITY_MIN, ItemRule.QUALITY_MAX])
 		total += entry.count * def.weight
 	if capacity >= 0 and not ItemRule.fits_capacity(0, total, capacity):
 		return Result.failure(CharacterModule.CODE_TOO_HEAVY, "CharacterModule.request_spawn: o kit inicial pesa %d e a capacidade é %d (o limite exato passa, um a mais não)." % [total, capacity])
