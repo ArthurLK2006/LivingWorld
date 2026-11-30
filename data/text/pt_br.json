@@ -208,5 +208,7 @@
 	"origin.origin_city.name": "Cidade",
 	"origin.origin_city.story": "Você nasceu perto do mercado, entre barracas, balanças e vozes em disputa. Cresceu vendo a mercadoria chegar e partir, num lugar onde todo preço vem com uma história.",
 	"origin.origin_road.name": "Estrada",
-	"origin.origin_road.story": "Você nasceu à beira de uma estrada, num abrigo de passagem onde os viajantes dormem e partem antes do amanhecer. Cresceu ouvindo notícias de longe e olhando para a próxima curva do caminho."
+	"origin.origin_road.story": "Você nasceu à beira de uma estrada, num abrigo de passagem onde os viajantes dormem e partem antes do amanhecer. Cresceu ouvindo notícias de longe e olhando para a próxima curva do caminho.",
+	"poi.poi_wood_a": "Um bosque de árvores altas. Com uma ferramenta, dá para juntar madeira aqui.",
+	"poi.poi_ore_b": "Uma jazida de minério na rocha. Com uma ferramenta, dá para extrair minério aqui."
 }

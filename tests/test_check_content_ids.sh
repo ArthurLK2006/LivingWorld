@@ -1,6 +1,6 @@
 #!/bin/sh
 # LW-093a: prova que o verificador de ids de conteúdo passa com os dados certos e falha, apontando o arquivo e o id, quando um id citado some ou é trocado (constante do
-# código e cada coluna que cita o id de outro módulo: need_id, occupation_id, owner_kind (LW-098f1), settlement_id, place_id, work_place_id, workers_wanted, start_place_id das origens e item_def_id do kit inicial (LW-149a)), e que volta a passar ao consertar.
+# código e cada coluna que cita o id de outro módulo: need_id, occupation_id, owner_kind (LW-098f1), settlement_id, place_id, work_place_id, workers_wanted, start_place_id das origens e item_def_id do kit inicial (LW-149a), poi_id, good_id e tool_good_id dos nós de recurso (LW-160b1)), e que volta a passar ao consertar.
 set -eu
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/lw093a.XXXXXX")
@@ -66,6 +66,13 @@ edit character/origins.json 's/"start_place_id": "a_home_01"/"start_place_id": "
 expect_invalid 'start_place_id da origem que não existe' 'character/origins.json' "item 'origin_field'" "campo 'start_place_id'" 'ghost_place'
 edit character/starting_kit.json 's/"item_def_id": "item_sword"/"item_def_id": "item_ghost"/'
 expect_invalid 'item_def_id do kit que não existe' 'character/starting_kit.json' "item 'kit__item_sword'" "campo 'item_def_id'" 'item_ghost'
+edit economy/resource_nodes.json 's/"poi_id": "poi_wood_a"/"poi_id": "ghost_poi"/'
+expect_invalid 'poi_id do nó de recurso que não existe' 'economy/resource_nodes.json' "item 'node_wood_a'" "campo 'poi_id'" 'ghost_poi'
+edit economy/resource_nodes.json 's/"good_id": "wood"/"good_id": "ghost_good"/'
+expect_invalid 'good_id do nó de recurso que não existe' 'economy/resource_nodes.json' "item 'node_wood_a'" "campo 'good_id'" 'ghost_good'
+edit economy/resource_nodes.json 's/"tool_good_id": "tool"/"tool_good_id": "ghost_tool"/'
+expect_invalid 'tool_good_id do nó de recurso que não existe' 'economy/resource_nodes.json' "item 'node_wood_a'" "campo 'tool_good_id'" 'ghost_tool'
+expect_valid 'nós de recurso com os ids certos de novo'
 grep -v '"id": "flee"' "$project_dir/data/actions.json" > "$tree/data/actions.json"
 expect_invalid 'id removido de actions.json' 'npc_thinker.gd' 'FLEE_ACTION_ID' '"flee"' 'data/actions.json'
 grep -v '"id": "site"' "$project_dir/data/economy/owner_kinds.json" > "$tree/data/economy/owner_kinds.json"
@@ -80,4 +87,4 @@ expect_invalid 'tabela ausente' 'data/economy/goods.json: arquivo ausente'
 printf 'const KEY_ACTION_ID: String = "action_id"\nconst CODE_UNKNOWN_MEMORY_KIND: String = "NPC_UNKNOWN_MEMORY_KIND"\n' > "$tree/src/sim/npc/keys.gd"
 printf 'const KIND_HOME: String = "home"\n' > "$tree/src/sim/world/place.gd"
 expect_valid 'nomes que não são ids de conteúdo'
-echo 'LW-093a, LW-098f1 e LW-149a: 4 casos válidos e 17 quebras detectadas.'
+echo 'LW-093a, LW-098f1, LW-149a e LW-160b1: 5 casos válidos e 20 quebras detectadas.'
