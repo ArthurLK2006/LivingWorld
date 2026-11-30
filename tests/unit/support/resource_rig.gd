@@ -123,5 +123,95 @@ func bytes() -> String:
 	return JSON.stringify(EconomyPersistence.serialize(state), "", true, true)
 
 
+## LW-160c2 (os comandos da coleta). O serviço `Gathering` sobre o estado montado à mão: os testes de ordem e de recusa precisam de estados que a porta não monta (nó esvaziado, dono fechado).
+func gathering() -> Gathering:
+	return Gathering.new(state)
+
+
+## Cria `units` do bem na mochila do jogador do estado montado à mão (motivo `game_start`: só o cenário do teste): a ferramenta e o peso que enche a mochila.
+func equip(good_id: String, units: int) -> void:
+	if not state.goods.create(player(), good_id, units, GoodsStore.REASON_GAME_START).ok:
+		push_error("ResourceRig: %d de '%s' não couberam na mochila do jogador." % [units, good_id])
+
+
+## O jogador do estado montado à mão parte a coleta (patamar `tier_id`) no minuto `now`, pelo serviço e com os `ids` do rig.
+func start(node_id: String, now: int, tier_id: String = TIER) -> ActivityReplies.ActivityResult:
+	return gathering().start(player(), node_id, tier_id, now, ids)
+
+
+func finish(now: int) -> ActivityReplies.GatherResult:
+	return gathering().finish(player(), now)
+
+
+## No módulo (`with_module`): abre um dono `player` pela porta, com ID novo do gerador do mundo, e leva `tools` ferramentas do mercado do povoado A por `request_transfer_goods`. Devolve o ID do dono.
+func open_player(tools: int = 1) -> int:
+	var owner_id: int = runner.world.context.ids.next_id()
+	if not module.request_open_owner(owner_id, KIND_PLAYER).ok:
+		push_error("ResourceRig: o jogador não abriu pela porta.")
+	if tools > 0 and not move(market_id(), owner_id, tool_good(), tools).ok:
+		push_error("ResourceRig: as ferramentas não passaram do mercado para o jogador.")
+	return owner_id
+
+
+## No módulo: abre um jogador com `tools` ferramentas e parte a coleta no nó (patamar `TIER`); devolve o ID do jogador.
+func gather_start(tools: int = 1, node_id: String = WOOD) -> int:
+	var owner_id: int = open_player(tools)
+	var started: ActivityReplies.ActivityResult = module.request_start_gather(owner_id, node_id, TIER)
+	if not started.result.ok:
+		push_error("ResourceRig: a coleta não partiu: %s" % started.result.message)
+	return owner_id
+
+
+## O bem da ferramenta (`tool_good_id` do nó de madeira, dos dados).
+func tool_good() -> String:
+	return ResourceNodeBook.definition_in(definitions, WOOD).tool_good_id
+
+
+## O mercado do povoado A do módulo (no jogo novo tem 29 ferramentas).
+func market_id() -> int:
+	return module.peek_market_of("test_settlement_a").market_id
+
+
+## Move bens pela porta (`request_transfer_goods`), tudo ou nada.
+func move(from_id: int, to_id: int, good_id: String, units: int) -> Result:
+	return module.request_transfer_goods(from_id, to_id, good_id, units)
+
+
+## O dono do nó aberto no módulo, lido do save (`NO_ID` se o nó nunca abriu).
+func node_owner(node_id: String) -> int:
+	var block: Dictionary = module.serialize()
+	if not block.has("resource_nodes"):
+		return IdGenerator.NO_ID
+	var nodes: Dictionary = block["resource_nodes"]
+	var entry: Dictionary = nodes[node_id]
+	return int(entry["owner_id"])
+
+
+## Quantas unidades do bem o dono carrega, pela consulta do módulo.
+func held(owner_id: int, good_id: String) -> int:
+	for row: Dictionary in module.peek_inventory(owner_id).rows:
+		if row["good_id"] == good_id:
+			return int(row["quantity"])
+	return 0
+
+
+## Os bytes do bloco `economy` do módulo (chaves em ordem).
+func module_bytes() -> String:
+	return JSON.stringify(module.serialize(), "", true, true)
+
+
+## No módulo: assina o `GoodsGathered` do mundo e devolve a lista que enche (os eventos só chegam depois de `runner.run_steps`).
+func listen_gathered() -> Array[SimEvent]:
+	var seen: Array[SimEvent] = []
+	runner.world.context.events.subscribe("GoodsGathered", func(event: SimEvent) -> void: seen.append(event))
+	return seen
+
+
+## Os cinco campos do `GoodsGathered`, na ordem do evento.
+static func event_fields(event: SimEvent) -> Array:
+	var gathered: GoodsGathered = event as GoodsGathered
+	return [gathered.owner_id, gathered.node_id, gathered.good_id, gathered.quantity, gathered.difficulty]
+
+
 func _good(node_id: String) -> String:
 	return ResourceNodeBook.definition_in(definitions, node_id).good_id

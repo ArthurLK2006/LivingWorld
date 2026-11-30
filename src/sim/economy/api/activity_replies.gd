@@ -19,3 +19,33 @@ class ActivityQuery:
 
 	func _init(query_result: Result) -> void:
 		result = query_result
+
+
+## O resultado de PARTIR a coleta (`request_start_gather`; LW-160c2): `result` (ok ou o código da recusa) e `ends_minute`, o minuto de simulação em que ela termina (0 na recusa).
+class ActivityResult:
+	extends RefCounted
+
+	var result: Result
+	var ends_minute: int = 0
+
+	func _init(command_result: Result, end_minute: int = 0) -> void:
+		result = command_result
+		ends_minute = end_minute
+
+
+## O resultado de TERMINAR a coleta (`request_finish_gather`; LW-160c2): `quantity` ENTREGUE (já limitada pelo estoque e pela mochila; 0 se o nó ficou vazio e na falha), `node_id`, `good_id` e `difficulty` do nó (vazios e 0 nos erros). Só campos simples.
+class GatherResult:
+	extends RefCounted
+
+	var result: Result
+	var quantity: int = 0
+	var node_id: String = ""
+	var good_id: String = ""
+	var difficulty: int = 0
+
+	func _init(command_result: Result, delivered: int = 0, gathered_node_id: String = "", gathered_good_id: String = "", gather_difficulty: int = 0) -> void:
+		result = command_result
+		quantity = delivered
+		node_id = gathered_node_id
+		good_id = gathered_good_id
+		difficulty = gather_difficulty
