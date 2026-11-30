@@ -130,9 +130,9 @@ func _load_economy_setup() -> EconomySetup:
 	return setup
 
 
-## Dados do personagem de `CharacterSetup.DEFAULT_DIR` (LW-147 e LW-148): habilidades e itens; nulo (depois de push_error) se não carregarem, e o jogo segue sem os catálogos (os comandos de habilidade e de item recusam, como antes).
+## Dados do personagem de `CharacterSetup.DEFAULT_DIR` (LW-147, LW-148 e LW-149b): habilidades, itens e, com os locais já lidos (`_places`), as origens e o kit inicial; nulo (depois de push_error) se não carregarem, e o jogo segue sem os catálogos (os comandos de habilidade e de item recusam, como antes).
 func _load_character_setup() -> CharacterSetup:
-	var setup: CharacterSetup = CharacterSetup.from_dir(CharacterSetup.DEFAULT_DIR)
+	var setup: CharacterSetup = CharacterSetup.from_dir(CharacterSetup.DEFAULT_DIR, _places)
 	if not setup.result.ok:
 		push_error("GameApp: dados do personagem não carregados de '%s': %s" % [CharacterSetup.DEFAULT_DIR, setup.result.message])
 		return null

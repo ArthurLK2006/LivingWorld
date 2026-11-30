@@ -8,6 +8,7 @@ extends SimModule
 ## delas (LW-147a) entra pelo construtor, opcional; quem chama `request_use_skill` são os adaptadores
 ## do `app` e o `combat` (DEC-246): o módulo não ouve eventos de outros módulos.
 ## LW-148 parte 2a: aqui também moram as INSTÂNCIAS de item de cada ator (o "inventário": estado, criação, consulta e save). O catálogo de itens (LW-148 parte 1) e a capacidade de carga entram pelo construtor, opcionais.
+## LW-149b: aqui também se aplica a ORIGEM e o KIT INICIAL quando o personagem nasce (`request_spawn`): o catálogo de origens e o kit (LW-149a) entram pelo construtor, opcionais. A origem é só narrativa: ela define o local de partida e o id guardado; o kit é um só, igual em toda origem.
 
 const CODE_NOT_READY: String = "CHARACTER_NOT_READY"
 const CODE_UNKNOWN_ACTOR: String = "CHARACTER_UNKNOWN_ACTOR"
@@ -21,6 +22,9 @@ const CODE_ITEM_UNKNOWN: String = "CHARACTER_ITEM_UNKNOWN"
 const CODE_TOO_HEAVY: String = "CHARACTER_TOO_HEAVY"
 const CODE_ITEM_NOT_HERE: String = "CHARACTER_ITEM_NOT_HERE"
 const CODE_SLOT_INVALID: String = "CHARACTER_SLOT_INVALID"
+## Códigos do nascimento (LW-149b; docs/modules/character.md, E6): a origem pedida não existe; o catálogo de origens ou o kit não servem (é também o código dos carregadores de dados).
+const CODE_ORIGIN_UNKNOWN: String = "CHARACTER_ORIGIN_UNKNOWN"
+const CODE_DATA_INVALID: String = "CHARACTER_DATA_INVALID"
 ## `carry_capacity` negativo: o módulo não confere o peso (a ponte o confere antes; E1).
 const NO_CAPACITY: int = -1
 ## Orientação de quem acaba de nascer, em radianos. [HIP]
@@ -32,6 +36,8 @@ const KEY_YAW: String = "yaw"
 const KEY_SKILLS: String = "skills"
 const KEY_LEVEL: String = "level"
 const KEY_POINTS: String = "points"
+## A chave OPCIONAL do save de cada ator com a origem (só existe se ele nasceu com uma; LW-149b).
+const KEY_ORIGIN: String = "origin"
 ## Números da posição salva: um por eixo (x, y, z).
 const POSITION_AXES: int = 3
 ## O maior inteiro que o decimal do JSON guarda sem perda (2^53 - 1).
@@ -50,12 +56,17 @@ var _characters: Dictionary[int, CharacterState] = {}
 ## O catálogo dos itens (`problem` não vazio = sem catálogo usável) e a capacidade de carga (`NO_CAPACITY` = o módulo não confere o peso).
 var _items: ItemCatalog
 var _carry_capacity: int = NO_CAPACITY
+## As origens (`present` falso = o módulo de antes) e o kit inicial que quem nasce recebe (LW-149b).
+var _origins: OriginCatalog
+var _kit: StartingKit
 
 
-## `skill_catalog`, `item_catalog` e `carry_capacity` são opcionais: sem eles o módulo é o de antes, sem habilidades nem itens (só o jogo montado pelo `app` com os dados os recebe). `carry_capacity` negativo = o módulo não confere o peso (a ponte o confere antes, E1).
-func _init(terrain: TerrainData, skill_catalog: SkillDefsLoader.LoadResult = null, item_catalog: ItemDefsLoader.LoadResult = null, carry_capacity: int = NO_CAPACITY) -> void:
+## `skill_catalog`, `item_catalog`, `carry_capacity`, `origin_catalog` e `starting_kit` são opcionais: sem eles o módulo é o de antes, sem habilidades, itens, origens nem kit (só o jogo montado pelo `app` com os dados os recebe). `carry_capacity` negativo = o módulo não confere o peso (a ponte o confere antes, E1). `origin_catalog` e `starting_kit` (LW-149b): nulo = como antes; carga de falha = o módulo recusa o nascimento com o motivo, sem travar.
+func _init(terrain: TerrainData, skill_catalog: SkillDefsLoader.LoadResult = null, item_catalog: ItemDefsLoader.LoadResult = null, carry_capacity: int = NO_CAPACITY, origin_catalog: OriginDefsLoader.LoadResult = null, starting_kit: StartingKitLoader.LoadResult = null) -> void:
 	_terrain = terrain
 	_items = ItemCatalog.new(item_catalog)
+	_origins = OriginCatalog.new(origin_catalog)
+	_kit = StartingKit.new(starting_kit)
 	_carry_capacity = carry_capacity if carry_capacity >= 0 else NO_CAPACITY
 	if skill_catalog == null:
 		return
@@ -77,17 +88,28 @@ func setup(ctx: SimContext) -> void:
 	_terrain_problem = "" if problems.is_empty() else "terreno inválido: %s" % problems[0]
 
 
-## Cria um personagem novo (ID novo de ctx.ids) no ponto de nascimento do terreno.
-func request_spawn() -> SpawnResult:
+## Cria um personagem novo (ID novo de ctx.ids). Sem catálogo de origens e com `origin_id` vazio é o nascimento de sempre: no ponto de nascimento do terreno, sem origem. Com catálogo (LW-149b; docs/modules/character.md, E6) `origin_id` vazio vale a PRIMEIRA origem do arquivo (a escolha do jogador vem numa tela futura) e o ator nasce na `start_position` dela, com o `origin_id` guardado; a origem é só narrativa: nada mais muda por causa dela. Se há kit inicial (um só, igual em toda origem), o kit INTEIRO entra no inventário (cada instância com `item_id` novo, na ordem do arquivo; nada é equipado). Recusa módulo sem `setup`, origem desconhecida (`CHARACTER_ORIGIN_UNKNOWN`; também `origin_id` não vazio sem catálogo), catálogo de origens ou kit que não servem (`CHARACTER_DATA_INVALID`) e kit mais pesado que a capacidade (`CHARACTER_TOO_HEAVY`; o limite exato passa). TUDO OU NADA: a conferência vem ANTES de mexer; uma recusa não cria ator nem item, não gasta ID e não muda o estado. Se mesmo assim algo falhar no meio (contador de IDs esgotado), o ator e os itens desta chamada são desfeitos.
+func request_spawn(origin_id: String = "") -> SpawnResult:
 	var status: Result = _ready_status("request_spawn")
 	if not status.ok:
 		return SpawnResult.new(status, IdGenerator.NO_ID)
+	var refusal: Result = _spawn_refusal(origin_id)
+	if not refusal.ok:
+		return SpawnResult.new(refusal, IdGenerator.NO_ID)
+	var origin: OriginDef = _origins.pick(origin_id)
 	var actor_id: int = _ctx.ids.next_id()
 	if actor_id == IdGenerator.NO_ID:
 		return SpawnResult.new(Result.failure(CODE_NO_ID, "CharacterModule.request_spawn: o contador de IDs esgotou; não há ID novo."), IdGenerator.NO_ID)
 	if _characters.has(actor_id):
 		return SpawnResult.new(Result.failure(CODE_DUPLICATE_ID, "CharacterModule.request_spawn: o ID novo %d já pertence a um personagem (save inconsistente); nada foi sobrescrito." % actor_id), IdGenerator.NO_ID)
-	_characters[actor_id] = CharacterState.new(_terrain.peek_spawn_point(), SPAWN_YAW)
+	var state: CharacterState = CharacterState.new(_terrain.peek_spawn_point() if origin == null else origin.start_position, SPAWN_YAW)
+	if origin != null:
+		state.origin_id = origin.id
+	_characters[actor_id] = state
+	var given: Result = _give_kit(actor_id, state)
+	if not given.ok:
+		_characters.erase(actor_id)
+		return SpawnResult.new(given, IdGenerator.NO_ID)
 	return SpawnResult.new(Result.success(), actor_id)
 
 
@@ -135,7 +157,7 @@ func peek_character(actor_id: int) -> CharacterQuery:
 	if not _characters.has(actor_id):
 		return CharacterQuery.new(_unknown_actor("peek_character", actor_id), Vector3.ZERO, 0.0)
 	var state: CharacterState = _characters[actor_id]
-	return CharacterQuery.new(Result.success(), state.position, state.yaw)
+	return CharacterQuery.new(Result.success(), state.position, state.yaw, state.origin_id)
 
 
 ## Nível, pontos e patamar da habilidade, em cópia (LW-147b). Habilidade nunca usada: o nível inicial dos dados e 0 pontos. Ator inexistente, módulo sem catálogo e habilidade desconhecida devolvem falha tratada. Só consulta: nunca cria linha no estado.
@@ -160,17 +182,7 @@ func request_create_item(actor_id: int, def_id: String, quality: int) -> ItemCre
 		return ItemCreateResult.new(Result.failure(CODE_ITEM_UNKNOWN, "CharacterModule.request_create_item: ator %d, definição '%s' desconhecida; esperada uma de %s." % [actor_id, def_id, str(_items.known_ids())]), IdGenerator.NO_ID)
 	if quality < ItemRule.QUALITY_MIN or quality > ItemRule.QUALITY_MAX:
 		return ItemCreateResult.new(Result.failure(CODE_INVALID_VALUE, "CharacterModule.request_create_item: ator %d, qualidade %d fora da faixa de %d a %d." % [actor_id, quality, ItemRule.QUALITY_MIN, ItemRule.QUALITY_MAX]), IdGenerator.NO_ID)
-	var state: CharacterState = _characters[actor_id]
-	var carried: int = InventoryRule.total_weight(state.items)
-	if _carry_capacity >= 0 and not ItemRule.fits_capacity(carried, def.weight, _carry_capacity):
-		return ItemCreateResult.new(Result.failure(CODE_TOO_HEAVY, "CharacterModule.request_create_item: ator %d, o item '%s' pesa %d e ele já carrega %d; a capacidade é %d (o limite exato passa, um a mais não)." % [actor_id, def_id, def.weight, carried, _carry_capacity]), IdGenerator.NO_ID)
-	var item_id: int = _ctx.ids.next_id()
-	if item_id == IdGenerator.NO_ID:
-		return ItemCreateResult.new(Result.failure(CODE_NO_ID, "CharacterModule.request_create_item: o contador de IDs esgotou; não há ID novo."), IdGenerator.NO_ID)
-	if InventoryRule.is_taken(_characters, item_id):
-		return ItemCreateResult.new(Result.failure(CODE_DUPLICATE_ID, "CharacterModule.request_create_item: o ID novo %d já pertence a um item (save inconsistente); nada foi sobrescrito." % item_id), IdGenerator.NO_ID)
-	state.items[item_id] = ItemInstance.new(item_id, def_id, quality, def.durability_max, def.weight)
-	return ItemCreateResult.new(Result.success(), item_id)
+	return _add_item("request_create_item", actor_id, _characters[actor_id], def_id, def, quality)
 
 
 ## Equipa a instância `item_id` do ator no slot da DEFINIÇÃO (`weapon` ou `armor`; LW-148 parte 2b, E2). Recusa módulo sem `setup`, ator inexistente, módulo sem catálogo de itens, item que não é do ator (`CHARACTER_ITEM_NOT_HERE`) e item inoperante (durabilidade zero, `CHARACTER_INVALID_VALUE`; vale também para o quebrado que já está equipado). Equipar o que já está equipado é sucesso sem efeito e sem evento. [PROPOSTA, o contrato não diz] Com o slot ocupado por OUTRO item há TROCA: o antigo continua no inventário (o peso não muda). Publica `ItemEquipped` só quando algo mudou; uma recusa não altera o estado nem publica.
@@ -212,7 +224,7 @@ func peek_inventory(actor_id: int) -> CharacterInventoryQuery:
 	return CharacterInventoryQuery.new(Result.success(), InventoryRule.views_of(state, _items), InventoryRule.total_weight(state.items), _carry_capacity)
 
 
-## IDs viram texto (assim o JSON guarda chaves) e entram em ordem crescente do número. As chaves "skills", "items" e "equipped" só entram para quem já usou alguma habilidade, já tem algum item ou já equipou algum: um jogo novo serializa (e entra no hash) como antes da LW-147b e da LW-148.
+## IDs viram texto (assim o JSON guarda chaves) e entram em ordem crescente do número. As chaves "skills", "items", "equipped" e "origin" só entram para quem já usou alguma habilidade, já tem algum item, já equipou algum ou nasceu com uma origem: um jogo novo sem personagem, e o módulo sem catálogo de origens, serializam (e entram no hash) como antes da LW-147b, da LW-148 e da LW-149b.
 func serialize() -> Dictionary:
 	var saved: Dictionary = {}
 	for actor_id: int in _sorted_ids():
@@ -224,6 +236,8 @@ func serialize() -> Dictionary:
 			entry[InventoryRule.KEY_ITEMS] = InventoryRule.serialize(state.items)
 		if not state.equipped.is_empty():
 			entry[EquipmentRule.KEY_EQUIPPED] = EquipmentRule.serialize(state.equipped)
+		if not state.origin_id.is_empty():
+			entry[KEY_ORIGIN] = state.origin_id
 		saved[str(actor_id)] = entry
 	return {KEY_CHARACTERS: saved}
 
@@ -251,6 +265,9 @@ func on_load(data: Dictionary) -> Result:
 		var skills_problem: String = _read_skills(entries[key], state)
 		if not skills_problem.is_empty():
 			return _invalid_save("ator %d: %s" % [actor_id, skills_problem])
+		var origin_problem: String = _read_origin(entries[key], state)
+		if not origin_problem.is_empty():
+			return _invalid_save("ator %d: %s" % [actor_id, origin_problem])
 		var items_problem: String = InventoryRule.load_into(entries[key], state.items, _items, _carry_capacity, actor_id, owner_of)
 		if items_problem.is_empty():
 			items_problem = EquipmentRule.load_into(entries[key], state, _items)
@@ -262,7 +279,7 @@ func on_load(data: Dictionary) -> Result:
 
 
 ## Problemas do estado (lista vazia se estiver tudo certo). Posição fora do mapa é apontada aqui,
-## não recusada em on_load. As habilidades passam pela mesma régua do on_load (`_skill_problem`); os itens também (`InventoryRule.problems_of`: item em dois atores, valores fora da faixa e peso acima da capacidade) e o equipamento (`EquipmentRule.problems_of`: slot inválido, item de outro dono ou de outro slot e o mesmo item em dois slots).
+## não recusada em on_load. As habilidades passam pela mesma régua do on_load (`_skill_problem`); os itens também (`InventoryRule.problems_of`: item em dois atores, valores fora da faixa e peso acima da capacidade) e o equipamento (`EquipmentRule.problems_of`: slot inválido, item de outro dono ou de outro slot e o mesmo item em dois slots). A origem guardada (LW-149b) passa pela mesma régua do `on_load` (`OriginCatalog.problem_with`: desconhecida, ou sem catálogo para conferir).
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if not _terrain_problem.is_empty():
@@ -280,6 +297,10 @@ func validate() -> Array[String]:
 			var skill_problem: String = _skill_problem(skill_id, state.skills[skill_id])
 			if not skill_problem.is_empty():
 				problems.append("personagem %d: %s." % [actor_id, skill_problem])
+		if not state.origin_id.is_empty():
+			var origin_problem: String = _origins.problem_with(state.origin_id)
+			if not origin_problem.is_empty():
+				problems.append("personagem %d: %s." % [actor_id, origin_problem])
 		for item_problem: String in InventoryRule.problems_of(actor_id, state.items, _items, _carry_capacity, owner_of):
 			problems.append("personagem %d: %s." % [actor_id, item_problem])
 		for equipment_problem: String in EquipmentRule.problems_of(state.items, state.equipped, _items):
@@ -345,6 +366,43 @@ func _item_access(caller: String, actor_id: int) -> Result:
 func _ready_item_access(caller: String, actor_id: int) -> Result:
 	var status: Result = _ready_status(caller)
 	return _item_access(caller, actor_id) if status.ok else status
+
+
+## O que o nascimento confere ANTES de mexer no estado (LW-149b): a origem e o kit. Sucesso ou a falha tratada. Sem catálogo de origens só o `origin_id` vazio passa; carga de origens que não serve recusa com o motivo.
+func _spawn_refusal(origin_id: String) -> Result:
+	if not _origins.present:
+		if not origin_id.is_empty():
+			return Result.failure(CODE_ORIGIN_UNKNOWN, "CharacterModule.request_spawn: origem '%s' pedida, mas o módulo não recebeu o catálogo de origens." % origin_id)
+	elif not _origins.problem.is_empty():
+		return Result.failure(CODE_DATA_INVALID, "CharacterModule.request_spawn: origens indisponíveis (%s)." % _origins.problem)
+	elif _origins.pick(origin_id) == null:
+		return Result.failure(CODE_ORIGIN_UNKNOWN, "CharacterModule.request_spawn: origem '%s' desconhecida; esperada uma de %s." % [origin_id, str(_origins.known_ids())])
+	return _kit.check(_items, _carry_capacity)
+
+
+## Entrega o kit inicial ao ator que acaba de nascer (LW-149b): para cada linha, `count` instâncias com a qualidade da linha, cada uma pelo MESMO caminho do `request_create_item` (`_add_item`), na ordem do arquivo; nada é equipado. Devolve a primeira falha (quem chama desfaz o ator). Sem kit é sucesso.
+func _give_kit(actor_id: int, state: CharacterState) -> Result:
+	for entry: KitEntry in _kit.entries:
+		var def: ItemDef = _items.def_of(entry.item_def_id)
+		for index: int in entry.count:
+			var created: ItemCreateResult = _add_item("request_spawn", actor_id, state, entry.item_def_id, def, entry.quality)
+			if not created.result.ok:
+				return created.result
+	return Result.success()
+
+
+## O trecho de `request_create_item` que o kit inicial reaproveita (LW-149b): a capacidade, o ID novo e a instância no inventário de `state` (o ator `actor_id`). NÃO confere ator, catálogo nem qualidade (quem chama já conferiu) e NÃO equipa. `caller` só entra nas mensagens. A única recusa que gasta ID é a de ID duplicado.
+func _add_item(caller: String, actor_id: int, state: CharacterState, def_id: String, def: ItemDef, quality: int) -> ItemCreateResult:
+	var carried: int = InventoryRule.total_weight(state.items)
+	if _carry_capacity >= 0 and not ItemRule.fits_capacity(carried, def.weight, _carry_capacity):
+		return ItemCreateResult.new(Result.failure(CODE_TOO_HEAVY, "CharacterModule.%s: ator %d, o item '%s' pesa %d e ele já carrega %d; a capacidade é %d (o limite exato passa, um a mais não)." % [caller, actor_id, def_id, def.weight, carried, _carry_capacity]), IdGenerator.NO_ID)
+	var item_id: int = _ctx.ids.next_id()
+	if item_id == IdGenerator.NO_ID:
+		return ItemCreateResult.new(Result.failure(CODE_NO_ID, "CharacterModule.%s: o contador de IDs esgotou; não há ID novo." % caller), IdGenerator.NO_ID)
+	if InventoryRule.is_taken(_characters, item_id):
+		return ItemCreateResult.new(Result.failure(CODE_DUPLICATE_ID, "CharacterModule.%s: o ID novo %d já pertence a um item (save inconsistente); nada foi sobrescrito." % [caller, item_id]), IdGenerator.NO_ID)
+	state.items[item_id] = ItemInstance.new(item_id, def_id, quality, def.durability_max, def.weight)
+	return ItemCreateResult.new(Result.success(), item_id)
 
 
 ## O progresso do ator na habilidade: a linha do estado, ou (nunca usada) o nível inicial dos dados com 0 pontos. Quem chama só LÊ o resultado; só o `request_use_skill` grava.
@@ -422,6 +480,23 @@ func _read_skills(raw_entry: Variant, state: CharacterState) -> String:
 		if not problem.is_empty():
 			return problem
 		state.skills[skill_id] = progress
+	return ""
+
+
+## Lê a chave opcional "origin" do registro de um ator para dentro de `state` (LW-149b). Devolve o motivo da recusa, ou vazio se está tudo certo; a chave ausente também é certa (save de antes da LW-149b). Recusa o que não é texto não vazio e a origem que o catálogo não confere (desconhecida, ou o módulo sem catálogo: `OriginCatalog.problem_with`, a mesma régua do `validate()`). `raw_entry` já é um objeto (conferido por `_read_state`); o resto é Variant porque vem cru do JSON.
+func _read_origin(raw_entry: Variant, state: CharacterState) -> String:
+	var entry: Dictionary = raw_entry
+	if not entry.has(KEY_ORIGIN):
+		return ""
+	# Variant: valor cru do JSON; o tipo é conferido na linha seguinte.
+	var raw_origin: Variant = entry[KEY_ORIGIN]
+	if typeof(raw_origin) != TYPE_STRING or str(raw_origin).is_empty():
+		return "'%s' deve ser o id de uma origem, um texto não vazio (veio %s)" % [KEY_ORIGIN, "texto vazio" if typeof(raw_origin) == TYPE_STRING else type_string(typeof(raw_origin))]
+	var origin_id: String = str(raw_origin)
+	var problem: String = _origins.problem_with(origin_id)
+	if not problem.is_empty():
+		return problem
+	state.origin_id = origin_id
 	return ""
 
 
