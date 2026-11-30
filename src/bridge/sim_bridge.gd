@@ -12,6 +12,7 @@ extends RefCounted
 ## LW-108b: três consultas de leitura da economia (`peek_economy_*`) para o painel econômico de depuração; a conta fica em `BridgeEconomyInspect`.
 ## LW-107b: o quadro de contratos do jogador (`peek_contract_board`, `request_contract_accept` e `request_contract_deliver`); a lógica fica em `BridgePlayerContracts` e só se delega aqui. LW-107f3: também `request_contract_abandon`.
 ## LW-099b1: `peek_caravan_bodies`, a consulta só de leitura das caravanas para a viagem visível (a conta fica em `BridgeCaravans`; só se delega aqui).
+## LW-160d2: a coleta do jogador (`request_start_gather`, `request_finish_gather`, `request_cancel_gather`, `peek_gather` e `peek_gather_nodes`; a lógica fica em `BridgePlayerGathering`, o alcance é regra do `world` e só se delega aqui) e o relato de posição, que cancela a coleta ao sair do alcance.
 
 const CODE_NO_GAME: String = "BRIDGE_NO_GAME"
 const CODE_NO_TERRAIN: String = "BRIDGE_NO_TERRAIN"
@@ -171,15 +172,25 @@ func request_spawn_character(origin_id: String = "") -> BridgeReplies.SpawnChara
 ## ao corpo: o fluxo é de um sentido só (arquitetura 6.2). Valor não finito, fora do mapa ou ator desconhecido: falha tratada do módulo.
 ## LW-070: com o relato aceito e a ponte ligada ao `npc`, repassa a ele o FOCO do LOD (`request_set_focus`) com a posição que ficou
 ## GUARDADA no personagem (como em request_interact), nunca o valor cru. Se o `npc` recusar o foco (ex.: LOD sem parâmetros) a falha dele
-## é devolvida, mas o relato do personagem já foi guardado.
+## é devolvida, mas o relato do personagem já foi guardado. LW-160d2: com o relato aceito, a coleta em andamento do ator é CANCELADA se a posição guardada saiu do alcance do nó (o retorno e o foco do LOD não mudam).
 func request_report_position(actor_id: int, position: Vector3, yaw: float) -> Result:
 	var character: CharacterModule = _character()
 	if character == null:
 		return _missing_character("request_report_position")
 	var reported: Result = character.report_position(actor_id, position, yaw)
+	if reported.ok:
+		_cancel_gather_if_out_of_reach(character, actor_id)
 	if not reported.ok or _npc == null:
 		return reported
 	return _npc.request_set_focus(actor_id, character.peek_character(actor_id).position)
+
+
+## LW-160d2: a conta é do `BridgePlayerGathering` (barata sem atividade); sem economia ou sem pontos de interesse não há coleta a cancelar.
+func _cancel_gather_if_out_of_reach(character: CharacterModule, actor_id: int) -> void:
+	var economy: EconomyModule = _economy()
+	var interaction: InteractionService = _interaction()
+	if economy != null and interaction != null:
+		BridgePlayerGathering.cancel_if_out_of_reach(character, economy, interaction, actor_id)
 
 
 ## Cópia da posição e da orientação guardadas na simulação para o ator. Ator desconhecido: falha tratada, sem derrubar.
@@ -246,6 +257,64 @@ func peek_market_in_reach(actor_id: int) -> BridgePlayerEconomyReplies.MarketInR
 	if economy == null:
 		return BridgePlayerEconomyReplies.MarketInReachReply.new(_missing_economy("peek_market_in_reach"))
 	return BridgePlayerEconomy.market_in_reach(character, economy, _places, actor_id)
+
+
+## LW-160d2: PARTE a coleta do jogador no nó do ponto `poi_id` (`BridgePlayerGatheringReplies.StartReply`, com a chave do texto). A ponte só coordena, na ordem do contrato (docs/modules/bridge.md, "Coleta"): ator personagem, nó do ponto, alcance (regra do `world`, pela posição GUARDADA), patamar da habilidade `gathering` e a economia; cada recusa volta como veio.
+func request_start_gather(actor_id: int, poi_id: String) -> BridgePlayerGatheringReplies.StartReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerGatheringReplies.StartReply.new(_missing_character("request_start_gather"))
+	var economy: EconomyModule = _economy()
+	if economy == null:
+		return BridgePlayerGatheringReplies.StartReply.new(_missing_economy("request_start_gather"))
+	var interaction: InteractionService = _interaction()
+	if interaction == null:
+		return BridgePlayerGatheringReplies.StartReply.new(_missing_interaction("request_start_gather"))
+	return BridgePlayerGathering.start(character, economy, interaction, actor_id, poi_id)
+
+
+## LW-160d2: TERMINA a coleta do jogador (`BridgePlayerGatheringReplies.FinishReply`): com atividade, confere de novo o alcance (longe: a recusa do `world` e a atividade continua) e entrega pela economia.
+func request_finish_gather(actor_id: int) -> BridgePlayerGatheringReplies.FinishReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerGatheringReplies.FinishReply.new(_missing_character("request_finish_gather"))
+	var economy: EconomyModule = _economy()
+	if economy == null:
+		return BridgePlayerGatheringReplies.FinishReply.new(_missing_economy("request_finish_gather"))
+	var interaction: InteractionService = _interaction()
+	if interaction == null:
+		return BridgePlayerGatheringReplies.FinishReply.new(_missing_interaction("request_finish_gather"))
+	return BridgePlayerGathering.finish(character, economy, interaction, actor_id)
+
+
+## LW-160d2: CANCELA a coleta do jogador, sem entregar nada (idempotente: sem atividade é sucesso sem efeito). Só para um ator que o `character` conhece.
+func request_cancel_gather(actor_id: int) -> Result:
+	var character: CharacterModule = _character()
+	if character == null:
+		return _missing_character("request_cancel_gather")
+	var economy: EconomyModule = _economy()
+	if economy == null:
+		return _missing_economy("request_cancel_gather")
+	return BridgePlayerGathering.cancel(character, economy, actor_id)
+
+
+## LW-160d2: a coleta em andamento do jogador (SÓ LEITURA; `BridgePlayerGatheringReplies.GatherViewReply`, em cópia; `active` falso sem atividade).
+func peek_gather(actor_id: int) -> BridgePlayerGatheringReplies.GatherViewReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerGatheringReplies.GatherViewReply.new(_missing_character("peek_gather"))
+	var economy: EconomyModule = _economy()
+	if economy == null:
+		return BridgePlayerGatheringReplies.GatherViewReply.new(_missing_economy("peek_gather"))
+	return BridgePlayerGathering.view(character, economy, actor_id)
+
+
+## LW-160d2: os nós de recurso (SÓ LEITURA; `BridgePlayerGatheringReplies.GatherNodesReply`, por `node_id`), com o ponto e o estoque, para a interface mostrar o estoque perto do ponto.
+func peek_gather_nodes() -> BridgePlayerGatheringReplies.GatherNodesReply:
+	var economy: EconomyModule = _economy()
+	if economy == null:
+		return BridgePlayerGatheringReplies.GatherNodesReply.new(_missing_economy("peek_gather_nodes"))
+	return BridgePlayerGathering.nodes(economy)
 
 
 ## LW-107b: o quadro de contratos de entrega do jogador no mercado `market_id` (SÓ LEITURA, sem exigir alcance; `BridgePlayerContractsReplies.ContractBoardReply`, com `now` lido do relógio na mesma consulta). A ponte só delega: a regra e o contrato são da `economy` e a lista, de `BridgePlayerContracts`.

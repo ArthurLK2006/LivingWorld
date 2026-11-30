@@ -6,6 +6,7 @@ extends RefCounted
 ## ponte que a lê do personagem (nunca da apresentação). Em caso de sucesso publica `InteractionPerformed` no barramento (entregue no
 ## `dispatch()` do passo); devolve só a CHAVE do texto, porque texto de jogo não existe na simulação. Os pontos são conteúdo: o serviço
 ## não tem estado salvo, não é módulo registrado no `World` e não entra no state_hash.
+## LW-160d2: `peek_within_reach` faz a MESMA pergunta de alcance do `request_interact`, só leitura (sem ator, sem evento, sem estado): a ponte da coleta (docs/modules/bridge.md, "Coleta") pergunta aqui e nunca mede distância nem tem constante de alcance.
 
 ## Alcance da interação [HIP] (metros, inclusive no limite).
 const INTERACT_REACH_M: float = 3.0
@@ -33,16 +34,19 @@ func _init(points: Array[PointOfInterest], ctx: SimContext) -> void:
 func request_interact(actor_id: int, actor_position: Vector3, poi_id: String) -> InteractionResult:
 	if actor_id <= IdGenerator.NO_ID:
 		return _failure(CODE_INVALID_ACTOR, "InteractionService.request_interact: actor_id %d inválido; esperado um ID maior que %d." % [actor_id, IdGenerator.NO_ID])
-	if not actor_position.is_finite():
-		return _failure(CODE_INVALID_POSITION, "InteractionService.request_interact: ator %d, posição %s não finita; esperado números finitos." % [actor_id, str(actor_position)])
-	if not _points.has(poi_id):
-		return _failure(CODE_UNKNOWN_POI, "InteractionService.request_interact: o ponto '%s' não existe; esperado um dos %d pontos carregados (%s)." % [poi_id, _order.size(), ", ".join(_order)])
+	var reach: Result = _check_reach("request_interact", actor_id, actor_position, poi_id)
+	if not reach.ok:
+		return InteractionResult.new(reach, "", "")
 	var point: PointOfInterest = _points[poi_id]
-	var squared_distance: float = _horizontal_squared_distance(actor_position, point.position)
-	if squared_distance > INTERACT_REACH_M * INTERACT_REACH_M:
-		return _failure(CODE_TOO_FAR, "InteractionService.request_interact: ator %d muito longe do ponto '%s' (%s m, alcance de %s m); esperado chegar a %s m ou menos." % [actor_id, poi_id, str(snappedf(sqrt(squared_distance), 0.001)), str(INTERACT_REACH_M), str(INTERACT_REACH_M)])
 	_ctx.events.publish(InteractionPerformed.new(actor_id, point.id, point.kind))
 	return InteractionResult.new(Result.success(), point.id, point.text_key)
+
+
+## O alcance, SÓ LEITURA (LW-160d2): a MESMA regra e a MESMA ordem de conferência do `request_interact` (posição finita, ponto conhecido, distância horizontal de até
+## `INTERACT_REACH_M`, inclusive no limite) para a posição `actor_position` (metros) e o ponto `poi_id`, mas sem `actor_id`, sem evento e sem estado. Sucesso: `ok`. Falhas: `INTERACTION_INVALID_POSITION`,
+## `INTERACTION_UNKNOWN_POI` e `INTERACTION_TOO_FAR`, com a mesma mensagem do `request_interact` (o nome do método e a posição no lugar do ator).
+func peek_within_reach(actor_position: Vector3, poi_id: String) -> Result:
+	return _check_reach("peek_within_reach", IdGenerator.NO_ID, actor_position, poi_id)
 
 
 ## Cópias dos pontos, na ordem do arquivo. Mexer nelas não altera o conteúdo carregado.
@@ -56,6 +60,22 @@ func peek_points() -> Array[PointOfInterest]:
 
 func debug_summary() -> Dictionary:
 	return {"count": _points.size(), "ids": _order.duplicate(), "reach_m": INTERACT_REACH_M}
+
+
+## As três conferências de alcance que `request_interact` e `peek_within_reach` compartilham, NESTA ORDEM e com o mesmo texto: posição finita, ponto conhecido e distância. `caller` é o nome do
+## método que pergunta (vai na mensagem) e `actor_id` é o ator da pergunta, ou `IdGenerator.NO_ID` quando não há ator (a mensagem fala então da posição). Só lê: nunca publica nem guarda nada.
+func _check_reach(caller: String, actor_id: int, actor_position: Vector3, poi_id: String) -> Result:
+	var by_actor: bool = actor_id > IdGenerator.NO_ID
+	if not actor_position.is_finite():
+		var lead: String = "ator %d, " % actor_id if by_actor else ""
+		return Result.failure(CODE_INVALID_POSITION, "InteractionService.%s: %sposição %s não finita; esperado números finitos." % [caller, lead, str(actor_position)])
+	if not _points.has(poi_id):
+		return Result.failure(CODE_UNKNOWN_POI, "InteractionService.%s: o ponto '%s' não existe; esperado um dos %d pontos carregados (%s)." % [caller, poi_id, _order.size(), ", ".join(_order)])
+	var squared_distance: float = _horizontal_squared_distance(actor_position, _points[poi_id].position)
+	if squared_distance <= INTERACT_REACH_M * INTERACT_REACH_M:
+		return Result.success()
+	var subject: String = "ator %d" % actor_id if by_actor else "a posição %s" % str(actor_position)
+	return Result.failure(CODE_TOO_FAR, "InteractionService.%s: %s muito longe do ponto '%s' (%s m, alcance de %s m); esperado chegar a %s m ou menos." % [caller, subject, poi_id, str(snappedf(sqrt(squared_distance), 0.001)), str(INTERACT_REACH_M), str(INTERACT_REACH_M)])
 
 
 ## Quadrado da distância no plano x, z (a altura não conta: o ator pode estar num degrau acima ou abaixo do ponto). Comparar quadrados
