@@ -176,7 +176,7 @@ func test_the_resource_node_owner_kind_holds_a_full_node_and_starts_without_mone
 	assert_not_null(kind, "O tipo de dono '%s' existe em owner_kinds.json." % NODE_KIND)
 	if kind == null:
 		return
-	assert_eq([kind.weight_capacity, kind.initial_balance], [1000, 0], "Só inventário: 1000 de capacidade e nenhum dinheiro.")
+	assert_eq([kind.weight_capacity, kind.initial_balance], [5000, 0], "Só inventário: 5000 de capacidade (a do dados.md, como o mercado e o fluxo) e nenhum dinheiro.")
 	var weights: Dictionary[String, int] = {}
 	for good: GoodDef in loaded.goods:
 		weights[good.id] = good.weight
