@@ -50,8 +50,8 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 		names.append(str(key))
 	names.sort()
 	for name: String in names:
-		if not [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW, KEY_RESOURCE_NODES].has(name):
-			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s'." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_CONTRACTS, KEY_RESOURCE_NODES, KEY_CARAVANS, KEY_TRADE_FLOW])
+		if not [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW].has(name):
+			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s'." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW])
 	# Variant: valores crus do save (JSON); o tipo é conferido na linha seguinte.
 	var raw_owners: Variant = data.get(KEY_OWNERS)
 	var raw_ledger: Variant = data.get(KEY_LEDGER)
@@ -209,4 +209,7 @@ static func summary(state: EconomyState) -> Dictionary:
 	# O fluxo (LW-100c2; AGENTS 4.15): a chave só aparece quando o livro não é virgem, pelo mesmo motivo acima.
 	if not state.flow.is_pristine():
 		report["flow_lots"] = state.flow.lot_ids().size()
+	# Os nós de recurso (LW-160b2; AGENTS 4.15): a chave só aparece quando o livro não é virgem, pelo mesmo motivo acima (o resumo inteiro é comparado em testes sem nós abertos).
+	if not state.nodes.is_pristine():
+		report["resource_nodes"] = state.nodes.node_ids().size()
 	return report

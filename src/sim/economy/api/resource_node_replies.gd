@@ -4,7 +4,7 @@ extends RefCounted
 
 
 ## Um nó: o bem, o estoque PROJETADO para o minuto da consulta (o que a regeneração criaria; nada é gravado), `max_stock`, o minuto da próxima unidade (`RegrowthRule.NONE` com o estoque cheio) e `opened` (falso antes do primeiro uso: o nó ainda não existe no estado e mostra o estoque cheio). `result` falha com `ECON_UNKNOWN_NODE` se o nó não consta de `resource_nodes.json`; os outros campos só valem se `result.ok`.
-class NodeQuery:
+class ResourceNodeQuery:
 	extends RefCounted
 
 	var result: Result
@@ -26,12 +26,12 @@ class NodeQuery:
 
 
 ## `peek_resource_nodes`: todos os nós das definições (abertos ou não), por `node_id` crescente. `result` é sempre ok hoje; o tipo guarda o lugar de uma falha futura.
-class NodesQuery:
+class ResourceNodesQuery:
 	extends RefCounted
 
 	var result: Result
-	var rows: Array[NodeQuery]
+	var rows: Array[ResourceNodeQuery]
 
-	func _init(query_result: Result, node_rows: Array[NodeQuery] = []) -> void:
+	func _init(query_result: Result, node_rows: Array[ResourceNodeQuery] = []) -> void:
 		result = query_result
 		rows = node_rows

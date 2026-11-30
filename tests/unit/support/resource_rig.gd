@@ -73,12 +73,12 @@ func next_id() -> int:
 
 
 func owner_of(node_id: String) -> int:
-	var row: ResourceNodeBook.NodeRow = state.nodes.row_of(node_id)
+	var row: ResourceNodeBook.ResourceNodeRow = state.nodes.row_of(node_id)
 	return IdGenerator.NO_ID if row == null else row.owner_id
 
 
 func last_of(node_id: String) -> int:
-	var row: ResourceNodeBook.NodeRow = state.nodes.row_of(node_id)
+	var row: ResourceNodeBook.ResourceNodeRow = state.nodes.row_of(node_id)
 	return -1 if row == null else row.last_regrow_minute
 
 

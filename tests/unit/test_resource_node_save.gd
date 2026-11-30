@@ -195,8 +195,8 @@ func test_the_peeks_project_without_writing_and_come_in_copies_in_order() -> voi
 	var rig: ResourceRig = _track(ResourceRig.with_module(LATER, _block(source)))
 	var saved: String = _bytes(rig.module)
 	var hash_before: String = rig.runner.world.state_hash()
-	var wood: ResourceNodeReplies.NodeQuery = rig.module.peek_resource_node(WOOD)
-	var ore: ResourceNodeReplies.NodeQuery = rig.module.peek_resource_node(ORE)
+	var wood: ResourceNodeReplies.ResourceNodeQuery = rig.module.peek_resource_node(WOOD)
+	var ore: ResourceNodeReplies.ResourceNodeQuery = rig.module.peek_resource_node(ORE)
 	assert_true(wood.result.ok)
 	# Madeira: 10 em estoque e relógio 1000; em 1400 são 6 períodos (+12): 22, e a próxima em 1360 + 60.
 	assert_eq([wood.node_id, wood.opened, wood.good_id, wood.stock, wood.max_stock, wood.next_regrow_minute], [WOOD, true, "wood", 22, 40, 1420])
@@ -209,10 +209,10 @@ func test_the_peeks_project_without_writing_and_come_in_copies_in_order() -> voi
 	assert_true(source.materialize(ORE, LATER).ok)
 	assert_eq([source.stock_of(WOOD), source.last_of(WOOD) + 60], [wood.stock, wood.next_regrow_minute], "o número projetado é o que a materialização depois cria")
 	assert_eq([source.stock_of(ORE), source.last_of(ORE) + 60], [ore.stock, ore.next_regrow_minute])
-	var all: ResourceNodeReplies.NodesQuery = rig.module.peek_resource_nodes()
+	var all: ResourceNodeReplies.ResourceNodesQuery = rig.module.peek_resource_nodes()
 	assert_true(all.result.ok)
 	var order: Array[String] = []
-	for row: ResourceNodeReplies.NodeQuery in all.rows:
+	for row: ResourceNodeReplies.ResourceNodeQuery in all.rows:
 		order.append(row.node_id)
 	assert_eq(order, [ORE, WOOD], "por node_id crescente")
 	wood.stock = 999
@@ -222,7 +222,7 @@ func test_the_peeks_project_without_writing_and_come_in_copies_in_order() -> voi
 	assert_eq(rig.module.peek_resource_node(ORE).stock, 21)
 	assert_eq(rig.module.peek_resource_nodes().rows.size(), 2)
 	assert_eq(_bytes(rig.module), saved)
-	var unknown: ResourceNodeReplies.NodeQuery = rig.module.peek_resource_node("node_nope")
+	var unknown: ResourceNodeReplies.ResourceNodeQuery = rig.module.peek_resource_node("node_nope")
 	assert_false(unknown.result.ok)
 	assert_eq(unknown.result.code, EconomyCodes.UNKNOWN_NODE)
 
@@ -231,16 +231,55 @@ func test_unopened_nodes_show_full_stock_and_a_bare_module_refuses_unknown_nodes
 	var source: ResourceRig = ResourceRig.build()
 	assert_true(source.open(WOOD, START).ok)
 	var rig: ResourceRig = _track(ResourceRig.with_module(LATER, _block(source)))
-	var rows: Array[ResourceNodeReplies.NodeQuery] = rig.module.peek_resource_nodes().rows
+	var rows: Array[ResourceNodeReplies.ResourceNodeQuery] = rig.module.peek_resource_nodes().rows
 	assert_eq([rows[0].node_id, rows[0].opened, rows[0].stock, rows[0].max_stock, rows[0].next_regrow_minute], [ORE, false, 30, 30, RegrowthRule.NONE], "o minério ainda não abriu: cheio e sem próxima")
 	assert_eq([rows[1].node_id, rows[1].opened, rows[1].stock, rows[1].next_regrow_minute], [WOOD, true, 40, RegrowthRule.NONE], "a madeira abriu e segue cheia")
 	var bare: EconomyModule = EconomyModule.new()
-	var refused: ResourceNodeReplies.NodeQuery = bare.peek_resource_node(WOOD)
+	var refused: ResourceNodeReplies.ResourceNodeQuery = bare.peek_resource_node(WOOD)
 	assert_false(refused.result.ok)
 	assert_eq(refused.result.code, EconomyCodes.UNKNOWN_NODE, "sem definições, o nó é desconhecido")
 	assert_true(bare.peek_resource_nodes().result.ok)
 	assert_eq(bare.peek_resource_nodes().rows.size(), 0)
 	var no_clock: EconomyModule = EconomyModule.new(false, source.definitions)
-	var view: ResourceNodeReplies.NodeQuery = no_clock.peek_resource_node(WOOD)
+	var view: ResourceNodeReplies.ResourceNodeQuery = no_clock.peek_resource_node(WOOD)
 	assert_true(view.result.ok, "sem `setup` o relógio é 0 e a consulta ainda responde")
 	assert_eq([view.opened, view.stock], [false, 40])
+
+
+func test_the_debug_summary_gains_the_node_count_only_when_the_book_is_not_pristine() -> void:
+	var rig: ResourceRig = ResourceRig.build()
+	assert_false(EconomyPersistence.summary(rig.state).has("resource_nodes"), "livro virgem: o resumo é o de sempre (AGENTS 4.15)")
+	assert_true(rig.open(WOOD, START).ok)
+	assert_eq(EconomyPersistence.summary(rig.state)["resource_nodes"], 1)
+	assert_true(rig.open(ORE, START).ok)
+	assert_eq(EconomyPersistence.summary(rig.state)["resource_nodes"], 2)
+	var loaded: ResourceRig = _track(ResourceRig.with_module(LATER, _block(rig)))
+	assert_eq(loaded.module.debug_summary()["resource_nodes"], 2, "o módulo mostra o mesmo")
+	var fresh: ResourceRig = _track(ResourceRig.with_module(START))
+	assert_false(fresh.module.debug_summary().has("resource_nodes"), "jogo novo: sem a chave")
+
+
+func test_the_book_accepts_the_boundary_values_and_refuses_one_step_outside() -> void:
+	var book: ResourceNodeBook = ResourceNodeBook.new()
+	var edge: Dictionary = {WOOD: {"owner_id": IdGenerator.FIRST_ID, "last_regrow_minute": 0}, ORE: {"owner_id": IdGenerator.MAX_ID, "last_regrow_minute": 0}}
+	var accepted: Result = book.load_from(edge)
+	assert_true(accepted.ok, accepted.message)
+	assert_eq(book.serialize(), edge, "os limites de dentro entram: dono de FIRST_ID a MAX_ID e relógio 0")
+	for changes: Dictionary in [{"owner_id": IdGenerator.NO_ID}, {"owner_id": IdGenerator.MAX_ID + 1}, {"last_regrow_minute": -1}]:
+		var bad: Dictionary = {WOOD: {"owner_id": IdGenerator.FIRST_ID, "last_regrow_minute": 0}}
+		(bad[WOOD] as Dictionary).merge(changes, true)
+		var refused: Result = ResourceNodeBook.new().load_from(bad)
+		assert_false(refused.ok, "um passo para fora: %s" % str(changes))
+		assert_eq(refused.code, EconomyCodes.INVALID_SAVE)
+
+
+func test_the_book_load_is_all_or_nothing() -> void:
+	var book: ResourceNodeBook = ResourceNodeBook.new()
+	assert_true(book.add(WOOD, 7, 5))
+	var before: Dictionary = book.serialize()
+	# O minério (lido primeiro, por ordem de id) é válido e a madeira, no meio da leitura, não: nada do que já foi lido pode ficar.
+	var refused: Result = book.load_from({ORE: {"owner_id": 8, "last_regrow_minute": 9}, WOOD: {"owner_id": "x", "last_regrow_minute": 1}})
+	assert_false(refused.ok)
+	assert_eq(book.serialize(), before, "o livro ficou como estava")
+	assert_eq(book.node_ids(), [WOOD])
+	assert_null(book.row_of(ORE), "e a linha válida lida antes do erro não entrou")

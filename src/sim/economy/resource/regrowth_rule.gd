@@ -21,14 +21,14 @@ class Outcome:
 		stock = new_stock
 
 
-## A conta do contrato sobre o estoque de agora (`stock`), o relógio do nó (`last_regrow_minute`) e o minuto do comando (`now`). O relógio de um nó não anda para trás: `now` antes do `last_regrow_minute` dá zero períodos (nunca negativo).
+## A conta do contrato sobre o estoque de agora (`stock`), o relógio do nó (`last_regrow_minute`) e o minuto do comando (`now`). O relógio de um nó NUNCA anda para trás: `now` antes do `last_regrow_minute` dá zero períodos (nunca negativo) e, mesmo com o estoque cheio, deixa o relógio onde está.
 static func apply(stock: int, last_regrow_minute: int, now: int, max_stock: int, regrow_units: int, regrow_minutes: int) -> Outcome:
 	var periods: int = maxi(0, IntMath.floor_div(now - last_regrow_minute, regrow_minutes))
 	var units: int = mini(periods * regrow_units, maxi(0, max_stock - stock))
 	var new_stock: int = stock + units
 	var new_last: int = last_regrow_minute + periods * regrow_minutes
 	if new_stock >= max_stock:
-		new_last = now
+		new_last = maxi(last_regrow_minute, now)
 	return Outcome.new(units, new_last, new_stock)
 
 

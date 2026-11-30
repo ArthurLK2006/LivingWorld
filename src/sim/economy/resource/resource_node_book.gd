@@ -9,7 +9,7 @@ const KEY_LAST: String = "last_regrow_minute"
 ## O id do tipo de dono do nó (`owner_kinds.json`; 18.10): só inventário (peso grande em dados), saldo inicial 0.
 const KIND_NODE: String = "resource_node"
 
-var _rows: Dictionary[String, NodeRow] = {}
+var _rows: Dictionary[String, ResourceNodeRow] = {}
 ## Os livros de fora, só para as conferências cruzadas do `validate`; sem eles o livro guarda e serializa igual.
 var _owners: OwnerBook
 var _store: GoodsStore
@@ -23,7 +23,7 @@ func _init(owner_book: OwnerBook = null, goods_store: GoodsStore = null, economy
 
 
 ## A linha de um nó aberto: o dono e o minuto de onde a regeneração conta.
-class NodeRow:
+class ResourceNodeRow:
 	extends RefCounted
 
 	var owner_id: int
@@ -56,7 +56,7 @@ func node_ids() -> Array[String]:
 
 
 ## A linha VIVA do nó (nula se ele ainda não foi aberto).
-func row_of(node_id: String) -> NodeRow:
+func row_of(node_id: String) -> ResourceNodeRow:
 	return _rows.get(node_id)
 
 
@@ -64,7 +64,7 @@ func row_of(node_id: String) -> NodeRow:
 func add(node_id: String, owner_id: int, last_regrow_minute: int) -> bool:
 	if _rows.has(node_id):
 		return false
-	_rows[node_id] = NodeRow.new(owner_id, last_regrow_minute)
+	_rows[node_id] = ResourceNodeRow.new(owner_id, last_regrow_minute)
 	return true
 
 
@@ -150,7 +150,7 @@ func _read_row(node_id: String, raw_row: Variant, owners: Dictionary[int, String
 	if owners.has(owner_id):
 		return "o dono %d já é do nó '%s'" % [owner_id, owners[owner_id]]
 	owners[owner_id] = node_id
-	_rows[node_id] = NodeRow.new(owner_id, last_regrow_minute)
+	_rows[node_id] = ResourceNodeRow.new(owner_id, last_regrow_minute)
 	return ""
 
 

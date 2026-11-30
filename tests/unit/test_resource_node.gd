@@ -19,7 +19,7 @@ func _walk(rig: ResourceRig, node_id: String, steps: Array[Array]) -> void:
 
 func test_opens_on_demand_with_full_stock_and_the_regrowth_reason() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	var before: ResourceNodeReplies.NodeQuery = rig.service().view_of(WOOD, START)
+	var before: ResourceNodeReplies.ResourceNodeQuery = rig.service().view_of(WOOD, START)
 	assert_true(before.result.ok)
 	assert_false(before.opened, "antes do primeiro uso o nó não existe no estado")
 	assert_eq([before.good_id, before.stock, before.max_stock, before.next_regrow_minute], ["wood", 40, 40, RegrowthRule.NONE], "a consulta mostra o estoque cheio")
@@ -35,7 +35,7 @@ func test_opens_on_demand_with_full_stock_and_the_regrowth_reason() -> void:
 	assert_eq(rig.state.goods.total_by_reason("wood", GoodsStore.REASON_REGROWTH), 40, "criado com `regrowth`")
 	assert_eq(rig.state.goods.total_by_reason("wood", GoodsStore.REASON_PRODUCED), 0, "e com nenhum outro motivo")
 	assert_eq(rig.last_of(WOOD), START, "`last_regrow_minute` começa em agora")
-	var after: ResourceNodeReplies.NodeQuery = rig.service().view_of(WOOD, START)
+	var after: ResourceNodeReplies.ResourceNodeQuery = rig.service().view_of(WOOD, START)
 	assert_true(after.opened)
 	assert_eq([after.stock, after.next_regrow_minute], [40, RegrowthRule.NONE])
 	var saved: String = rig.bytes()
@@ -71,6 +71,10 @@ func test_the_rule_by_hand() -> void:
 		[[0, 2000, 2427, 30, 1, 60], [7, 2420, 7]],
 		[[10, 1000, 900, 40, 2, 60], [0, 1000, 10]],
 		[[10, 1000, 1005, 40, 3, 5], [3, 1005, 13]],
+		# Cheio e `agora` ANTES do relógio do nó: o relógio nunca recua.
+		[[40, 2000, 1500, 40, 2, 60], [0, 2000, 40]],
+		# Estoque acima do teto (save corrompido): o que falta tem piso 0, então nada nasce nem fica negativo.
+		[[45, 1000, 1200, 40, 2, 60], [0, 1200, 45]],
 	]
 	for entry: Array in cases:
 		var given: Array[int] = []
@@ -100,17 +104,19 @@ func test_regrowth_by_hand_one_unit_an_hour_on_the_ore_node() -> void:
 
 
 func test_a_full_node_does_not_accumulate_time() -> void:
+	# 10 horas e 37 minutos: NÃO é múltiplo de `regrow_minutes` (60), então um relógio que só andasse `períodos x 60` ficaria 37 minutos atrás de agora e este teste reprovaria (com 600 os dois coincidiriam).
+	const FULL_FOR: int = 637
 	var rig: ResourceRig = ResourceRig.build()
 	assert_true(rig.open(WOOD, START).ok)
-	# O nó fica cheio 10 horas; o jogador chega e leva 10: o comando materializa ANTES e o cheio leva o relógio a agora.
-	assert_true(rig.take(WOOD, 10, START + 600).ok)
-	assert_eq(rig.last_of(WOOD), START + 600, "cheio não acumula tempo: o relógio foi a agora")
+	# O nó fica cheio; o jogador chega e leva 10: o comando materializa ANTES e o cheio leva o relógio a agora.
+	assert_true(rig.take(WOOD, 10, START + FULL_FOR).ok)
+	assert_eq(rig.last_of(WOOD), START + FULL_FOR, "cheio não acumula tempo: o relógio foi a agora, sem o resto de tempo")
 	assert_eq(rig.stock_of(WOOD), 30)
-	assert_true(rig.materialize(WOOD, START + 600 + 59).ok)
+	assert_true(rig.materialize(WOOD, START + FULL_FOR + 59).ok)
 	assert_eq(rig.stock_of(WOOD), 30, "conta do minuto do esvaziamento, não das 10 horas")
-	assert_true(rig.materialize(WOOD, START + 600 + 60).ok)
+	assert_true(rig.materialize(WOOD, START + FULL_FOR + 60).ok)
 	assert_eq(rig.stock_of(WOOD), 32)
-	assert_eq(rig.last_of(WOOD), START + 660)
+	assert_eq(rig.last_of(WOOD), START + FULL_FOR + 60)
 
 
 ## Abre os dois nós, o jogador leva 30 de madeira e 10 de minério no minuto de abertura e o tempo corre em passos de `step` minutos até `end` minutos depois (com uma conferência final no fim exato).
@@ -192,3 +198,29 @@ func test_opening_refuses_an_owner_kind_that_is_missing_or_has_money_without_spe
 		assert_eq(rig.next_id(), next_id, "nenhum ID gasto")
 		assert_true(rig.state.book.is_empty())
 		assert_true(rig.state.nodes.is_pristine())
+
+
+func test_opening_refuses_a_node_whose_good_is_unknown_without_spending_an_id() -> void:
+	var rig: ResourceRig = ResourceRig.build()
+	var unknown_good: Array[ResourceNodeDef] = [ResourceNodeDef.new("node_bad", "no_such_good", "poi_bad", 10, 1, 60, 1, 10, 5, "tool")]
+	rig.definitions.resource_nodes = unknown_good
+	var next_id: int = rig.next_id()
+	var refused: Result = rig.open("node_bad", START)
+	assert_false(refused.ok)
+	assert_eq(refused.code, EconomyCodes.UNKNOWN_GOOD)
+	assert_eq(rig.next_id(), next_id, "nenhum ID gasto")
+	assert_true(rig.state.book.is_empty(), "nenhum dono novo")
+	assert_true(rig.state.nodes.is_pristine())
+
+
+func test_a_failure_creating_the_stock_is_not_ignored() -> void:
+	# A madeira cheia pesa 200. O `GoodsStore` do estado guarda o tipo de capacidade 199, mas a conferência prévia do serviço lê a lista de tipos das definições, trocada aqui por um tipo de 1000: só a CRIAÇÃO do estoque falha.
+	var rig: ResourceRig = ResourceRig.build(199)
+	var swapped: Array[OwnerKindDef] = []
+	for kind: OwnerKindDef in rig.definitions.kinds:
+		swapped.append(OwnerKindDef.new(kind.id, 1000, 0) if kind.id == ResourceNodeBook.KIND_NODE else kind)
+	rig.definitions.kinds = swapped
+	var refused: Result = rig.open(WOOD, START)
+	assert_false(refused.ok, "a falha da criação do estoque volta para quem chamou")
+	assert_eq(refused.code, EconomyCodes.CAPACITY_EXCEEDED)
+	assert_true(rig.state.nodes.is_pristine(), "e o nó não entra no livro")

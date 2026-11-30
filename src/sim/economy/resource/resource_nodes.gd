@@ -37,7 +37,7 @@ func materialize(node_id: String, now: int) -> Result:
 	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, node_id)
 	if node == null:
 		return _unknown("ResourceNodes.materialize", node_id)
-	var row: ResourceNodeBook.NodeRow = _state.nodes.row_of(node_id)
+	var row: ResourceNodeBook.ResourceNodeRow = _state.nodes.row_of(node_id)
 	if row == null:
 		return Result.success()
 	var outcome: RegrowthRule.Outcome = _outcome(node, row, now)
@@ -51,12 +51,12 @@ func materialize(node_id: String, now: int) -> Result:
 
 
 ## A projeção do nó em `now`, SEM escrever nada: a MESMA conta da `materialize`. Nó ainda não aberto: `opened` falso e o estoque cheio (é como ele abriria). `ECON_UNKNOWN_NODE` se não consta de `resource_nodes.json`.
-func view_of(node_id: String, now: int) -> ResourceNodeReplies.NodeQuery:
+func view_of(node_id: String, now: int) -> ResourceNodeReplies.ResourceNodeQuery:
 	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, node_id)
 	if node == null:
-		return ResourceNodeReplies.NodeQuery.new(_unknown("peek_resource_node", node_id))
-	var view: ResourceNodeReplies.NodeQuery = ResourceNodeReplies.NodeQuery.new(Result.success(), node)
-	var row: ResourceNodeBook.NodeRow = _state.nodes.row_of(node_id)
+		return ResourceNodeReplies.ResourceNodeQuery.new(_unknown("peek_resource_node", node_id))
+	var view: ResourceNodeReplies.ResourceNodeQuery = ResourceNodeReplies.ResourceNodeQuery.new(Result.success(), node)
+	var row: ResourceNodeBook.ResourceNodeRow = _state.nodes.row_of(node_id)
 	if row == null:
 		view.stock = node.max_stock
 		return view
@@ -68,19 +68,19 @@ func view_of(node_id: String, now: int) -> ResourceNodeReplies.NodeQuery:
 
 
 ## Todos os nós das definições (abertos ou não), por `node_id` crescente, cada um como em `view_of`.
-func views(now: int) -> ResourceNodeReplies.NodesQuery:
+func views(now: int) -> ResourceNodeReplies.ResourceNodesQuery:
 	var node_ids: Array[String] = []
 	for node: ResourceNodeDef in _state.definitions.resource_nodes:
 		node_ids.append(node.id)
 	node_ids.sort()
-	var rows: Array[ResourceNodeReplies.NodeQuery] = []
+	var rows: Array[ResourceNodeReplies.ResourceNodeQuery] = []
 	for node_id: String in node_ids:
 		rows.append(view_of(node_id, now))
-	return ResourceNodeReplies.NodesQuery.new(Result.success(), rows)
+	return ResourceNodeReplies.ResourceNodesQuery.new(Result.success(), rows)
 
 
 ## A regra sobre o estoque de agora do dono do nó e o relógio da linha.
-func _outcome(node: ResourceNodeDef, row: ResourceNodeBook.NodeRow, now: int) -> RegrowthRule.Outcome:
+func _outcome(node: ResourceNodeDef, row: ResourceNodeBook.ResourceNodeRow, now: int) -> RegrowthRule.Outcome:
 	var stock: int = _state.goods.quantity_of(row.owner_id, node.good_id)
 	return RegrowthRule.apply(stock, row.last_regrow_minute, now, node.max_stock, node.regrow_units, node.regrow_minutes)
 
