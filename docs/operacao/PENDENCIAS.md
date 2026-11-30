@@ -8,7 +8,6 @@
 | Id | Pergunta (uma frase) | Tarefas bloqueadas | Recomendação do Maestro | Estado |
 |---|---|---|---|---|
 | P1 | Arthur aprova os contratos 2 e 4 (PRs #207 e #208) e responde os pontos em aberto (contrato 2: C2-1 a C2-15, por exemplo a "fraqueza temporária" da derrota; contrato 4: 8 pontos, por exemplo de onde vem o metal do jogador)? | LW-150 a 157 e 153b (combate), a forja da LW-148 e a LW-161 | Aprovar as recomendações em bloco, com as exceções que ele quiser | ABERTA (29/11/2026) |
-| P2 | Arthur autoriza regravar os valores de referência de hash que a LW-149 (origens e kit inicial) muda (DEC-175)? | LW-149 e o início do ciclo com equipamento | Autorizar uma regravação única, com a justificativa no PR | ABERTA (29/11/2026) |
 | P3 | Coleta (LW-160b a 160e): desacoplar a 160b da LW-160 (o roadmap, protegido, a faz depender da LW-160, que depende da LW-159 (portão A), LW-118, LW-121 e LW-157) ou concluir esses antes? | A coleta e o ciclo coletar-fabricar-vender | Sem recomendação registrada (o Maestro completa) | ABERTA (29/11/2026) |
 | P4 | `flow_params.json` ausente: manter que isso derrube a montagem do jogo (como o da caravana) ou só desligar o fluxo? | Nada | Manter | ABERTA (29/11/2026) |
 | P5 | Arthur dá o aceite formal das tarefas LW-100d2, 100e, 147a, 147b e LW-148 partes 1, 2a e 2b e autoriza atualizar o `ROADMAP_STATUS.md` (protegido)? | O placar de progresso | Sem recomendação registrada (o Maestro completa) | ABERTA (29/11/2026) |
@@ -20,4 +19,4 @@
 ## Respondidas
 | Id | Resposta de Arthur | Data | Onde ficou registrada |
 |---|---|---|---|
-| (nenhuma ainda) | | | |
+| P2 | **Autorizada por Arthur: uma única regravação** dos valores de referência de hash que a LW-149 (origens e kit inicial) muda (DEC-175), com a justificativa no PR da LW-149b (valor antigo, valor novo e causa de cada um); a LW-149 está liberada | 30/11/2026 | Resposta "Autorizo, uma só vez" à pergunta do Maestro na caixa de próximo passo (sessão do Maestro); esta lista; o PR da LW-149b |
