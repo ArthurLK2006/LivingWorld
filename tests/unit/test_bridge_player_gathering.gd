@@ -504,4 +504,3 @@ func test_the_nodes_show_the_stock_after_a_delivered_gather() -> void:
 	assert_not_null(wood_entry)
 	assert_eq([wood_entry.opened, wood_entry.stock], [true, wood_entry.max_stock - finished.quantity], "O estoque projetado cai do estoque cheio pelo que foi entregue (e não repete o `max_stock`).")
 	assert_eq(wood_entry.stock, _host.economy.peek_resource_node(WOOD_NODE).stock, "É a mesma conta da consulta do nó.")
-
