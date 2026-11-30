@@ -10,7 +10,7 @@ func _init(economy_state: EconomyState) -> void:
 	_state = economy_state
 
 
-## Abre o nó no PRIMEIRO uso: um dono do tipo `resource_node` com um ID NOVO de `ids` (nunca reutilizado), o estoque cheio (`max_stock`, criado com o motivo `regrowth`) e a linha no livro com `last_regrow_minute = now`. Nó já aberto: sucesso sem efeito (nada é criado nem gasta ID; quem materializa é `materialize`). ATÔMICO: tudo é conferido ANTES de gastar o ID, então a falha não muda nada.
+## Abre o nó no PRIMEIRO uso: um dono do tipo `resource_node` com um ID NOVO de `ids` (nunca reutilizado), o estoque cheio (`max_stock`, criado com o motivo `regrowth`) e a linha no livro com `last_regrow_minute = now`. Nó já aberto: sucesso sem efeito (nada é criado nem gasta ID; quem materializa é `materialize`). Tudo o que os DADOS podem errar é conferido ANTES de gastar o ID (tipo, saldo, bem e capacidade), então com as definições reais a falha não muda nada. Ressalva: com definições inconsistentes montadas em memória (a capacidade do tipo nas definições diferente da que o `GoodsStore` guardou), a criação do estoque pode falhar DEPOIS de abrir o dono: o erro volta, o nó não entra no livro, mas ficam um ID gasto e um dono órfão (não há como "desabrir" um dono nem devolver um ID; registrado no REGISTRO_DE_ESCOLHAS).
 ## Falhas: `ECON_UNKNOWN_NODE` (o nó não consta de `resource_nodes.json`), `ECON_DATA_INVALID` (sem o tipo `resource_node` em `owner_kinds.json` ou com saldo inicial: o nó só guarda inventário), `ECON_UNKNOWN_GOOD` e `ECON_CAPACITY_EXCEEDED` (o estoque cheio não cabe na capacidade do tipo).
 func open_if_needed(node_id: String, now: int, ids: IdGenerator) -> Result:
 	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, node_id)

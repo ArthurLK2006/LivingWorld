@@ -363,6 +363,11 @@ func peek_resource_nodes() -> ResourceNodeReplies.ResourceNodesQuery:
 	return ResourceNodes.new(_state).views(_now())
 
 
+## A ATIVIDADE do jogador (LW-160c1; 18.10), só leitura, em cópia (`ActivityReplies`): o que o dono faz, onde, de quando a quando, o patamar e a quantidade, e `remaining_minutes` até o fim (0 depois dele). Dono sem atividade (ou que nem existe): resposta vazia e ok (`active` falso). O comando que parte e entrega é da 160c2.
+func peek_activity(owner_id: int) -> ActivityReplies.ActivityQuery:
+	return EconomyQueries.peek_activity(_state, owner_id, _now())
+
+
 func peek_balance(owner_id: int) -> EconomyReplies.BalanceQuery:
 	return EconomyQueries.peek_balance(_state, owner_id)
 

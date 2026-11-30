@@ -1,7 +1,7 @@
 class_name RegrowthRule
 extends RefCounted
 ## A regra da regeneração PREGUIÇOSA dos nós de recurso (LW-160b2; docs/modules/economy.md, 18.10): função pura, só inteiros, sem relógio, sem sorteio e sem tick. Quem chama passa o minuto de simulação; o resultado depende SÓ desse minuto e do estado do nó, nunca da cadência do passo: materializar em vários minutos ou de uma vez dá o mesmo estoque e o mesmo `last_regrow_minute` (teste com passos de 1, 60 e 180 minutos).
-## A conta é a do contrato: `periodos = floor_div(agora - last_regrow_minute, regrow_minutes)`; `criar = min(periodos * regrow_units, max_stock - estoque)`; o relógio do nó avança `periodos * regrow_minutes` (o RESTO de tempo não se perde) e, com o estoque cheio depois disso, vai a `agora`: estoque cheio NÃO acumula tempo. `regrow_minutes` vem do carregador (1 ou mais), então a divisão nunca é por zero.
+## A conta é a do contrato: `periodos = floor_div(agora - last_regrow_minute, regrow_minutes)`; `criar = min(periodos * regrow_units, max_stock - estoque)`; o relógio do nó avança `periodos * regrow_minutes` (o RESTO de tempo não se perde) e, com o estoque cheio depois disso, vai a `agora`: estoque cheio NÃO acumula tempo (o relógio do nó nunca anda para trás: vai ao MAIOR entre `last_regrow_minute` e `agora`, e os dois só diferem se `agora` vier antes do relógio do nó, o que o relógio da simulação não faz). `regrow_minutes` vem do carregador (1 ou mais), então a divisão nunca é por zero.
 
 ## O "nenhum" de `next_regrow_minute`: com o estoque cheio não há próxima unidade. Todo minuto de simulação válido é 0 ou mais, então o -1 não se confunde com um minuto.
 const NONE: int = -1
