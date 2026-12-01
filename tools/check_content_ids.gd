@@ -39,6 +39,8 @@ const REFERENCES: Array[Dictionary] = [
 	{"file": "economy/resource_nodes.json", "column": "poi_id", "owner": "world/pois.json"},
 	{"file": "economy/resource_nodes.json", "column": "good_id", "owner": "economy/goods.json"},
 	{"file": "economy/resource_nodes.json", "column": "tool_good_id", "owner": "economy/goods.json"},
+	{"file": "economy/forgeable_goods.json", "column": "good_id", "owner": "economy/goods.json"},
+	{"file": "economy/forgeable_goods.json", "column": "owner_kind_id", "owner": "economy/owner_kinds.json"},
 	{"file": "character/forge_recipes.json", "column": "item_def_id", "owner": "character/items.json"},
 	{"file": "character/forge_recipes.json", "column": "good_id", "owner": "economy/goods.json"},
 	{"file": "character/forge_recipes.json", "column": "station_kind", "owner": "world/pois.json", "owner_column": "kind"},
