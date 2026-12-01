@@ -10,6 +10,8 @@ extends Node3D
 ## ao alcance: aviso `ui.market.prompt` e o sinal `market_requested`; a regra e a distância são do `world`. Contrato: docs/modules/presentation.md.
 ## LW-160e: a mesma tecla INICIA a coleta quando o ponto ao alcance é de coleta (bosque ou jazida, pelo `kind` da `PointReply`) e a ENTREGA quando ela já está pronta (pedidos da ponte, texto da `text_key` da resposta, sinal `gather_requested`);
 ## o marcador de cada tipo de ponto tem cor própria e o aviso do ponto de coleta é `ui.interact_gather_prompt`. Regra, alcance e recusa da coleta são da ponte; aqui não há conta de distância nova.
+## LW-148 T6: a OFICINA (o ponto de `kind` `workshop`) também tem marcador de cor própria e a mesma tecla emite `workshop_requested` (quem abre o painel ou conclui a fabricação é a `WorkshopView`, que a cena liga ao sinal): o aviso é `ui.interact_workshop_prompt` e, com a fabricação pronta (`peek_craft`), `ui.interact_workshop_finish_prompt`.
+## Sem ninguém ligado ao sinal (a tela da oficina não montou) a oficina é um ponto comum, com o aviso e o texto de sempre.
 
 ## Valores [HIP]: quanto tempo o texto do resultado fica na tela (s), de quanto em quanto tempo se pergunta pelo mercado ao alcance (s; só para o aviso) e o desenho do marcador (m).
 const RESULT_TEXT_SECONDS: float = 5.0
@@ -22,9 +24,12 @@ const MARKER_COLOR: Color = Color(0.1, 0.85, 1.0)
 const KIND_WOOD_NODE: String = "wood_node"
 const KIND_ORE_NODE: String = "ore_node"
 const GATHER_KINDS: Array[String] = [KIND_WOOD_NODE, KIND_ORE_NODE]
+## LW-148 T6: o tipo do ponto da OFICINA (dos dados do mundo) e a cor provisória [HIP] dele (violeta, diferente do ciano, do verde e do cinza-azulado e da cápsula laranja do jogador).
+const KIND_WORKSHOP: String = "workshop"
 const MARKER_COLORS_BY_KIND: Dictionary[String, Color] = {
 	KIND_WOOD_NODE: Color(0.35, 0.6, 0.2),
 	KIND_ORE_NODE: Color(0.55, 0.62, 0.75),
+	KIND_WORKSHOP: Color(0.78, 0.4, 0.95),
 }
 const MARKER_NAME_PREFIX: String = "Marker_"
 const HALF: float = 0.5
@@ -32,6 +37,8 @@ const HALF: float = 0.5
 const KEY_PROMPT: String = "ui.interact_prompt"
 const KEY_MARKET_PROMPT: String = "ui.market.prompt"
 const KEY_GATHER_PROMPT: String = "ui.interact_gather_prompt"
+const KEY_WORKSHOP_PROMPT: String = "ui.interact_workshop_prompt"
+const KEY_WORKSHOP_FINISH_PROMPT: String = "ui.interact_workshop_finish_prompt"
 const KEY_TOO_FAR: String = "ui.interact_too_far"
 const KEY_UNKNOWN: String = "ui.interact_unknown"
 const KEY_FAILED: String = "ui.interact_failed"
@@ -45,6 +52,9 @@ signal market_requested(market_id: int)
 
 ## Sai depois de cada pedido de coleta feito pela tecla (partida ou entrega), para a tela da coleta reler a ponte na hora (LW-160e).
 signal gather_requested
+
+## Sai quando a tecla é apertada com a OFICINA ao alcance (LW-148 T6): a cena o liga à `WorkshopView`, que abre o painel ou, com a fabricação pronta, a conclui.
+signal workshop_requested
 
 var _bridge: SimBridge
 var _player: PlayerBody
@@ -169,6 +179,9 @@ func interact() -> bool:
 			return true
 	if _is_gather_target():
 		return _gather(_target.point_id)
+	if _is_workshop_target():
+		workshop_requested.emit()
+		return true
 	var target_id: String = _nearest_id if not _nearest_id.is_empty() else _nearest_point_overall()
 	if target_id.is_empty():
 		_show_result(_texts.get_text(KEY_FAILED))
@@ -191,6 +204,17 @@ func _talk_to(npc_id: int) -> bool:
 ## O alvo da tecla é um ponto de COLETA (LW-160e): um ponto (não o NPC) ao alcance cujo `kind` está em `GATHER_KINDS`.
 func _is_gather_target() -> bool:
 	return _target.kind == InteractionTarget.Kind.POINT and GATHER_KINDS.has(_kind_of(_target.point_id))
+
+
+## O alvo da tecla é a OFICINA (LW-148 T6): um ponto (não o NPC) ao alcance cujo `kind` é `KIND_WORKSHOP` e com a tela da oficina ligada ao sinal (sem ela a oficina é um ponto comum).
+func _is_workshop_target() -> bool:
+	return _target.kind == InteractionTarget.Kind.POINT and _kind_of(_target.point_id) == KIND_WORKSHOP and not workshop_requested.get_connections().is_empty()
+
+
+## A fabricação do jogador está pronta para concluir (sessão ativa e sem minutos por esperar), segundo a ponte; só decide o texto do aviso (quem conclui é a `WorkshopView`, e a ponte confere de novo).
+func _is_craft_ready() -> bool:
+	var craft: BridgePlayerCraftingReplies.CraftViewReply = _bridge.peek_craft(_player.get_actor_id())
+	return craft.result.ok and craft.active and craft.remaining_minutes <= 0
 
 
 ## O tipo (`kind`) do ponto `point_id`, ou "" se ele não existe.
@@ -232,6 +256,8 @@ func _is_game_paused() -> bool:
 func _prompt_key() -> String:
 	if _is_blocked:
 		return ""
+	if _is_workshop_target():
+		return KEY_WORKSHOP_FINISH_PROMPT if _is_craft_ready() else KEY_WORKSHOP_PROMPT
 	if _target.kind != InteractionTarget.Kind.NONE:
 		return KEY_GATHER_PROMPT if _is_gather_target() else KEY_PROMPT
 	if _market_wait_s <= 0.0:

@@ -112,6 +112,22 @@ class CraftViewReply:
 		remaining_minutes = minutes_left
 
 
+## `peek_craft_skill`: a habilidade de forja (`forging`) do ator, SÓ LEITURA e em cópia (LW-148 T6): o nível, os pontos e o id do patamar (`apprentice`, `professional` ou `master`). Os três só valem se `result.ok`; ator desconhecido ou habilidade ausente: a falha do `character`, nos valores iniciais.
+class CraftSkillReply:
+	extends RefCounted
+
+	var result: Result
+	var level: int
+	var points: int
+	var tier: String
+
+	func _init(reply_result: Result, current_level: int = 0, current_points: int = 0, current_tier: String = "") -> void:
+		result = reply_result
+		level = current_level
+		points = current_points
+		tier = current_tier
+
+
 ## `request_start_craft`: o desfecho de PARTIR a sessão. `ends_minute` (o minuto de simulação em que ela termina) só vale se `result.ok`. `text_key` é SEMPRE a chave do texto a mostrar, nunca o texto: no sucesso, `craft.started`; na recusa, a do código (`FAILURE_KEYS`) ou a de reserva.
 class StartCraftReply:
 	extends RefCounted
