@@ -9,7 +9,6 @@ const WORLD_SEED: int = 21
 const SLOT: int = 3
 const STEPS: int = 20
 const REAL_GAME_STEPS: int = 60
-const MEASURE_ROUNDS: int = 20
 ## Mais recusas do que backups (`SaveStore.DEFAULT_BACKUP_COUNT` = 3): nenhuma delas pode empurrar o save bom para fora da rotação.
 const REFUSALS_BEYOND_BACKUPS: int = 5
 ## O problema que o módulo falso acusa: imita a falha de integridade da forja (dono, item e bem), com o detalhe técnico que o jogador NUNCA pode ver.
@@ -122,6 +121,8 @@ func test_not_started_and_pending_events_are_their_own_reasons_and_come_before_t
 	assert_eq(never_started.runner.peek_capture_block(), SimulationRunner.BLOCK_NOT_STARTED)
 	assert_eq(never_started.runner.capture_game(), {}, "Sem jogo iniciado a captura é recusada (e não quebra).")
 	assert_push_error("não foi iniciado")
+	never_started.runner.world.context.events.publish(TestEvent.new("TestPinged"))
+	assert_eq(never_started.runner.peek_capture_block(), SimulationRunner.BLOCK_NOT_STARTED, "Não iniciado vem ANTES da fila de eventos na ordem dos motivos.")
 	var rig: Rig = _rig()
 	rig.runner.world.context.events.publish(TestEvent.new("TestPinged"))
 	assert_eq(rig.runner.peek_capture_block(), SimulationRunner.BLOCK_EVENTS_PENDING)
@@ -249,11 +250,7 @@ func test_the_real_game_saves_when_healthy_is_blocked_by_a_core_problem_and_bloc
 	_app.start_default_game(_host)
 	assert_not_null(_host.npc, "É o jogo de verdade, com os módulos.")
 	var fresh: SimulationRunner = _host.runner
-	var fresh_ms: float = _measure_validate_ms(fresh)
 	_host.runner.run_steps(REAL_GAME_STEPS)
-	var after_steps_ms: float = _measure_validate_ms(fresh)
-	var peek_ms: float = _measure_peek_ms(fresh)
-	print("MEDIDA T5a: world.validate() no jogo real recem-iniciado = %.3f ms; depois de %d passos = %.3f ms; peek_capture_block() = %.3f ms (media de %d chamadas)." % [fresh_ms, REAL_GAME_STEPS, after_steps_ms, peek_ms, MEASURE_ROUNDS])
 	assert_eq(fresh.world.validate().size(), 0, "O jogo real recém-andado é íntegro.")
 	assert_true(fresh.can_capture_game(), "O jogo real íntegro continua podendo salvar.")
 	assert_true(_app.handle_dev_key(_event(InputActions.QUICK_SAVE), true))
@@ -274,18 +271,3 @@ func test_the_real_game_saves_when_healthy_is_blocked_by_a_core_problem_and_bloc
 	assert_false(_host.runner.can_capture_game(), "Uma NOVA falha depois da carga volta a travar o runner carregado do jogo real.")
 	assert_eq(_host.runner.capture_game(), {})
 	assert_push_error("IdGenerator")
-
-
-## Média, em milissegundos, de `MEASURE_ROUNDS` chamadas de `world.validate()`.
-func _measure_validate_ms(runner: SimulationRunner) -> float:
-	var started_usec: int = Time.get_ticks_usec()
-	for _round: int in MEASURE_ROUNDS:
-		runner.world.validate()
-	return float(Time.get_ticks_usec() - started_usec) / 1000.0 / MEASURE_ROUNDS
-
-
-func _measure_peek_ms(runner: SimulationRunner) -> float:
-	var started_usec: int = Time.get_ticks_usec()
-	for _round: int in MEASURE_ROUNDS:
-		runner.peek_capture_block()
-	return float(Time.get_ticks_usec() - started_usec) / 1000.0 / MEASURE_ROUNDS
