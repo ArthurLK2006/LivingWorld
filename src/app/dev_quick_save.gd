@@ -1,0 +1,78 @@
+class_name DevQuickSave
+extends RefCounted
+## Salvar e carregar RÁPIDO de desenvolvimento (LW-176a; autorizado por Arthur em 01/12/2026, P11): uma tecla salva o mundo vivo e outra o carrega de volta, num slot de
+## TESTE separado dos salvamentos normais (pasta própria `user://dev_saves` e número de slot próprio), até a interface definitiva da LW-176. Só em build de desenvolvimento
+## (`request_for`). Usa o `SaveStore` e o `JsonSaveCodec` como estão: o FORMATO do save não muda, e o `SaveStore` guarda os 3 últimos arquivos como `.bakK`, então salvar de
+## novo nunca apaga o save anterior de forma irrecuperável. Não conhece UI nem cenas: o mundo vivo só é trocado por quem chama (`adopt`), depois de validar tudo num runner NOVO.
+
+## O que a entrada pede: nada, salvar ou carregar.
+enum Request { NONE, SAVE, LOAD }
+
+const DEFAULT_DIRECTORY: String = "user://dev_saves"
+## Número do slot de teste: longe dos slots normais (0, 1, 2...), além de a pasta ser própria.
+const DEV_SLOT: int = 9000
+## Origem que o `SaveStore.load_slot` informa quando o arquivo principal do slot é o válido.
+const SOURCE_FINAL: String = "final"
+const CODE_NOT_READY: String = "DEV_SAVE_NOT_READY"
+const CODE_DIRECTORY_FAILED: String = "DEV_SAVE_DIRECTORY_FAILED"
+const CODE_NOT_FINAL: String = "DEV_SAVE_NOT_FINAL"
+const CODE_NO_ADOPTER: String = "DEV_SAVE_NO_ADOPTER"
+## Chaves dos avisos na tela (as frases moram em data/text/pt_br.json).
+const KEY_SAVED: String = "ui.dev.quick_saved"
+const KEY_LOADED: String = "ui.dev.quick_loaded"
+const KEY_SAVE_FAILED: String = "ui.dev.quick_save_failed"
+const KEY_LOAD_FAILED: String = "ui.dev.quick_load_failed"
+
+var _directory: String
+var _game_version: String
+var _store: SaveStore
+
+
+func _init(directory: String = DEFAULT_DIRECTORY, game_version: String = "") -> void:
+	_directory = directory
+	_game_version = game_version
+	_store = SaveStore.new(directory, JsonSaveCodec.new())
+
+
+## Decide o que um evento pede, sem ler `OS` nem o estado do jogo (quem chama entrega `is_development_build`, como o `GameApp` faz com `OS.is_debug_build()`): fora do
+## build de desenvolvimento NADA é pedido. Só as AÇÕES contam (sem tecla fixa); repetição de tecla não conta.
+static func request_for(event: InputEvent, is_development_build: bool) -> Request:
+	if not is_development_build:
+		return Request.NONE
+	if event.is_action_pressed(InputActions.QUICK_SAVE):
+		return Request.SAVE
+	if event.is_action_pressed(InputActions.QUICK_LOAD):
+		return Request.LOAD
+	return Request.NONE
+
+
+## Grava o mundo vivo no slot de teste. Só com o jogo iniciado e a fila de eventos vazia (`can_capture_game`); senão falha com a explicação e NADA é gravado. O arquivo
+## anterior do slot vira `.bak1` (o `SaveStore` gira os backups): nenhum save é perdido.
+func save(runner: SimulationRunner) -> Result:
+	if runner == null or not runner.can_capture_game():
+		return Result.failure(CODE_NOT_READY, "DevQuickSave.save: o jogo não pode ser salvo agora (sem jogo iniciado ou com eventos pendentes na fila); nada foi gravado. Esperado: jogo iniciado e fila de eventos vazia, entre passos.")
+	if not DirAccess.dir_exists_absolute(_directory):
+		var made: Error = DirAccess.make_dir_recursive_absolute(_directory)
+		if made != OK:
+			return Result.failure(CODE_DIRECTORY_FAILED, "DevQuickSave.save: não foi possível criar a pasta '%s' (erro %d); nada foi gravado." % [_directory, made])
+	var saved: Result = _store.save(DEV_SLOT, runner.capture_game(), _game_version)
+	if not saved.ok:
+		return Result.failure(saved.code, "DevQuickSave.save: %s (pasta '%s', slot %d)." % [saved.message, _directory, DEV_SLOT])
+	return saved
+
+
+## Lê o slot de teste e entrega o conteúdo a `adopt` (`Callable(payload: Dictionary) -> Result`), que o carrega num runner NOVO e só troca o mundo vivo se tudo der certo
+## (`SimulationHostNode.load_game`). Falha sem mexer no jogo em andamento se: não há arquivo, ele está corrompido, truncado, é de versão mais nova, tem checksum errado,
+## só o arquivo de recuperação (`.tmp`, `.bakK`) é válido (isso não se usa sozinho) ou o estado dentro dele é inválido. A mensagem diz o que falhou, onde e o esperado.
+func load(adopt: Callable) -> Result:
+	var decoded: DecodedSave = _store.load_slot(DEV_SLOT)
+	if not decoded.result.ok:
+		return Result.failure(decoded.result.code, "DevQuickSave.load: %s (pasta '%s', slot %d). Esperado: um save do formato %d gravado antes pelo salvamento rápido." % [decoded.result.message, _directory, DEV_SLOT, JsonSaveCodec.CURRENT_SAVE_VERSION])
+	if decoded.source != SOURCE_FINAL:
+		return Result.failure(CODE_NOT_FINAL, "DevQuickSave.load: o arquivo principal do slot %d em '%s' não é válido (%s); só o de recuperação '%s' é. O carregamento rápido não usa arquivo de recuperação sozinho: esperado o arquivo principal." % [DEV_SLOT, _directory, "; ".join(decoded.warnings), decoded.source])
+	if not adopt.is_valid():
+		return Result.failure(CODE_NO_ADOPTER, "DevQuickSave.load: nenhum destino para o save lido; esperado um Callable que carregue o conteúdo no jogo.")
+	var adopted: Result = adopt.call(decoded.payload)
+	if not adopted.ok:
+		return Result.failure(adopted.code, "DevQuickSave.load: o estado do save não carregou (%s: pasta '%s', slot %d); o jogo em andamento foi mantido." % [adopted.message, _directory, DEV_SLOT])
+	return Result.success()
