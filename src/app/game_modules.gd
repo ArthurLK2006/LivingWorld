@@ -4,7 +4,7 @@ extends RefCounted
 ## iniciar um jogo novo e os testes de integração a usam para montar o MESMO mundo (por isso é uma função única, pequena).
 ## Hoje o personagem, o `world` (LW-097c; o estado de rota), a `economy` (LW-088a; só a casca, sem comportamento) e o `npc` (LW-057), módulos registrados no `World` NESSA ordem (o `world` vem logo depois do personagem; a `economy` vem antes do `npc`,
 ## que vai abrir as contas dela), e o serviço de interação com pontos de interesse (LW-049; conteúdo, sem estado
-## salvo, por isso NÃO é registrado no `World` e não muda o save); cada módulo novo do jogo é criado aqui e em mais nenhum lugar. LW-160d1: o adaptador da coleta (`GatherSkillAdapter`, DEC-246) liga o `GoodsGathered` da economia ao `request_use_skill` do `character`; não tem estado salvo (por isso NÃO é registrado no `World`) e fica no campo `gather_skill_adapter`, para o dono do jogo poder chamar `release()`. O que vem de `data/` (o terreno)
+## salvo, por isso NÃO é registrado no `World` e não muda o save); cada módulo novo do jogo é criado aqui e em mais nenhum lugar. LW-160d1: o adaptador da coleta (`GatherSkillAdapter`, DEC-246) liga o `GoodsGathered` da economia ao `request_use_skill` do `character`; não tem estado salvo (por isso NÃO é registrado no `World`) e fica no campo `gather_skill_adapter`, para o dono do jogo poder chamar `release()`. LW-148 T5b1: o adaptador da forja (`ForgeDeliveryAdapter`, DEC-246 emendada) cumpre a porta de entrega do item forjado e é ligado à `economy` por `set_forge_delivery_port`; também não tem estado salvo e fica no campo `forge_delivery_adapter`. O que vem de `data/` (o terreno)
 ## entra pelo construtor do módulo, sem global nem autoload. Contrato: docs/modules/app.md.
 
 ## Nome do módulo `world` (LW-097c), registrado depois do `character` e antes da `economy`; também é a chave dele no save.
@@ -25,6 +25,8 @@ var npc: NpcModule
 var interaction: InteractionService
 ## O adaptador da coleta (LW-160d1): guarda a assinatura do `GoodsGathered`; `release()` a cancela.
 var gather_skill_adapter: GatherSkillAdapter
+## O adaptador da forja (LW-148 T5b1; DEC-246 emendada): cumpre a `ForgeDeliveryPort` da economia, que o guarda num campo (`set_forge_delivery_port`); este campo existe para os testes e o dono do jogo poderem vê-lo, a economia não depende dele.
+var forge_delivery_adapter: ForgeDeliveryAdapter
 
 
 ## Registra no `runner` (ainda não iniciado) os módulos do jogo, com o terreno e os pontos de interesse já carregados (`points` pode
@@ -43,7 +45,8 @@ static func register(runner: SimulationRunner, terrain: TerrainData, points: Arr
 		if not character_setup.result.ok:
 			modules.result = character_setup.result
 			return modules
-		character_module = CharacterModule.new(terrain, character_setup.skills, character_setup.items, _player_capacity(economy_setup), character_setup.origins, character_setup.kit)
+		var forge: ForgeDataLoader.LoadResult = character_setup.forge
+		character_module = CharacterModule.new(terrain, character_setup.skills, character_setup.items, _player_capacity(economy_setup), character_setup.origins, character_setup.kit, forge.recipes if forge != null else null, forge.tiers if forge != null else null)
 	var registered: Result = runner.register_module(CHARACTER_NAME, character_module)
 	if not registered.ok:
 		modules.result = registered
@@ -81,6 +84,9 @@ static func register(runner: SimulationRunner, terrain: TerrainData, points: Arr
 	modules.npc = npc_module
 	modules.interaction = InteractionService.new(points, runner.world.context)
 	modules.gather_skill_adapter = GatherSkillAdapter.new(runner.world.context.events, character_module)
+	# LW-148 T5b1: a porta de entrega do item forjado (síncrona, DENTRO do `request_finish_craft`) entra pelo setter da economia; o load real monta módulos novos por este mesmo `register`, então a porta volta ligada.
+	modules.forge_delivery_adapter = ForgeDeliveryAdapter.new(character_module)
+	economy_module.set_forge_delivery_port(modules.forge_delivery_adapter)
 	return modules
 
 
