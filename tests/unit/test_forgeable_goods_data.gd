@@ -8,7 +8,7 @@ const FORGEABLE_FILE: String = "forgeable_goods.json"
 const GOODS_PATH: String = "res://data/economy/goods.json"
 const KINDS_PATH: String = "res://data/economy/owner_kinds.json"
 const FORGEABLE_PATH: String = "res://data/economy/forgeable_goods.json"
-## Os dados da T1 (receitas do jogador): ainda podem não estar na base deste ramo; a regra (2) só roda de verdade com o arquivo presente.
+## Os dados da T1 (receitas do jogador, já no `main`): a regra (2) roda sobre eles; sem o arquivo o teste FALHA.
 const RECIPES_PATH: String = "res://data/character/forge_recipes.json"
 const PLAYER: String = "player"
 
@@ -111,10 +111,10 @@ func test_the_real_rows_have_unique_ids_and_cite_goods_and_kinds_that_exist() ->
 	assert_true(ids.has("forge_metal__player"), "A linha da partida existe.")
 
 
-## A regra (2) do `dados.md` nos arquivos reais (`forge_recipes.json` é da T1: sem ele neste ramo o teste fica pendente, e a lógica da regra é provada abaixo com tabelas sintéticas).
+## A regra (2) do `dados.md` nos arquivos reais (`forge_recipes.json` é da T1 e já está no `main`; a lógica da regra também é provada abaixo com tabelas sintéticas).
 func test_every_real_recipe_good_is_forgeable_by_the_player() -> void:
+	assert_true(FileAccess.file_exists(RECIPES_PATH), "Os dados da T1 existem: %s" % RECIPES_PATH)
 	if not FileAccess.file_exists(RECIPES_PATH):
-		pending("forge_recipes.json ausente (os dados da T1 entram em outro PR); a regra (2) passa a rodar quando o arquivo existir: %s" % RECIPES_PATH)
 		return
 	var recipes: Array = _read_rows(RECIPES_PATH)
 	assert_false(recipes.is_empty(), "Há receitas nos dados reais.")

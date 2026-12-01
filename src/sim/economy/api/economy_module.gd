@@ -217,7 +217,7 @@ func request_transfer_goods(from_id: int, to_id: int, good_id: String, quantity:
 
 ## A DESTRUIÇÃO do bem da forja (LW-148 T2a; 18.3 e 18.11): o passo interno de `request_finish_craft` (T2b), NÃO um comando da ponte. Destrói `quantity` de `good_id` do dono com o motivo `forged`, tudo ou nada e SEM evento (o
 ## `GoodsForged` é do `finish`). Confere antes, sem escrever e nesta ordem (`ForgeGoods`): dono existente (`ECON_UNKNOWN_OWNER`), bem em `forgeable_goods` para o tipo do dono (`ECON_NOT_FORGEABLE`), `quantity` de 1 ou mais
-## (`ECON_BAD_QUANTITY`) e as falhas de bens (`ECON_UNKNOWN_GOOD`, `ECON_OWNER_CLOSED`, `ECON_INSUFFICIENT_GOODS`). O texto da 18.3 traz um 4º argumento `item_def_id`; como o comando só destrói, ele fica no `finish` (T2b).
+## (`ECON_BAD_QUANTITY`) e as falhas de bens (`ECON_UNKNOWN_GOOD`, `ECON_OWNER_CLOSED`, `ECON_INSUFFICIENT_GOODS`). Sem `item_def_id`: o comando só destrói; o `item_def_id` vai no `GoodsForged`, que o `finish` publica no passo 7 (T2b; 18.3).
 func request_forge_goods(owner_id: int, good_id: String, quantity: int) -> Result:
 	return ForgeGoods.new(_state).forge(owner_id, good_id, quantity)
 
