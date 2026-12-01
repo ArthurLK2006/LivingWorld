@@ -235,6 +235,120 @@ lw088d_violations=$((new_violations - lw029a_violations))
 lw088d_clean=$((new_clean - lw029a_clean))
 new_violations=$lw029a_violations
 new_clean=$lw029a_clean
+# LW-148 T5c (contrato 4; docs/modules/app.md A7 e docs/modules/economy.md 18.3 e 18.11): as fronteiras da fabricação e a trava de salvar. Quatro regras por NOME (request_forge_goods, ForgeDeliveryAdapter,
+# ForgeDeliveryPort, capture_game) e a regra G (a economy e o character não se citam, DEC-246, por classe). `expect_rule` confere o RÓTULO da regra e a linha (um `violation.gd:1:` qualquer regra produziria);
+# a apresentação já era coberta pela regra B, e aqui ela é travada para o EconomyModule e o CharacterModule.
+rule_forge='request_forge_goods chamado fora de src/sim/economy'
+rule_adapter='ForgeDeliveryAdapter citado fora de src/app'
+rule_port='ForgeDeliveryPort citada fora de src/sim/economy e src/app'
+rule_save='trava de salvar (capture_game) usada fora de src/app e src/persistence'
+rule_indep='economy e character se citam (módulos independentes)'
+expect_rule() {
+    mkdir -p "$(dirname "$fixture/$1")"
+    printf '%s\n' "$2" > "$fixture/$1"
+    if "$checker" "$fixture" > "$fixture/output" 2>&1; then
+        echo "FALHA: $4 não foi detectada"; exit 1
+    fi
+    if ! grep -F "VIOLAÇÃO: $3" "$fixture/output" >/dev/null || ! grep -F "$1:1:" "$fixture/output" >/dev/null; then
+        echo "FALHA: $4 sem o rótulo '$3' ou sem a localização $1:1:"; cat "$fixture/output"; exit 1
+    fi
+    echo "OK: $4"
+    rm "$fixture/$1"
+    new_violations=$((new_violations + 1))
+}
+mkdir -p "$fixture/src/sim/character"
+printf 'Contrato de teste\n' > "$fixture/src/sim/character/README.md"
+# (1) request_forge_goods: só dentro de src/sim/economy (a ponte e o resto nunca chamam o passo interno do request_finish_craft).
+for dir in bridge app presentation core persistence sim/character sim/npc; do
+    expect_rule "src/$dir/violation.gd" 'func x(economy): return economy.request_forge_goods(1, "iron_bar", 2)' "$rule_forge" "request_forge_goods chamado em src/$dir"
+done
+expect_rule src/bridge/violation.gd 'var step = economy.request_forge_goods' "$rule_forge" 'request_forge_goods como Callable (sem parênteses)'
+expect_rule src/bridge/violation.gd 'func x(economy): return economy.request_forge_goods.call(1, "iron_bar", 2)' "$rule_forge" 'request_forge_goods por .call'
+expect_rule src/bridge/violation.gd 'func x(economy): return economy.request_forge_goods(1, "iron_bar", 2) # nota no fim da linha' "$rule_forge" 'comentário no fim da linha não isenta o request_forge_goods'
+expect_clean src/sim/economy/api/inside.gd 'func x(economy): return economy.request_forge_goods(1, "iron_bar", 2)' 'a economy chama o próprio request_forge_goods (api/)'
+expect_clean src/sim/economy/forge/inside.gd 'func x(economy): return economy.request_forge_goods(1, "iron_bar", 2)' 'a economy chama o próprio request_forge_goods (subpasta forge/)'
+expect_clean src/bridge/declares.gd 'func request_forge_goods(owner_id: int) -> void: pass' 'declarar um método request_forge_goods fora da economy não é chamar'
+expect_clean src/bridge/lookalike.gd 'func x(b): return b.request_forge_goods_report() + b.not_request_forge_goods(1)' 'nome parecido não é request_forge_goods (palavra inteira)'
+expect_clean src/bridge/commented.gd '## a ponte nunca chama economy.request_forge_goods(1, "a", 1)
+    # nem economy.request_forge_goods.call()' 'comentário de linha inteira (# e ##) não conta na regra do request_forge_goods'
+expect_clean src/bridge/legit.gd 'func x(economy): return economy.request_start_craft(1, "r") + economy.request_finish_craft(1)' 'a ponte chama request_start_craft e request_finish_craft (uso legítimo)'
+# (2) ForgeDeliveryAdapter: só em src/app.
+for dir in bridge presentation core persistence sim/character sim/economy sim/npc; do
+    expect_rule "src/$dir/violation.gd" 'var adapter: ForgeDeliveryAdapter' "$rule_adapter" "ForgeDeliveryAdapter citado em src/$dir"
+done
+expect_rule src/bridge/violation.gd 'var adapter = ForgeDeliveryAdapter.new(character) # nota no fim da linha' "$rule_adapter" 'comentário no fim da linha não isenta o ForgeDeliveryAdapter'
+expect_clean src/app/composition.gd 'var adapter: ForgeDeliveryAdapter = ForgeDeliveryAdapter.new(character)' 'o app cita o ForgeDeliveryAdapter'
+expect_clean src/bridge/lookalike.gd 'var x: MyForgeDeliveryAdapter = ForgeDeliveryAdapterFactory.new()' 'nome parecido não é ForgeDeliveryAdapter (palavra inteira)'
+expect_clean src/sim/economy/commented.gd '## o app cumpre a porta com o ForgeDeliveryAdapter
+    # ForgeDeliveryAdapter só em comentário' 'comentário de linha inteira não conta na regra do ForgeDeliveryAdapter'
+# Única exceção (um arquivo e um uso): a mensagem de falha da porta nomeia o adaptador DENTRO de um texto entre aspas.
+expect_clean src/sim/economy/api/forge_delivery_port.gd 'class_name ForgeDeliveryPort
+func _not_implemented(method: String) -> Result:
+    return Result.failure("NO_DELIVERY", "ForgeDeliveryPort.%s: sem implementação; esperado o adaptador do app (ForgeDeliveryAdapter)." % method)' 'a mensagem da porta que nomeia o adaptador em texto é a exceção declarada'
+expect_rule src/sim/economy/api/forge_delivery_port.gd 'var adapter: ForgeDeliveryAdapter' "$rule_adapter" 'citar a classe no código do forge_delivery_port.gd continua violação'
+expect_rule src/sim/economy/api/other_port.gd 'func x(): return "esperado o adaptador do app (ForgeDeliveryAdapter)."' "$rule_adapter" 'o mesmo texto em outro arquivo não é a exceção'
+# (3) ForgeDeliveryPort: só em src/sim/economy e src/app.
+for dir in bridge presentation core persistence sim/character sim/npc; do
+    expect_rule "src/$dir/violation.gd" 'var port: ForgeDeliveryPort' "$rule_port" "ForgeDeliveryPort citada em src/$dir"
+done
+expect_rule src/bridge/violation.gd 'var port: ForgeDeliveryPort = null # nota no fim da linha' "$rule_port" 'comentário no fim da linha não isenta a ForgeDeliveryPort'
+expect_clean src/sim/economy/api/inside.gd 'var _forge_port: ForgeDeliveryPort' 'a economy cita a ForgeDeliveryPort (api/)'
+expect_clean src/sim/economy/forge/inside.gd 'func finish(port: ForgeDeliveryPort) -> void: pass' 'a economy cita a ForgeDeliveryPort (subpasta forge/)'
+expect_clean src/app/adapter_like.gd 'extends ForgeDeliveryPort' 'o app cumpre a ForgeDeliveryPort'
+expect_clean src/bridge/lookalike.gd 'var x: MyForgeDeliveryPort = ForgeDeliveryPortal.new()' 'nome parecido não é ForgeDeliveryPort (palavra inteira)'
+expect_clean src/bridge/commented.gd '## a ponte nunca cita a ForgeDeliveryPort' 'comentário de linha inteira não conta na regra da ForgeDeliveryPort'
+# (4) capture_game e can_capture_game: só em src/app e src/persistence.
+for dir in bridge presentation core sim/world sim/economy sim/character; do
+    expect_rule "src/$dir/violation.gd" 'func x(runner): return runner.capture_game()' "$rule_save" "capture_game chamado em src/$dir"
+done
+expect_rule src/bridge/violation.gd 'func x(host): return host.can_capture_game()' "$rule_save" 'can_capture_game chamado na ponte'
+expect_rule src/presentation/violation.gd 'var guard = runner.can_capture_game' "$rule_save" 'can_capture_game como Callable na apresentação'
+expect_rule src/sim/world/violation.gd 'func x(runner): return runner.capture_game() # nota no fim da linha' "$rule_save" 'comentário no fim da linha não isenta o capture_game'
+expect_clean src/app/save.gd 'func x(runner): return runner.can_capture_game() and runner.capture_game() != {}' 'o app chama capture_game e can_capture_game'
+expect_clean src/persistence/store.gd 'func x(runner): return runner.can_capture_game() and runner.capture_game() != {}' 'src/persistence chama capture_game e can_capture_game'
+expect_clean src/sim/world/declares.gd 'func capture_game() -> Dictionary: return {}' 'declarar um método capture_game fora do app não é chamar'
+expect_clean src/sim/world/lookalike.gd 'func x(r): return r.capture_game_later() + r.recapture_game() + r.can_capture_games()' 'nome parecido não é capture_game (palavra inteira)'
+expect_clean src/sim/world/commented.gd '## quem salva é o app: runner.capture_game()
+    # e runner.can_capture_game() só em comentário' 'comentário de linha inteira não conta na regra do capture_game'
+# Regra G: a economy e o character não se citam (DEC-246). Classes de nome real do contrato 4: CharacterModule, ForgeCommands e ForgedItemResult (character); EconomyModule, ForgeDeliveryPort, ForgeGoods e Crafting (economy).
+mkdir -p "$fixture/src/sim/character/forge" "$fixture/src/sim/economy/forge"
+printf 'class_name CharacterModule\nextends RefCounted\n' > "$fixture/src/sim/character/character_module.gd"
+printf 'class_name ForgeCommands\nextends RefCounted\n' > "$fixture/src/sim/character/forge/forge_commands.gd"
+printf 'class_name ForgedItemResult\nextends RefCounted\n' > "$fixture/src/sim/character/forge/forged_item_result.gd"
+printf 'class_name EconomyModule\nextends RefCounted\n' > "$fixture/src/sim/economy/api/economy_module.gd"
+printf 'class_name ForgeDeliveryPort\nextends RefCounted\n' > "$fixture/src/sim/economy/api/forge_delivery_port.gd"
+printf 'class_name ForgeGoods\nextends RefCounted\n' > "$fixture/src/sim/economy/forge/forge_goods.gd"
+printf 'class_name Crafting\nextends RefCounted\n' > "$fixture/src/sim/economy/forge/crafting.gd"
+check_passes 'classes de prova da fabricação (character e economy), sem citação, passam'
+for name in CharacterModule ForgeCommands ForgedItemResult; do
+    expect_rule src/sim/economy/violation.gd "var x: $name" "$rule_indep" "a economy cita $name (character)"
+done
+for name in EconomyModule ForgeDeliveryPort ForgeGoods Crafting; do
+    expect_rule src/sim/character/violation.gd "var x: $name" "$rule_indep" "o character cita $name (economy)"
+done
+expect_rule src/sim/economy/forge/violation.gd 'var x: CharacterModule = null # nota no fim da linha' "$rule_indep" 'comentário no fim da linha não isenta a economy x character'
+expect_clean src/sim/economy/forge/inside.gd 'var m: EconomyModule = Crafting.new(); var g: ForgeGoods; var p: ForgeDeliveryPort' 'a economy cita as próprias classes'
+expect_clean src/sim/character/forge/inside.gd 'var m: CharacterModule = ForgeCommands.new(); var r: ForgedItemResult' 'o character cita as próprias classes'
+expect_clean src/app/composition.gd 'var e: EconomyModule; var c: CharacterModule; var p: ForgeDeliveryPort; var f: ForgeCommands' 'o app (raiz de composição) cita as classes dos dois módulos'
+expect_clean src/bridge/both.gd 'var e: EconomyModule; var c: CharacterModule' 'a ponte cita o EconomyModule e o CharacterModule'
+expect_clean src/sim/economy/names.gd 'var kind: String = "CharacterModule" + "ForgedItemResult"' 'texto com o nome de classe do character não é citação da economy'
+expect_clean src/sim/character/names.gd 'var kind: String = "EconomyModule" + "ForgeGoods"' 'texto com o nome de classe da economy não é citação do character'
+expect_clean src/sim/economy/commented.gd '## o app liga o CharacterModule; a economy não o cita' 'comentário de linha inteira não conta na regra economy x character'
+expect_clean src/sim/economy/lookalike.gd 'var x: MyCharacterModule = CharacterModuleLike.new()' 'nome parecido não é citação do character (palavra inteira)'
+# (e) a apresentação nunca cita o EconomyModule nem o CharacterModule (a regra B já cobria: ela só fala com a ponte); chamar request_start_craft e request_finish_craft NA PONTE é o uso legítimo.
+expect_violation src/presentation/violation.gd 'var economy: EconomyModule' 'violation.gd:1: "EconomyModule" (src/sim/economy/api/economy_module.gd) citada pela apresentação' 'a apresentação cita o EconomyModule'
+expect_violation src/presentation/violation.gd 'var character: CharacterModule' 'violation.gd:1: "CharacterModule" (src/sim/character/character_module.gd) citada pela apresentação' 'a apresentação cita o CharacterModule'
+expect_clean src/presentation/crafting_panel.gd 'func x(bridge): return bridge.request_start_craft(1, "r") + bridge.request_finish_craft(1)' 'a apresentação chama request_start_craft e request_finish_craft na ponte (uso legítimo)'
+if ! "$checker" "$project_dir" > "$fixture/output" 2>&1 || ! grep -F 'nove verificações aprovadas' "$fixture/output" >/dev/null; then
+    echo 'FALHA: a árvore real deveria passar com as regras da fabricação'; cat "$fixture/output"; exit 1
+fi
+echo 'OK: árvore real passa com as regras da fabricação (LW-148 T5c)'
+rm -r "$fixture/src/sim/character" "$fixture/src/sim/economy/forge"
+rm "$fixture/src/sim/economy/api/economy_module.gd" "$fixture/src/sim/economy/api/forge_delivery_port.gd"
+lw148_violations=$((new_violations - lw029a_violations))
+lw148_clean=$((new_clean - lw029a_clean))
+new_violations=$lw029a_violations
+new_clean=$lw029a_clean
 rm "$fixture/src/sim/economy/api/probe_ledger_api.gd" "$fixture/src/sim/economy/ledger/probe_ledger_inner.gd"
 rm "$fixture/src/sim/npc/api/probe_door.gd" "$fixture/src/sim/npc/lod/probe_inner.gd" "$fixture/src/sim/npc/README.md"
 rm "$fixture/src/core/probe_core.gd" "$fixture/src/sim/world/probe_terrain.gd" "$fixture/src/bridge/probe_bridge.gd" "$fixture/src/presentation/probe_view.gd" "$fixture/src/sim/world/internal/probe_secret.gd"
@@ -251,3 +365,4 @@ echo "LW-088a: $lw088a_violations violações detectadas e $lw088a_clean casos a
 echo "LW-088: $lw088_violations violações detectadas e $lw088_clean casos aceitos (regra F: só o Ledger escreve saldo; comparação, nome parecido, declaração e comentário ficam de fora)."
 echo "LW-089c: $lw089c_violations violações detectadas e $lw089c_clean casos aceitos (regra E: texto entre aspas não é citação; o identificador continua sendo)."
 echo "LW-088d: $lw088d_violations violações detectadas e $lw088d_clean casos aceitos (regra E para qualquer arquivo fora da economy, src/app de fora; regra F com atribuição simples e membros privados do Ledger)."
+echo "LW-148 T5c: $lw148_violations violações detectadas e $lw148_clean casos aceitos (request_forge_goods só na economy; ForgeDeliveryAdapter só no app, com a exceção da mensagem da porta; ForgeDeliveryPort só na economy e no app; economy e character não se citam; capture_game só no app e na persistence; a apresentação não cita EconomyModule nem CharacterModule; comentário, nome parecido e declaração ficam de fora) e a árvore real aprovada."
