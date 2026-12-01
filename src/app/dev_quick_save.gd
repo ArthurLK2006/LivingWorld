@@ -2,8 +2,9 @@ class_name DevQuickSave
 extends RefCounted
 ## Salvar e carregar RÁPIDO de desenvolvimento (LW-176a; autorizado por Arthur em 01/12/2026, P11): uma tecla salva o mundo vivo e outra o carrega de volta, num slot de
 ## TESTE separado dos salvamentos normais (pasta própria `user://dev_saves` e número de slot próprio), até a interface definitiva da LW-176. Só em build de desenvolvimento
-## (`request_for`). Usa o `SaveStore` e o `JsonSaveCodec` como estão: o FORMATO do save não muda, e o `SaveStore` guarda os 3 últimos arquivos como `.bakK`, então salvar de
-## novo nunca apaga o save anterior de forma irrecuperável. Não conhece UI nem cenas: o mundo vivo só é trocado por quem chama (`adopt`), depois de validar tudo num runner NOVO.
+## (`request_for`). Usa o `SaveStore` e o `JsonSaveCodec` como estão: o FORMATO do save não muda. Nada grava sozinho: cada F5 é uma ação de Arthur, e o `SaveStore` mantém até 3
+## backups (`.bak1` a `.bak3`): o save anterior vira `.bak1`, mas com os 3 já cheios o mais antigo cai (o 5º F5 descarta o 1º save). Não conhece UI nem cenas: o mundo vivo só é
+## trocado por quem chama (`adopt`), depois de validar tudo num runner NOVO.
 
 ## O que a entrada pede: nada, salvar ou carregar.
 enum Request { NONE, SAVE, LOAD }
@@ -47,7 +48,7 @@ static func request_for(event: InputEvent, is_development_build: bool) -> Reques
 
 
 ## Grava o mundo vivo no slot de teste. Só com o jogo iniciado e a fila de eventos vazia (`can_capture_game`); senão falha com a explicação e NADA é gravado. O arquivo
-## anterior do slot vira `.bak1` (o `SaveStore` gira os backups): nenhum save é perdido.
+## anterior do slot vira `.bak1` (o `SaveStore` gira os backups): só o mais antigo cai, quando os 3 backups já existem (o 5º salvamento descarta o 1º).
 func save(runner: SimulationRunner) -> Result:
 	if runner == null or not runner.can_capture_game():
 		return Result.failure(CODE_NOT_READY, "DevQuickSave.save: o jogo não pode ser salvo agora (sem jogo iniciado ou com eventos pendentes na fila); nada foi gravado. Esperado: jogo iniciado e fila de eventos vazia, entre passos.")
@@ -69,7 +70,8 @@ func load(adopt: Callable) -> Result:
 	if not decoded.result.ok:
 		return Result.failure(decoded.result.code, "DevQuickSave.load: %s (pasta '%s', slot %d). Esperado: um save do formato %d gravado antes pelo salvamento rápido." % [decoded.result.message, _directory, DEV_SLOT, JsonSaveCodec.CURRENT_SAVE_VERSION])
 	if decoded.source != SOURCE_FINAL:
-		return Result.failure(CODE_NOT_FINAL, "DevQuickSave.load: o arquivo principal do slot %d em '%s' não é válido (%s); só o de recuperação '%s' é. O carregamento rápido não usa arquivo de recuperação sozinho: esperado o arquivo principal." % [DEV_SLOT, _directory, "; ".join(decoded.warnings), decoded.source])
+		var detail: String = "" if decoded.warnings.is_empty() else " (%s)" % "; ".join(decoded.warnings)
+		return Result.failure(CODE_NOT_FINAL, "DevQuickSave.load: o arquivo principal do slot %d em '%s' não existe ou não é válido%s; só o arquivo de recuperação '%s' é. O carregamento rápido não usa arquivo de recuperação sozinho: esperado o arquivo principal." % [DEV_SLOT, _directory, detail, decoded.source])
 	if not adopt.is_valid():
 		return Result.failure(CODE_NO_ADOPTER, "DevQuickSave.load: nenhum destino para o save lido; esperado um Callable que carregue o conteúdo no jogo.")
 	var adopted: Result = adopt.call(decoded.payload)

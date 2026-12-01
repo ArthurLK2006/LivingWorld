@@ -9,6 +9,17 @@ const STEPS_BEFORE_SAVE: int = 30
 const STEPS_AFTER_SAVE: int = 45
 const NORMAL_SLOT: int = 1
 
+
+## Módulo de teste que guarda se o mundo dono dele foi finalizado (`teardown`): prova que o runner ANTIGO só é finalizado quando o novo carregou.
+class TeardownProbe extends WalkerModule:
+	var was_torn_down: bool = false
+
+
+	func teardown() -> void:
+		was_torn_down = true
+		super.teardown()
+
+
 var _dev_dir: DirAccess
 var _normal_dir: DirAccess
 var _service: DevQuickSave
@@ -140,6 +151,32 @@ func test_a_damaged_main_file_is_not_replaced_silently_by_an_older_backup() -> v
 	var outcome: Result = _assert_load_refused("principal estragado, backup bom")
 	assert_eq(outcome.code, DevQuickSave.CODE_NOT_FINAL)
 	assert_true(outcome.message.contains("bak1"), "A mensagem diz que só o backup é válido: %s" % outcome.message)
+
+
+func test_only_a_recovery_tmp_file_is_not_used_by_the_quick_load() -> void:
+	assert_true(_service.save(_host.runner).ok)
+	var final_path: String = _dev_file()
+	assert_eq(DirAccess.rename_absolute(final_path, final_path + SaveStore.TMP_SUFFIX), OK, "Só o .tmp fica no slot (uma gravação interrompida).")
+	var outcome: Result = _assert_load_refused("só o .tmp válido")
+	assert_eq(outcome.code, DevQuickSave.CODE_NOT_FINAL)
+	assert_true(outcome.message.contains("tmp"), "A mensagem diz que só o arquivo de recuperação tmp é válido: %s" % outcome.message)
+	assert_false(outcome.message.contains("()"), "Sem parênteses vazios na mensagem: %s" % outcome.message)
+
+
+func test_the_old_runner_is_finished_only_after_the_new_one_loaded() -> void:
+	var payload: Dictionary = _host.runner.capture_game()
+	_host.runner.finish()
+	var old_runner: SimulationRunner = SimulationRunner.new(WORLD_SEED)
+	var probe: TeardownProbe = TeardownProbe.new()
+	assert_true(old_runner.register_module("probe", probe).ok)
+	old_runner.start_new_game()
+	_host.runner = old_runner
+	assert_false(_host.load_game({"scheduler": {}}).ok, "Carga recusada.")
+	assert_same(_host.runner, old_runner)
+	assert_false(probe.was_torn_down, "Carga recusada: o runner antigo segue vivo, sem `finish()`.")
+	assert_true(_host.load_game(payload).ok)
+	assert_ne(_host.runner, old_runner, "O host passou a usar o runner novo.")
+	assert_true(probe.was_torn_down, "Carga aceita: o runner antigo foi finalizado (`finish()`).")
 
 
 func test_a_save_is_refused_and_writes_nothing_while_events_are_pending() -> void:
