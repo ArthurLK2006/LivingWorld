@@ -2,7 +2,7 @@ class_name BuybackParamsLoader
 extends RefCounted
 ## Lê e valida data/economy/buyback_params.json pelo módulo `data` (LW-148c C5-T1; docs/modules/economy.md, 18.5 e 18.12; docs/fase-5/dados.md): uma linha só, `id` = `buyback`, e `buyback_bp` `INT` de 1 a 10000 (sem zero: com 0 o "mínimo 1" ainda pagaria 1 moeda).
 ## O arquivo é OPCIONAL, como `forgeable_goods.json`: sem ele `params` é nulo e o resultado é sucesso (o jogo continua como hoje, sem venda); presente e inválido é falha com `ECON_DATA_INVALID`, arquivo, item e campo. O esquema do módulo `data` já recusa `id` fora de snake_case ou repetido, campo ausente ou desconhecido, tipo errado (decimal e texto) e valor fora da faixa;
-## o que ele não vê é conferido aqui: uma linha só e o `id` certo. Nunca carrega recurso, executa nada do arquivo, lança erro nem escreve no log. INERTE até a C5-T4: o `EconomySetup` ainda não o chama (só os testes). Moldes: `FlowParamsLoader` (uma linha) e `ForgeableGoodLoader` (arquivo opcional).
+## o que ele não vê é conferido aqui: uma linha só e o `id` certo. Nunca carrega recurso, executa nada do arquivo, lança erro nem escreve no log. O `EconomySetup` o chama (LW-148c C5-T4) e o `SaleEngine` o lê pelas definições. Moldes: `FlowParamsLoader` (uma linha) e `ForgeableGoodLoader` (arquivo opcional).
 
 const PARAMS_TABLE: String = "buyback_params"
 const PARAMS_FILE: String = "buyback_params.json"
