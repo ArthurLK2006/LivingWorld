@@ -1,6 +1,6 @@
 #!/bin/sh
 # LW-093a: prova que o verificador de ids de conteúdo passa com os dados certos e falha, apontando o arquivo e o id, quando um id citado some ou é trocado (constante do
-# código e cada coluna que cita o id de outro módulo: need_id, occupation_id, owner_kind (LW-098f1), settlement_id, place_id, work_place_id, workers_wanted, start_place_id das origens e item_def_id do kit inicial (LW-149a), poi_id, good_id e tool_good_id dos nós de recurso (LW-160b1) e, desde a auditoria de 30/11/2026, as colunas dos postos de serviço, da população, das rotinas por ofício (action_id) e do provisório da comida (yield_occupation_id)), e que volta a passar ao consertar.
+# código e cada coluna que cita o id de outro módulo: need_id, occupation_id, owner_kind (LW-098f1), settlement_id, place_id, work_place_id, workers_wanted, start_place_id das origens e item_def_id do kit inicial (LW-149a), poi_id, good_id e tool_good_id dos nós de recurso (LW-160b1) e, desde a auditoria de 30/11/2026, as colunas dos postos de serviço, da população, das rotinas por ofício (action_id) e do provisório da comida (yield_occupation_id)) e, desde a LW-148 T1, as colunas das receitas de forja (item_def_id, good_id, station_kind, milestone_tier e instructor_occupation_id, com vazio permitido nas duas últimas) e o id dos patamares de forge_tiers.json, e que volta a passar ao consertar.
 set -eu
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/lw093a.XXXXXX")
@@ -96,6 +96,21 @@ expect_invalid 'good_id do bem forjável que não existe' 'economy/forgeable_goo
 edit economy/forgeable_goods.json 's/"owner_kind_id": "player"/"owner_kind_id": "ghost_kind"/'
 expect_invalid 'owner_kind_id do bem forjável que não existe' 'economy/forgeable_goods.json' "item 'forge_metal__player'" "campo 'owner_kind_id'" 'ghost_kind'
 expect_valid 'bens forjáveis com os ids certos de novo'
+edit character/forge_recipes.json 's/"item_def_id": "item_sword"/"item_def_id": "item_ghost"/'
+expect_invalid 'item_def_id da receita de forja que não existe' 'character/forge_recipes.json' "item 'forge_sword'" "campo 'item_def_id'" 'item_ghost'
+edit character/forge_recipes.json 's/"good_id": "metal"/"good_id": "ghost_good"/'
+expect_invalid 'good_id da receita de forja que não existe' 'character/forge_recipes.json' "item 'forge_sword'" "campo 'good_id'" 'ghost_good'
+edit character/forge_recipes.json 's/"station_kind": "workshop"/"station_kind": "ghost_station"/'
+expect_invalid 'station_kind da receita que não é kind de pois.json' 'character/forge_recipes.json' "item 'forge_sword'" "campo 'station_kind'" 'ghost_station' "coluna 'kind'"
+edit character/forge_recipes.json 's/"milestone_tier": "apprentice"/"milestone_tier": "ghost_tier"/'
+expect_invalid 'milestone_tier da receita que não é patamar' 'character/forge_recipes.json' "item 'forge_sword'" "campo 'milestone_tier'" 'ghost_tier'
+edit character/forge_recipes.json 's/"instructor_occupation_id": "artisan"/"instructor_occupation_id": "ghost_job"/'
+expect_invalid 'instructor_occupation_id da receita que não existe' 'character/forge_recipes.json' "item 'forge_armor_light'" "campo 'instructor_occupation_id'" 'ghost_job'
+edit character/forge_tiers.json 's/"id": "master"/"id": "ghost_tier"/'
+expect_invalid 'id do patamar de forja que não existe' 'character/forge_tiers.json' "item 'ghost_tier'" "campo 'id'" 'ghost_tier'
+edit character/forge_recipes.json 's/"milestone_tier": "professional"/"milestone_tier": ""/'
+expect_valid 'milestone_tier vazio (receita só por instrutor) e instrutor vazio (receita só por marco)'
+fresh
 grep -v '"id": "flee"' "$project_dir/data/actions.json" > "$tree/data/actions.json"
 expect_invalid 'id removido de actions.json' 'npc_thinker.gd' 'FLEE_ACTION_ID' '"flee"' 'data/actions.json'
 grep -v '"id": "site"' "$project_dir/data/economy/owner_kinds.json" > "$tree/data/economy/owner_kinds.json"
@@ -110,4 +125,4 @@ expect_invalid 'tabela ausente' 'data/economy/goods.json: arquivo ausente'
 printf 'const KEY_ACTION_ID: String = "action_id"\nconst CODE_UNKNOWN_MEMORY_KIND: String = "NPC_UNKNOWN_MEMORY_KIND"\n' > "$tree/src/sim/npc/keys.gd"
 printf 'const KIND_HOME: String = "home"\n' > "$tree/src/sim/world/place.gd"
 expect_valid 'nomes que não são ids de conteúdo'
-echo 'LW-093a, LW-098f1, LW-149a, LW-160b1, a auditoria de 30/11/2026 e a LW-148 T2a: 7 casos válidos e 32 quebras detectadas.'
+echo 'LW-093a, LW-098f1, LW-149a, LW-160b1, LW-148 T1 e T2a e a auditoria de 30/11/2026: 7 casos válidos e 37 quebras detectadas.'

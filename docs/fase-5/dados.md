@@ -72,7 +72,7 @@ Partida: `loadout_guard` (`occupation` `guard`, `weapon_sword`, `armor_light`, 1
 
 ## 2. `character` (LW-147 a LW-149, LW-156 a LW-156c, LW-160; `character.md` E1 a E6)
 
-**`skills.json`** (`data/character/`; as 4 habilidades de partida que progridem por uso, roadmap LW-147; **aberto a novas linhas por dados**: coleta e forja nascem nos contratos 3 e 4; **hoje são 5 linhas** no `main`, porque a `gathering` (coleta, contrato 3) é a quinta, e a `forging` (forja, contrato 4) será a sexta)
+**`skills.json`** (`data/character/`; as 4 habilidades de partida que progridem por uso, roadmap LW-147; **aberto a novas linhas por dados**: coleta e forja nascem nos contratos 3 e 4; **hoje são 6 linhas** no `main`: a `gathering` (coleta, contrato 3) é a quinta e a `forging` (forja, contrato 4; LW-148 T1) é a sexta)
 
 | Coluna | Tipo | Regra |
 |---|---|---|
