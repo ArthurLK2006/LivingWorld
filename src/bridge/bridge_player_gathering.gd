@@ -7,6 +7,8 @@ extends RefCounted
 
 ## O id da habilidade da coleta (`data/character/skills.json`). A ponte não cita o `app`, então o valor se repete aqui; `tests/unit/test_bridge_player_gathering.gd` confere que é o mesmo do `GatherSkillAdapter.SKILL_ID`.
 const SKILL_ID: String = "gathering"
+## O tipo da atividade da coleta em `peek_activity` (`ActivityBook.ACTIVITY_GATHER`). A ponte não cita o interior da economia, então o valor se repete aqui; `tests/unit/test_bridge_player_crafting.gd` confere que é o mesmo. Uma sessão de OUTRO tipo (a fabricação) não é coleta para a vista.
+const ACTIVITY_KIND: String = "gather"
 ## Nenhum nó de recurso está no ponto pedido (código da ponte; o ponto de cada nó vem de `resource_nodes.json`).
 const CODE_NO_NODE_AT_POINT: String = "BRIDGE_NO_NODE_AT_POINT"
 
@@ -74,13 +76,13 @@ static func cancel_if_out_of_reach(character: CharacterModule, economy: EconomyM
 	return economy.request_cancel_activity(actor_id).ok
 
 
-## A coleta em andamento do ator, SÓ LEITURA e em cópia: o que `peek_activity` e `peek_resource_node` dão, sem conta nova de jogo. Ator desconhecido: o código do `character`. Sem atividade: `active` falso e os outros campos nos valores iniciais.
+## A coleta em andamento do ator, SÓ LEITURA e em cópia: o que `peek_activity` e `peek_resource_node` dão, sem conta nova de jogo. Ator desconhecido: o código do `character`. Sem atividade, ou com uma sessão de OUTRO tipo (a fabricação não é coleta): `active` falso e os outros campos nos valores iniciais, sem erro.
 static func view(character: CharacterModule, economy: EconomyModule, actor_id: int) -> BridgePlayerGatheringReplies.GatherViewReply:
 	var known: CharacterQuery = character.peek_character(actor_id)
 	if not known.result.ok:
 		return BridgePlayerGatheringReplies.GatherViewReply.new(known.result)
 	var activity: ActivityReplies.ActivityQuery = economy.peek_activity(actor_id)
-	if not activity.result.ok or not activity.active:
+	if not activity.result.ok or not activity.active or activity.kind != ACTIVITY_KIND:
 		return BridgePlayerGatheringReplies.GatherViewReply.new(activity.result)
 	var node: ResourceNodeReplies.ResourceNodeQuery = economy.peek_resource_node(activity.target_id)
 	if not node.result.ok:
