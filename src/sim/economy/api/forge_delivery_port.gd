@@ -37,4 +37,4 @@ func record_use(_owner_id: int, _item_def_id: String) -> Result:
 
 
 func _not_implemented(method: String) -> Result:
-	return Result.failure(EconomyCodes.NO_DELIVERY, "ForgeDeliveryPort.%s: a porta não tem implementação; esperado o adaptador do app (ForgeDeliveryAdapter)." % method)
+	return Result.failure(EconomyCodes.NO_DELIVERY, "ForgeDeliveryPort.%s: a porta não tem implementação; esperado o adaptador da forja, que o app liga ao montar os módulos do jogo." % method)
