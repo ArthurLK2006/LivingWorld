@@ -256,6 +256,15 @@ func test_the_check_does_not_write_and_the_exact_weight_passes() -> void:
 	assert_eq(_flush(), [] as Array[String])
 
 
+func test_the_check_does_not_recheck_that_the_recipe_is_known() -> void:
+	var actor: int = _spawn()
+	assert_eq(_module.peek_craft_plan(actor, "forge_armor_heavy").result.code, CharacterModule.CODE_RECIPE_LOCKED, "No nível 0 a pesada ainda está bloqueada.")
+	assert_true(_module.peek_can_create_forged_item(actor, HEAVY, 0).ok, "A porta NÃO reconfere 'conhecida': é a conferência do início da sessão, e a receita não se esquece.")
+	var created: ForgedItemResult = _module.request_create_forged_item(actor, HEAVY)
+	assert_true(created.result.ok, created.result.message)
+	assert_eq(created.quality, 30, "Nível 0: Aprendiz, sem bônus.")
+
+
 func test_the_check_refuses_without_writing() -> void:
 	var actor: int = _spawn()
 	_assert_peek_refused(999, SWORD, 0, CharacterModule.CODE_UNKNOWN_ACTOR, "ator desconhecido")
@@ -338,6 +347,8 @@ func test_record_use_publishes_the_improvement_and_the_recipe_it_opens() -> void
 	_flush()
 	assert_true(_module.request_record_forging_use(actor, SWORD).ok)
 	assert_eq(_flush(), ["SkillImproved:forging:24>25", "RecipeLearned:%d:forge_armor_light:milestone" % actor] as Array[String])
+	assert_false(_entry(actor).has("learned_recipes"), "O marco é derivado do nível: abrir a receita por um uso real não grava nada em learned_recipes.")
+	assert_eq(_module.peek_recipes(actor).recipes[1].known_by, "milestone", "A leve (a segunda do arquivo) vale pelo patamar.")
 
 
 func test_record_use_refuses_without_changing_anything() -> void:
@@ -371,3 +382,16 @@ func test_the_craft_plan_counts_only_the_instances_part_of_the_capacity() -> voi
 	assert_true(_module.peek_craft_plan(actor, SWORD_RECIPE).result.ok, "Uma instância e a nova: o limite exato passa.")
 	assert_true(_module.request_create_forged_item(actor, SWORD).result.ok)
 	assert_eq(_module.peek_craft_plan(actor, SWORD_RECIPE).result.code, CharacterModule.CODE_TOO_HEAVY, "Um a mais, não.")
+
+
+func test_retract_accepts_only_the_newest_instance_of_the_actor() -> void:
+	var actor: int = _spawn()
+	var old: int = _module.request_create_item(actor, SWORD, 50).item_id
+	var forged: int = _module.request_create_forged_item(actor, LIGHT).item_id
+	var before: Dictionary = _module.serialize()
+	var hash_before: String = _world.state_hash()
+	assert_eq(_module.request_retract_forged_item(actor, old).code, CharacterModule.CODE_ITEM_NOT_NEWEST, "A antiga (a do kit) não é a mais nova, mesmo sendo do ator e não equipada.")
+	assert_eq(_module.serialize(), before, "Recusar não muda nada: a antiga fica.")
+	assert_eq(_world.state_hash(), hash_before)
+	assert_true(_module.request_retract_forged_item(actor, forged).ok, "A mais nova sai.")
+	assert_eq(_instance_ids(actor), [old] as Array[int], "A antiga continua lá.")

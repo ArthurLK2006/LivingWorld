@@ -31,8 +31,8 @@ const CODE_RECIPE_LOCKED: String = "CHARACTER_RECIPE_LOCKED"
 const CODE_RECIPE_KNOWN: String = "CHARACTER_RECIPE_KNOWN"
 const CODE_RECIPE_NOT_TEACHABLE: String = "CHARACTER_RECIPE_NOT_TEACHABLE"
 const CODE_ITEM_IN_USE: String = "CHARACTER_ITEM_IN_USE"
-## A habilidade da fabricação: a sexta linha de `skills.json`.
-const SKILL_FORGING: String = "forging"
+## `request_retract_forged_item` só desfaz a instância de MAIOR `item_id` do ator (a que a criação acabou de fazer; os IDs só crescem): qualquer outra é recusada com este código.
+const CODE_ITEM_NOT_NEWEST: String = "CHARACTER_ITEM_NOT_NEWEST"
 ## `carry_capacity` negativo: o módulo não confere o peso (a ponte o confere antes; E1).
 const NO_CAPACITY: int = -1
 ## Orientação de quem acaba de nascer, em radianos. [HIP]
@@ -69,6 +69,8 @@ var _origins: OriginCatalog
 var _kit: StartingKit
 ## As receitas de fabricação e os bônus de patamar (LW-148 T3; `problem` não vazio = sem catálogo usável).
 var _forge: ForgeCatalog
+## As consultas e os comandos da fabricação (LW-148 T3): a API pública continua aqui e os métodos delegam para este colaborador, que só guarda os catálogos e a capacidade (o estado do ator e o resto chegam a cada chamada).
+var _forge_commands: ForgeCommands
 
 
 ## `skill_catalog`, `item_catalog`, `carry_capacity`, `origin_catalog` e `starting_kit` são opcionais: sem eles o módulo é o de antes, sem habilidades, itens, origens nem kit (só o jogo montado pelo `app` com os dados os recebe). `carry_capacity` negativo = o módulo não confere o peso (a ponte o confere antes, E1). `origin_catalog` e `starting_kit` (LW-149b): nulo = como antes; carga de falha = o módulo recusa o nascimento com o motivo, sem travar.
@@ -80,6 +82,7 @@ func _init(terrain: TerrainData, skill_catalog: SkillDefsLoader.LoadResult = nul
 	# LW-148 T3: `forge_recipes` e `forge_tiers` (os leitores da T1) também são opcionais: nulos = o módulo de antes, sem receitas; a carga que não serve (ou que não bate com os itens) faz as consultas e os comandos da fabricação recusarem com o motivo, sem travar.
 	_forge = ForgeCatalog.new(_items, forge_recipes, forge_tiers)
 	_carry_capacity = carry_capacity if carry_capacity >= 0 else NO_CAPACITY
+	_forge_commands = ForgeCommands.new(_forge, _items, _carry_capacity)
 	if skill_catalog == null:
 		return
 	if not skill_catalog.result.ok:
@@ -162,8 +165,8 @@ func request_use_skill(actor_id: int, skill_id: String, difficulty: int) -> Skil
 	if leveled_up:
 		_ctx.events.publish(SkillImproved.new(actor_id, skill_id, before.level, outcome.level))
 		# LW-148 T3: um uso de `forging` que subiu o nível pode ter aberto receitas por marco (E10): `RecipeLearned`, DEPOIS do `SkillImproved`.
-		if skill_id == SKILL_FORGING:
-			_publish_reached_recipes(actor_id, state, _skill_defs[skill_id], before.level, outcome.level)
+		if skill_id == ForgeCommands.SKILL_FORGING:
+			_forge_commands.publish_reached(_ctx.events, actor_id, state, _skill_defs[skill_id], before.level, outcome.level)
 	return SkillUseResult.new(Result.success(), outcome.level, outcome.points, leveled_up)
 
 
@@ -239,115 +242,46 @@ func peek_inventory(actor_id: int) -> CharacterInventoryQuery:
 	return CharacterInventoryQuery.new(Result.success(), InventoryRule.views_of(state, _items), InventoryRule.total_weight(state.items), _carry_capacity)
 
 
-## [PROPOSTA, LW-148 T3; docs/modules/character.md, E10] As receitas de fabricação com o que o ator sabe delas, em cópia e na ordem do arquivo: `known` e `known_by` (`milestone`, `instructor` ou `none`), o que a ponte mostra (item, bem, quantidade, duração, estação, marco, instrutor e preço) e a qualidade que a produção teria HOJE (`quality_preview` e o nível dela em `quality_tier_preview`: a mesma conta da criação). Ator inexistente, módulo sem catálogo de itens ou de receitas e sem a habilidade `forging` devolvem falha tratada. Só consulta: nunca cria linha no estado.
+## [PROPOSTA, LW-148 T3; docs/modules/character.md, E10] As receitas de fabricação com o que o ator sabe delas, em cópia e na ordem do arquivo: `known` e `known_by` (`milestone`, `instructor` ou `none`), o que a ponte mostra (item, bem, quantidade, duração, estação, marco, instrutor e preço) e a qualidade que a produção teria HOJE (`quality_preview` e o nível dela em `quality_tier_preview`: a mesma conta da criação). Ator inexistente, módulo sem catálogo de itens ou de receitas e sem a habilidade `forging` devolvem falha tratada. Só consulta: nunca cria linha no estado. A conta está em `ForgeCommands`.
 func peek_recipes(actor_id: int) -> RecipeListQuery:
 	var access: Result = _forge_access("peek_recipes", actor_id)
-	var tier: SkillQuery = _skill_query("peek_recipes", actor_id, SKILL_FORGING) if access.ok else SkillQuery.new(access, 0, 0, "")
-	if not tier.result.ok:
-		return RecipeListQuery.new(tier.result, [] as Array[RecipeView])
-	var learned: Array[String] = _characters[actor_id].learned_recipes
-	var views: Array[RecipeView] = []
-	for recipe: ForgeRecipeDef in _forge.recipes():
-		var quality: int = ForgeRule.quality_of(recipe, _forge.bonus_of(tier.tier))
-		views.append(RecipeView.new(recipe, ForgeRule.known_by(recipe, tier.tier, learned), quality, _items.tier_of(quality)))
-	return RecipeListQuery.new(Result.success(), views)
+	return _forge_commands.recipes(_characters[actor_id], _skill_query("peek_recipes", actor_id, ForgeCommands.SKILL_FORGING)) if access.ok else RecipeListQuery.new(access, [] as Array[RecipeView])
 
 
 ## [PROPOSTA, LW-148 T3; E10] O plano que a ponte passa à economia (`item_def_id`, `good_id`, `quantity`, `duration_minutes`, `station_kind` e a `difficulty`), se o ator pode começar a receita: `CHARACTER_RECIPE_UNKNOWN` (receita inexistente), `CHARACTER_RECIPE_LOCKED` (ele ainda não a conhece) ou `CHARACTER_TOO_HEAVY` (a instância nova não cabe entre as instâncias que ele já carrega: só a PARTE do `character` da capacidade, E1; a conferência global, com os bens, é da ponte). Só consulta.
 func peek_craft_plan(actor_id: int, recipe_id: String) -> CraftPlanQuery:
 	var access: Result = _forge_access("peek_craft_plan", actor_id)
-	var tier: SkillQuery = _skill_query("peek_craft_plan", actor_id, SKILL_FORGING) if access.ok else SkillQuery.new(access, 0, 0, "")
-	if not tier.result.ok:
-		return CraftPlanQuery.new(tier.result)
-	var recipe: ForgeRecipeDef = _forge.recipe_of(recipe_id)
-	if recipe == null:
-		return CraftPlanQuery.new(Result.failure(CODE_RECIPE_UNKNOWN, "CharacterModule.peek_craft_plan: ator %d, receita '%s' desconhecida; esperada uma de %s." % [actor_id, recipe_id, str(_forge.known_ids())]))
-	var state: CharacterState = _characters[actor_id]
-	if ForgeRule.known_by(recipe, tier.tier, state.learned_recipes) == ForgeRule.KNOWN_BY_NONE:
-		return CraftPlanQuery.new(Result.failure(CODE_RECIPE_LOCKED, "CharacterModule.peek_craft_plan: ator %d ainda não conhece a receita '%s' (patamar de %s '%s', marco '%s'; instrutor '%s')." % [actor_id, recipe_id, SKILL_FORGING, tier.tier, recipe.milestone_tier, recipe.instructor_occupation_id]))
-	var fits: Result = _forge_fit("peek_craft_plan", actor_id, state, recipe, 0)
-	return CraftPlanQuery.new(fits, recipe if fits.ok else null)
+	return _forge_commands.craft_plan(actor_id, _characters[actor_id], recipe_id, _skill_query("peek_craft_plan", actor_id, ForgeCommands.SKILL_FORGING)) if access.ok else CraftPlanQuery.new(access)
 
 
 ## [PROPOSTA, LW-148 T3; E10 e a nota de 01/12/2026] PORTA de entrega (chamada só pelo adaptador do `app`): só CONFERE se a instância forjada do item pode ser criada, e NÃO escreve nada (nem estado, nem uso de habilidade, nem evento). Confere o módulo pronto, o ator (`CHARACTER_UNKNOWN_ACTOR`), a receita do item (`CHARACTER_RECIPE_UNKNOWN`), a habilidade `forging` no catálogo e a dificuldade da receita (0 ou mais), para o `request_record_forging_use` não poder falhar depois (`CHARACTER_INVALID_VALUE`), e a CAPACIDADE: o peso das instâncias, mais o da nova, mais `goods_weight_after` (o peso dos bens do dono DEPOIS de os materiais serem destruídos; 0 ou mais) dentro da capacidade (`CHARACTER_TOO_HEAVY`; o limite exato passa, um a mais não). NÃO reconfere se a receita é conhecida (é a conferência do início da sessão; a receita não se esquece).
 func peek_can_create_forged_item(actor_id: int, item_def_id: String, goods_weight_after: int) -> Result:
 	var access: Result = _ready_forge_access("peek_can_create_forged_item", actor_id)
-	if not access.ok:
-		return access
-	var recipe: ForgeRecipeDef = _forge.recipe_for_item(item_def_id)
-	if recipe == null:
-		return _no_recipe_for("peek_can_create_forged_item", actor_id, item_def_id)
-	var skill: SkillQuery = _skill_query("peek_can_create_forged_item", actor_id, SKILL_FORGING)
-	if not skill.result.ok:
-		return skill.result
-	if recipe.difficulty < 0 or goods_weight_after < 0:
-		return Result.failure(CODE_INVALID_VALUE, "CharacterModule.peek_can_create_forged_item: ator %d, item '%s', dificuldade %d e peso dos bens %d; esperado 0 ou mais nos dois." % [actor_id, item_def_id, recipe.difficulty, goods_weight_after])
-	return _forge_fit("peek_can_create_forged_item", actor_id, _characters[actor_id], recipe, goods_weight_after)
+	return _forge_commands.can_create(actor_id, _characters[actor_id], item_def_id, goods_weight_after, _skill_query("peek_can_create_forged_item", actor_id, ForgeCommands.SKILL_FORGING)) if access.ok else access
 
 
-## [PROPOSTA, LW-148 T3; E10 e a nota de 01/12/2026] PORTA de entrega (só o adaptador do `app` chama): cria UMA instância forjada do item (`def_id`, durabilidade cheia e peso da definição, SEM marca de origem) com a qualidade da receita mais o bônus do patamar de `forging` lido AGORA (teto 100; sem sorteio) e devolve o `item_id`, a qualidade e o nível dela. NÃO registra uso de habilidade (é o `request_record_forging_use`, depois que a economia destruiu o material). Confere TUDO antes de criar (módulo pronto, ator, receita do item, habilidade `forging` para ler o patamar e a capacidade das instâncias, E1) e, se algo falhar, nada muda nem gasta ID; códigos como os do `peek_can_create_forged_item`.
+## [PROPOSTA, LW-148 T3; E10 e a nota de 01/12/2026] PORTA de entrega (só o adaptador do `app` chama): cria UMA instância forjada do item (`def_id`, durabilidade cheia e peso da definição, SEM marca de origem) com a qualidade da receita mais o bônus do patamar de `forging` lido AGORA (teto 100; sem sorteio) e devolve o `item_id`, a qualidade e o nível dela. NÃO registra uso de habilidade (é o `request_record_forging_use`, depois que a economia destruiu o material). Confere TUDO antes de criar (módulo pronto, ator, receita do item, habilidade `forging` para ler o patamar e a capacidade das instâncias, E1) e, se algo falhar, nada muda nem gasta ID: a única exceção é `CHARACTER_DUPLICATE_ID`, como no `request_create_item` (o contador devolveu um ID já ocupado, save inconsistente; o ID é consumido e nada é sobrescrito). Códigos como os do `peek_can_create_forged_item`.
 func request_create_forged_item(actor_id: int, item_def_id: String) -> ForgedItemResult:
 	var access: Result = _ready_forge_access("request_create_forged_item", actor_id)
-	if not access.ok:
-		return ForgedItemResult.new(access)
-	var recipe: ForgeRecipeDef = _forge.recipe_for_item(item_def_id)
-	if recipe == null:
-		return ForgedItemResult.new(_no_recipe_for("request_create_forged_item", actor_id, item_def_id))
-	var skill: SkillQuery = _skill_query("request_create_forged_item", actor_id, SKILL_FORGING)
-	if not skill.result.ok:
-		return ForgedItemResult.new(skill.result)
-	var quality: int = ForgeRule.quality_of(recipe, _forge.bonus_of(skill.tier))
-	var created: ItemCreateResult = _add_item("request_create_forged_item", actor_id, _characters[actor_id], item_def_id, _items.def_of(item_def_id), quality)
-	if not created.result.ok:
-		return ForgedItemResult.new(created.result)
-	return ForgedItemResult.new(Result.success(), created.item_id, quality, _items.tier_of(quality))
+	return _forge_commands.create(actor_id, _characters[actor_id], item_def_id, _skill_query("request_create_forged_item", actor_id, ForgeCommands.SKILL_FORGING), _add_item) if access.ok else ForgedItemResult.new(access)
 
 
-## [PROPOSTA, LW-148 T3; nota de 01/12/2026] PORTA de entrega (só o adaptador do `app` chama, só quando a economia não conseguiu destruir o material): DESFAZ a criação, apagando SÓ a instância `item_id`, se ela existir, for do ator (`CHARACTER_ITEM_NOT_HERE`) e não estiver equipada (`CHARACTER_ITEM_IN_USE`). Uma recusa não altera o estado. O contador global de IDs NÃO volta: um ID nunca é reaproveitado.
+## [PROPOSTA, LW-148 T3; nota de 01/12/2026] PORTA de entrega (só o adaptador do `app` chama, só quando a economia não conseguiu destruir o material): DESFAZ a criação, apagando SÓ a instância `item_id`, se ela for do ator (`CHARACTER_ITEM_NOT_HERE`), for a de MAIOR `item_id` dele (`CHARACTER_ITEM_NOT_NEWEST`: a criação que se desfaz é a que acabou de acontecer, e os IDs só crescem) e não estiver equipada (`CHARACTER_ITEM_IN_USE`). Uma recusa não altera o estado. O contador global de IDs NÃO volta: um ID nunca é reaproveitado.
 func request_retract_forged_item(actor_id: int, item_id: int) -> Result:
 	var access: Result = _ready_item_access("request_retract_forged_item", actor_id)
-	if not access.ok:
-		return access
-	var state: CharacterState = _characters[actor_id]
-	if not state.items.has(item_id):
-		return Result.failure(CODE_ITEM_NOT_HERE, "CharacterModule.request_retract_forged_item: o item %d não é do ator %d; nada foi apagado." % [item_id, actor_id])
-	if state.equipped.values().has(item_id):
-		return Result.failure(CODE_ITEM_IN_USE, "CharacterModule.request_retract_forged_item: o item %d do ator %d está equipado; nada foi apagado." % [item_id, actor_id])
-	state.items.erase(item_id)
-	return Result.success()
+	return _forge_commands.retract(actor_id, _characters[actor_id], item_id) if access.ok else access
 
 
 ## [PROPOSTA, LW-148 T3; nota de 01/12/2026] PORTA de entrega (só o adaptador do `app` chama, DEPOIS de a economia destruir o material): registra UM uso de `forging` com a dificuldade da receita do item, pelo `request_use_skill` (que pode publicar `SkillImproved` e `RecipeLearned`). Recusa módulo sem `setup`, ator inexistente, módulo sem receitas e item sem receita (`CHARACTER_RECIPE_UNKNOWN`); o resto (habilidade ausente, dificuldade negativa) o `peek_can_create_forged_item` já conferiu e o `request_use_skill` recusa. Uma recusa não altera o estado.
 func request_record_forging_use(actor_id: int, item_def_id: String) -> Result:
 	var access: Result = _ready_forge_access("request_record_forging_use", actor_id)
-	if not access.ok:
-		return access
-	var recipe: ForgeRecipeDef = _forge.recipe_for_item(item_def_id)
-	if recipe == null:
-		return _no_recipe_for("request_record_forging_use", actor_id, item_def_id)
-	return request_use_skill(actor_id, SKILL_FORGING, recipe.difficulty).result
+	return _forge_commands.record_use(actor_id, item_def_id, request_use_skill) if access.ok else access
 
 
 ## [PROPOSTA, LW-148 T3; E10] O INSTRUTOR ensina: grava a receita em `learned_recipes` do ator e publica `RecipeLearned` (`instructor`). Só receita ensinável (com instrutor, senão `CHARACTER_RECIPE_NOT_TEACHABLE`) e ainda não conhecida (por marco ou por instrutor: `CHARACTER_RECIPE_KNOWN`, para a ponte não cobrar duas vezes); receita inexistente é `CHARACTER_RECIPE_UNKNOWN`. A cobrança e a conferência do NPC são da ponte. Uma recusa não altera o estado nem publica.
 func request_learn_recipe(actor_id: int, recipe_id: String) -> Result:
 	var access: Result = _ready_forge_access("request_learn_recipe", actor_id)
-	if not access.ok:
-		return access
-	var recipe: ForgeRecipeDef = _forge.recipe_of(recipe_id)
-	if recipe == null:
-		return Result.failure(CODE_RECIPE_UNKNOWN, "CharacterModule.request_learn_recipe: ator %d, receita '%s' desconhecida; esperada uma de %s." % [actor_id, recipe_id, str(_forge.known_ids())])
-	if not ForgeRule.is_teachable(recipe):
-		return Result.failure(CODE_RECIPE_NOT_TEACHABLE, "CharacterModule.request_learn_recipe: ator %d, a receita '%s' não tem instrutor; esperada uma receita com `instructor_occupation_id`." % [actor_id, recipe_id])
-	var skill: SkillQuery = _skill_query("request_learn_recipe", actor_id, SKILL_FORGING)
-	if not skill.result.ok:
-		return skill.result
-	var state: CharacterState = _characters[actor_id]
-	var known_by: String = ForgeRule.known_by(recipe, skill.tier, state.learned_recipes)
-	if known_by != ForgeRule.KNOWN_BY_NONE:
-		return Result.failure(CODE_RECIPE_KNOWN, "CharacterModule.request_learn_recipe: ator %d já conhece a receita '%s' (por '%s'); o instrutor não ensina de novo." % [actor_id, recipe_id, known_by])
-	state.learned_recipes.append(recipe_id)
-	_ctx.events.publish(RecipeLearned.new(actor_id, recipe_id, RecipeLearned.SOURCE_INSTRUCTOR))
-	return Result.success()
+	return _forge_commands.learn(_ctx.events, actor_id, _characters[actor_id], recipe_id, _skill_query("request_learn_recipe", actor_id, ForgeCommands.SKILL_FORGING)) if access.ok else access
 
 
 ## IDs viram texto (assim o JSON guarda chaves) e entram em ordem crescente do número. As chaves "skills", "items", "equipped" e "origin" só entram para quem já usou alguma habilidade, já tem algum item, já equipou algum ou nasceu com uma origem: um jogo novo sem personagem, e o módulo sem catálogo de origens, serializam (e entram no hash) como antes da LW-147b, da LW-148 e da LW-149b.
@@ -518,32 +452,6 @@ func _skill_query(caller: String, actor_id: int, skill_id: String) -> SkillQuery
 		return SkillQuery.new(access, 0, 0, "")
 	var progress: SkillProgress = _progress_of(_characters[actor_id], skill_id)
 	return SkillQuery.new(Result.success(), progress.level, progress.points, SkillRule.tier_of(_skill_defs[skill_id], progress.level))
-
-
-## O item não tem receita de fabricação (LW-148 T3).
-func _no_recipe_for(caller: String, actor_id: int, item_def_id: String) -> Result:
-	return Result.failure(CODE_RECIPE_UNKNOWN, "CharacterModule.%s: ator %d, o item '%s' não tem receita de fabricação; receitas: %s." % [caller, actor_id, item_def_id, str(_forge.known_ids())])
-
-
-## A parte da capacidade que é do `character` (LW-148 T3; E1): o item da receita cabe entre as instâncias do ator, contando também `goods_weight` (o peso dos bens que a economia mantém; 0 quando a consulta não o conhece). Sem capacidade configurada sempre cabe (a ponte confere). Só lê.
-func _forge_fit(caller: String, actor_id: int, state: CharacterState, recipe: ForgeRecipeDef, goods_weight: int) -> Result:
-	if _carry_capacity < 0:
-		return Result.success()
-	var def: ItemDef = _items.def_of(recipe.item_def_id)
-	var carried: int = InventoryRule.total_weight(state.items) + goods_weight
-	if ItemRule.fits_capacity(carried, def.weight, _carry_capacity):
-		return Result.success()
-	return Result.failure(CODE_TOO_HEAVY, "CharacterModule.%s: ator %d, o item '%s' pesa %d e ele já carrega %d (instâncias e bens); a capacidade é %d (o limite exato passa, um a mais não)." % [caller, actor_id, recipe.item_def_id, def.weight, carried, _carry_capacity])
-
-
-## Depois de um uso de `forging` que SUBIU o nível (LW-148 T3; E10): publica `RecipeLearned` (`milestone`) para cada receita cujo marco o patamar acabou de atingir (não valia no patamar de antes e vale no de depois) e que o ator ainda não aprendeu por instrutor (uma vez por ator e receita). Nunca para a de marco Aprendiz (vale desde o nível 0). Sem catálogo de receitas não há o que publicar. Nada é gravado: o marco é derivado do patamar.
-func _publish_reached_recipes(actor_id: int, state: CharacterState, def: SkillDef, level_before: int, level_after: int) -> void:
-	if not _forge.problem.is_empty():
-		return
-	var reached: Array[ForgeRecipeDef] = ForgeRule.reached_between(_forge.recipes(), SkillRule.tier_of(def, level_before), SkillRule.tier_of(def, level_after))
-	for recipe: ForgeRecipeDef in reached:
-		if not state.learned_recipes.has(recipe.id):
-			_ctx.events.publish(RecipeLearned.new(actor_id, recipe.id, RecipeLearned.SOURCE_MILESTONE))
 
 
 ## O que os comandos de equipamento pedem antes de tudo: o módulo pronto (`setup`), o ator existe e há catálogo de itens. Sucesso ou a falha tratada.
