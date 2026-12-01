@@ -187,7 +187,9 @@ func test_every_refusal_changes_nothing_and_publishes_nothing() -> void:
 	var mine: int = _create(actor, SWORD, 30)
 	var theirs: int = _create(other, LIGHT, 30)
 	var equipped: int = _create(actor, HEAVY, 30)
+	var armed: int = _create(actor, SWORD, 85)
 	assert_true(_module.request_equip(actor, equipped).ok)
+	assert_true(_module.request_equip(actor, armed).ok)
 	_bus.dispatch()
 	var before: Dictionary = _module.serialize()
 	var hash_before: String = _world.state_hash()
@@ -196,6 +198,7 @@ func test_every_refusal_changes_nothing_and_publishes_nothing() -> void:
 		[actor, NO_SUCH_ID, SALE, CharacterModule.CODE_ITEM_UNKNOWN],
 		[actor, theirs, SALE, CharacterModule.CODE_ITEM_NOT_HERE],
 		[actor, equipped, SALE, CharacterModule.CODE_ITEM_IN_USE],
+		[actor, armed, SALE, CharacterModule.CODE_ITEM_IN_USE],
 		[actor, mine, "theft", CharacterModule.CODE_INVALID_VALUE],
 		[actor, mine, "loot", CharacterModule.CODE_INVALID_VALUE],
 		[actor, mine, "SALE", CharacterModule.CODE_INVALID_VALUE],
@@ -231,10 +234,12 @@ func test_peek_and_transfer_agree_in_every_case() -> void:
 	var good: int = _create(actor, SWORD, 30)
 	var broken: int = _create(actor, LIGHT, 85)
 	var equipped: int = _create(actor, HEAVY, 30)
+	var armed: int = _create(actor, SWORD, 85)
 	var theirs: int = _create(other, SWORD, 30)
 	assert_true(_module.request_wear_item(actor, broken, 1000).broken)
 	assert_true(_module.request_equip(actor, equipped).ok)
-	var cases: Array[Array] = [[NO_SUCH_ID, good], [actor, NO_SUCH_ID], [actor, theirs], [actor, equipped], [actor, good], [actor, broken]]
+	assert_true(_module.request_equip(actor, armed).ok)
+	var cases: Array[Array] = [[NO_SUCH_ID, good], [actor, NO_SUCH_ID], [actor, theirs], [actor, equipped], [actor, armed], [actor, good], [actor, broken]]
 	var outcomes: Array[bool] = []
 	for row: Array in cases:
 		var seller: int = row[0]
@@ -244,7 +249,10 @@ func test_peek_and_transfer_agree_in_every_case() -> void:
 		assert_eq(moved.ok, peeked.ok, "Vendedor %d, peça %d: %s | %s" % [seller, item_id, peeked.message, moved.message])
 		assert_eq(moved.code, peeked.code, "Vendedor %d, peça %d." % [seller, item_id])
 		outcomes.append(moved.ok)
-	assert_eq(outcomes, [false, false, false, false, true, true] as Array[bool], "A peça quebrada também se vende.")
+	assert_eq(outcomes, [false, false, false, false, false, true, true] as Array[bool], "A peça quebrada também se vende; a espada equipada não.")
+	assert_true(_module.request_unequip(actor, ItemDef.SLOT_WEAPON).ok)
+	assert_true(_module.peek_item_value(actor, armed).result.ok, "Desequipada, a espada se consulta.")
+	assert_true(_sell(actor, armed).ok, "Desequipada, a espada vende.")
 	var unready: CharacterModule = CharacterModule.new(_terrain(), null, _items)
 	assert_eq(unready.request_transfer_item(1, MARKET, 2, SALE).code, unready.peek_item_value(1, 2).result.code)
 	assert_eq(unready.request_transfer_item(1, MARKET, 2, SALE).code, CharacterModule.CODE_NOT_READY)

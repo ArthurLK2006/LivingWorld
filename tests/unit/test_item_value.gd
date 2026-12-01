@@ -159,7 +159,9 @@ func test_the_refusals_come_in_order_and_change_nothing() -> void:
 	var mine: int = _create(actor, SWORD, 30)
 	var theirs: int = _create(other, LIGHT, 30)
 	var equipped: int = _create(actor, HEAVY, 30)
+	var armed: int = _create(actor, SWORD, 85)
 	assert_true(_module.request_equip(actor, equipped).ok)
+	assert_true(_module.request_equip(actor, armed).ok)
 	assert_true(_module.request_equip(other, theirs).ok)
 	var before: Dictionary = _module.serialize()
 	var hash_before: String = _world.state_hash()
@@ -169,6 +171,7 @@ func test_the_refusals_come_in_order_and_change_nothing() -> void:
 		[actor, NO_SUCH_ID, CharacterModule.CODE_ITEM_UNKNOWN],
 		[actor, theirs, CharacterModule.CODE_ITEM_NOT_HERE],
 		[actor, equipped, CharacterModule.CODE_ITEM_IN_USE],
+		[actor, armed, CharacterModule.CODE_ITEM_IN_USE],
 		[other, theirs, CharacterModule.CODE_ITEM_IN_USE],
 	]
 	for row: Array in cases:
@@ -181,6 +184,8 @@ func test_the_refusals_come_in_order_and_change_nothing() -> void:
 		assert_eq([queried.value, queried.quality, queried.tier_id], [0, 0, ""], "Na falha não há valor.")
 	assert_eq(_module.serialize(), before)
 	assert_eq(_world.state_hash(), hash_before)
+	assert_true(_module.request_unequip(actor, ItemDef.SLOT_WEAPON).ok)
+	assert_eq(_value(actor, armed), 150, "Desequipada, a espada se consulta e vale.")
 
 
 func test_a_module_that_is_not_ready_or_has_no_item_catalog_refuses() -> void:
