@@ -32,6 +32,11 @@ func tier_of(quality: int) -> String:
 	return ItemRule.tier_of_quality(_tiers, quality)
 
 
+## A faixa inteira da qualidade (a mesma busca de `tier_of`; traz o `value_bp`); nula se a qualidade não tem faixa.
+func tier_row_of(quality: int) -> ItemDef.QualityTier:
+	return ItemRule.tier_row_of_quality(_tiers, quality)
+
+
 ## Os ids das definições conhecidas, em ordem crescente (para as mensagens).
 func known_ids() -> Array[String]:
 	var ids: Array[String] = []
