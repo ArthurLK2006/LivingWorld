@@ -57,11 +57,17 @@ static func finish(character: CharacterModule, economy: EconomyModule, interacti
 	return BridgePlayerCraftingReplies.FinishCraftReply.new(done.result, done.recipe_id, done.item_def_id, done.good_id, done.quantity)
 
 
-## CANCELA a atividade do ator sem mover bem nenhum: o ator é um personagem do `character` (senão, o código dele) e `EconomyModule.request_cancel_activity` (idempotente: sem atividade é sucesso sem efeito; a economia tem UM cancelar para a coleta e a fabricação).
+## CANCELA a SESSÃO de fabricação do ator sem mover bem nenhum: o ator é um personagem do `character` (senão, o código dele) e UMA leitura da atividade (`peek_activity`; a falha dela volta como veio). Só com sessão `craft` chama `EconomyModule.request_cancel_activity` (idempotente). A economia tem UM cancelar para a coleta e a fabricação, então a ponte
+## confere o tipo: sem atividade, ou com uma COLETA em curso, é sucesso SEM efeito e a coleta continua (quem a cancela é `request_cancel_gather`).
 static func cancel(character: CharacterModule, economy: EconomyModule, actor_id: int) -> Result:
 	var known: CharacterQuery = character.peek_character(actor_id)
 	if not known.result.ok:
 		return known.result
+	var activity: ActivityReplies.ActivityQuery = economy.peek_activity(actor_id)
+	if not activity.result.ok:
+		return activity.result
+	if not activity.active or activity.kind != ACTIVITY_KIND:
+		return Result.success()
 	return economy.request_cancel_activity(actor_id)
 
 

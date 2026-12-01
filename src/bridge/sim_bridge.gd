@@ -383,7 +383,7 @@ func request_finish_craft(actor_id: int) -> BridgePlayerCraftingReplies.FinishCr
 	return BridgePlayerCrafting.finish(character, economy, interaction, actor_id)
 
 
-## LW-148 T5b2: CANCELA a atividade do jogador sem mover bem nenhum (idempotente: sem atividade é sucesso sem efeito). Só para um ator que o `character` conhece; a economia tem UM cancelar para a coleta e a fabricação.
+## LW-148 T5b2: CANCELA a sessão de FABRICAÇÃO do jogador sem mover bem nenhum (idempotente: sem sessão, ou com uma coleta em curso, é sucesso sem efeito e a coleta continua). Só para um ator que o `character` conhece; a economia tem UM cancelar para as duas atividades e a ponte confere o tipo.
 func request_cancel_craft(actor_id: int) -> Result:
 	var character: CharacterModule = _character()
 	if character == null:
