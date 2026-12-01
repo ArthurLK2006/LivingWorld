@@ -6,7 +6,8 @@ extends SimModule
 ## `PriceChanged`, `ShortageDeclared` e `ShortageEnded` publicados. LW-092c: os locais de produção (`ProductionBook`): um por linha de `production_sites.json`, criado no jogo novo (dono do tipo `site`, com o saldo inicial do tipo), com a
 ## HORA de produção a cada hora cheia do relógio e o fim do dia depois dos mercados; os trabalhadores entram quando o `npc` abre a conta com o `work_place_id` e saem no `NpcDied`; `peek_site`, `peek_site_at` e `peek_sites_of`. Esta é a PORTA: `request_open_owner` (com o `work_place_id` opcional), `request_transfer_goods`, `request_set_stock` (só em build de desenvolvimento), `request_trade`, `peek_quote`, `peek_terms`, `peek_balance`,
 ## `peek_conservation`, `peek_ledger_totals`, `peek_inventory`, `peek_goods_conservation`, `peek_market_of`, `peek_market`, `peek_price` e `peek_stock`. As operações de saldo e de criar e destruir bens NÃO são da
-## porta: quem as usa são as partes internas da economia (comércio, produção, salário), cada uma na sua tarefa. O `npc` só pode citar classes desta pasta (regra E do `tools/check_architecture`, DEC-171) e a porta
+## porta: quem as usa são as partes internas da economia (comércio, produção, salário), cada uma na sua tarefa; a ÚNICA destruição pública de bem de material é o `request_forge_goods` (LW-148 T2a), o passo interno do
+## `request_finish_craft` (T2b) e não um comando da ponte (a comida do NPC é o `request_consume`; a depuração, o `request_set_stock`). O `npc` só pode citar classes desta pasta (regra E do `tools/check_architecture`, DEC-171) e a porta
 ## devolve só cópia (tipos de `EconomyReplies`). A economia ouve `NpcDied` pelo NOME do evento (não importa o `npc`, DEC-132) e fecha a conta e o inventário do NPC morto (DEC-146). O bloco do save só ganha
 ## conteúdo quando há estado (sem dono e sem movimento continua `{}`); `goods`, `markets` e `production` só entram quando há bens, mercados ou locais de produção.
 ## LW-092f: o módulo foi dividido sem mudar comportamento: o estado vivo está no `EconomyState`, as consultas no `EconomyQueries`, o jogo novo e o tempo no `EconomyRuntime` e o save, o `validate` e o resumo de depuração
@@ -17,6 +18,7 @@ extends SimModule
 ## LW-098e: a economia OUVE `RouteStateChanged` pelo NOME do evento (como o `NpcDied`; não publica evento novo): rota fechada sob a caravana a segura (`held`), rota reaberta a retoma e o fim de trecho com a rota seguinte fechada desvia (`CaravanRunner`). Sem caravana no livro nada muda.
 ## LW-099b1: a porta ganha `peek_caravans` (TODAS as caravanas, para a viagem visível) e a linha da caravana ganha `leg_minutes` e `leg_walked_min`; só leitura, nada novo no save nem no hash.
 ## LW-160c2: os COMANDOS da coleta do jogador (`request_start_gather`, `request_finish_gather` e `request_cancel_activity`, feitos pelo `Gathering`) e o evento `GoodsGathered`, publicado UMA vez por coleta entregue; tudo por comando (sem tick) e, num jogo sem coleta, nada muda no estado, no save nem no hash.
+## LW-148 T2a: a destruição do bem da forja (`request_forge_goods`, feita pelo `ForgeGoods`; motivo `forged`; lista `forgeable_goods` em `EconomyDefinitions`), sem evento e sem estado novo: num jogo que não forja nada muda no save nem no hash.
 
 const CODE_INVALID_SAVE: String = EconomyCodes.INVALID_SAVE
 const KEY_OWNERS: String = EconomyPersistence.KEY_OWNERS
@@ -211,6 +213,13 @@ func request_consume(owner_id: int, good_id: String, quantity: int) -> EconomyRe
 ## Move bens entre donos, sem criar nem destruir; tudo ou nada. Falhas: `ECON_UNKNOWN_GOOD`, `ECON_BAD_QUANTITY`, `ECON_UNKNOWN_OWNER`, `ECON_OWNER_CLOSED`, `ECON_INSUFFICIENT_GOODS` e `ECON_CAPACITY_EXCEEDED`.
 func request_transfer_goods(from_id: int, to_id: int, good_id: String, quantity: int) -> Result:
 	return _state.goods.transfer(from_id, to_id, good_id, quantity)
+
+
+## A DESTRUIÇÃO do bem da forja (LW-148 T2a; 18.3 e 18.11): o passo interno de `request_finish_craft` (T2b), NÃO um comando da ponte. Destrói `quantity` de `good_id` do dono com o motivo `forged`, tudo ou nada e SEM evento (o
+## `GoodsForged` é do `finish`). Confere antes, sem escrever e nesta ordem (`ForgeGoods`): dono existente (`ECON_UNKNOWN_OWNER`), bem em `forgeable_goods` para o tipo do dono (`ECON_NOT_FORGEABLE`), `quantity` de 1 ou mais
+## (`ECON_BAD_QUANTITY`) e as falhas de bens (`ECON_UNKNOWN_GOOD`, `ECON_OWNER_CLOSED`, `ECON_INSUFFICIENT_GOODS`). O texto da 18.3 traz um 4º argumento `item_def_id`; como o comando só destrói, ele fica no `finish` (T2b).
+func request_forge_goods(owner_id: int, good_id: String, quantity: int) -> Result:
+	return ForgeGoods.new(_state).forge(owner_id, good_id, quantity)
 
 
 ## Comando de DEPURAÇÃO (só em build de desenvolvimento, `EconomyDefinitions.is_development_build`; fora dele `ECON_DEV_ONLY`): põe o estoque do bem no mercado em `quantity`, criando (`produced`) ou

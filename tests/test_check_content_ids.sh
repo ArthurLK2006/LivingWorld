@@ -91,6 +91,11 @@ expect_invalid 'good_id do nó de recurso que não existe' 'economy/resource_nod
 edit economy/resource_nodes.json 's/"tool_good_id": "tool"/"tool_good_id": "ghost_tool"/'
 expect_invalid 'tool_good_id do nó de recurso que não existe' 'economy/resource_nodes.json' "item 'node_wood_a'" "campo 'tool_good_id'" 'ghost_tool'
 expect_valid 'nós de recurso com os ids certos de novo'
+edit economy/forgeable_goods.json 's/"good_id": "metal"/"good_id": "ghost_good"/'
+expect_invalid 'good_id do bem forjável que não existe' 'economy/forgeable_goods.json' "item 'forge_metal__player'" "campo 'good_id'" 'ghost_good'
+edit economy/forgeable_goods.json 's/"owner_kind_id": "player"/"owner_kind_id": "ghost_kind"/'
+expect_invalid 'owner_kind_id do bem forjável que não existe' 'economy/forgeable_goods.json' "item 'forge_metal__player'" "campo 'owner_kind_id'" 'ghost_kind'
+expect_valid 'bens forjáveis com os ids certos de novo'
 grep -v '"id": "flee"' "$project_dir/data/actions.json" > "$tree/data/actions.json"
 expect_invalid 'id removido de actions.json' 'npc_thinker.gd' 'FLEE_ACTION_ID' '"flee"' 'data/actions.json'
 grep -v '"id": "site"' "$project_dir/data/economy/owner_kinds.json" > "$tree/data/economy/owner_kinds.json"
@@ -105,4 +110,4 @@ expect_invalid 'tabela ausente' 'data/economy/goods.json: arquivo ausente'
 printf 'const KEY_ACTION_ID: String = "action_id"\nconst CODE_UNKNOWN_MEMORY_KIND: String = "NPC_UNKNOWN_MEMORY_KIND"\n' > "$tree/src/sim/npc/keys.gd"
 printf 'const KIND_HOME: String = "home"\n' > "$tree/src/sim/world/place.gd"
 expect_valid 'nomes que não são ids de conteúdo'
-echo 'LW-093a, LW-098f1, LW-149a, LW-160b1 e a auditoria de 30/11/2026: 5 casos válidos e 29 quebras detectadas.'
+echo 'LW-093a, LW-098f1, LW-149a, LW-160b1, a auditoria de 30/11/2026 e a LW-148 T2a: 7 casos válidos e 32 quebras detectadas.'
