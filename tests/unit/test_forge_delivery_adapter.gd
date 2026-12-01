@@ -1,5 +1,5 @@
 extends GutTest
-## LW-148 T5b1 (docs/modules/app.md, A7, segundo formato de adaptador; docs/modules/economy.md, 18.11; docs/modules/character.md, E10): o `ForgeDeliveryAdapter` cumpre os QUATRO métodos da porta chamando, SEM regra de jogo, os comandos públicos do `character` REAL (dados reais, jogo montado como o do app: `CraftGame`). Aqui: cada método sozinho (sucesso, recusa repassada como veio, o `item_id` da instância criada, o `undo_deliver` que apaga SÓ ela, o `record_use` que registra UM uso), a falha fechada sem personagem ou com resposta nula, a ligação pelo `GameModules.register` e a leitura dos dados da forja pelos dois setups (erro de dado = o jogo não sobe). O ciclo inteiro com a economia está em `tests/integration/test_craft_cycle.gd`.
+## LW-148 T5b1 (docs/modules/app.md, A7, segundo formato de adaptador; docs/modules/economy.md, 18.11; docs/modules/character.md, E10): o `ForgeDeliveryAdapter` cumpre os QUATRO métodos da porta chamando, SEM regra de jogo, os comandos públicos do `character` REAL (dados reais, jogo montado como o do app: `CraftGame`). Aqui: cada método sozinho (sucesso, recusa repassada como veio, o `item_id` da instância criada, o `undo_deliver` que apaga SÓ ela, o `record_use` que registra UM uso), o espião (`SpyCharacter`) que prova UM comando do `character` por chamada, com o `owner_id` como `actor_id`, e nenhum outro (A7), a falha fechada sem personagem ou com resposta nula, a ligação pelo `GameModules.register` e a leitura dos dados da forja pelos dois setups (erro de dado = o jogo não sobe). O ciclo inteiro com a economia está em `tests/integration/test_craft_cycle.gd`.
 
 const OWNER_UNKNOWN: int = 987654
 const NO_SUCH_ITEM: String = "item_nothing"
@@ -7,11 +7,16 @@ const NO_SUCH_ITEM: String = "item_nothing"
 const HUGE_WEIGHT: int = 1000
 ## O metal que sobra na mochila depois de gastar 3 dos 6 (peso 5 por unidade).
 const WEIGHT_AFTER: int = 15
+## O `weight_capacity` do tipo `player` em `owner_kinds.json` (a do jogo real).
+const PLAYER_CAPACITY: int = 60
+## Um `item_id` que nenhuma instância tem.
+const NO_SUCH_INSTANCE: int = 123456789
 const FORGE_SUBJECT: String = "fabricação"
 const FORGEABLE_SUBJECT: String = "bens forjáveis"
 
 var _games: Array[CraftGame] = []
 var _dirs: Array[String] = []
+var _runners: Array[SimulationRunner] = []
 
 
 ## O `character` com todos os quatro comandos devolvendo NULO (um erro de execução dentro dele devolveria isso): o adaptador nunca pode deixar o nulo passar.
@@ -45,7 +50,76 @@ class HollowCharacter:
 		return ForgedItemResult.new(null)
 
 
+## O `character` REAL (dados reais) que ANOTA cada comando chamado de FORA (o nome, o `actor_id` e os outros argumentos, na ordem) e delega ao comando de verdade: prova que cada método do adaptador chama UM comando, uma vez, com o `owner_id` como `actor_id`, e nenhum outro (A7). Uma chamada de DENTRO do próprio `character` (o `request_record_forging_use` chama o `request_use_skill`) não conta: só vale a mais externa.
+class SpyCharacter:
+	extends CharacterModule
+
+	var calls: Array = []
+	var spawned_id: int = IdGenerator.NO_ID
+	var _depth: int = 0
+
+	func _init(terrain: TerrainData, loaded: CharacterSetup, capacity: int) -> void:
+		super(terrain, loaded.skills, loaded.items, capacity, null, null, loaded.forge.recipes, loaded.forge.tiers)
+
+	func _note(entry: Array) -> void:
+		if _depth == 0:
+			calls.append(entry)
+		_depth += 1
+
+	func peek_can_create_forged_item(actor_id: int, item_def_id: String, goods_weight_after: int) -> Result:
+		_note(["peek_can_create_forged_item", actor_id, item_def_id, goods_weight_after])
+		var answer: Result = super(actor_id, item_def_id, goods_weight_after)
+		_depth -= 1
+		return answer
+
+	func request_create_forged_item(actor_id: int, item_def_id: String) -> ForgedItemResult:
+		_note(["request_create_forged_item", actor_id, item_def_id])
+		var answer: ForgedItemResult = super(actor_id, item_def_id)
+		_depth -= 1
+		return answer
+
+	func request_retract_forged_item(actor_id: int, item_id: int) -> Result:
+		_note(["request_retract_forged_item", actor_id, item_id])
+		var answer: Result = super(actor_id, item_id)
+		_depth -= 1
+		return answer
+
+	func request_record_forging_use(actor_id: int, item_def_id: String) -> Result:
+		_note(["request_record_forging_use", actor_id, item_def_id])
+		var answer: Result = super(actor_id, item_def_id)
+		_depth -= 1
+		return answer
+
+	## Os outros comandos que o adaptador poderia chamar por engano: também anotados (o adaptador não pode usar nenhum).
+	func request_use_skill(actor_id: int, skill_id: String, difficulty: int) -> SkillUseResult:
+		_note(["request_use_skill", actor_id, skill_id, difficulty])
+		var answer: SkillUseResult = super(actor_id, skill_id, difficulty)
+		_depth -= 1
+		return answer
+
+	func request_create_item(actor_id: int, def_id: String, quality: int) -> ItemCreateResult:
+		_note(["request_create_item", actor_id, def_id, quality])
+		var answer: ItemCreateResult = super(actor_id, def_id, quality)
+		_depth -= 1
+		return answer
+
+	func peek_inventory(actor_id: int) -> CharacterInventoryQuery:
+		_note(["peek_inventory", actor_id])
+		var answer: CharacterInventoryQuery = super(actor_id)
+		_depth -= 1
+		return answer
+
+	func peek_craft_plan(actor_id: int, recipe_id: String) -> CraftPlanQuery:
+		_note(["peek_craft_plan", actor_id, recipe_id])
+		var answer: CraftPlanQuery = super(actor_id, recipe_id)
+		_depth -= 1
+		return answer
+
+
 func after_each() -> void:
+	for runner: SimulationRunner in _runners:
+		runner.finish()
+	_runners.clear()
 	for game: CraftGame in _games:
 		game.release()
 	_games.clear()
@@ -61,6 +135,24 @@ func _game() -> CraftGame:
 	_games.append(game)
 	assert_eq(game.problems, [] as Array[String], "o jogo real da forja montou")
 	return game
+
+
+## O `character` espião (dados reais, a capacidade do jogador) registrado num mundo iniciado, com o jogador nascido (`spawned_id`) e a lista de chamadas vazia.
+func _spy() -> SpyCharacter:
+	var loaded: CharacterSetup = CharacterSetup.from_dir()
+	assert_true(loaded.result.ok, loaded.result.message)
+	var terrain: TerrainLoader.LoadResult = TerrainLoader.load_dir(CraftGame.WORLD_DIR)
+	assert_true(terrain.result.ok, terrain.result.message)
+	var spy: SpyCharacter = SpyCharacter.new(terrain.terrain, loaded, PLAYER_CAPACITY)
+	var runner: SimulationRunner = SimulationRunner.new(CraftGame.SEED, CraftGame.START_MINUTE)
+	_runners.append(runner)
+	assert_true(runner.register_module(GameModules.CHARACTER_NAME, spy).ok)
+	runner.start_new_game()
+	var spawned: SpawnResult = spy.request_spawn()
+	assert_true(spawned.result.ok, spawned.result.message)
+	spy.spawned_id = spawned.actor_id
+	spy.calls.clear()
+	return spy
 
 
 ## Copia os `.json` de `source` para uma pasta de `user://`, sem os de `skip` e com os de `overrides` (nome -> texto) no lugar; devolve a pasta (apagada no fim do teste).
@@ -105,8 +197,10 @@ func test_deliver_creates_exactly_the_instance_it_returns_and_registers_no_use()
 	assert_eq(swords[0].item_id, made.item_id, "e é a que o deliver devolveu")
 	assert_eq([swords[0].quality, swords[0].quality_tier], [CraftGame.QUALITY, CraftGame.QUALITY_TIER], "qualidade 30 (Comum, Aprendiz)")
 	assert_eq(game.skill(), game.expected_skill(0), "o deliver NÃO registra uso de forging (é o record_use, depois da destruição)")
+	var theirs: Result = game.character().request_create_forged_item(game.player, NO_SUCH_ITEM).result
 	var refused: ForgeDeliveryPort.DeliverResult = adapter.deliver(game.player, NO_SUCH_ITEM)
 	assert_false(refused.result.ok, "item sem receita: recusa do character")
+	assert_eq([refused.result.code, refused.result.message], [theirs.code, theirs.message], "a recusa do character passa SEM ser reescrita (código e mensagem)")
 	assert_eq(refused.item_id, IdGenerator.NO_ID, "na recusa ninguém criou nada")
 	assert_eq(game.item_ids(), [made.item_id] as Array[int], "e a recusa não criou instância")
 
@@ -144,6 +238,37 @@ func test_record_use_registers_exactly_one_use_per_call_with_the_recipe_difficul
 	assert_eq([refused.code, refused.message], [theirs.code, theirs.message], "recusa repassada como veio")
 	assert_eq(game.skill(), game.expected_skill(2), "e a recusa não registrou uso")
 	assert_eq(game.item_ids(), [] as Array[int], "o record_use não cria instância")
+
+
+func test_each_method_calls_exactly_one_character_command_once_with_the_owner_as_actor_and_nothing_else() -> void:
+	var spy: SpyCharacter = _spy()
+	var actor: int = spy.spawned_id
+	var adapter: ForgeDeliveryAdapter = ForgeDeliveryAdapter.new(spy)
+	assert_eq(spy.calls, [], "o adaptador não chama nada sem pedido")
+	assert_true(adapter.can_deliver(actor, CraftGame.ITEM, WEIGHT_AFTER).ok)
+	assert_eq(spy.calls, [["peek_can_create_forged_item", actor, CraftGame.ITEM, WEIGHT_AFTER]], "can_deliver: UM comando, UMA vez, com o owner_id como actor_id e os argumentos como vieram")
+	spy.calls.clear()
+	var made: ForgeDeliveryPort.DeliverResult = adapter.deliver(actor, CraftGame.ITEM)
+	assert_true(made.result.ok, made.result.message)
+	assert_eq(spy.calls, [["request_create_forged_item", actor, CraftGame.ITEM]], "deliver: só o request_create_forged_item (NÃO pré-confere pelo peek)")
+	spy.calls.clear()
+	assert_true(adapter.undo_deliver(actor, made.item_id).ok)
+	assert_eq(spy.calls, [["request_retract_forged_item", actor, made.item_id]], "undo_deliver: só o request_retract_forged_item, com o item_id recebido")
+	spy.calls.clear()
+	assert_true(adapter.record_use(actor, CraftGame.ITEM).ok)
+	assert_eq(spy.calls, [["request_record_forging_use", actor, CraftGame.ITEM]], "record_use: só o request_record_forging_use (o request_use_skill que ele dispara é de dentro do character)")
+	spy.calls.clear()
+	assert_false(adapter.can_deliver(OWNER_UNKNOWN, CraftGame.ITEM, WEIGHT_AFTER).ok, "dono desconhecido")
+	assert_eq(spy.calls, [["peek_can_create_forged_item", OWNER_UNKNOWN, CraftGame.ITEM, WEIGHT_AFTER]], "a recusa do can_deliver volta como a falha do método e NÃO chega ao request_create_forged_item")
+	spy.calls.clear()
+	assert_false(adapter.deliver(actor, NO_SUCH_ITEM).result.ok, "item sem receita")
+	assert_eq(spy.calls, [["request_create_forged_item", actor, NO_SUCH_ITEM]], "a recusa do deliver não chama outro comando")
+	spy.calls.clear()
+	assert_false(adapter.undo_deliver(actor, NO_SUCH_INSTANCE).ok, "instância que não existe")
+	assert_eq(spy.calls, [["request_retract_forged_item", actor, NO_SUCH_INSTANCE]], "a recusa do undo_deliver não chama outro comando")
+	spy.calls.clear()
+	assert_false(adapter.record_use(actor, NO_SUCH_ITEM).ok, "item sem receita")
+	assert_eq(spy.calls, [["request_record_forging_use", actor, NO_SUCH_ITEM]], "a recusa do record_use não chama outro comando")
 
 
 func test_without_a_character_or_with_a_null_answer_every_method_fails_never_null() -> void:

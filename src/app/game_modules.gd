@@ -17,7 +17,7 @@ const ECONOMY_NAME: String = "economy"
 const NPC_NAME: String = "npc"
 
 var result: Result = Result.success()
-## Os seis só valem se `result.ok`.
+## Os sete só valem se `result.ok` (os cinco módulos e serviços e os dois adaptadores).
 var world: WorldModule
 var character: CharacterModule
 var economy: EconomyModule

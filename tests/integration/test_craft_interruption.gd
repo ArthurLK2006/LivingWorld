@@ -214,6 +214,8 @@ func test_a_double_failure_stops_the_game_and_the_save_taken_before_returns_to_i
 	var problems: Array[String] = game.world_problems()
 	assert_false(problems.is_empty(), "world.validate() NÃO vazio: o jogo parou")
 	assert_true(" ".join(problems).contains("integrity"), "e diz que é a integridade: %s" % str(problems))
+	assert_lte(game.item_ids().size(), 1, "resíduo R2: no MÁXIMO 1 instância existe (o desfazer falhou, mas nada duplicou)")
+	assert_eq(game.held(), CraftGame.HELD, "resíduo R2: o metal está intacto (a destruição falhou)")
 	var restored: Result = game.reload(payload)
 	assert_true(restored.ok, "o save de ANTES carrega: %s" % restored.message)
 	assert_eq([game.item_ids(), game.held(), game.session().active, game.skill()], [[] as Array[int], CraftGame.HELD, true, game.expected_skill(0)], "volta íntegro: sem o item, com o material, a sessão intacta")
