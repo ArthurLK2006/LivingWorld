@@ -104,16 +104,16 @@ class RefusingStore:
 		return super.destroy(owner_id, good_id, quantity, reason)
 
 
-## O módulo com a porta duplo ligada, um jogador `player` aberto e `held` de metal na mochila (motivo `game_start`: só o cenário do teste).
-static func build(held: int = HELD) -> CraftRig:
+## O módulo com a porta duplo ligada, um jogador `player` aberto e `held_amount` de metal na mochila (motivo `game_start`: só o cenário do teste).
+static func build(held_amount: int = HELD) -> CraftRig:
 	var rig: CraftRig = CraftRig.new()
 	rig.res = _assemble(START, {})
 	rig.module = rig.res.module
 	rig.port = PortDouble.new()
 	rig.module.set_forge_delivery_port(rig.port)
 	rig.player = rig.res.open_player(0)
-	if not rig.state().goods.create(rig.player, METAL, held, GoodsStore.REASON_GAME_START).ok:
-		push_error("CraftRig: %d de '%s' não couberam na mochila do jogador." % [held, METAL])
+	if not rig.state().goods.create(rig.player, METAL, held_amount, GoodsStore.REASON_GAME_START).ok:
+		push_error("CraftRig: %d de '%s' não couberam na mochila do jogador." % [held_amount, METAL])
 	return rig
 
 
