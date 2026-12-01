@@ -396,7 +396,10 @@ func test_invalid_rows_are_refused_pointing_at_file_item_and_field() -> void:
 		var absent_records: Array[Dictionary] = [absent]
 		_expect_failure("coluna '%s' ausente" % column, absent_records, ["forge_recipes.json", "item 'forge_test'", "campo '%s'" % column, "obrigatório ausente"])
 		var wrong: Dictionary = _record()
-		wrong[column] = 5 if STRING_COLUMNS.has(column) else "texto"
+		var wrong_value: Variant = "texto"
+		if STRING_COLUMNS.has(column):
+			wrong_value = 5
+		wrong[column] = wrong_value
 		var wrong_records: Array[Dictionary] = [wrong]
 		_expect_failure("coluna '%s' com tipo errado" % column, wrong_records, ["item 'forge_test'", "campo '%s'" % column, "tipo inválido"])
 	var twice: Array[Dictionary] = [_record(), _record()]
