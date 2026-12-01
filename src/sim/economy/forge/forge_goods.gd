@@ -16,7 +16,7 @@ func _init(state: EconomyState) -> void:
 ## Confere SEM escrever nada só as duas primeiras conferências do cabeçalho, (0) o dono existe (`ECON_UNKNOWN_OWNER`) e (1) o bem consta de `forgeable_goods` para o tipo dele (`ECON_NOT_FORGEABLE`): a primeira metade de `check`, que o `start` da sessão de produção (T2b) usa antes de conferir quantidade, duração e atividade (a ordem do contrato 18.11).
 func check_listed(owner_id: int, good_id: String) -> Result:
 	if not _state.book.has_owner(owner_id):
-		return Result.failure(EconomyCodes.UNKNOWN_OWNER, "EconomyModule.request_forge_goods: o dono %d não existe." % owner_id)
+		return Result.failure(EconomyCodes.UNKNOWN_OWNER, "ForgeGoods: o dono %d não existe." % owner_id)
 	var kind_id: String = _state.book.kind_of(owner_id)
 	var kind_forges: bool = false
 	var listed: Array[String] = []
@@ -26,9 +26,9 @@ func check_listed(owner_id: int, good_id: String) -> Result:
 		kind_forges = true
 		listed.append(entry.good_id)
 	if not kind_forges:
-		return Result.failure(EconomyCodes.NOT_FORGEABLE, "EconomyModule.request_forge_goods: o dono %d é do tipo '%s', que não forja nada; esperado um tipo de dono de forgeable_goods.json." % [owner_id, kind_id])
+		return Result.failure(EconomyCodes.NOT_FORGEABLE, "ForgeGoods: o dono %d é do tipo '%s', que não forja nada; esperado um tipo de dono de forgeable_goods.json." % [owner_id, kind_id])
 	if not listed.has(good_id):
-		return Result.failure(EconomyCodes.NOT_FORGEABLE, "EconomyModule.request_forge_goods: o bem '%s' não é forjável pelo tipo '%s' (dono %d); esperado um de: %s." % [good_id, kind_id, owner_id, ", ".join(listed)])
+		return Result.failure(EconomyCodes.NOT_FORGEABLE, "ForgeGoods: o bem '%s' não é forjável pelo tipo '%s' (dono %d); esperado um de: %s." % [good_id, kind_id, owner_id, ", ".join(listed)])
 	return Result.success()
 
 
@@ -38,7 +38,7 @@ func check(owner_id: int, good_id: String, quantity: int) -> Result:
 	if not listed.ok:
 		return listed
 	if quantity < 1:
-		return Result.failure(EconomyCodes.BAD_QUANTITY, "EconomyModule.request_forge_goods: quantidade %d inválida; esperado 1 ou mais." % quantity)
+		return Result.failure(EconomyCodes.BAD_QUANTITY, "ForgeGoods: quantidade %d inválida; esperado 1 ou mais." % quantity)
 	return _state.goods.check_destroy(owner_id, good_id, quantity, GoodsStore.REASON_FORGED)
 
 

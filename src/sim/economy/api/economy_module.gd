@@ -297,7 +297,7 @@ func request_finish_gather(owner_id: int) -> ActivityReplies.GatherResult:
 	return done
 
 
-## CANCELA a atividade do dono (LW-160c2; 18.10): apaga o registro SEM entregar nada e sem mexer no nó; sem atividade (ou dono que nem existe) é sucesso sem efeito. Quem decide cancelar (o jogador saiu do alcance, abriu outra tela) é a ponte.
+## CANCELA a atividade do dono, coleta ou produção (LW-160c2 e LW-148 T2b; 18.10 e 18.11): apaga o registro SEM entregar nada e sem mexer no nó nem nos bens (na `craft` o material só sai no `finish`, então não há o que devolver); sem atividade (ou dono que nem existe) é sucesso sem efeito. Quem decide cancelar (o jogador saiu do alcance, abriu outra tela) é a ponte.
 func request_cancel_activity(owner_id: int) -> Result:
 	return Gathering.new(_state).cancel(owner_id)
 

@@ -35,6 +35,20 @@ func test_save_and_load_the_session_in_progress_then_finish_once() -> void:
 	assert_eq(reloaded.port.items.size(), 1)
 
 
+func test_save_after_an_undone_conclusion_is_the_block_from_before_and_finishes_once() -> void:
+	var rig: CraftRig = _track(CraftRig.build())
+	rig.start_and_wait()
+	var before: Dictionary = rig.module.serialize()
+	rig.store.refuse = true
+	assert_eq(rig.finish().result.code, EconomyCodes.FORGE_FAILED, "a conclusão falhou e foi desfeita")
+	assert_push_error_count(1)
+	var after: Dictionary = rig.module.serialize()
+	assert_eq(JSON.stringify(after), JSON.stringify(before), "salvar DEPOIS da conclusão desfeita dá o MESMO bloco de antes (sessão, material e saldo)")
+	var reloaded: CraftRig = _track(CraftRig.build_from(after, CraftRig.START + CraftRig.MINUTES, rig.player))
+	assert_true(reloaded.finish().result.ok, "carregado, o finish conclui")
+	assert_eq([reloaded.port.items.size(), reloaded.port.uses, reloaded.held(), reloaded.forged_total()], [1, 1, CraftRig.HELD - CraftRig.QUANTITY, CraftRig.QUANTITY], "1 item, 1 uso, o material destruído 1 vez")
+
+
 func test_the_port_is_a_module_field_that_survives_on_load() -> void:
 	var rig: CraftRig = _track(CraftRig.build())
 	assert_true(rig.start().result.ok)

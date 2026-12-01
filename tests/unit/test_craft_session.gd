@@ -135,6 +135,42 @@ func test_destruction_failure_after_deliver_is_undone_g3_and_the_same_finish_rep
 	assert_eq(rig.finish().result.code, EconomyCodes.NO_ACTIVITY)
 
 
+func test_a_null_destruction_after_deliver_is_a_failed_destruction_and_is_undone_not_a_second_item() -> void:
+	var rig: CraftRig = _rig()
+	var seen: Array[SimEvent] = rig.listen_forged()
+	rig.start_and_wait()
+	rig.store.return_null = true
+	var before: String = rig.world_hash()
+	assert_eq(rig.finish().result.code, EconomyCodes.FORGE_FAILED, "o estoque devolveu NULO: a destruição FALHOU e a criação foi DESFEITA")
+	assert_eq(rig.port.calls, ["can_deliver", "deliver", "destroy", "undo_deliver"])
+	assert_eq(rig.port.undone_ids, rig.port.delivered_ids, "o undo_deliver recebe o MESMO item_id que o deliver devolveu")
+	_assert_untouched(rig, before, "destruição nula")
+	for attempt: int in range(2):
+		assert_eq(rig.finish().result.code, EconomyCodes.FORGE_FAILED, "tentativa %d: outra falha, NUNCA um segundo item" % attempt)
+		_assert_untouched(rig, before, "repetição %d" % attempt)
+	assert_eq(rig.port.undone_ids.size(), 3, "cada deliver foi desfeito pelo próprio item_id")
+	assert_push_error_count(3)
+	rig.store.return_null = false
+	assert_true(rig.finish().result.ok, "desligada a falha, a conclusão vale")
+	assert_eq([rig.port.items.size(), rig.port.uses, rig.held(), rig.forged_total()], [1, 1, CraftRig.HELD - CraftRig.QUANTITY, CraftRig.QUANTITY], "1 item, 1 uso, o material destruído 1 vez")
+	rig.res.runner.run_steps(1)
+	assert_eq(seen.size(), 1, "o GoodsForged sai uma vez, só na conclusão que valeu")
+
+
+func test_a_null_destruction_and_a_failing_undo_is_an_integrity_fault() -> void:
+	var rig: CraftRig = _rig()
+	rig.start_and_wait()
+	rig.store.return_null = true
+	rig.port.modes["undo_deliver"] = CraftRig.MODE_FAIL
+	assert_eq(rig.finish().result.code, EconomyCodes.INTEGRITY_FAULT, "a dupla falha (destruição nula e undo que falha): ECON_INTEGRITY_FAULT")
+	assert_push_error("FALHA DE INTEGRIDADE")
+	assert_false(rig.module.peek_activity(rig.player).active, "a sessão é encerrada")
+	assert_false(rig.module.peek_integrity_fault().is_empty(), "a falha fica registrada")
+	assert_eq(rig.port.items.size(), 1, "no máximo 1 instância sobra")
+	assert_eq(rig.held(), CraftRig.HELD, "o material não foi consumido")
+	assert_eq(rig.start().result.code, EconomyCodes.INTEGRITY_FAULT, "a fabricação fica bloqueada")
+
+
 func test_double_failure_ends_the_session_registers_the_integrity_fault_and_blocks_fabrication() -> void:
 	for undo_mode: String in [CraftRig.MODE_FAIL, CraftRig.MODE_NULL]:
 		var rig: CraftRig = _rig()

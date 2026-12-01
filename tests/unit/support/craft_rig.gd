@@ -90,15 +90,18 @@ class PortDouble:
 		return str(modes.get(method, CraftRig.MODE_OK))
 
 
-## O estoque duplo: aceita o `check_destroy` (herdado) e, com `refuse` ligado, RECUSA a destruição (nada muda); toda chamada do `destroy` entra no `calls` da porta.
+## O estoque duplo: aceita o `check_destroy` (herdado) e, com `refuse` ligado, RECUSA a destruição (nada muda); com `return_null` ligado devolve NULO sem mudar nada (o que um erro de execução dentro do estoque real devolve: o GDScript não tem exceção); toda chamada do `destroy` entra no `calls` da porta.
 class RefusingStore:
 	extends GoodsStore
 
 	var refuse: bool = false
+	var return_null: bool = false
 	var calls: Array[String] = []
 
 	func destroy(owner_id: int, good_id: String, quantity: int, reason: String) -> Result:
 		calls.append("destroy")
+		if return_null:
+			return null
 		if refuse:
 			return Result.failure(EconomyCodes.DATA_INVALID, "RefusingStore.destroy: recusa de propósito (duplo de teste).")
 		return super.destroy(owner_id, good_id, quantity, reason)
