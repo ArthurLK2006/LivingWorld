@@ -15,17 +15,21 @@ class WearOutcome:
 	var just_broke: bool = false
 
 
-## O id da faixa de MAIOR `min_quality` que não passa de `quality` (decisão 13: Comum, Bem-feito e Excelente, nas faixas de `quality_tiers.json`); a ordem do vetor não importa. Qualidade fora de 1 a 100 é inválida e devolve vazio; vazio também se nenhuma faixa chega à qualidade (o carregador impede: a primeira começa em 1).
+## O id da faixa da qualidade (a de `tier_row_of_quality`); vazio se a qualidade não tem faixa.
 static func tier_of_quality(tiers: Array[ItemDef.QualityTier], quality: int) -> String:
+	var chosen: ItemDef.QualityTier = tier_row_of_quality(tiers, quality)
+	return "" if chosen == null else chosen.id
+
+
+## A faixa de MAIOR `min_quality` que não passa de `quality` (decisão 13: Comum, Bem-feito e Excelente, nas faixas de `quality_tiers.json`); a ordem do vetor não importa. É a MESMA busca do nível e do `value_bp` (E11). Nula para qualidade fora de 1 a 100 (inválida) e se nenhuma faixa chega à qualidade (o carregador impede: a primeira começa em 1).
+static func tier_row_of_quality(tiers: Array[ItemDef.QualityTier], quality: int) -> ItemDef.QualityTier:
 	if quality < QUALITY_MIN or quality > QUALITY_MAX:
-		return ""
+		return null
 	var chosen: ItemDef.QualityTier = null
 	for tier: ItemDef.QualityTier in tiers:
 		if tier.min_quality <= quality and (chosen == null or tier.min_quality > chosen.min_quality):
 			chosen = tier
-	if chosen == null:
-		return ""
-	return chosen.id
+	return chosen
 
 
 ## O LIMITE DURO da carga (decisão 23): `carried_weight` mais `extra_weight` até `capacity` passa, inclusive o limite exato; UM a mais é recusado (sem lentidão gradual nem penalidade por sobrecarga). Serve igual a instâncias e a bens: quem chama soma o que já carrega (a ponte soma as duas consultas). Peso já carregado ou a acrescentar negativo é inválido e é recusado; capacidade negativa nunca comporta nada (a soma começa em zero).
