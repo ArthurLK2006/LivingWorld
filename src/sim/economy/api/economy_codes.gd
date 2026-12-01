@@ -50,3 +50,7 @@ const BAD_DURATION: String = "ECON_BAD_DURATION"
 const NO_DELIVERY: String = "ECON_NO_DELIVERY"
 const FORGE_FAILED: String = "ECON_FORGE_FAILED"
 const INTEGRITY_FAULT: String = "ECON_INTEGRITY_FAULT"
+## A venda de equipamento (LW-148c C5-T3; 18.12): a porta de venda não está ligada (`set_item_sale_port`); a venda falhou e NADA ficou pela metade (o `can_take` sem resposta válida, o pagamento que não se fez, ou o `take` que falhou e o pagamento foi DESFEITO); e o valor da peça menor que 1 (o nome vem da 18.5). A falha de INTEGRIDADE da venda é o `ECON_INTEGRITY_FAULT` acima, o mesmo da forja.
+const NO_SALE_PORT: String = "ECON_NO_SALE_PORT"
+const SELL_FAILED: String = "ECON_SELL_FAILED"
+const BAD_VALUE: String = "ECON_BAD_VALUE"

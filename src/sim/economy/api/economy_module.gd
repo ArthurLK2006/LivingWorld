@@ -20,6 +20,7 @@ extends SimModule
 ## LW-160c2: os COMANDOS da coleta do jogador (`request_start_gather`, `request_finish_gather` e `request_cancel_activity`, feitos pelo `Gathering`) e o evento `GoodsGathered`, publicado UMA vez por coleta entregue; tudo por comando (sem tick) e, num jogo sem coleta, nada muda no estado, no save nem no hash.
 ## LW-148 T2a: a destruição do bem da forja (`request_forge_goods`, feita pelo `ForgeGoods`; motivo `forged`; lista `forgeable_goods` em `EconomyDefinitions`), sem evento e sem estado novo: num jogo que não forja nada muda no save nem no hash.
 ## LW-148 T2b: a SESSÃO DE PRODUÇÃO do jogador (`request_start_craft` e `request_finish_craft`, feitos pelo `Crafting`; o cancelar é o `request_cancel_activity`), a PORTA de entrega do item (`ForgeDeliveryPort`, injetada por `set_forge_delivery_port`: campo do módulo, fora do `_state`, que o `on_load` NÃO apaga), o evento `GoodsForged` (publicado UMA vez, só na conclusão que valeu) e a FALHA DE INTEGRIDADE (`peek_integrity_fault`; não é salva; o `validate()` a acusa e o `debug_summary()` a mostra): num jogo que não fabrica nada muda no estado, no save nem no hash.
+## LW-148c C5-T3: a VENDA de equipamento ao mercado (`request_sell_item` e `peek_sale_quote`, feitos pelo `SaleEngine` em `sale/`; 18.12), a PORTA de venda (`ItemSalePort`, injetada por `set_item_sale_port`: campo do módulo, fora do `_state`) e a MESMA falha de integridade da fabricação; sem evento da economia e sem estado novo: num jogo que não vende nada muda no estado, no save nem no hash.
 
 const CODE_INVALID_SAVE: String = EconomyCodes.INVALID_SAVE
 const KEY_OWNERS: String = EconomyPersistence.KEY_OWNERS
@@ -52,7 +53,9 @@ var _world: WorldModule
 var _last_hour: int = 0
 ## A porta de entrega do item forjado (LW-148 T2b; 18.11): CAMPO DO MÓDULO, fora do `_state` (não é estado de jogo e não vai no save), então o `on_load` não a apaga; o `app` a injeta na montagem (`set_forge_delivery_port`). Nula = não ligada: o `request_finish_craft` recusa com `ECON_NO_DELIVERY` e o material nunca é destruído.
 var _forge_port: ForgeDeliveryPort
-## A FALHA DE INTEGRIDADE (a dupla falha da conclusão, ou o `deliver` sem resultado utilizável; 18.11): o texto técnico (dono, `item_id` e bem), vazio = íntegro. NÃO é salva, de propósito (o save só tem estado íntegro); o `validate()` a acusa, a fabricação fica bloqueada e o `on_load` a limpa.
+## A porta de venda do equipamento (LW-148c C5-T3; 18.12): CAMPO DO MÓDULO como a da forja (o `on_load` não a apaga); o `app` a injeta na montagem (`set_item_sale_port`). Nula = não ligada: a venda recusa com `ECON_NO_SALE_PORT` e nada muda.
+var _sale_port: ItemSalePort
+## A FALHA DE INTEGRIDADE (a dupla falha da conclusão ou o `deliver` sem resultado utilizável, 18.11; a dupla falha da venda ou o `take` sem resposta válida, 18.12): o texto técnico, vazio = íntegro. NÃO é salva, de propósito (o save só tem estado íntegro); o `validate()` a acusa, a fabricação e a venda ficam bloqueadas e o `on_load` a limpa.
 var _integrity_fault: String = ""
 
 
@@ -331,6 +334,29 @@ func request_finish_craft(owner_id: int) -> ActivityReplies.CraftResult:
 	return done
 
 
+## Liga a PORTA de venda do equipamento (LW-148c C5-T3; 18.12): o `app` a injeta na montagem (o `ItemSaleAdapter`, C5-T4, que chama o `character`); nos testes é um duplo. Campo do módulo, fora do `_state`: o `on_load` não a apaga. Nula desliga (a venda recusa com `ECON_NO_SALE_PORT`).
+func set_item_sale_port(port: ItemSalePort) -> void:
+	_sale_port = port
+
+
+## A VENDA de UMA peça de equipamento a um mercado (LW-148c C5-T3; 18.12), feita pelo `SaleEngine` numa chamada só: confere tudo (só lê), PAGA o `paid` (`item_sale`, mercado → vendedor) e TIRA a peça pela porta (o ponto de confirmação, por último); se a retirada falha, o pagamento volta (`item_sale_undo`, `ECON_SELL_FAILED`: saldos e peça como antes). A economia não publica evento (o `ItemSold` é do `character`).
+## Guarda de entrada: com FALHA DE INTEGRIDADE recusa com `ECON_INTEGRITY_FAULT`, sem mudar nada, como a fabricação. A dupla falha (a retirada e o estorno) e o `take` sem resposta válida (sem estorno) registram a falha e devolvem `ECON_INTEGRITY_FAULT`. Recusas, nesta ordem e sem mudar nada: `ECON_NO_SALE_PORT`, `ECON_UNKNOWN_MARKET`, `ECON_UNKNOWN_OWNER`, `ECON_OWNER_CLOSED`, a do `can_take` (`ECON_SELL_FAILED` se ele não responder), `ECON_BAD_VALUE`, `ECON_DATA_INVALID` (sem `buyback_params`) e `ECON_MARKET_NO_FUNDS`.
+func request_sell_item(market_id: int, seller_id: int, item_id: int) -> SaleReplies.SellResult:
+	if not _integrity_fault.is_empty():
+		return SaleReplies.SellResult.new(_blocked("request_sell_item"))
+	var done: SaleReplies.SellResult = SaleEngine.new(_state).sell(market_id, seller_id, item_id, _sale_port)
+	if done.result.code == EconomyCodes.INTEGRITY_FAULT:
+		_integrity_fault = done.result.message
+	return done
+
+
+## A COTAÇÃO da venda (LW-148c C5-T3; 18.12): o passo 1 do `request_sell_item`, SÓ LEITURA e com a MESMA conferência (o valor da peça, quanto o mercado paga e a recusa, se houver), para a interface não repetir a fórmula.
+func peek_sale_quote(market_id: int, seller_id: int, item_id: int) -> SaleReplies.SaleQuote:
+	if not _integrity_fault.is_empty():
+		return SaleReplies.SaleQuote.new(_blocked("peek_sale_quote"))
+	return SaleEngine.new(_state).quote(market_id, seller_id, item_id, _sale_port)
+
+
 ## A mesma conta de `request_trade`, sem executar, PARA O ATOR (as regras de comércio podem depender de quem compra: proibição, tarifa, licença); serve à interface e ao `npc` para decidirem antes de pedir.
 func peek_quote(actor_id: int, market_id: int, good_id: String, quantity: int, side: String) -> EconomyReplies.QuoteQuery:
 	return EconomyQueries.peek_quote(_state, actor_id, market_id, good_id, quantity, side)
@@ -444,7 +470,7 @@ func peek_activity(owner_id: int) -> ActivityReplies.ActivityQuery:
 	return EconomyQueries.peek_activity(_state, owner_id, _now())
 
 
-## A FALHA DE INTEGRIDADE da conclusão da produção (LW-148 T2b; 18.11): o texto técnico (dono, `item_id` e bem), VAZIO = íntegro. Nasce só na dupla falha do `request_finish_craft`; NÃO é salva e uma carga limpa (`on_load`) a apaga. O `validate()` do módulo a acusa (é por ele que a trava de salvar do `app` enxerga) e o `debug_summary()` a mostra.
+## A FALHA DE INTEGRIDADE (LW-148 T2b e LW-148c C5-T3; 18.11 e 18.12): o texto técnico (com o dono e o item), VAZIO = íntegro. Nasce no `request_finish_craft` ou no `request_sell_item` quando o desfazer também falha (ou a porta não responde no ponto de confirmação); NÃO é salva e uma carga limpa (`on_load`) a apaga. O `validate()` do módulo a acusa (é por ele que a trava de salvar do `app` enxerga) e o `debug_summary()` a mostra.
 func peek_integrity_fault() -> String:
 	return _integrity_fault
 
@@ -567,9 +593,9 @@ func _now() -> int:
 	return _clock.total_minutes() if _clock != null else 0
 
 
-## A recusa dos comandos da fabricação enquanto há falha de integridade (a guarda de entrada; só lê): `ECON_INTEGRITY_FAULT` com o texto técnico, para o log.
+## A recusa dos comandos da fabricação e da venda enquanto há falha de integridade (a guarda de entrada; só lê): `ECON_INTEGRITY_FAULT` com o texto técnico, para o log.
 func _blocked(command: String) -> Result:
-	return Result.failure(EconomyCodes.INTEGRITY_FAULT, "EconomyModule.%s: a fabricação está bloqueada por uma falha de integridade (%s); reabra o jogo e carregue o último salvamento." % [command, _integrity_fault])
+	return Result.failure(EconomyCodes.INTEGRITY_FAULT, "EconomyModule.%s: a fabricação e a venda estão bloqueadas por uma falha de integridade (%s); reabra o jogo e carregue o último salvamento." % [command, _integrity_fault])
 
 
 ## O executor das caravanas sobre o estado de agora (o `on_load` troca o `_state`, então ele é montado a cada uso; é só referência).

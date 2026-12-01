@@ -11,8 +11,11 @@ const REASON_SALARY: String = "salary"
 const REASON_CONTRACT_ESCROW: String = "contract_escrow"
 const REASON_CONTRACT_PAYOUT: String = "contract_payout"
 const REASON_CONTRACT_REFUND: String = "contract_refund"
-## Conjunto fechado de motivos (seção 2 do contrato). O jogo da Fase 3 não chama `burn`: o dinheiro só circula.
-const REASONS: Array[String] = [REASON_GAME_START, REASON_TRADE, REASON_SALARY, REASON_CONTRACT_ESCROW, REASON_CONTRACT_PAYOUT, REASON_CONTRACT_REFUND]
+## A venda de equipamento ao mercado (LW-148c C5-T3; 18.12): o pagamento (`item_sale`: `market` → `player` ou `npc`) e o estorno quando a peça não sai (`item_sale_undo`: o caminho inverso). Só transferem; a direção é conferida por quem os usa (o `SaleEngine`).
+const REASON_ITEM_SALE: String = "item_sale"
+const REASON_ITEM_SALE_UNDO: String = "item_sale_undo"
+## Conjunto fechado de motivos (seção 2 do contrato). O jogo da Fase 3 não chama `burn`: o dinheiro só circula. O save só guarda os motivos que já moveram dinheiro (um jogo sem venda não ganha chave nova).
+const REASONS: Array[String] = [REASON_GAME_START, REASON_TRADE, REASON_SALARY, REASON_CONTRACT_ESCROW, REASON_CONTRACT_PAYOUT, REASON_CONTRACT_REFUND, REASON_ITEM_SALE, REASON_ITEM_SALE_UNDO]
 ## Teto exato do JSON (2^53 − 1): nenhum saldo nem total passa disso, para sobreviver ao save sem perder um centavo.
 const MAX_AMOUNT: int = 9007199254740991
 const KEY_BALANCES: String = "balances"
