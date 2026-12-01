@@ -49,3 +49,21 @@ class GatherResult:
 		node_id = gathered_node_id
 		good_id = gathered_good_id
 		difficulty = gather_difficulty
+
+
+## O resultado de TERMINAR a produção (`request_finish_craft`; LW-148 T2b; 18.11): `result` (ok ou o código da recusa) e, SÓ no sucesso, `recipe_id`, `good_id` e `quantity` (o bem destruído com o motivo `forged`) e `item_def_id` (o item que a porta entregou); vazios e 0 na falha. Só campos simples. O `item_id` da instância não vem aqui: é opaco para a economia.
+class CraftResult:
+	extends RefCounted
+
+	var result: Result
+	var recipe_id: String = ""
+	var good_id: String = ""
+	var quantity: int = 0
+	var item_def_id: String = ""
+
+	func _init(command_result: Result, crafted_recipe_id: String = "", crafted_good_id: String = "", crafted_quantity: int = 0, crafted_item_def_id: String = "") -> void:
+		result = command_result
+		recipe_id = crafted_recipe_id
+		good_id = crafted_good_id
+		quantity = crafted_quantity
+		item_def_id = crafted_item_def_id

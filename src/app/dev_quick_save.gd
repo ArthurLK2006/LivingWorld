@@ -18,7 +18,11 @@ const CODE_NOT_READY: String = "DEV_SAVE_NOT_READY"
 const CODE_DIRECTORY_FAILED: String = "DEV_SAVE_DIRECTORY_FAILED"
 const CODE_NOT_FINAL: String = "DEV_SAVE_NOT_FINAL"
 const CODE_NO_ADOPTER: String = "DEV_SAVE_NO_ADOPTER"
+## O salvar foi recusado porque o `validate()` do mundo acusou uma falha de integridade (trava de salvar, emenda 2 do contrato 4).
+const CODE_BLOCKED_INTEGRITY: String = "DEV_SAVE_BLOCKED_INTEGRITY"
 ## Chaves dos avisos na tela (as frases moram em data/text/pt_br.json).
+## `KEY_BLOCKED_INTEGRITY`: a FRASE FIXA que o jogador vê quando o salvar é recusado por falha de integridade (sem detalhe técnico, que vai só para o log).
+const KEY_BLOCKED_INTEGRITY: String = "ui.save.blocked_integrity"
 const KEY_SAVED: String = "ui.dev.quick_saved"
 const KEY_LOADED: String = "ui.dev.quick_loaded"
 const KEY_SAVE_FAILED: String = "ui.dev.quick_save_failed"
@@ -47,11 +51,19 @@ static func request_for(event: InputEvent, is_development_build: bool) -> Reques
 	return Request.NONE
 
 
-## Grava o mundo vivo no slot de teste. Só com o jogo iniciado e a fila de eventos vazia (`can_capture_game`); senão falha com a explicação e NADA é gravado. O arquivo
-## anterior do slot vira `.bak1` (o `SaveStore` gira os backups): só o mais antigo cai, quando os 3 backups já existem (o 5º salvamento descarta o 1º).
+## Grava o mundo vivo no slot de teste. Só com o jogo iniciado, a fila de eventos vazia e o mundo íntegro (`peek_capture_block` vazio: a TRAVA DE SALVAR, emenda 2 do contrato 4); senão falha e NADA é
+## gravado (nem `.tmp`, nem backup girado). Jogo não iniciado ou fila pendente: a explicação de sempre (`CODE_NOT_READY`). Falha de integridade do mundo (o `validate()` acusou): `CODE_BLOCKED_INTEGRITY`, com
+## o detalhe técnico SÓ no `push_error`; quem mostra o aviso usa a frase fixa `KEY_BLOCKED_INTEGRITY` (o `GameApp`). O arquivo anterior do slot vira `.bak1` (o `SaveStore` gira os backups): só o mais
+## antigo cai, quando os 3 backups já existem (o 5º salvamento descarta o 1º).
 func save(runner: SimulationRunner) -> Result:
-	if runner == null or not runner.can_capture_game():
-		return Result.failure(CODE_NOT_READY, "DevQuickSave.save: o jogo não pode ser salvo agora (sem jogo iniciado ou com eventos pendentes na fila); nada foi gravado. Esperado: jogo iniciado e fila de eventos vazia, entre passos.")
+	if runner == null:
+		return _not_ready()
+	var block: String = runner.peek_capture_block()
+	if block == SimulationRunner.BLOCK_NOT_STARTED or block == SimulationRunner.BLOCK_EVENTS_PENDING:
+		return _not_ready()
+	if not block.is_empty():
+		push_error("DevQuickSave.save: salvar recusado por falha de integridade do mundo (%s). Nada foi gravado; o último save íntegro continua valendo (reabra o jogo e carregue-o)." % block)
+		return Result.failure(CODE_BLOCKED_INTEGRITY, "DevQuickSave.save: o jogo não pode ser salvo por uma falha de integridade (o detalhe técnico está no log); nada foi gravado.")
 	if not DirAccess.dir_exists_absolute(_directory):
 		var made: Error = DirAccess.make_dir_recursive_absolute(_directory)
 		if made != OK:
@@ -60,6 +72,10 @@ func save(runner: SimulationRunner) -> Result:
 	if not saved.ok:
 		return Result.failure(saved.code, "DevQuickSave.save: %s (pasta '%s', slot %d)." % [saved.message, _directory, DEV_SLOT])
 	return saved
+
+
+func _not_ready() -> Result:
+	return Result.failure(CODE_NOT_READY, "DevQuickSave.save: o jogo não pode ser salvo agora (sem jogo iniciado ou com eventos pendentes na fila); nada foi gravado. Esperado: jogo iniciado e fila de eventos vazia, entre passos.")
 
 
 ## Lê o slot de teste e entrega o conteúdo a `adopt` (`Callable(payload: Dictionary) -> Result`), que o carrega num runner NOVO e só troca o mundo vivo se tudo der certo

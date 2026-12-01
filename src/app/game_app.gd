@@ -210,9 +210,12 @@ func take_dev_notice() -> Dictionary:
 	return notice
 
 
+## O aviso do resultado. A falha de INTEGRIDADE do mundo (trava de salvar, emenda 2 do contrato 4) mostra a frase fixa `KEY_BLOCKED_INTEGRITY`, sem valores: o detalhe técnico vai só para o log.
 func _post_dev_result(outcome: Result, ok_key: String, failed_key: String) -> void:
 	if outcome.ok:
 		post_dev_notice(ok_key)
+	elif outcome.code == DevQuickSave.CODE_BLOCKED_INTEGRITY:
+		post_dev_notice(DevQuickSave.KEY_BLOCKED_INTEGRITY)
 	else:
 		post_dev_notice(failed_key, {"reason": outcome.message})
 

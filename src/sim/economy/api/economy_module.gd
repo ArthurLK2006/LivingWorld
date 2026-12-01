@@ -19,6 +19,7 @@ extends SimModule
 ## LW-099b1: a porta ganha `peek_caravans` (TODAS as caravanas, para a viagem visível) e a linha da caravana ganha `leg_minutes` e `leg_walked_min`; só leitura, nada novo no save nem no hash.
 ## LW-160c2: os COMANDOS da coleta do jogador (`request_start_gather`, `request_finish_gather` e `request_cancel_activity`, feitos pelo `Gathering`) e o evento `GoodsGathered`, publicado UMA vez por coleta entregue; tudo por comando (sem tick) e, num jogo sem coleta, nada muda no estado, no save nem no hash.
 ## LW-148 T2a: a destruição do bem da forja (`request_forge_goods`, feita pelo `ForgeGoods`; motivo `forged`; lista `forgeable_goods` em `EconomyDefinitions`), sem evento e sem estado novo: num jogo que não forja nada muda no save nem no hash.
+## LW-148 T2b: a SESSÃO DE PRODUÇÃO do jogador (`request_start_craft` e `request_finish_craft`, feitos pelo `Crafting`; o cancelar é o `request_cancel_activity`), a PORTA de entrega do item (`ForgeDeliveryPort`, injetada por `set_forge_delivery_port`: campo do módulo, fora do `_state`, que o `on_load` NÃO apaga), o evento `GoodsForged` (publicado UMA vez, só na conclusão que valeu) e a FALHA DE INTEGRIDADE (`peek_integrity_fault`; não é salva; o `validate()` a acusa e o `debug_summary()` a mostra): num jogo que não fabrica nada muda no estado, no save nem no hash.
 
 const CODE_INVALID_SAVE: String = EconomyCodes.INVALID_SAVE
 const KEY_OWNERS: String = EconomyPersistence.KEY_OWNERS
@@ -49,6 +50,10 @@ var _state: EconomyState
 var _world: WorldModule
 ## A última hora cheia do relógio já processada (a produção anda por hora; o fim do dia é a hora que vira múltiplo de 24). Não vai no save: o relógio é restaurado pelo `core` antes dos módulos, e a cada passo a hora já processada é a do relógio.
 var _last_hour: int = 0
+## A porta de entrega do item forjado (LW-148 T2b; 18.11): CAMPO DO MÓDULO, fora do `_state` (não é estado de jogo e não vai no save), então o `on_load` não a apaga; o `app` a injeta na montagem (`set_forge_delivery_port`). Nula = não ligada: o `request_finish_craft` recusa com `ECON_NO_DELIVERY` e o material nunca é destruído.
+var _forge_port: ForgeDeliveryPort
+## A FALHA DE INTEGRIDADE (a dupla falha da conclusão, ou o `deliver` sem resultado utilizável; 18.11): o texto técnico (dono, `item_id` e bem), vazio = íntegro. NÃO é salva, de propósito (o save só tem estado íntegro); o `validate()` a acusa, a fabricação fica bloqueada e o `on_load` a limpa.
+var _integrity_fault: String = ""
 
 
 ## `record_history`: modo de teste do `Ledger` (guarda cada lançamento). `definitions`: o conteúdo já lido (vazio por padrão: sem bens, sem mercados, qualquer tipo de dono). `world_module`: a porta de rotas (LW-098d1; opcional, como o `npc` recebe a economia).
@@ -112,6 +117,7 @@ func serialize() -> Dictionary:
 func on_load(data: Dictionary) -> Result:
 	if data.is_empty():
 		_state = EconomyState.create(_definitions, _rules, _record_history)
+		_integrity_fault = ""
 		return Result.success()
 	var fresh: EconomyState = EconomyState.new(_definitions, _rules, _record_history)
 	var loaded: Result = EconomyPersistence.load_into(fresh, data)
@@ -119,11 +125,16 @@ func on_load(data: Dictionary) -> Result:
 		return loaded
 	_state = fresh
 	_last_hour = _current_hour()
+	_integrity_fault = ""
 	return Result.success()
 
 
 func validate() -> Array[String]:
-	var problems: Array[String] = EconomyPersistence.validation_problems(_state)
+	var problems: Array[String] = []
+	# A falha de integridade vem PRIMEIRO: é por ela que a trava de salvar do `app` (`can_capture_game` exige o `validate()` do mundo vazio) recusa o estado inconsistente.
+	if not _integrity_fault.is_empty():
+		problems.append("[integrity] " + _integrity_fault)
+	problems.append_array(EconomyPersistence.validation_problems(_state))
 	for problem: String in _caravan_runner().route_problems():
 		problems.append("[caravans] " + problem)
 	for problem: String in FlowRunner.new(_state, _world).route_problems():
@@ -133,7 +144,11 @@ func validate() -> Array[String]:
 
 ## Resumo para o painel de depuração (backlog I4; revisão independente I1): só números e se a conservação do dinheiro e dos bens fecha. Não vai para o save nem para o hash.
 func debug_summary() -> Dictionary:
-	return EconomyPersistence.summary(_state)
+	var report: Dictionary = EconomyPersistence.summary(_state)
+	# A falha de integridade (LW-148 T2b; AGENTS 4.15): a chave só aparece quando há falha (vazio = íntegro), pelo mesmo motivo das outras chaves do resumo (`test_economy_debug_and_kinds.gd` compara o resumo inteiro sem falha).
+	if not _integrity_fault.is_empty():
+		report["integrity_fault"] = _integrity_fault
+	return report
 
 
 ## Abre o dono (conta e inventário) e, se o tipo tem saldo inicial, faz o `mint` `game_start` (LW-093, DEC-170; só na abertura). Idempotente: quem já existe fica como está. Falhas: `ECON_UNKNOWN_OWNER` (ID fora da faixa) e `ECON_DATA_INVALID` (tipo vazio ou, havendo definições, tipo que não existe). `work_place_id` (opcional) só vale
@@ -282,9 +297,38 @@ func request_finish_gather(owner_id: int) -> ActivityReplies.GatherResult:
 	return done
 
 
-## CANCELA a atividade do dono (LW-160c2; 18.10): apaga o registro SEM entregar nada e sem mexer no nó; sem atividade (ou dono que nem existe) é sucesso sem efeito. Quem decide cancelar (o jogador saiu do alcance, abriu outra tela) é a ponte.
+## CANCELA a atividade do dono, coleta ou produção (LW-160c2 e LW-148 T2b; 18.10 e 18.11): apaga o registro SEM entregar nada e sem mexer no nó nem nos bens (na `craft` o material só sai no `finish`, então não há o que devolver); sem atividade (ou dono que nem existe) é sucesso sem efeito. Quem decide cancelar (o jogador saiu do alcance, abriu outra tela) é a ponte.
 func request_cancel_activity(owner_id: int) -> Result:
 	return Gathering.new(_state).cancel(owner_id)
+
+
+## Liga a PORTA de entrega do item forjado (LW-148 T2b; 18.11): o `app` a injeta na montagem (o `ForgeDeliveryAdapter`, que chama o `character`); nos testes é um duplo. Campo do módulo, fora do `_state`: o `on_load` não a apaga. Nula desliga (o `finish` recusa com `ECON_NO_DELIVERY`).
+func set_forge_delivery_port(port: ForgeDeliveryPort) -> void:
+	_forge_port = port
+
+
+## A PARTIDA da sessão de produção do jogador (LW-148 T2b; 18.11), feita pelo `Crafting`: guarda a atividade `craft` e devolve o minuto em que ela termina (`ends_minute`). `recipe_id` e `item_def_id` são textos opacos, e `quantity` e `duration_minutes` são os da receita, que a PONTE lê no `character` (a economia só os confere como número). O bem NÃO sai do inventário agora.
+## Com FALHA DE INTEGRIDADE recusa com `ECON_INTEGRITY_FAULT`, sem mudar nada. Depois confere, nesta ordem: dono aberto e bem forjável (`ECON_UNKNOWN_OWNER`, `ECON_OWNER_CLOSED`, `ECON_NOT_FORGEABLE`), `ECON_BAD_QUANTITY`, `ECON_BAD_DURATION`, `ECON_DATA_INVALID` (texto vazio), `ECON_ACTIVITY_BUSY` (uma atividade por vez, de qualquer tipo) e as falhas de bens; nada muda se falha. Receita conhecida e estação ao alcance são da ponte.
+func request_start_craft(owner_id: int, recipe_id: String, good_id: String, quantity: int, item_def_id: String, duration_minutes: int) -> ActivityReplies.ActivityResult:
+	if not _integrity_fault.is_empty():
+		return ActivityReplies.ActivityResult.new(_blocked("request_start_craft"))
+	if _clock == null:
+		return ActivityReplies.ActivityResult.new(Result.failure(EconomyCodes.DATA_INVALID, "EconomyModule.request_start_craft: módulo sem setup (sem relógio); esperado um módulo registrado no World."))
+	return Crafting.new(_state).start(owner_id, recipe_id, good_id, quantity, item_def_id, duration_minutes, _now())
+
+
+## O FIM da sessão de produção (LW-148 T2b; 18.11), feito pelo `Crafting` em UMA chamada de SETE passos (a guarda de entrada vem antes): confere a sessão, a porta e o `can_deliver`; cria o item pela porta (`deliver`); destrói o material (`forged`: o ponto de confirmação) e, se a destruição falhar, DESFAZ a criação (`undo_deliver`, `ECON_FORGE_FAILED`, sessão mantida); registra a proficiência (`record_use`) só depois; encerra a atividade e publica o `GoodsForged` UMA vez. Um segundo pedido é `ECON_NO_ACTIVITY`.
+## Guarda de entrada: com FALHA DE INTEGRIDADE recusa com `ECON_INTEGRITY_FAULT`, sem mudar nada. A dupla falha (a destruição e o desfazer) e o `deliver` sem resultado utilizável ENCERRAM a sessão, registram a falha de integridade (`peek_integrity_fault`) e devolvem `ECON_INTEGRITY_FAULT`. Outras falhas: `ECON_NO_ACTIVITY`, `ECON_ACTIVITY_NOT_DONE`, `ECON_NO_DELIVERY` e as que a porta e os bens devolvem; nos passos 1 a 4 nada muda e a sessão fica.
+func request_finish_craft(owner_id: int) -> ActivityReplies.CraftResult:
+	if not _integrity_fault.is_empty():
+		return ActivityReplies.CraftResult.new(_blocked("request_finish_craft"))
+	var done: ActivityReplies.CraftResult = Crafting.new(_state).finish(owner_id, _now(), _forge_port)
+	if done.result.ok:
+		if _events != null:
+			_events.publish(GoodsForged.new(owner_id, done.good_id, done.quantity, done.item_def_id))
+	elif done.result.code == EconomyCodes.INTEGRITY_FAULT:
+		_integrity_fault = done.result.message
+	return done
 
 
 ## A mesma conta de `request_trade`, sem executar, PARA O ATOR (as regras de comércio podem depender de quem compra: proibição, tarifa, licença); serve à interface e ao `npc` para decidirem antes de pedir.
@@ -398,6 +442,11 @@ func peek_resource_nodes() -> ResourceNodeReplies.ResourceNodesQuery:
 ## A ATIVIDADE do jogador (LW-160c1; 18.10), só leitura, em cópia (`ActivityReplies`): o que o dono faz, onde, de quando a quando, o patamar e a quantidade, e `remaining_minutes` até o fim (0 depois dele). Dono sem atividade (ou que nem existe): resposta vazia e ok (`active` falso). O comando que parte e entrega é da 160c2.
 func peek_activity(owner_id: int) -> ActivityReplies.ActivityQuery:
 	return EconomyQueries.peek_activity(_state, owner_id, _now())
+
+
+## A FALHA DE INTEGRIDADE da conclusão da produção (LW-148 T2b; 18.11): o texto técnico (dono, `item_id` e bem), VAZIO = íntegro. Nasce só na dupla falha do `request_finish_craft`; NÃO é salva e uma carga limpa (`on_load`) a apaga. O `validate()` do módulo a acusa (é por ele que a trava de salvar do `app` enxerga) e o `debug_summary()` a mostra.
+func peek_integrity_fault() -> String:
+	return _integrity_fault
 
 
 func peek_balance(owner_id: int) -> EconomyReplies.BalanceQuery:
@@ -516,6 +565,11 @@ func _current_hour() -> int:
 ## O minuto de simulação de agora (0 sem `setup`).
 func _now() -> int:
 	return _clock.total_minutes() if _clock != null else 0
+
+
+## A recusa dos comandos da fabricação enquanto há falha de integridade (a guarda de entrada; só lê): `ECON_INTEGRITY_FAULT` com o texto técnico, para o log.
+func _blocked(command: String) -> Result:
+	return Result.failure(EconomyCodes.INTEGRITY_FAULT, "EconomyModule.%s: a fabricação está bloqueada por uma falha de integridade (%s); reabra o jogo e carregue o último salvamento." % [command, _integrity_fault])
 
 
 ## O executor das caravanas sobre o estado de agora (o `on_load` troca o `_state`, então ele é montado a cada uso; é só referência).

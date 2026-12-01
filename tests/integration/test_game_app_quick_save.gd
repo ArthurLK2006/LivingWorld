@@ -143,8 +143,12 @@ func test_f9_with_an_invalid_state_in_the_real_game_is_refused_by_the_host_and_k
 	var old_npc: NpcModule = _host.npc
 	var old_bridge: SimBridge = _app.peek_bridge()
 	var hash_before: String = _host.runner.world.state_hash()
-	var store: SaveStore = SaveStore.new(_dir.get_current_dir(), JsonSaveCodec.new())
-	assert_true(store.save(DevQuickSave.DEV_SLOT, {"scheduler": {}}, GameAppNode.GAME_VERSION).ok, "Arquivo válido com estado inválido dentro.")
+	# O `SaveStore.save` já não grava payload sem `world` (trava de salvar, T5a): o arquivo válido com estado inválido é montado direto pelo codec, no caminho do slot.
+	var bytes: PackedByteArray = JsonSaveCodec.new().encode({"scheduler": {}}, GameAppNode.GAME_VERSION)
+	assert_true(JsonSaveCodec.new().decode(bytes).result.ok, "Arquivo válido com estado inválido dentro.")
+	var file: FileAccess = FileAccess.open(SaveStore.new(_dir.get_current_dir(), JsonSaveCodec.new()).final_path(DevQuickSave.DEV_SLOT), FileAccess.WRITE)
+	file.store_buffer(bytes)
+	file.close()
 	assert_true(_app.handle_dev_key(_event(InputActions.QUICK_LOAD), true))
 	var notice: Dictionary = _app.take_dev_notice()
 	assert_eq(notice["key"], DevQuickSave.KEY_LOAD_FAILED)
