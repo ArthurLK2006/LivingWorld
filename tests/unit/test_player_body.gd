@@ -325,13 +325,21 @@ func test_setup_with_a_missing_piece_reports_the_error_and_the_body_does_not_spa
 
 
 func test_the_main_scene_has_one_player_body_that_spawns_and_gives_the_terrain_its_focus() -> void:
+	# O jogo do autoload `GameApp` vive entre os testes: se um teste anterior deixou o personagem nele (e o moveu, como o `test_game_capture`), o corpo o ADOTA (LW-176b) em vez de nascer no ponto de nascimento.
+	# O esperado vem do MESMO jogo: o ponto de nascimento se não há personagem, ou a posição guardada do que já existe (a adoção em si é provada em `test_player_adoption` e `test_player_f9_restore`).
+	var game_bridge: SimBridge = (get_node("/root/GameApp") as GameAppNode).peek_bridge()
+	var spawn: Vector3 = _bridge.peek_spawn_point().point
+	var existing: BridgeReplies.SavedPlayerReply = game_bridge.peek_saved_player()
+	if existing.result.ok:
+		var ground: BridgeReplies.HeightReply = game_bridge.peek_height(existing.x_m, existing.z_m)
+		assert_true(ground.result.ok, "A posição guardada do personagem que já existe está sobre o terreno.")
+		spawn = Vector3(existing.x_m, ground.height_m, existing.z_m)
 	var scene: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child_autofree(scene)
 	var players: Array[Node] = scene.find_children("*", "PlayerBody", true, false)
 	assert_eq(players.size(), 1, "A cena principal tem exatamente um PlayerBody.")
 	var player: PlayerBody = players[0] as PlayerBody
 	assert_true(player.is_spawned(), "Ele nasce quando a cena fica pronta.")
-	var spawn: Vector3 = _bridge.peek_spawn_point().point
 	assert_eq(player.global_position, spawn + Vector3(0.0, SPAWN_CLEARANCE_M, 0.0))
 	var terrain: TerrainView = scene.get_node("TerrainView") as TerrainView
 	assert_eq(terrain.focus(), Vector2(spawn.x, spawn.z), "O foco do terreno é a posição do jogador.")

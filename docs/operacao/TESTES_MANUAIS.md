@@ -7,12 +7,13 @@
 | Data | O que foi testado | Quem testa | Resultado funcional | Aceite visual |
 |---|---|---|---|---|
 | 01/12/2026 | Coleta jogável (LW-160a a 160f), roteiro 1 abaixo | Arthur | **PENDENTE**: Arthur não pôde testar em 01/12/2026 e deixou o desenvolvimento seguir sem ele | **NÃO DADO** |
+| 01/12/2026 | F5 e F9, salvar e carregar rápidos com o jogador (LW-176a e LW-176b), roteiro 2 abaixo | Arthur | **PENDENTE**: o Maestro provou o F9 por testes automáticos (mesmo personagem, posição, saldo, mochila, proficiência e coleta em andamento), **sem janela**; falta a prova na tela | **NÃO DADO** |
 
 ## A cópia jogável
 
 - Fica na pasta `.worktrees/jogar-coleta` do repositório, no ramo `jogar-coleta`, **sempre igual ao `main`** e já importada, para Arthur rodar sem mexer no checkout dele. O comando: `"/Applications/Godot 2.app/Contents/MacOS/Godot" --path <pasta do repositório>/.worktrees/jogar-coleta`.
 - **O Maestro a mantém atualizada:** depois de cada integração que muda o jogo, ele atualiza o ramo (`git merge --ff-only origin/main`) e roda a importação. Arthur não precisa fazer nada.
-- O jogo **ainda não tem tela de salvar e carregar** (LW-176). O salvar e o carregar rápidos de desenvolvimento (teclas F5 e F9, só em desenvolvimento, num slot separado) foram autorizados em 01/12/2026 (P11) e entram com a tarefa LW-176a.
+- O jogo **ainda não tem tela de salvar e carregar** (LW-176). O salvar e o carregar rápidos de desenvolvimento (**F5 salva, F9 carrega**, só em desenvolvimento, num slot de teste separado dos salvamentos normais) foram autorizados em 01/12/2026 (P11): a LW-176a trouxe as teclas e a LW-176b faz o F9 devolver também o jogador (posição, mochila, proficiência e coleta em andamento). O roteiro é o 2, abaixo.
 
 ## Roteiro 1: coleta (madeira e minério)
 
@@ -31,3 +32,16 @@
 11. **NPC perto do bosque.** Com um NPC ao alcance, o **E conversa com ele** e não coleta.
 
 **O que anotar (resposta curta basta):** funcionou do começo ao fim? Algo estranho no **jogo** (regra, número, tempo) ou na **tela** (visual)? A barra e o tempo estão confortáveis? O rendimento está bom? O Maestro registra a resposta na tabela acima como **resultado funcional**, e **só marca o aceite visual quando você o der**.
+
+## Roteiro 2: F5 e F9 (salvar e carregar rápidos, só em desenvolvimento)
+
+**Antes:** a cópia jogável precisa estar na versão com a LW-176b (o Maestro avisa). O slot é o **de teste** (`user://dev_saves`), separado de qualquer salvamento normal; o F5 seguinte guarda o anterior como backup (até 3). O F9 carrega **só o arquivo principal** e **recarrega a cena**: a tela pisca e o jogo volta pronto.
+
+1. **F9 sem save (só se nunca usou o F5).** Aperte F9 logo ao abrir: aparece **"Não foi possível carregar o slot de teste: ..."** e o jogo **continua como estava**.
+2. **Preparar e F5.** Vá ao bosque (225, 575), colete madeira, confira a **mochila e o peso** e a linha **"Coleta: Aprendiz, nível N, pontos: P"** e anote onde você está (o marcador verde do bosque serve de referência). Aperte **F5**: aparece **"Jogo salvo no slot de teste."**.
+3. **Mudar tudo.** Ande uns 30 m para longe, colete mais uma vez (a mochila e os pontos mudam) e comece **outra coleta** sem esperar a barra acabar.
+4. **F9.** Aparece **"Jogo carregado do slot de teste."**. Confira que você **volta ao lugar do F5**, que a **mochila e o peso** e o **nível e os pontos da coleta** são os do F5 e que a **barra da coleta** é a do F5 (se havia uma em andamento). Se abrir o painel do mercado (**E** perto dele), a linha **"Dinheiro: N"** também é a do F5.
+5. **F9 de novo, três vezes seguidas.** O resultado é **sempre o mesmo**: nenhum personagem em dobro e o dinheiro **não sobe** (sem 100 moedas a mais por F9).
+6. **F5 duas vezes seguidas.** Não dá erro (o primeiro salvamento vira backup); o F9 depois devolve o do segundo F5.
+
+**Não volta (limite conhecido, não é falha):** o **giro do corpo e a câmera** (o save não guarda). **O que anotar:** o F9 devolveu **tudo** o que está no passo 4? Houve piscada estranha, erro na tela ou personagem em dobro? Funcionou do começo ao fim?

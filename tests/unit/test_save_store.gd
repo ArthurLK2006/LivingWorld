@@ -46,6 +46,56 @@ func test_save_then_load_returns_the_same_payload() -> void:
 	assert_false(FileAccess.file_exists(_store.final_path(1) + SaveStore.TMP_SUFFIX), "Depois de salvar não sobra .tmp.")
 
 
+## Payloads que o `SaveStore.save` tem de recusar (emenda 2 do contrato 4, T5a): o `{}` de um `capture_game()` recusado e variantes sem `world` ou `scheduler`, ou de tipo errado.
+func _refused_payloads() -> Dictionary:
+	return {
+		"vazio": {},
+		"sem world": {"scheduler": {}},
+		"sem scheduler": {"world": {"marker": 3}},
+		"world de tipo errado": {"world": 5, "scheduler": {}},
+		"scheduler de tipo errado": {"world": {}, "scheduler": [1]},
+	}
+
+
+func test_a_payload_without_world_and_scheduler_is_refused_before_any_file_is_written() -> void:
+	var cases: Dictionary = _refused_payloads()
+	for case_name: String in cases:
+		var outcome: Result = _store.save(1, cases[case_name], GAME_VERSION)
+		assert_false(outcome.ok, case_name)
+		assert_eq(outcome.code, "SAVE_INVALID_PAYLOAD", case_name)
+	assert_eq(_dir.get_files().size(), 0, "Recusado antes de escrever: nem .tmp, nem arquivo final.")
+	assert_eq(_store.load_slot(1).result.code, "SAVE_SLOT_EMPTY", "O slot continua vazio.")
+
+
+func test_a_refused_payload_never_turns_the_previous_good_save_into_a_backup() -> void:
+	assert_true(_store.save(1, _payload(10), GAME_VERSION).ok)
+	var main_bytes: PackedByteArray = FileAccess.get_file_as_bytes(_store.final_path(1))
+	var files_before: PackedStringArray = _dir.get_files()
+	var cases: Dictionary = _refused_payloads()
+	for _round: int in SaveStore.DEFAULT_BACKUP_COUNT + 2:
+		for case_name: String in cases:
+			assert_eq(_store.save(1, cases[case_name], GAME_VERSION).code, "SAVE_INVALID_PAYLOAD", case_name)
+	assert_eq(_dir.get_files(), files_before, "Nenhum arquivo novo: nem .tmp, nem backup girado (mais recusas que backups).")
+	assert_eq(FileAccess.get_file_as_bytes(_store.final_path(1)), main_bytes, "O arquivo principal é byte a byte o mesmo.")
+	assert_false(FileAccess.file_exists(_store.backup_path(1, 1)), "O save bom NÃO virou .bak1.")
+	var decoded: DecodedSave = _store.load_slot(1)
+	assert_true(decoded.result.ok, decoded.result.message)
+	assert_eq(decoded.source, "final", "O save bom continua sendo o PRINCIPAL.")
+	assert_eq(_marker_of(decoded), 10)
+
+
+func test_a_refused_payload_does_not_even_promote_a_leftover_tmp_file() -> void:
+	assert_true(_store.save(1, _payload(10), GAME_VERSION).ok)
+	_inject_at(SaveStore.STEP_BACKUPS_ROTATED)
+	assert_eq(_store.save(1, _payload(11), GAME_VERSION).code, "SAVE_INJECTED_FAILURE", "Preparo: a gravação para depois de mover o final.")
+	_store.fault_injector = Callable()
+	assert_false(FileAccess.file_exists(_store.final_path(1)), "Sem arquivo principal, com .tmp válido e o save antigo em .bak1.")
+	var files_before: PackedStringArray = _dir.get_files()
+	assert_eq(_store.save(1, {}, GAME_VERSION).code, "SAVE_INVALID_PAYLOAD")
+	assert_eq(_dir.get_files(), files_before, "Recusado antes de qualquer arquivo: nem o .tmp pendente foi promovido.")
+	assert_false(FileAccess.file_exists(_store.final_path(1)), "O arquivo principal não reapareceu.")
+
+
 func test_failure_injected_after_each_step_never_loses_the_previous_save() -> void:
 	after_each()
 	for step: String in STEPS:
