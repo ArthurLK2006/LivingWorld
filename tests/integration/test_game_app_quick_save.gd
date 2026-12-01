@@ -57,6 +57,17 @@ func test_the_default_slot_folder_is_the_own_dev_folder() -> void:
 	fresh.free()
 
 
+## O F5 e o F9 só agem em build de desenvolvimento, e nenhum teste headless roda em release: o `_unhandled_input` do GameApp tem de entregar o sinal REAL de build (`OS.is_debug_build()`) a
+## `handle_dev_key`. Teste de texto-fonte, no molde do `test_the_game_app_uses_no_fixed_key`: trocar o sinal por `true` deixaria as duas teclas agirem no jogo exportado.
+func test_the_game_app_hands_the_real_build_signal_to_the_quick_keys() -> void:
+	const GAME_APP_SOURCE: String = "res://src/app/game_app.gd"
+	var source: String = FileAccess.get_file_as_string(GAME_APP_SOURCE)
+	assert_false(source.is_empty(), "Não foi possível ler %s." % GAME_APP_SOURCE)
+	assert_true(source.contains("handle_dev_key(event, OS.is_debug_build())"), "O `_unhandled_input` tem de chamar handle_dev_key(event, OS.is_debug_build()).")
+	var fixed_signal: RegEx = RegEx.create_from_string("handle_dev_key\\([^)]*,\\s*(true|false)\\s*\\)")
+	assert_null(fixed_signal.search(source), "Nenhuma chamada de handle_dev_key pode fixar o sinal de build em true ou false.")
+
+
 func test_in_a_release_build_the_quick_keys_do_nothing() -> void:
 	_start_core_only()
 	assert_false(_app.handle_dev_key(_event(InputActions.QUICK_SAVE), false))
