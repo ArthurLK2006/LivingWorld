@@ -240,6 +240,18 @@ func request_wear_item(actor_id: int, item_id: int, amount: int) -> ItemWearResu
 	return worn
 
 
+## [PROPOSTA, LW-148c C5-T2; docs/modules/character.md, E11] PORTA de venda (o `can_take` do adaptador do `app`): o valor da instância pela qualidade, se ela pode ser vendida: módulo pronto, ator conhecido, a peça existe, é dele e não está equipada. Só consulta: não escreve estado nem publica evento.
+func peek_item_value(actor_id: int, item_id: int) -> ItemValue:
+	var access: Result = _ready_item_access("peek_item_value", actor_id)
+	return ItemSaleRule.check("peek_item_value", _characters, actor_id, item_id, _items) if access.ok else ItemValue.new(access)
+
+
+## [PROPOSTA, LW-148c C5-T2; E11] PORTA de venda (o `take`; irreversível: a economia só o chama depois de pagar). Com `cause` = `sale` (a única hoje) confere ANTES de escrever, com a mesma conferência de `peek_item_value`, tira SÓ a instância `item_id` de `from_id` e publica `ItemSold` como último ato. `to_id` é o `market_id`, número opaco (não é conferido). Não grava marca de origem.
+func request_transfer_item(from_id: int, to_id: int, item_id: int, cause: String) -> Result:
+	var access: Result = _ready_item_access("request_transfer_item", from_id)
+	return ItemSaleRule.transfer(_ctx.events, _characters, from_id, to_id, item_id, cause, _items) if access.ok else access
+
+
 ## As instâncias do ator, em cópia e em ordem crescente de `item_id` (LW-148 parte 2a): cada uma com `quality_tier` (as faixas do catálogo), `rarity` (da definição) e `equipped_slot` (o slot em que está equipada, `weapon` ou `armor`; texto vazio = no inventário; LW-148 parte 2b, [PROPOSTA pequena]), mais o peso total (que soma também as equipadas) e a capacidade configurada (`NO_CAPACITY` se não há). Ator inexistente e módulo sem catálogo de itens devolvem falha tratada. Só consulta: nunca cria linha no estado.
 func peek_inventory(actor_id: int) -> CharacterInventoryQuery:
 	var access: Result = _item_access("peek_inventory", actor_id)
