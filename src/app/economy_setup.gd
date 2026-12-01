@@ -7,6 +7,7 @@ extends RefCounted
 ## LW-107f2: lê também `contract_limits.json` (o limite de encomendas aceitas ao mesmo tempo, por categoria; arquivo OPCIONAL) e o põe nas definições; só `EconomyModule.peek_contract_limit` o lê.
 ## LW-100e: lê também `flow_params.json` (os parâmetros do fluxo agregado por rota; arquivo OBRIGATÓRIO, como o da caravana) e os põe nas definições (`flow_params`, fora do construtor); com a chave de nenhuma rota ligada nada os usa e o jogo é igual ao de antes (9.16.6).
 ## LW-160b1: lê também `resource_nodes.json` (os nós de recurso da coleta) e `gather_tiers.json` (os patamares de rendimento), ambos OPCIONAIS, e os põe nas definições (fora do construtor); nada os usa ainda.
+## LW-148 T5b1: lê também `forgeable_goods.json` (os bens que cada tipo de dono pode forjar; arquivo OPCIONAL, sem ele nenhum tipo forja) e o põe nas definições (`forgeable_goods`, fora do construtor); só o `request_forge_goods` e o `request_finish_craft` o leem.
 
 const CODE_INVALID: String = "ECONOMY_SETUP_INVALID"
 const DEFAULT_DIR: String = "res://data/economy"
@@ -49,6 +50,9 @@ static func from_dir(data_dir: String = DEFAULT_DIR, is_development_build: bool 
 	var tiers: GatherTierLoader.LoadResult = GatherTierLoader.load_dir(data_dir)
 	if not tiers.result.ok:
 		return setup._fail("patamares de coleta", tiers.result)
+	var forgeable: ForgeableGoodLoader.LoadResult = ForgeableGoodLoader.load_dir(data_dir, goods.goods, goods.kinds)
+	if not forgeable.result.ok:
+		return setup._fail("bens forjáveis", forgeable.result)
 	var conflict: String = place_conflict(production.sites, posts.posts)
 	if not conflict.is_empty():
 		return setup._fail("locais de trabalho", Result.failure(EconomyCodes.DATA_INVALID, conflict))
@@ -56,6 +60,7 @@ static func from_dir(data_dir: String = DEFAULT_DIR, is_development_build: bool 
 	setup.definitions.flow_params = flow.params
 	setup.definitions.resource_nodes = nodes.nodes
 	setup.definitions.gather_tiers = tiers.tiers
+	setup.definitions.forgeable_goods = forgeable.entries
 	return setup
 
 
