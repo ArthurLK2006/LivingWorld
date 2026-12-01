@@ -3,7 +3,7 @@ extends GutTest
 
 
 func _tier(tier_id: String, min_quality: int) -> ItemDef.QualityTier:
-	return ItemDef.QualityTier.new({"id": tier_id, "name_key": "quality_tier.%s.name" % tier_id, "min_quality": min_quality})
+	return ItemDef.QualityTier.new({"id": tier_id, "name_key": "quality_tier.%s.name" % tier_id, "min_quality": min_quality, "value_bp": 10000})
 
 
 func _tiers() -> Array[ItemDef.QualityTier]:

@@ -3,7 +3,7 @@ extends GutTest
 
 const DATA_DIR: String = "res://data/character"
 const ITEM_COLUMNS: Array[String] = ["name_key", "slot", "combat_def_id", "weight", "base_value", "durability_max", "rarity"]
-const TIER_COLUMNS: Array[String] = ["name_key", "min_quality"]
+const TIER_COLUMNS: Array[String] = ["name_key", "min_quality", "value_bp"]
 
 
 ## Um valor DIFERENTE por coluna: se duas colunas se trocarem no carregador, a conferência pega.
@@ -11,12 +11,14 @@ func _item(item_id: String = "item_sword") -> Dictionary:
 	return {"id": item_id, "name_key": "item.%s.name" % item_id, "slot": "weapon", "combat_def_id": "weapon_%s" % item_id, "weight": 5, "base_value": 61, "durability_max": 101, "rarity": "rare"}
 
 
-func _tier(tier_id: String, min_quality: int) -> Dictionary:
-	return {"id": tier_id, "name_key": "quality_tier.%s.name" % tier_id, "min_quality": min_quality}
+## A coluna `value_bp` (contrato 5, C5-T1) é obrigatória: a faixa avulsa vale 10000 (o Comum, a única que passa sozinha na regra do conjunto); os dados e as quebras do `value_bp` são de `test_sale_data.gd`.
+func _tier(tier_id: String, min_quality: int, value_bp: int = 10000) -> Dictionary:
+	return {"id": tier_id, "name_key": "quality_tier.%s.name" % tier_id, "min_quality": min_quality, "value_bp": value_bp}
 
 
+## `value_bp` DIFERENTE por faixa: se duas colunas se trocarem no carregador, a conferência pega.
 func _tiers() -> Array[Dictionary]:
-	return [_tier("common", 1), _tier("well_made", 50), _tier("excellent", 80)]
+	return [_tier("common", 1), _tier("well_made", 50, 20000), _tier("excellent", 80, 25000)]
 
 
 func _load(items: Array[Dictionary], tiers: Array[Dictionary]) -> ItemDefsLoader.LoadResult:
@@ -153,17 +155,17 @@ func test_invalid_item_rows_are_refused_pointing_at_file_item_and_field() -> voi
 
 func test_invalid_tiers_are_refused_pointing_at_file_item_and_field() -> void:
 	var cases: Array[Dictionary] = [
-		{"label": "tipo errado: decimal", "tiers": [_tier("common", 1), {"id": "well_made", "name_key": "k", "min_quality": 50.5}], "item": "well_made", "expect": ["campo 'min_quality'", "tipo inválido"]},
-		{"label": "tipo errado: texto", "tiers": [{"id": "common", "name_key": "k", "min_quality": "1"}], "item": "common", "expect": ["campo 'min_quality'", "tipo inválido"]},
-		{"label": "nome não é texto", "tiers": [{"id": "common", "name_key": 1, "min_quality": 1}], "item": "common", "expect": ["campo 'name_key'", "tipo inválido"]},
-		{"label": "chave de texto vazia", "tiers": [{"id": "common", "name_key": " ", "min_quality": 1}], "item": "common", "expect": ["campo 'name_key'", "chave de texto vazia"]},
+		{"label": "tipo errado: decimal", "tiers": [_tier("common", 1), {"id": "well_made", "name_key": "k", "min_quality": 50.5, "value_bp": 10000}], "item": "well_made", "expect": ["campo 'min_quality'", "tipo inválido"]},
+		{"label": "tipo errado: texto", "tiers": [{"id": "common", "name_key": "k", "min_quality": "1", "value_bp": 10000}], "item": "common", "expect": ["campo 'min_quality'", "tipo inválido"]},
+		{"label": "nome não é texto", "tiers": [{"id": "common", "name_key": 1, "min_quality": 1, "value_bp": 10000}], "item": "common", "expect": ["campo 'name_key'", "tipo inválido"]},
+		{"label": "chave de texto vazia", "tiers": [{"id": "common", "name_key": " ", "min_quality": 1, "value_bp": 10000}], "item": "common", "expect": ["campo 'name_key'", "chave de texto vazia"]},
 		{"label": "BURACO: a primeira faixa começa em 2 e a qualidade 1 fica sem faixa", "tiers": [_tier("common", 2), _tier("well_made", 50)], "item": "common", "expect": ["campo 'min_quality'", "primeira faixa deve começar em 1", "buraco", "encontrado 2"]},
 		{"label": "primeira faixa em 0", "tiers": [_tier("common", 0), _tier("well_made", 50)], "item": "common", "expect": ["campo 'min_quality'", "abaixo do mínimo"]},
 		{"label": "faixa acima de 100", "tiers": [_tier("common", 1), _tier("excellent", 101)], "item": "excellent", "expect": ["campo 'min_quality'", "acima do máximo"]},
 		{"label": "SOBREPOSIÇÃO: duas faixas começam no mesmo ponto", "tiers": [_tier("common", 1), _tier("well_made", 50), _tier("excellent", 50)], "item": "excellent", "expect": ["campo 'min_quality'", "sem sobreposição", "min_quality 50 não passa do da faixa anterior (50)"]},
 		{"label": "SOBREPOSIÇÃO: a segunda repete o 1 da primeira", "tiers": [_tier("common", 1), _tier("well_made", 1)], "item": "well_made", "expect": ["campo 'min_quality'", "sem sobreposição", "(1)"]},
 		{"label": "FORA DE ORDEM: a terceira vem abaixo da segunda", "tiers": [_tier("common", 1), _tier("excellent", 80), _tier("well_made", 50)], "item": "well_made", "expect": ["campo 'min_quality'", "sem sobreposição", "min_quality 50 não passa do da faixa anterior (80)"]},
-		{"label": "campo desconhecido (a coluna do multiplicador é do contrato 5)", "tiers": [{"id": "common", "name_key": "k", "min_quality": 1, "value_pct": 100}], "item": "common", "expect": ["campo 'value_pct'", "campo desconhecido"]},
+		{"label": "campo desconhecido (`value_pct` não existe: a coluna do multiplicador é `value_bp`)", "tiers": [{"id": "common", "name_key": "k", "min_quality": 1, "value_bp": 10000, "value_pct": 100}], "item": "common", "expect": ["campo 'value_pct'", "campo desconhecido"]},
 	]
 	for test_case: Dictionary in cases:
 		var tiers: Array[Dictionary] = []

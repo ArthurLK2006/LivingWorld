@@ -1,6 +1,6 @@
 class_name ItemDefsLoader
 extends RefCounted
-## Lê e valida data/character/items.json e data/character/quality_tiers.json pelo módulo `data` (LW-148, parte 1; docs/modules/character.md, E2; docs/fase-5/dados.md, seção 2). Item: `id` (`item_<nome>`), `name_key`, `slot` (`weapon` ou `armor`), `combat_def_id`, `weight`, `base_value`, `durability_max` e `rarity` (`common` ou `rare`). Faixa de qualidade: `id`, `name_key` e `min_quality` (1 a 100). O que o esquema não vê é conferido aqui: ao menos um item e uma faixa, o prefixo do id, textos não vazios, slot e raridade dentro do conjunto e as faixas SEM buraco nem sobreposição (a primeira começa em 1, as demais crescem; cada uma vale até a anterior à seguinte e a última, até 100). Falha com `CHARACTER_DATA_INVALID`, arquivo, item e campo.
+## Lê e valida data/character/items.json e data/character/quality_tiers.json pelo módulo `data` (LW-148, parte 1; docs/modules/character.md, E2; docs/fase-5/dados.md, seção 2). Item: `id` (`item_<nome>`), `name_key`, `slot` (`weapon` ou `armor`), `combat_def_id`, `weight`, `base_value`, `durability_max` e `rarity` (`common` ou `rare`). Faixa de qualidade: `id`, `name_key`, `min_quality` (1 a 100) e `value_bp` (1 a 100000; contrato 5, C5-T1: o multiplicador do valor da peça, 10000 = o `base_value` sem ajuste). O que o esquema não vê é conferido aqui: ao menos um item e uma faixa, o prefixo do id, textos não vazios, slot e raridade dentro do conjunto, as faixas SEM buraco nem sobreposição (a primeira começa em 1, as demais crescem; cada uma vale até a anterior à seguinte e a última, até 100) e o `value_bp` que NÃO decresce da faixa mais baixa à mais alta, com a do Comum (a de menor qualidade, `common` nos dados) em 10000. Falha com `CHARACTER_DATA_INVALID`, arquivo, item e campo.
 ## Nunca executa nada do arquivo. NÃO confere `combat_def_id` (os arquivos `weapons.json` e `armors.json` nascem no contrato 2) nem exige os ids exatos das três faixas: um item novo (machado, arco) entra só por dado. INERTE até a parte 2 (estado, comandos e save); mesmo padrão do `SkillDefsLoader`.
 
 const ITEMS_TABLE: String = "items"
@@ -15,6 +15,12 @@ const ID_PREFIX: String = "item_"
 const MAX_NUMBER: int = 1000000
 const SLOTS: Array[String] = [ItemDef.SLOT_WEAPON, ItemDef.SLOT_ARMOR]
 const RARITIES: Array[String] = [ItemDef.RARITY_COMMON, ItemDef.RARITY_RARE]
+## O `value_bp` vai de 1 a 100000 [HIP] (contrato 5, C5-T1): o piso 1 deixa a conta do valor dar ao menos 1 moeda e o teto de segurança (10 vezes o `base_value`) fica longe de estourar o inteiro; 10000 = o `base_value` sem ajuste.
+const MIN_VALUE_BP: int = 1
+const MAX_VALUE_BP: int = 100000
+## O `value_bp` do Comum: o `base_value` é o valor do Comum. Vale para a faixa de menor qualidade (a primeira) e para a de id `common`.
+const COMMON_VALUE_BP: int = 10000
+const COMMON_TIER_ID: String = "common"
 
 
 static func build_schemas() -> Array[DataSchema]:
@@ -29,6 +35,7 @@ static func build_schemas() -> Array[DataSchema]:
 	var tiers: DataSchema = DataSchema.new(TIERS_TABLE, TIERS_FILE)
 	tiers.add_field("name_key", DataSchema.FieldType.STRING)
 	tiers.add_field("min_quality", DataSchema.FieldType.INT).set_range(ItemRule.QUALITY_MIN, ItemRule.QUALITY_MAX)
+	tiers.add_field("value_bp", DataSchema.FieldType.INT).set_range(MIN_VALUE_BP, MAX_VALUE_BP)
 	var schemas: Array[DataSchema] = [items, tiers]
 	return schemas
 
@@ -55,6 +62,7 @@ static func from_tables(tables: Dictionary[String, Array], base_dir: String) -> 
 static func _finish(bundle: DataBundle) -> LoadResult:
 	_check_items(bundle)
 	_check_tiers(bundle)
+	_check_values(bundle)
 	if not bundle.is_valid():
 		return LoadResult.new(Result.failure(CODE_INVALID, bundle.describe_issues()), [], [])
 	var items: Array[ItemDef] = []
@@ -106,6 +114,30 @@ static func _check_tiers(bundle: DataBundle) -> void:
 		elif index > 0 and current <= previous:
 			bundle.add_issue(file_path, item, "min_quality", "as faixas devem crescer sem sobreposição: min_quality %d não passa do da faixa anterior (%d)" % [current, previous])
 		previous = current
+
+
+## O `value_bp` das faixas (contrato 5, C5-T1; docs/modules/economy.md, 18.12), além da faixa de 1 a 100000 que o esquema já confere: a faixa do Comum (a de menor qualidade, a primeira, e a de id `common`) vale exatamente 10000 (o `base_value` é o valor do Comum) e o valor NÃO decresce de uma faixa à seguinte (qualidade melhor nunca vale menos; igual vale). Só confere o que o esquema já aceitou como inteiro: coluna ausente ou de tipo errado já tem o problema do esquema.
+static func _check_values(bundle: DataBundle) -> void:
+	if not bundle.tables.has(TIERS_TABLE):
+		return
+	var file_path: String = bundle.file_paths[TIERS_TABLE]
+	var records: Array = bundle.tables[TIERS_TABLE]
+	var has_previous: bool = false
+	var previous_id: String = ""
+	var previous_value: int = 0
+	for index: int in records.size():
+		var record: Dictionary = records[index]
+		if typeof(record.get("value_bp")) != TYPE_INT:
+			continue
+		var item: String = str(record.get("id", ""))
+		var value: int = record["value_bp"]
+		if (index == 0 or item == COMMON_TIER_ID) and value != COMMON_VALUE_BP:
+			bundle.add_issue(file_path, item, "value_bp", "a faixa do Comum ('%s', a de menor qualidade ou a de id '%s') deve valer exatamente %d (o base_value é o valor do Comum); encontrado %d" % [item, COMMON_TIER_ID, COMMON_VALUE_BP, value])
+		if has_previous and value < previous_value:
+			bundle.add_issue(file_path, item, "value_bp", "o value_bp não pode ser menor que o da faixa anterior (%s: %d), pois qualidade melhor nunca vale menos; encontrado %d" % [previous_id, previous_value, value])
+		has_previous = true
+		previous_id = item
+		previous_value = value
 
 
 ## Texto não vazio: só confere se o esquema já aceitou o campo como texto.
