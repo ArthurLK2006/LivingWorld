@@ -91,6 +91,11 @@ expect_invalid 'good_id do nó de recurso que não existe' 'economy/resource_nod
 edit economy/resource_nodes.json 's/"tool_good_id": "tool"/"tool_good_id": "ghost_tool"/'
 expect_invalid 'tool_good_id do nó de recurso que não existe' 'economy/resource_nodes.json' "item 'node_wood_a'" "campo 'tool_good_id'" 'ghost_tool'
 expect_valid 'nós de recurso com os ids certos de novo'
+edit economy/forgeable_goods.json 's/"good_id": "metal"/"good_id": "ghost_good"/'
+expect_invalid 'good_id do bem forjável que não existe' 'economy/forgeable_goods.json' "item 'forge_metal__player'" "campo 'good_id'" 'ghost_good'
+edit economy/forgeable_goods.json 's/"owner_kind_id": "player"/"owner_kind_id": "ghost_kind"/'
+expect_invalid 'owner_kind_id do bem forjável que não existe' 'economy/forgeable_goods.json' "item 'forge_metal__player'" "campo 'owner_kind_id'" 'ghost_kind'
+expect_valid 'bens forjáveis com os ids certos de novo'
 edit character/forge_recipes.json 's/"item_def_id": "item_sword"/"item_def_id": "item_ghost"/'
 expect_invalid 'item_def_id da receita de forja que não existe' 'character/forge_recipes.json' "item 'forge_sword'" "campo 'item_def_id'" 'item_ghost'
 edit character/forge_recipes.json 's/"good_id": "metal"/"good_id": "ghost_good"/'
@@ -120,4 +125,4 @@ expect_invalid 'tabela ausente' 'data/economy/goods.json: arquivo ausente'
 printf 'const KEY_ACTION_ID: String = "action_id"\nconst CODE_UNKNOWN_MEMORY_KIND: String = "NPC_UNKNOWN_MEMORY_KIND"\n' > "$tree/src/sim/npc/keys.gd"
 printf 'const KIND_HOME: String = "home"\n' > "$tree/src/sim/world/place.gd"
 expect_valid 'nomes que não são ids de conteúdo'
-echo 'LW-093a, LW-098f1, LW-149a, LW-160b1, LW-148 T1 e a auditoria de 30/11/2026: 6 casos válidos e 35 quebras detectadas.'
+echo 'LW-093a, LW-098f1, LW-149a, LW-160b1, LW-148 T1 e T2a e a auditoria de 30/11/2026: 7 casos válidos e 37 quebras detectadas.'
