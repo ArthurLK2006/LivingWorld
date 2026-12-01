@@ -90,6 +90,7 @@ Estado: **PLANEJADA (11/11/2026).** Nada desta seção existe no código; o que 
 | Nome | Tarefa | O que faz |
 |---|---|---|
 | `peek_character(actor_id)` (ampliada) / `peek_body` / `peek_inventory` / `peek_skill` / `peek_known` / `peek_visible` | 147, 148, 156, 160 | consultas (cópias) |
+| `peek_actor_ids() -> Array[int]` | 176b | os IDs dos personagens guardados, em ordem crescente, numa **cópia**; **só consulta** (nada muda e o save é o mesmo). Serve à ponte (`peek_saved_player`, `bridge.md`) para achar o jogador que o save trouxe. **Premissa do ator único:** o único ator deste módulo é o jogador, porque os NPCs vivem no `npc` e o único criador de ator é `request_spawn`, que só a ponte chama (acionada só pelo `PlayerBody`; vigiado por `tests/unit/test_character_spawner_guard.gd`); com mais de um ator a ponte não adivinha qual é o jogador, e um segundo criador de ator exige um campo explícito no save (qual ator é o jogador), decisão de Arthur |
 | `request_equip` / `request_unequip` / `request_transfer_item` / `request_wear_item` | 148 | seção E2 (e a causa `sale`, E4) |
 | `peek_item_value(item_id)` | 148 (e a tarefa nova da recompra) | `value` e `can_sell` de um item, para a ponte (seção E4; `economy.md` 18.5) |
 | `request_apply_damage(actor_id, amount, cause_id)` | 156 | do `combat`; vida e "ferido" de quem tem `character` |

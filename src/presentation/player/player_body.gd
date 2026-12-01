@@ -1,7 +1,7 @@
 class_name PlayerBody
 extends CharacterBody3D
 ## Corpo provisório do jogador (LW-045): uma cápsula visível que anda, corre e pula sobre o terreno. A FÍSICA FICA NA
-## APRESENTAÇÃO (arquitetura 15): quem manda na posição é este corpo. Ao nascer ele pede à simulação um personagem (pela ponte), abre a
+## APRESENTAÇÃO (arquitetura 15): quem manda na posição é este corpo. Ao nascer ele ADOTA o personagem que o save trouxe (LW-176b: `peek_saved_player`; mesmo ID, mesma conta, mochila e coleta) ou, num jogo novo, pede à simulação um personagem (pela ponte); abre a
 ## conta dele na economia (LW-105e) e, a cada poucos quadros de física, RELATA a posição e a orientação (LW-048); a simulação guarda o que foi relatado e nunca devolve
 ## posição ao corpo (fluxo de um sentido só). Lê o teclado só por ações nomeadas (InputActions). A direção do movimento é relativa ao giro do nó de referência
 ## (a câmera de terceira pessoa). Enquanto o chão sob o corpo não tem colisão que valha (TerrainView.has_collision_at) ele fica

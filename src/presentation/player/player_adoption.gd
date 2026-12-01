@@ -19,7 +19,7 @@ static func decide(saved: BridgeReplies.SavedPlayerReply, ground: BridgeReplies.
 	var decision: Decision = Decision.new()
 	if not saved.result.ok:
 		if saved.result.code == BridgeSavedPlayer.CODE_AMBIGUOUS_SAVED_PLAYER:
-			decision.problem = "o save tem mais de um personagem e não dá para saber qual é o jogador (%s): %s O jogador nasce como num jogo novo." % [saved.result.code, saved.result.message]
+			decision.problem = "o save tem mais de um personagem e não dá para saber qual é o jogador (%s): %s Pode ser um slot antigo do F5 (da LW-176a, em que cada F9 criava um ator): basta um novo F5 feito a partir de um jogo novo. O jogador nasce como num jogo novo." % [saved.result.code, saved.result.message]
 		return decision
 	if saved.actor_id == IdGenerator.NO_ID:
 		decision.problem = "o jogador salvo veio sem ID de ator; ele nasce como num jogo novo."

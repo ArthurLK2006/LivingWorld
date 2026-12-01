@@ -1,8 +1,10 @@
 class_name CharacterModule
 extends SimModule
 ## Estado lógico mínimo do jogador (LW-035; contrato em docs/modules/character.md): identidade,
-## posição e orientação de cada personagem, num Dictionary indexado por actor_id (o módulo não
-## supõe um jogador só). O corpo físico é da apresentação; aqui fica só a posição lógica.
+## posição e orientação de cada personagem, num Dictionary indexado por actor_id (o módulo guarda qualquer número de atores; só a LEITURA do jogador
+## salvo, `peek_actor_ids` (LW-176b), SUPÕE um ator único: o único ator é o jogador, porque os NPCs vivem no `npc` e o único criador de ator é `request_spawn`,
+## que só a ponte chama, acionada só pelo `PlayerBody`; um segundo criador de ator exige um campo explícito no save, decisão de Arthur).
+## O corpo físico é da apresentação; aqui fica só a posição lógica.
 ## O terreno entra pelo construtor e só é consultado: a regra de "dentro do mapa" é do world.
 ## LW-147b: aqui também mora o progresso das habilidades por uso (nível e pontos por ator). O catálogo
 ## delas (LW-147a) entra pelo construtor, opcional; quem chama `request_use_skill` são os adaptadores
