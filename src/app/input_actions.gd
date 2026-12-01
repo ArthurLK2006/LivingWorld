@@ -30,9 +30,14 @@ const INSPECTOR_TOGGLE_ALT: StringName = &"inspector_toggle_alt"
 const INSPECTOR_NEXT: StringName = &"inspector_next"
 const INSPECTOR_PREVIOUS: StringName = &"inspector_previous"
 const INSPECTOR_TRACE: StringName = &"inspector_trace"
+## Salvar e carregar RÁPIDO de desenvolvimento (LW-176a; autorizado por Arthur em 01/12/2026): F5 salva e F9 carrega o slot de teste, só em build de
+## desenvolvimento (`DevQuickSave`). Atalhos provisórios até a interface definitiva da LW-176.
+const QUICK_SAVE: StringName = &"quick_save"
+const QUICK_LOAD: StringName = &"quick_load"
 
 const ALL: Array[StringName] = [
 	MOVE_FORWARD, MOVE_BACK, MOVE_LEFT, MOVE_RIGHT, RUN, JUMP, INTERACT, PAUSE,
 	LOOK_LEFT, LOOK_RIGHT, LOOK_UP, LOOK_DOWN, SPEED_NORMAL, SPEED_DOUBLE, CAMERA_ORBIT, ZOOM_IN, ZOOM_OUT,
 	INSPECTOR_TOGGLE, INSPECTOR_TOGGLE_ALT, INSPECTOR_NEXT, INSPECTOR_PREVIOUS, INSPECTOR_TRACE,
+	QUICK_SAVE, QUICK_LOAD,
 ]

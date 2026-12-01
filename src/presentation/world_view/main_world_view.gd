@@ -44,6 +44,8 @@ var _gather_view: GatherView
 var _npc_inspector: NpcInspectorPanel
 ## O painel de depuração da economia (LW-108d): só existe em build de desenvolvimento (nulo fora dele).
 var _economy_inspector: EconomyInspectorPanel
+## O aviso curto do salvar e carregar rápido de desenvolvimento (LW-176a): só existe em build de desenvolvimento (nulo fora dele).
+var _dev_quick_notice: DevQuickNotice
 ## Só informa o foco depois de a TerrainView ter sido ligada a uma ponte.
 var _is_terrain_ready: bool = false
 
@@ -86,6 +88,7 @@ func _ready() -> void:
 	_npc_inspector = NpcInspectorMount.mount(self, bridge, _texts, OS.is_debug_build())
 	# Depois do painel de NPC, de propósito: a entrada não tratada chega primeiro ao último nó da árvore, e assim o Shift+Tab é do painel da economia (LW-108d).
 	_economy_inspector = EconomyInspectorMount.mount(self, bridge, _texts, OS.is_debug_build())
+	_dev_quick_notice = DevQuickNotice.mount(self, app, _texts, OS.is_debug_build())
 
 
 ## As praças dos mercados (ART-2b) no lugar das caixas brancas: criadas em código antes do terreno, como as caixas, e ligadas aos mesmos sinais de chunk; só apresentação.
