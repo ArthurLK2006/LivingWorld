@@ -68,6 +68,11 @@ func _ready_gathering() -> BridgePlayerGatheringReplies.GatherViewReply:
 	return BridgePlayerGatheringReplies.GatherViewReply.new(Result.success(), true, WOOD_NODE, WOOD_POI, WOOD, START_MINUTE, START_MINUTE + WOOD_MINUTES, 0, YIELD_UNITS)
 
 
+## Uma coleta de madeira ainda CORRENDO (faltam minutos): a tela não tenta entregar.
+func _running_gathering() -> BridgePlayerGatheringReplies.GatherViewReply:
+	return BridgePlayerGatheringReplies.GatherViewReply.new(Result.success(), true, WOOD_NODE, WOOD_POI, WOOD, START_MINUTE, START_MINUTE + WOOD_MINUTES, WOOD_MINUTES, YIELD_UNITS)
+
+
 func _player(weight: int) -> BridgePlayerEconomyReplies.PlayerEconomyReply:
 	var goods: Array[Dictionary] = []
 	return BridgePlayerEconomyReplies.PlayerEconomyReply.new(Result.success(), FUNDS, weight, CAPACITY, goods)
@@ -85,6 +90,10 @@ func _view_with_refused_delivery(code: String) -> GatherView:
 
 func _result_text(view: GatherView) -> String:
 	return (view.find_child(GatherView.RESULT_NAME, true, false) as Label).text
+
+
+func _result_visible(view: GatherView) -> bool:
+	return (view.find_child(GatherView.RESULT_NAME, true, false) as Label).visible
 
 
 func test_setup_without_the_bridge_or_the_texts_reports_the_error_and_creates_nothing() -> void:
@@ -132,7 +141,7 @@ func test_a_vanished_gathering_after_a_refusal_is_a_delivery_when_the_pack_gaine
 	assert_eq(_result_text(view), TOO_HEAVY_TEXT, "A mochila ganhou peso: a tecla entregou depois da recusa, e a tela não avisa cancelamento.")
 
 
-func test_a_refusal_never_leaks_into_the_next_gathering() -> void:
+func test_a_second_gathering_delivered_by_the_view_is_not_a_cancellation() -> void:
 	var view: GatherView = _view_with_refused_delivery(EconomyCodes.CAPACITY_EXCEEDED)
 	_bridge.gather = _idle()
 	view.refresh()
@@ -143,7 +152,36 @@ func test_a_refusal_never_leaks_into_the_next_gathering() -> void:
 	_bridge.gather = _idle()
 	_bridge.player = _player(WEIGHT + DELIVERED_WEIGHT)
 	view.refresh()
-	assert_ne(_result_text(view), CANCELLED_TEXT, "A segunda coleta foi entregue pela tela: a recusa da primeira não conta mais.")
+	assert_ne(_result_text(view), CANCELLED_TEXT, "A segunda coleta foi entregue (a mochila ganhou peso): sem aviso de cancelamento.")
+
+
+func test_the_refusal_is_forgotten_when_the_gathering_vanishes() -> void:
+	var view: GatherView = _view_with_refused_delivery(EconomyCodes.CAPACITY_EXCEEDED)
+	_bridge.gather = _idle()
+	view.refresh()
+	assert_eq(_result_text(view), CANCELLED_TEXT, "A primeira coleta sumiu depois da recusa: cancelamento.")
+	view.tick(GatherView.RESULT_TEXT_SECONDS)
+	assert_false(_result_visible(view), "O texto do resultado já saiu da tela.")
+	_bridge.gather = _running_gathering()
+	view.refresh()
+	_bridge.gather = _idle()
+	view.refresh()
+	assert_false(_result_visible(view), "Uma segunda coleta, que a tela nunca tentou entregar, some sem ganho de peso: a recusa da primeira NÃO vale para ela (nenhum aviso).")
+
+
+func test_the_refusal_is_forgotten_when_the_account_is_lost() -> void:
+	var view: GatherView = _view_with_refused_delivery(EconomyCodes.CAPACITY_EXCEEDED)
+	_bridge.player = BridgePlayerEconomyReplies.PlayerEconomyReply.new(Result.failure(BROKEN, "sem conta"))
+	view.refresh()
+	assert_false(view.visible, "A conta sumiu: a tela se esconde.")
+	_bridge.player = _player(WEIGHT)
+	_bridge.gather = _running_gathering()
+	view.refresh()
+	view.tick(GatherView.RESULT_TEXT_SECONDS)
+	assert_false(_result_visible(view), "O texto da recusa antiga já saiu da tela.")
+	_bridge.gather = _idle()
+	view.refresh()
+	assert_false(_result_visible(view), "A recusa de antes de perder a conta NÃO vale para a coleta que veio depois (nenhum aviso).")
 
 
 func test_the_no_gathering_code_the_view_reads_is_the_one_of_the_simulation() -> void:

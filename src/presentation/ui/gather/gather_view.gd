@@ -56,7 +56,7 @@ var _tried_minute: int = NO_MINUTE
 ## Se na leitura anterior havia coleta e o minuto do fim dela: é o que separa a coleta CANCELADA (sumiu antes do fim) da entregue (sumiu depois).
 var _was_active: bool = false
 var _last_ends_minute: int = NO_MINUTE
-## A entrega que a tela tentou foi RECUSADA (peso, estoque...; "sem coleta" não conta; volta a falso quando a coleta some) e o peso da mochila na última leitura COM coleta: com a coleta sumida, a recusa só vira aviso de cancelamento se a mochila não ganhou nada (a tecla pode ter entregado depois da recusa).
+## A entrega que a tela tentou foi RECUSADA (peso, estoque...; "sem coleta" não conta; volta a falso quando a coleta some) e o peso da mochila na última leitura COM coleta: com a coleta sumida, a recusa só vira aviso de cancelamento se a mochila não teve ganho líquido de peso desde a última leitura com coleta (a tecla que entrega depois da recusa enche a mochila). É uma APROXIMAÇÃO: se a mochila também PERDESSE peso na mesma janela de leitura o aviso apareceria por engano (hoje não há comando de soltar ou consumir; trocar por um sinal explícito da ponte na LW-148b).
 var _delivery_refused: bool = false
 var _last_weight: int = 0
 
@@ -134,7 +134,7 @@ func _show_result(text: String) -> void:
 	_result_left_s = RESULT_TEXT_SECONDS
 
 
-## A coleta que ESTAVA andando e sumiu foi CANCELADA (o jogador se afastou e a ponte cancelou) se sumiu ANTES do minuto do fim que a tela viu, ou se a entrega da tela foi RECUSADA (peso) e a mochila não ganhou nada desde a última leitura: mostra o aviso e não entrega nada. Sumir depois do fim é a entrega (a da tela ou a da tecla, que enche a mochila), sem aviso.
+## A coleta que ESTAVA andando e sumiu foi CANCELADA (o jogador se afastou e a ponte cancelou) se sumiu ANTES do minuto do fim que a tela viu, ou se a entrega da tela foi RECUSADA (peso) e a mochila não teve ganho líquido de peso desde a última leitura (aproximação, ver `_delivery_refused`): mostra o aviso e não entrega nada. Sumir depois do fim é a entrega (a da tela ou a da tecla, que enche a mochila), sem aviso.
 func _notice_cancel() -> void:
 	var is_active: bool = _model.is_active()
 	if _was_active and not is_active and (_is_before_minute(_last_ends_minute) or _is_refused_and_empty_handed()):
@@ -147,7 +147,7 @@ func _notice_cancel() -> void:
 		_delivery_refused = false
 
 
-## A entrega da tela foi recusada e a mochila não ganhou peso desde a última leitura com coleta (se a tecla entregou depois da recusa, ganhou).
+## A entrega da tela foi recusada e a mochila não teve ganho líquido de peso desde a última leitura com coleta (aproximação: a tecla que entregou depois da recusa deixa a mochila mais pesada).
 func _is_refused_and_empty_handed() -> bool:
 	return _delivery_refused and _model.weight() <= _last_weight
 
