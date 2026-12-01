@@ -28,6 +28,7 @@ const KEY_LOCKED: String = "ui.craft.locked"
 const KEY_LOCKED_INSTRUCTOR: String = "ui.craft.locked_instructor"
 const KEY_PROGRESS: String = "ui.craft.progress"
 const KEY_REMAINING: String = "ui.craft.remaining"
+const KEY_REMAINING_ONE: String = "ui.craft.remaining_one"
 const KEY_PACK: String = "ui.craft.pack"
 const KEY_PACK_ITEM: String = "ui.craft.pack_item"
 const KEY_PACK_EMPTY: String = "ui.craft.pack_empty"
@@ -249,7 +250,8 @@ func _show() -> void:
 	if is_active:
 		_layout.progress.text = _texts.get_text(KEY_PROGRESS, {"item": _item_name(_model.item_def_id()), "percent": _model.percent()})
 		_layout.bar.value = _model.progress()
-		_layout.remaining.text = _texts.get_text(KEY_REMAINING, {"minutes": _model.remaining_minutes()})
+		var remaining_key: String = KEY_REMAINING_ONE if _model.remaining_minutes() == 1 else KEY_REMAINING
+		_layout.remaining.text = _texts.get_text(remaining_key, {"minutes": _model.remaining_minutes()})
 	_layout.status.visible = is_active or _notice_left_s > 0.0
 	_layout.skill.visible = _model.has_skill()
 	if _model.has_skill():

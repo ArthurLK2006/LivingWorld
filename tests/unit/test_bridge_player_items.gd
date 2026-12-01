@@ -189,6 +189,10 @@ func test_an_unknown_actor_is_refused_by_both_reads_with_the_character_code() ->
 	assert_eq([skill.level, skill.points, skill.tier], [0, 0, ""], "Recusada: nenhum valor na resposta.")
 
 
+func test_the_bridge_repeats_the_forging_skill_id_of_the_character() -> void:
+	assert_eq(BridgePlayerCrafting.SKILL_ID, ForgeCommands.SKILL_FORGING, "A ponte repete o id (não cita o interior do `character`); se ele mudar lá, este teste avisa.")
+
+
 func test_a_bridge_without_a_game_is_refused_by_both_reads() -> void:
 	var bare: SimBridge = SimBridge.new(null, null)
 	var items: BridgePlayerItemsReplies.PlayerItemsReply = bare.peek_player_items(UNKNOWN_ACTOR)

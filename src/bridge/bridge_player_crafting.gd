@@ -9,8 +9,8 @@ extends RefCounted
 const ACTIVITY_KIND: String = "craft"
 ## Não há como achar a estação: nenhum ponto do tipo pedido no mundo (ou a receita da sessão sumiu das do ator). Código da ponte; o ponto vem de `pois.json`.
 const CODE_NO_STATION: String = "BRIDGE_NO_STATION"
-## O id da habilidade da forja (`data/character/skills.json`), o mesmo que o `character` usa para a receita e a qualidade.
-const SKILL_ID: String = ForgeCommands.SKILL_FORGING
+## O id da habilidade da forja (`data/character/skills.json`). A ponte não cita o interior do `character`, então o valor se repete aqui; `tests/unit/test_bridge_player_items.gd` confere que é o mesmo de `ForgeCommands.SKILL_FORGING`.
+const SKILL_ID: String = "forging"
 
 
 ## As receitas do ator para a tela, SÓ LEITURA e em cópias: o que `peek_recipes` do `character` dá (receita, se é conhecida e como, dica de desbloqueio, qualidade de hoje) mais `held`, quanto do bem da receita o jogador TEM (da economia, o mesmo inventário de `peek_player_economy`). Ator desconhecido ou qualquer

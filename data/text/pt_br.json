@@ -145,6 +145,7 @@
 	"ui.craft.locked_instructor": "Travada: patamar {tier} ou instrutor por {price} moedas",
 	"ui.craft.progress": "Fabricando {item}… {percent}%",
 	"ui.craft.remaining": "Faltam {minutes} min",
+	"ui.craft.remaining_one": "Falta {minutes} min",
 	"ui.craft.pack": "Na mochila: {items}",
 	"ui.craft.pack_item": "{item} ({tier})",
 	"ui.craft.pack_empty": "nenhum equipamento",
