@@ -124,6 +124,26 @@ func test_the_real_tiers_carry_the_decided_value_bp_and_the_lowest_is_common_at_
 	assert_eq(_value_rows(ItemDefsLoader.load_dir().tiers), _value_rows(loaded.tiers), "Carregar duas vezes (a segunda pela pasta padrão) dá o mesmo.")
 
 
+## A conta da 18.12 sobre os dados REAIS (a venda em si é da C5-T2 e da C5-T3): `item_value` = max(1, floor(base_value x value_bp / 10000)) e `paid` = max(1, floor(item_value x buyback_bp / 10000)). Em todo par item x faixa os dois são 1 ou mais e, em cada item, o Excelente paga mais que o Bem-feito, que paga mais que o Comum.
+func test_every_item_and_tier_is_worth_and_pays_at_least_1_and_a_better_tier_pays_more() -> void:
+	var loaded: ItemDefsLoader.LoadResult = ItemDefsLoader.load_dir(CHARACTER_DIR)
+	assert_true(loaded.result.ok, loaded.result.message)
+	var buyback: BuybackParamsLoader.LoadResult = BuybackParamsLoader.load_dir(ECONOMY_DIR)
+	assert_true(buyback.result.ok, buyback.result.message)
+	assert_eq(loaded.items.size(), 3, "Os três equipamentos do jogo (espada, armadura leve e pesada).")
+	var paid_by_item: Dictionary = {}
+	for item: ItemDef in loaded.items:
+		var paid: Array[int] = []
+		for tier: ItemDef.QualityTier in loaded.tiers:
+			var value: int = maxi(1, IntMath.floor_div(item.base_value * tier.value_bp, 10000))
+			var payment: int = maxi(1, IntMath.floor_div(value * buyback.params.buyback_bp, 10000))
+			assert_true(value >= 1 and payment >= 1, "%s na faixa %s vale %d e paga %d" % [item.id, tier.id, value, payment])
+			paid.append(payment)
+		assert_true(paid[2] > paid[1] and paid[1] > paid[0], "%s: Excelente > Bem-feito > Comum no pago, veio %s" % [item.id, str(paid)])
+		paid_by_item[item.id] = paid
+	assert_eq(paid_by_item, {"item_sword": [30, 60, 75], "item_armor_light": [35, 70, 87], "item_armor_heavy": [70, 140, 175]}, "O que o mercado paga com os valores de Arthur e a recompra vigente (5000), por conta à mão.")
+
+
 func test_each_value_goes_to_its_own_field_and_the_extremes_are_accepted() -> void:
 	var sets: Array[Array] = [[10000, 15000, 30000], [10000, 10000, 10000], [10000, 100000, 100000], [10000, 10001, 99999]]
 	for values: Array in sets:
