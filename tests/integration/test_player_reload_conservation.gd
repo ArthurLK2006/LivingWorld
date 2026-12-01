@@ -1,13 +1,13 @@
 extends GutTest
-## Frente de estabilidade (Arthur, 21/11/2026): o dinheiro do JOGADOR na RECARGA do jogo (hipótese do backlog, "Cada `setup` do `PlayerBody` cria um personagem NOVO e, portanto, uma conta nova com `mint`"; revisão do PR #7).
-## O jogo é o REAL (`res://data`, montado como o `GameApp` monta). O jogador nasce pela ponte, como `PlayerBody._spawn_character` faz (`request_spawn_character` e `request_open_player_account`), o jogo é salvo (codec JSON, bytes)
+## Frente de estabilidade (Arthur, 21/11/2026): o dinheiro do JOGADOR na RECARGA do jogo (hipótese do backlog, "Cada `setup` do `PlayerBody` cria um personagem NOVO e, portanto, uma conta nova com `mint`"; revisão do PR #7). LW-176b: a hipótese está RESOLVIDA NO CORPO (o `PlayerBody` ADOTA o personagem salvo; `tests/integration/test_player_f9_restore.gd` é a inversão feita no corpo, com o F5 e o F9 de verdade) e este arquivo continua como prova da PRIMITIVA, sem inversão.
+## O jogo é o REAL (`res://data`, montado como o `GameApp` monta). O jogador nasce pela ponte, como o `PlayerBody` o fazia num jogo novo (`request_spawn_character` e `request_open_player_account`), o jogo é salvo (codec JSON, bytes)
 ## e carregado num jogo NOVO (`SimulationRunner.load_game`). Dois testes: (1) PROTEÇÃO, passa e deve continuar passando: carregar SOZINHO não cunha nada e devolve o jogador e a conta como estavam (o save já guarda o
-## personagem no `character` e a conta na `economy`). (2) CARACTERIZAÇÃO DE UMA LACUNA CONHECIDA, NÃO a aprova: o `setup` seguinte do corpo (a cena refeita sobre o mundo carregado) pede um personagem NOVO (o `request_spawn` sempre
-## gasta um ID) e a economia, que só conhece "dono novo", faz outro `mint` `game_start` do tipo `player`: o dinheiro total SOBE o saldo inicial, passa a haver DOIS donos `player` e DOIS personagens (a conta antiga fica órfã) e
-## a conservação continua fechando, porque o `mint` é contabilizado (por isso o teste de ouro não vê). HOJE é inalcançável no jogo real: não há fluxo de carregar no `GameApp` (só o `SimulationRunner.load_game`, usado por testes)
-## e o único `setup` do corpo é o de `MainWorldView._ready`. Passa a valer quando o carregar existir e a cena refizer as views (`docs/modules/app.md`, A4). A correção exige contrato e/ou save (como o mundo carregado identifica
-## "o jogador": opções no `docs/backlog.md`), então NÃO foi feita aqui: este teste afirma o comportamento ATUAL. Quando a decisão de Arthur for implementada o corpo passa a ADOTAR o personagem do save (outra chamada): troque
-## `_spawn_player` por ela neste segundo teste, inverta as asserções marcadas `LACUNA ATUAL` (dinheiro e `mint` iguais ao de antes, um dono `player`, um personagem, o MESMO ID) e tire `known_gap` do nome.
+## personagem no `character` e a conta na `economy`). (2) CARACTERIZAÇÃO DA PRIMITIVA, continua VERDADEIRA (LW-176b: NÃO foi invertido): chamar a ponte de novo (`request_spawn_character`) sobre o mundo carregado pede um personagem NOVO
+## (o `request_spawn` sempre gasta um ID) e a economia, que só conhece "dono novo", faz outro `mint` `game_start` do tipo `player`: o dinheiro total SOBE o saldo inicial, passa a haver DOIS donos `player` e DOIS personagens (a conta antiga
+## fica órfã) e a conservação continua fechando, porque o `mint` é contabilizado (por isso o teste de ouro não vê). Isso NÃO acontece mais no jogo: desde a LW-176b o corpo só chama a primitiva num jogo novo e ADOTA o personagem do save
+## quando ele traz um (`peek_saved_player`; o F9 existe desde a LW-176a). A inversão, feita NO CORPO e com o F5 e o F9 de verdade, é `tests/integration/test_player_f9_restore.gd` (o MESMO ID, dinheiro e `mint` iguais ao de antes, um dono `player`,
+## um personagem). Este teste chama a ponte direto, então segue afirmando o que a primitiva faz (por isso o `known_gap` ficou no nome). A premissa da adoção (o único ator do `character` é o jogador) é vigiada por `tests/unit/test_character_spawner_guard.gd`:
+## um segundo criador de ator exige um campo explícito no save (qual ator é o jogador), decisão de Arthur (`docs/backlog.md`).
 
 const DATA_DIR: String = "res://data"
 const WORLD_DIR: String = "res://data/world"
@@ -164,10 +164,10 @@ func test_known_gap_spawning_the_player_again_on_a_loaded_world_mints_another_in
 	var reborn: int = _spawn_player(restored)
 	var after: Dictionary = _snapshot(restored)
 	assert_ne(reborn, player, "O `request_spawn` sempre gasta um ID: o corpo da cena refeita ganha um personagem NOVO, não o do save.")
-	# INVERTER (depois da decisão de Arthur, ver o cabeçalho): as três asserções `LACUNA ATUAL` abaixo passam a exigir `after == before` (dinheiro, `mint`, donos `player` e personagens) e `reborn == player`.
-	assert_eq(after["money"], before["money"] + _kind.initial_balance, "LACUNA ATUAL: o dinheiro total sobe o saldo inicial do tipo `player` a cada novo nascimento.")
-	assert_eq(after["game_start_created"], before["game_start_created"] + _kind.initial_balance, "LACUNA ATUAL: o `mint` game_start do jogador se repete.")
-	assert_eq([after["player_owners"], after["characters"]], [2, [player, reborn]], "LACUNA ATUAL: dois donos `player` e dois personagens (a conta antiga fica órfã).")
+	# NÃO inverter (LW-176b): a inversão feita no corpo, com o F5 e o F9 de verdade, é `test_player_f9_restore.gd`; este teste chama a ponte direto e a primitiva continua cunhando de novo, então as três asserções `PRIMITIVA` abaixo seguem verdadeiras.
+	assert_eq(after["money"], before["money"] + _kind.initial_balance, "PRIMITIVA (o corpo já não repete isso, LW-176b): o dinheiro total sobe o saldo inicial do tipo `player` a cada novo nascimento.")
+	assert_eq(after["game_start_created"], before["game_start_created"] + _kind.initial_balance, "PRIMITIVA (o corpo já não repete isso, LW-176b): o `mint` game_start do jogador se repete.")
+	assert_eq([after["player_owners"], after["characters"]], [2, [player, reborn]], "PRIMITIVA (o corpo já não repete isso, LW-176b): dois donos `player` e dois personagens (a conta antiga fica órfã).")
 	assert_eq(restored.bridge.peek_player_economy(player).funds, old_funds, "A conta antiga não muda: o dinheiro dela fica preso num personagem sem corpo.")
 	assert_eq(restored.bridge.peek_player_economy(reborn).funds, _kind.initial_balance, "O corpo novo começa com o saldo inicial, recém-criado.")
 	_assert_sound(restored, "depois do novo nascimento")

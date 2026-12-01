@@ -1,5 +1,5 @@
 extends GutTest
-## LW-148 T5b2 (docs/modules/economy.md, 18.11; docs/modules/character.md, E10): a ponte da FABRICAÇÃO do JOGADOR (`BridgePlayerCrafting`, atrás do `SimBridge`) com o jogo REAL (`GameAppNode.start_default_game`: terreno, pontos, economia, `character` e receitas reais; só `--headless`).
+## LW-148 T5b2 (docs/modules/economy.md, 18.11; docs/modules/character.md, E10): a ponte da FABRICAÇÃO do JOGADOR (`BridgePlayerCrafting`, atrás do `SimBridge`) com um jogo MONTADO À MÃO com as peças reais (terreno, pontos, `character`, `world`, `economy` e `interaction` de `data/`), NÃO o do `GameAppNode.start_default_game` (que ainda não liga a forja neste ramo); só `--headless`.
 ## O JOGO é montado aqui com as MESMAS peças do `GameModules.register` (terreno, pontos, `character`, `world`, `economy` e `interaction` reais, com os dados reais de `data/`), mais a ligação que a T5b1 fará no `app` e que ainda NÃO está neste ramo: o catálogo de receitas no `character` (`ForgeDataLoader`),
 ## os `forgeable_goods` nas definições da economia e a PORTA de entrega do item, que é o DUPLO `CraftRig.PortDouble` da T2b (o `ForgeDeliveryAdapter` também é da T5b1). Sem população de NPCs (como os testes vizinhos da coleta). O jogador nasce, abre a conta e fica a 2 m da `poi_workshop_a`, com metal vindo do mercado (`_give_metal`).
 ## Confere: as receitas (conhecida, travada com a dica, `held`, qualidade, falha sem número velho), a ORDEM das recusas do `start` (ator, receita desconhecida ou travada, longe da oficina, material, ocupado, inclusive contra a coleta), o fim (antes, longe vence a economia, no fim), as falhas da economia repassadas sem
@@ -37,19 +37,37 @@ var _actor_id: int = 0
 var _workshop_position: Vector3
 
 
-## Uma economia cujo `finish` devolve a falha combinada (sem estado): prova que a ponte repassa a falha da economia SEM reescrever.
-class FailingEconomy:
+## Uma economia ROTEIRIZADA (sem estado): `peek_activity` devolve a atividade combinada (sem sessão por padrão) e `request_finish_craft` devolve a falha combinada e CONTA as chamadas. Prova que a ponte repassa a falha da economia SEM reescrever e que NÃO chama a economia quando a estação não se acha.
+class ScriptedEconomy:
 	extends EconomyModule
 
 	var failure: Result = Result.success()
+	var activity: ActivityReplies.ActivityQuery = ActivityReplies.ActivityQuery.new(Result.success())
 	var finishes: int = 0
 
 	func peek_activity(_owner_id: int) -> ActivityReplies.ActivityQuery:
-		return ActivityReplies.ActivityQuery.new(Result.success())
+		return activity
 
 	func request_finish_craft(_owner_id: int) -> ActivityReplies.CraftResult:
 		finishes += 1
 		return ActivityReplies.CraftResult.new(failure)
+
+
+## Uma economia que EMBRULHA a real: CONTA as leituras de atividade e os cancelamentos e delega os dois (a sessão é de verdade). Ligada em `_host.economy`, mede o custo do relato de posição PELO `SimBridge`.
+class WrappedEconomy:
+	extends EconomyModule
+
+	var inner: EconomyModule
+	var activity_peeks: int = 0
+	var cancels: int = 0
+
+	func peek_activity(owner_id: int) -> ActivityReplies.ActivityQuery:
+		activity_peeks += 1
+		return inner.peek_activity(owner_id)
+
+	func request_cancel_activity(owner_id: int) -> Result:
+		cancels += 1
+		return inner.request_cancel_activity(owner_id)
 
 
 ## Um `InteractionService` falso: a decisão do alcance é a que o teste mandar, SEM olhar a distância (prova que a ponte PERGUNTA ao `world` e usa a resposta dele). Os pontos são os reais (a ponte escolhe a estação entre eles).
@@ -189,6 +207,15 @@ func _fake_reach(answer: Result) -> FakeReach:
 
 func _activity() -> ActivityReplies.ActivityQuery:
 	return _host.economy.peek_activity(_actor_id)
+
+
+## Uma sessão `craft` ATIVA da receita dada, só para a economia roteirizada (os outros campos ficam nos valores iniciais).
+func _craft_session(recipe_id: String) -> ActivityReplies.ActivityQuery:
+	var session: ActivityReplies.ActivityQuery = ActivityReplies.ActivityQuery.new(Result.success())
+	session.active = true
+	session.kind = BridgePlayerCrafting.ACTIVITY_KIND
+	session.target_id = recipe_id
+	return session
 
 
 func _codes(bridge: SimBridge, actor_id: int) -> Array[String]:
@@ -371,7 +398,7 @@ func test_the_failures_of_the_economy_and_the_port_come_back_without_rewriting()
 	assert_eq([unwired.result.code, unwired.text_key], [EconomyCodes.NO_DELIVERY, "craft.failed"], "Sem porta ligada: `ECON_NO_DELIVERY`.")
 	assert_true(_bridge.peek_craft(_actor_id).active, "Nas duas recusas a sessão fica.")
 	assert_eq(_owned(METAL), SWORD_METAL)
-	var failing: FailingEconomy = FailingEconomy.new()
+	var failing: ScriptedEconomy = ScriptedEconomy.new()
 	for pair: Array in [[EconomyCodes.FORGE_FAILED, "craft.forge_failed"], [EconomyCodes.INTEGRITY_FAULT, "craft.failed"]]:
 		var code: String = pair[0]
 		failing.failure = Result.failure(code, "falha combinada de %s" % code)
@@ -429,6 +456,95 @@ func test_cancel_craft_spends_nothing_and_is_idempotent() -> void:
 	assert_true(_move_far().ok)
 	assert_true(_bridge.request_cancel_craft(_actor_id).ok, "Cancelar não precisa de alcance.")
 	assert_eq(_bridge.request_cancel_craft(UNKNOWN_ACTOR).code, CharacterModule.CODE_UNKNOWN_ACTOR, "Só para um ator que o `character` conhece.")
+
+
+func test_cancel_craft_leaves_a_gather_alone_and_cancels_only_the_craft() -> void:
+	_open_game()
+	_give_tool()
+	_give_metal(SWORD_METAL)
+	_store_position(_point_position(WOOD_POI) + Vector3(-BESIDE_M, 0.0, 0.0))
+	assert_true(_bridge.request_start_gather(_actor_id, WOOD_POI).result.ok)
+	assert_true(_bridge.request_cancel_craft(_actor_id).ok, "Com uma coleta em curso o cancelar da fabricação é sucesso sem efeito.")
+	assert_true(_bridge.peek_gather(_actor_id).active, "A coleta em curso continua: quem a cancela é o `request_cancel_gather`.")
+	assert_true(_bridge.request_cancel_gather(_actor_id).ok)
+	assert_false(_bridge.peek_gather(_actor_id).active)
+	_store_position(_workshop_position + Vector3(-BESIDE_M, 0.0, 0.0))
+	_start_ok()
+	assert_true(_bridge.request_cancel_craft(_actor_id).ok)
+	assert_false(_bridge.peek_craft(_actor_id).active, "A sessão de fabricação é cancelada.")
+	assert_eq([_owned(METAL), _port.calls.size()], [SWORD_METAL, 0], "E nada é gasto.")
+
+
+func test_the_position_report_reads_the_activity_once_and_only_when_it_is_accepted() -> void:
+	_open_game()
+	_give_metal(2 * SWORD_METAL)
+	var real: EconomyModule = _host.economy
+	var wrapped: WrappedEconomy = WrappedEconomy.new()
+	wrapped.inner = real
+	_host.economy = wrapped
+	for report: int in 3:
+		assert_true(_move(Vector3(-BESIDE_M, 0.0, 0.0)).ok)
+	assert_eq([wrapped.activity_peeks, wrapped.cancels], [3, 0], "Sem atividade: UMA leitura por relato (o caminho quente) e nenhum comando.")
+	_host.economy = real
+	_start_ok()
+	_host.economy = wrapped
+	wrapped.activity_peeks = 0
+	for report: int in 3:
+		assert_true(_move(Vector3(-BESIDE_M, 0.0, 0.0)).ok)
+	assert_eq([wrapped.activity_peeks, wrapped.cancels, real.peek_activity(_actor_id).active], [3, 0, true], "Com a sessão `craft` e perto: ainda UMA leitura por relato e nada cancelado.")
+	wrapped.activity_peeks = 0
+	assert_true(_move_far().ok)
+	assert_eq([wrapped.activity_peeks, wrapped.cancels, real.peek_activity(_actor_id).active], [1, 1, false], "Relato aceito e longe: UMA leitura e UM cancelamento.")
+	_host.economy = real
+	_store_position(_workshop_position + Vector3(-BESIDE_M, 0.0, 0.0))
+	_start_ok()
+	_store_position(_workshop_position + Vector3(-FAR_M, 0.0, 0.0))
+	_host.economy = wrapped
+	wrapped.activity_peeks = 0
+	wrapped.cancels = 0
+	assert_false(_bridge.request_report_position(_actor_id, Vector3(INF, 0.0, 0.0), 0.0).ok, "Posição não finita é recusada.")
+	assert_false(_bridge.request_report_position(_actor_id, Vector3(-1.0e6, 0.0, 0.0), 0.0).ok, "Posição fora do mapa é recusada.")
+	assert_eq([wrapped.activity_peeks, wrapped.cancels, real.peek_activity(_actor_id).active], [0, 0, true], "Relato RECUSADO, com a posição guardada longe: nem lê a atividade nem cancela a sessão.")
+	assert_true(_move_far().ok)
+	assert_eq([wrapped.cancels, real.peek_activity(_actor_id).active], [1, false], "O relato ACEITO na mesma posição cancela: o cenário valia.")
+	_host.economy = real
+
+
+func test_finishing_in_a_world_without_a_workshop_fails_closed_and_the_session_stays() -> void:
+	_open_game()
+	_give_metal(SWORD_METAL)
+	var started: BridgePlayerCraftingReplies.StartCraftReply = _start_ok()
+	_advance_to(started.ends_minute)
+	var interaction: InteractionService = _host.interaction
+	_host.interaction = InteractionService.new([PointOfInterest.new("test_wood", "wood_node", _workshop_position, "poi.test_wood")] as Array[PointOfInterest], null)
+	var refused: BridgePlayerCraftingReplies.FinishCraftReply = _bridge.request_finish_craft(_actor_id)
+	assert_eq([refused.result.code, refused.text_key], [BridgePlayerCrafting.CODE_NO_STATION, "craft.no_station"], "Sem ponto do tipo da estação a ponte NÃO deixa passar: falha fechada.")
+	assert_eq([_owned(METAL), _port.calls.size()], [SWORD_METAL, 0], "A economia não concluiu: o material fica e a porta não foi chamada.")
+	assert_true(_move_far().ok, "O relato segue aceito.")
+	assert_true(_bridge.peek_craft(_actor_id).active, "O que não se consegue medir não cancela a sessão.")
+	_host.interaction = interaction
+	_store_position(_workshop_position + Vector3(-BESIDE_M, 0.0, 0.0))
+	var done: BridgePlayerCraftingReplies.FinishCraftReply = _bridge.request_finish_craft(_actor_id)
+	assert_true(done.result.ok, done.result.message)
+	assert_eq([_owned(METAL), _port.items.size()], [0, 1], "Com o mundo de volta a mesma sessão conclui.")
+
+
+func test_a_station_that_cannot_be_found_fails_closed_without_calling_the_economy() -> void:
+	_open_game()
+	var scripted: ScriptedEconomy = ScriptedEconomy.new()
+	scripted.failure = Result.failure(EconomyCodes.ACTIVITY_NOT_DONE, "a economia (falsa) foi chamada")
+	scripted.activity = _craft_session(UNKNOWN_RECIPE)
+	var unknown: BridgePlayerCraftingReplies.FinishCraftReply = BridgePlayerCrafting.finish(_host.character, scripted, _host.interaction, _actor_id)
+	assert_eq([unknown.result.code, unknown.text_key, scripted.finishes], [BridgePlayerCrafting.CODE_NO_STATION, "craft.no_station", 0], "Receita da sessão fora da lista do `character`: a estação não se acha, a ponte NÃO deixa passar e a economia não é chamada.")
+	_store_position(_workshop_position + Vector3(-FAR_M, 0.0, 0.0))
+	assert_false(BridgePlayerCrafting.cancel_if_out_of_reach(_host.character, scripted, _host.interaction, _actor_id, scripted.activity), "Receita que o ator não lista: nada a medir, nada cancela.")
+	_store_position(_workshop_position + Vector3(-BESIDE_M, 0.0, 0.0))
+	scripted.activity = _craft_session(SWORD)
+	var no_workshop: InteractionService = InteractionService.new([PointOfInterest.new("test_wood", "wood_node", _workshop_position, "poi.test_wood")] as Array[PointOfInterest], null)
+	var lost: BridgePlayerCraftingReplies.FinishCraftReply = BridgePlayerCrafting.finish(_host.character, scripted, no_workshop, _actor_id)
+	assert_eq([lost.result.code, scripted.finishes], [BridgePlayerCrafting.CODE_NO_STATION, 0], "Mundo sem oficina: também falha fechada, sem chamar a economia.")
+	var reached: BridgePlayerCraftingReplies.FinishCraftReply = BridgePlayerCrafting.finish(_host.character, scripted, _host.interaction, _actor_id)
+	assert_eq([reached.result.code, scripted.finishes], [EconomyCodes.ACTIVITY_NOT_DONE, 1], "Com a receita conhecida e a oficina ao alcance a economia (falsa) é chamada: o cenário valia.")
 
 
 func test_the_bridge_asks_the_world_for_the_reach_and_uses_its_answer() -> void:

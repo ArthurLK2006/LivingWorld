@@ -210,6 +210,14 @@ func peek_character(actor_id: int) -> BridgeReplies.CharacterReply:
 	return BridgeReplies.CharacterReply.new(query.result, query.position, query.yaw)
 
 
+## LW-176b: o jogador que o save trouxe (SÓ LEITURA; sem campo novo no save), para o corpo ADOTAR o ator salvo em vez de criar outro depois do F9. A conta é do `BridgeSavedPlayer` (o único personagem do `character`, com a posição X e Z guardada); jogo novo, ambiguidade ou ponte sem o módulo do personagem: falha com código, sem derrubar.
+func peek_saved_player() -> BridgeReplies.SavedPlayerReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgeReplies.SavedPlayerReply.new(_missing_character("peek_saved_player"), IdGenerator.NO_ID, 0.0, 0.0)
+	return BridgeSavedPlayer.peek(character)
+
+
 ## LW-105: abre a conta de dinheiro e o inventário do jogador na economia (o tipo `player` de `owner_kinds.json`: saldo inicial por `mint` `game_start` e capacidade de peso, [HIP]).
 ## Idempotente. Só vale para um ator que o `character` conhece (ator desconhecido: o código dele, nada é aberto). A ponte não decide QUANDO: quem guarda o `actor_id` chama.
 func request_open_player_account(actor_id: int) -> Result:
@@ -365,7 +373,7 @@ func request_finish_craft(actor_id: int) -> BridgePlayerCraftingReplies.FinishCr
 	return BridgePlayerCrafting.finish(_character(), _economy(), _interaction(), actor_id)
 
 
-## LW-148 T5b2: CANCELA a atividade do jogador sem mover bem nenhum (idempotente: sem atividade é sucesso sem efeito). Só para um ator que o `character` conhece; a economia tem UM cancelar para a coleta e a fabricação.
+## LW-148 T5b2: CANCELA a sessão de FABRICAÇÃO do jogador sem mover bem nenhum (idempotente: sem sessão, ou com uma coleta em curso, é sucesso sem efeito e a coleta continua). Só para um ator que o `character` conhece; a economia tem UM cancelar para as duas atividades e a ponte confere o tipo.
 func request_cancel_craft(actor_id: int) -> Result:
 	var gap: Result = _craft_gap("request_cancel_craft")
 	if not gap.ok:
