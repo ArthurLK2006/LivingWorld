@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | 01/12/2026 | Coleta jogável (LW-160a a 160f), roteiro 1 abaixo | Arthur | **PENDENTE**: Arthur não pôde testar em 01/12/2026 e deixou o desenvolvimento seguir sem ele | **NÃO DADO** |
 | 01/12/2026 | F5 e F9, salvar e carregar rápidos com o jogador (LW-176a e LW-176b), roteiro 2 abaixo | Arthur | **PENDENTE**: o Maestro provou o F9 por testes automáticos (mesmo personagem, posição, saldo, mochila, proficiência e coleta em andamento), **sem janela**; falta a prova na tela | **NÃO DADO** |
+| 01/12/2026 | Oficina jogável: fabricar uma espada (LW-148 T6), roteiro 3 abaixo | Arthur | **PENDENTE**: nada foi visto em janela; há só testes automáticos sem janela | **NÃO DADO** |
 
 ## A cópia jogável
 
@@ -45,3 +46,21 @@
 6. **F5 duas vezes seguidas.** Não dá erro (o primeiro salvamento vira backup); o F9 depois devolve o do segundo F5.
 
 **Não volta (limite conhecido, não é falha):** o **giro do corpo e a câmera** (o save não guarda). **O que anotar:** o F9 devolveu **tudo** o que está no passo 4? Houve piscada estranha, erro na tela ou personagem em dobro? Funcionou do começo ao fim?
+
+## Roteiro 3: fabricar uma espada (oficina)
+
+**Antes:** a cópia jogável precisa estar na versão com a LW-148 T6 (o Maestro avisa). Faça numa partida nova (100 moedas; na mochila de equipamentos, a Espada e a Armadura leve do kit). **Teclas:** W A S D andam, Shift corre, **E interage** (e fecha o painel; **Esc** também), P pausa, 1 e 2 mudam a velocidade, **F5 salva e F9 carrega** (só em desenvolvimento).
+
+1. **Abrir a cópia** (o comando está em "A cópia jogável").
+2. **Comprar metal.** Vá à praça do povoado A (mercado em (313, 556)), aperte **E** perto dele, escolha **Metal**, quantidade **3**, **Comprar**. No começo do jogo custa **56 moedas** (sobram 44; o preço muda com o tempo). Não compre outra coisa antes: com 100 moedas só dá para um lote de 3. Feche com **E**.
+3. **Ir à oficina.** É o marcador **violeta**, a cerca de 11 m do mercado, em (306, 564). A até 3 m aparece **"[E] Oficina"**.
+4. **Abrir o painel (E) e ler.** O boneco e a câmera ficam parados. Confira: **"Forja: Aprendiz, nível 0, pontos: 0"**; **Espada** com "Metal 3 (você tem 3) · 20 min · Qualidade: Comum (30)" e o botão **Fabricar** ativo; **Armadura leve** e **Armadura pesada** com o botão apagado e o porquê ("Travada: patamar Profissional ou instrutor por 400 moedas" e "Travada: patamar Mestre ou instrutor por 1200 moedas"; ainda não há tela para pagar o instrutor); e **"Na mochila: Espada (Comum) · Armadura leve (Comum)"** (as peças iniciais).
+5. **Começar e se afastar (cancelar).** Aperte **Fabricar** na Espada: o painel fecha, aparece **"Você começa a fabricar."** e, no alto da tela, a barra **"Fabricando Espada… N%"** com **"Faltam N min"**. Antes do fim, ande para longe, mais de 3 m (cerca de 1 s segurando **S**): a barra some e aparece **"Você se afastou: a fabricação foi cancelada."** Volte e abra o painel: o metal continua **3** e não há espada nova.
+6. **F5 e F9 no meio.** Aperte **Fabricar** de novo. No meio da barra (por exemplo 40%) aperte **F5** ("Jogo salvo no slot de teste."), deixe a barra andar mais um pouco e aperte **F9** ("Jogo carregado do slot de teste."): a tela pisca e a **barra volta como estava no F5**, sem aviso de cancelamento. O giro da câmera não volta (limite conhecido).
+7. **Concluir.** A fabricação inteira leva cerca de **25 s** a 1× (a metade com a tecla 2). No fim, perto da oficina, o aviso vira **"[E] Concluir"**; aperte **E**: **"Você fabricou: Espada (Comum)."** (no último minuto o tempo diz "Falta 1 min").
+8. **Conferir.** Abra o painel: "Na mochila" termina com a **segunda Espada (Comum)**, "você tem **0**" de metal e os **pontos de Forja subiram** (acima de 0).
+9. **Sem metal.** Ainda no painel, aperte **Fabricar**: aparece **"Você não tem material suficiente."** e nada começa.
+
+**O que anotar (resposta curta basta):** funcionou do começo ao fim? Algo estranho no **jogo** (regra, preço, tempo) ou na **tela** (texto cortado, painel ou barra fora do lugar, a barra no alto brigando com o quadro da coleta à direita, o marcador violeta fácil de achar)? O Maestro registra a resposta na tabela acima como **resultado funcional**, e **só marca o aceite visual quando você o der**.
+
+**O que este roteiro NÃO prova:** o aceite visual (é só seu); fabricar as armaduras (travadas: exigem patamar ou instrutor); qualidade acima de Comum; a recusa por mochila cheia, a falha da forja e a falha de integridade (só em testes automáticos); equipar, usar ou vender a espada (a venda é o contrato 5, ainda sem tela); o salvamento normal (só o slot de teste do F5 e F9); se preço, tempo e renda são divertidos ou sustentáveis a longo prazo.
