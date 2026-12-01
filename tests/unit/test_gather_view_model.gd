@@ -136,6 +136,12 @@ func test_the_percent_is_whole_integer_math_rounded_down() -> void:
 	assert_eq(_model.percent(), 85, "6 de 7 minutos é 85,7%: 85.")
 
 
+func test_a_remaining_time_longer_than_the_gathering_never_gives_a_negative_progress() -> void:
+	_read_progress(WOOD_MINUTES + 5)
+	assert_true(_model.is_active() and not _model.is_done(), "Faltam 15 minutos de uma coleta de 10: ela está andando.")
+	assert_eq([_model.progress(), _model.percent()], [0.0, 0], "Resposta falsa, com mais minutos por esperar que a duração: o progresso fica em 0 e a porcentagem em 0, nunca negativos.")
+
+
 func test_minutes_below_zero_and_a_zero_length_gathering_do_not_break() -> void:
 	_read_progress(-3)
 	assert_eq([_model.remaining_minutes(), _model.progress(), _model.percent(), _model.is_done()], [0, 1.0, 100, true], "Minutos negativos contam como 0: pronta.")
