@@ -14,6 +14,8 @@ var items: Dictionary[int, ItemInstance] = {}
 var equipped: Dictionary[String, int] = {}
 ## O id da origem com que nasceu (`origin_<nome>`; LW-149b; só narrativa: nada mais depende dela). Vazio = sem origem (o módulo sem catálogo de origens, ou um save de antes da LW-149b): por isso o save e o hash não mudam enquanto ninguém tem origem.
 var origin_id: String = ""
+## As receitas de fabricação que o ator aprendeu com um INSTRUTOR (LW-148 T3; `recipe_id` de `forge_recipes.json`). Vazio num jogo novo e enquanto ninguém ensina nada: por isso o save e o hash não mudam. O MARCO não entra aqui (é derivado do patamar de `forging` e nunca é salvo).
+var learned_recipes: Array[String] = []
 
 
 func _init(start_position: Vector3, start_yaw: float) -> void:
