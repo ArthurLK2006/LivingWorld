@@ -19,6 +19,9 @@ const SWORD_METAL: int = 3
 const SWORD_MINUTES: int = 20
 const SWORD_QUALITY: int = 30
 const FIFTH: int = 5
+## A armadura leve: 4 de metal e 30 minutos (terços que não dão porcentagem exata).
+const LIGHT_METAL: int = 4
+const TEN_MINUTES: int = 10
 const READS: int = 3
 
 var _host: SimulationHostNode
@@ -182,6 +185,21 @@ func test_the_session_numbers_and_progress_come_from_what_the_simulation_decided
 	assert_gt(made.item_id, kit_ids.max(), "A espada nova é a de maior `item_id`, depois da do kit.")
 	assert_eq([made.quality, made.quality_tier, made.equipped_slot], [SWORD_QUALITY, "common", ""], "Qualidade 30, Comum, na mochila.")
 	assert_eq(_model.recipe_row(SWORD_RECIPE).held, 0, "O metal foi gasto.")
+
+
+func test_the_percent_is_never_rounded_up_even_when_the_division_is_not_exact() -> void:
+	_open_game()
+	assert_true(_host.character.request_learn_recipe(_actor_id, LIGHT_RECIPE).ok, "O instrutor ensina a armadura leve (30 minutos).")
+	_give_metal(LIGHT_METAL)
+	var started: BridgePlayerCraftingReplies.StartCraftReply = _bridge.request_start_craft(_actor_id, LIGHT_RECIPE)
+	assert_true(started.result.ok, started.result.message)
+	_advance(TEN_MINUTES)
+	_refresh()
+	assert_eq([_model.remaining_minutes(), _model.percent()], [2 * TEN_MINUTES, 33], "10 de 30 é 33,3%: mostra 33 (arredondar para cima daria 34).")
+	assert_almost_eq(_model.progress(), 1.0 / 3.0, 0.0001)
+	_advance(TEN_MINUTES)
+	_refresh()
+	assert_eq([_model.remaining_minutes(), _model.percent()], [TEN_MINUTES, 66], "20 de 30 é 66,7%: mostra 66 (arredondar daria 67).")
 
 
 func test_the_skill_line_the_equipment_list_and_the_copies() -> void:
