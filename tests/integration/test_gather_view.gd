@@ -381,7 +381,7 @@ func test_the_skill_line_shows_the_proficiency_and_follows_it_up_after_a_deliver
 	assert_true(before.result.ok, before.result.message)
 	assert_eq([before.tier, before.points], ["apprentice", 0], "Quem nunca coletou é aprendiz, com 0 pontos.")
 	assert_true(_label(GatherView.SKILL_NAME).visible)
-	assert_eq(_label(GatherView.SKILL_NAME).text, "Coleta: Aprendiz, nível %d, 0 pontos" % before.level, "A linha da proficiência vem da ponte.")
+	assert_eq(_label(GatherView.SKILL_NAME).text, "Coleta: Aprendiz, nível %d, pontos: 0" % before.level, "A linha da proficiência vem da ponte.")
 	_start_gathering()
 	_advance(WOOD_MINUTES)
 	_gather.refresh()
@@ -390,6 +390,6 @@ func test_the_skill_line_shows_the_proficiency_and_follows_it_up_after_a_deliver
 	_gather.refresh()
 	var after: BridgePlayerGatheringReplies.GatherSkillReply = _bridge.peek_gather_skill(_actor_id)
 	assert_gt(after.points, before.points, "A habilidade subiu no passo seguinte à entrega.")
-	var expected: String = "Coleta: %s, nível %d, %d pontos" % [tier_names[after.tier], after.level, after.points]
+	var expected: String = "Coleta: %s, nível %d, pontos: %d" % [tier_names[after.tier], after.level, after.points]
 	assert_eq(_label(GatherView.SKILL_NAME).text, expected, "A linha reflete a habilidade no refresh seguinte.")
 	_assert_no_missing_text()

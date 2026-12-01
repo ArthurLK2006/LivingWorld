@@ -113,7 +113,7 @@
 	"gather.pack_empty": "vazia",
 	"gather.pack_weight": "Peso: {weight} de {capacity}",
 	"ui.interact_gather_prompt": "[{key}] Coletar",
-	"ui.gather.skill": "Coleta: {tier}, nível {level}, {points} pontos",
+	"ui.gather.skill": "Coleta: {tier}, nível {level}, pontos: {points}",
 	"ui.gather.tier.apprentice": "Aprendiz",
 	"ui.gather.tier.professional": "Profissional",
 	"ui.gather.tier.master": "Mestre",

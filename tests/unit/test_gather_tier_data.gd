@@ -1,9 +1,11 @@
 extends GutTest
-## LW-160b1 (docs/modules/economy.md, 18.10; docs/fase-5/dados.md): os dados dos patamares de rendimento da coleta (`data/economy/gather_tiers.json`) e o `GatherTierLoader`. Valores esperados ESCRITOS À MÃO a partir do `dados.md` ([HIP], partida: 10000, 12500 e 15000 pontos-base). Os ids são os patamares da
+## LW-160b1 (docs/modules/economy.md, 18.10; docs/fase-5/dados.md): os dados dos patamares de rendimento da coleta (`data/economy/gather_tiers.json`) e o `GatherTierLoader`. Valores esperados ESCRITOS À MÃO a partir do `dados.md` ([HIP], partida: 10000, 15000 e 20000 pontos-base). Os ids são os patamares da
 ## habilidade (constantes de `SkillRule`) e a igualdade dos conjuntos é conferida aqui. Dado inválido falha apontando arquivo, item e campo, com tabelas montadas em memória; só o arquivo presente e inválido usa pasta temporária. O `EconomySetup` entregar os patamares é conferido em `test_resource_node_data.gd`.
 
 const DATA_DIR: String = "res://data/economy"
 const TIERS_FILE: String = "gather_tiers.json"
+## A base dos pontos: 10000 = 100%.
+const BASIS_POINTS: int = 10000
 
 var _temp_dirs: Array[DirAccess] = []
 
@@ -45,8 +47,27 @@ func _pairs(tiers: Array[GatherTierDef]) -> Array:
 func test_the_real_file_loads_the_three_tiers_with_the_values_of_the_data_doc() -> void:
 	var loaded: GatherTierLoader.LoadResult = GatherTierLoader.load_dir(DATA_DIR)
 	assert_true(loaded.result.ok, loaded.result.message)
-	assert_eq(_pairs(loaded.tiers), [["apprentice", 10000], ["professional", 12500], ["master", 15000]], "Partida: 100%, 125% e 150%, na ordem do arquivo.")
+	assert_eq(_pairs(loaded.tiers), [["apprentice", 10000], ["professional", 15000], ["master", 20000]], "Partida: 100%, 150% e 200%, na ordem do arquivo.")
 	assert_eq(_pairs(GatherTierLoader.load_dir(DATA_DIR).tiers), _pairs(loaded.tiers), "Carregar duas vezes dá o mesmo.")
+
+
+## A propriedade que dá sentido ao patamar (LW-160f): em CADA nó dos dados reais o rendimento cresce ESTRITAMENTE do Aprendiz ao Profissional e ao Mestre, pela conta do `dados.md` (`max(1, floor_div(yield_units x yield_bp, 10000))`) feita sobre os
+## arquivos, sem número fixo. Com os dados antigos (100%, 125% e 150%) o Profissional rendia o mesmo que o Aprendiz por arredondamento (madeira 3 x 12500 / 10000 = 3,75 virava 3; minério 2 x 12500 / 10000 = 2,5 virava 2).
+func test_every_real_node_yields_strictly_more_at_each_higher_tier() -> void:
+	var setup: EconomySetup = EconomySetup.from_dir(DATA_DIR)
+	assert_true(setup.result.ok, setup.result.message)
+	assert_false(setup.definitions.resource_nodes.is_empty(), "Há nós nos dados reais.")
+	var basis_by_tier: Dictionary[String, int] = {}
+	for tier: GatherTierDef in setup.definitions.gather_tiers:
+		basis_by_tier[tier.id] = tier.yield_bp
+	var ranked: Array[String] = [SkillRule.TIER_APPRENTICE, SkillRule.TIER_PROFESSIONAL, SkillRule.TIER_MASTER]
+	for node: ResourceNodeDef in setup.definitions.resource_nodes:
+		var yields: Array[int] = []
+		for tier_id: String in ranked:
+			assert_true(basis_by_tier.has(tier_id), "O patamar %s existe nos dados." % tier_id)
+			yields.append(maxi(1, IntMath.floor_div(node.yield_units * basis_by_tier.get(tier_id, 0), BASIS_POINTS)))
+		assert_lt(yields[0], yields[1], "%s: o Profissional rende mais que o Aprendiz (rendimentos %s)." % [node.id, yields])
+		assert_lt(yields[1], yields[2], "%s: o Mestre rende mais que o Profissional (rendimentos %s)." % [node.id, yields])
 
 
 func test_the_tier_ids_are_the_skill_tiers() -> void:

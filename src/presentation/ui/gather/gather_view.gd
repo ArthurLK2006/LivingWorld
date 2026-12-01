@@ -5,7 +5,7 @@ extends CanvasLayer
 ## textos (só por chave, `UiText`). A coleta COMEÇA na `InteractionView` (a tecla `interact` perto do bosque ou da jazida); aqui só se acompanha e se ENTREGA: quando o modelo diz que a coleta acabou, a tela pede `request_finish_gather`
 ## UMA vez por coleta e mostra o texto da resposta; se a recusa vier (peso demais, longe), NÃO repete sozinha (só a tecla, de novo). Cancelar é sair do alcance (a ponte cancela). NÃO tem regra de jogo, alcance nem distância: só consultas
 ## e esse pedido, e com o relógio da simulação PAUSADO nada é enviado (a barra não anda: o tempo é o da simulação). Fica escondida sem ponte, sem economia ou sem conta. Mostra também a PROFICIÊNCIA de coleta (`ui.gather.skill`: patamar, nível e pontos, relida a cada leitura: o adaptador sobe a habilidade no passo seguinte à entrega) e,
-## quando a coleta SOME antes do minuto do fim que a tela viu (o jogador se afastou e a ponte cancelou), o aviso `ui.gather.cancelled`, sem entregar nada. Nasce escondida; `setup` só uma vez.
+## quando a coleta SOME antes do minuto do fim que a tela viu, ou depois de uma entrega da tela RECUSADA (peso) em que a mochila não ganhou nada (o jogador se afastou e a ponte cancelou), o aviso `ui.gather.cancelled`, sem entregar nada. Nasce escondida; `setup` só uma vez.
 
 ## Valores [HIP]: a camada (acima do HUD, abaixo da tela de mercado), de quanto em quanto tempo se lê a ponte (s), quanto tempo o resultado fica na tela (s) e o desenho do painel (px).
 const LAYER_INDEX: int = 5
@@ -37,6 +37,8 @@ const KEY_GOOD_NAME: String = "good.%s.name"
 const KEY_SKILL: String = "ui.gather.skill"
 const KEY_TIER: String = "ui.gather.tier.%s"
 const KEY_CANCELLED: String = "ui.gather.cancelled"
+## O código com que a ponte recusa o `finish` de quem não tem coleta (`EconomyCodes.NO_ACTIVITY`, que a apresentação não pode citar: regra B do check_architecture); tests/unit/test_gather_view_guards.gd confere que continua igual.
+const CODE_NO_ACTIVITY: String = "ECON_NO_ACTIVITY"
 
 var _bridge: SimBridge
 var _texts: UiText
@@ -54,6 +56,9 @@ var _tried_minute: int = NO_MINUTE
 ## Se na leitura anterior havia coleta e o minuto do fim dela: é o que separa a coleta CANCELADA (sumiu antes do fim) da entregue (sumiu depois).
 var _was_active: bool = false
 var _last_ends_minute: int = NO_MINUTE
+## A entrega que a tela tentou foi RECUSADA (peso, estoque...; "sem coleta" não conta; volta a falso quando a coleta some) e o peso da mochila na última leitura COM coleta: com a coleta sumida, a recusa só vira aviso de cancelamento se a mochila não teve ganho líquido de peso desde a última leitura com coleta (a tecla que entrega depois da recusa enche a mochila). É uma APROXIMAÇÃO: se a mochila também PERDESSE peso na mesma janela de leitura o aviso apareceria por engano (hoje não há comando de soltar ou consumir; trocar por um sinal explícito da ponte na LW-148b).
+var _delivery_refused: bool = false
+var _last_weight: int = 0
 
 
 func _init() -> void:
@@ -87,6 +92,7 @@ func refresh() -> void:
 	if not _model.refresh(_bridge, _actor_id):
 		visible = false
 		_was_active = false
+		_delivery_refused = false
 		return
 	visible = true
 	if not _model.is_active():
@@ -113,9 +119,10 @@ func _process(delta: float) -> void:
 	tick(delta)
 
 
-## Entrega a coleta pronta (a ponte confere tudo: ainda perto, peso, estoque) e mostra o texto da resposta; depois relê o modelo, que já não vê a coleta se deu certo.
+## Entrega a coleta pronta (a ponte confere tudo: ainda perto, peso, estoque) e mostra o texto da resposta; guarda se ela foi RECUSADA (`_delivery_refused`; "sem coleta" não é recusa) e relê o modelo, que já não vê a coleta se deu certo.
 func _deliver() -> void:
 	var reply: BridgePlayerGatheringReplies.FinishReply = _bridge.request_finish_gather(_actor_id)
+	_delivery_refused = not reply.result.ok and reply.result.code != CODE_NO_ACTIVITY
 	_show_result(_texts.get_text(GatherViewModel.finish_key(reply)))
 	_model.refresh(_bridge, _actor_id)
 
@@ -127,14 +134,22 @@ func _show_result(text: String) -> void:
 	_result_left_s = RESULT_TEXT_SECONDS
 
 
-## A coleta que ESTAVA andando e sumiu ANTES do minuto do fim que a tela viu foi CANCELADA (o jogador se afastou e a ponte cancelou): mostra o aviso e não entrega nada. Sumir depois do fim é a entrega (a da tela ou a da tecla), sem aviso.
+## A coleta que ESTAVA andando e sumiu foi CANCELADA (o jogador se afastou e a ponte cancelou) se sumiu ANTES do minuto do fim que a tela viu, ou se a entrega da tela foi RECUSADA (peso) e a mochila não teve ganho líquido de peso desde a última leitura (aproximação, ver `_delivery_refused`): mostra o aviso e não entrega nada. Sumir depois do fim é a entrega (a da tela ou a da tecla, que enche a mochila), sem aviso.
 func _notice_cancel() -> void:
 	var is_active: bool = _model.is_active()
-	if _was_active and not is_active and _is_before_minute(_last_ends_minute):
+	if _was_active and not is_active and (_is_before_minute(_last_ends_minute) or _is_refused_and_empty_handed()):
 		_show_result(_texts.get_text(KEY_CANCELLED))
 	_was_active = is_active
 	if is_active:
 		_last_ends_minute = _model.ends_minute()
+		_last_weight = _model.weight()
+	else:
+		_delivery_refused = false
+
+
+## A entrega da tela foi recusada e a mochila não teve ganho líquido de peso desde a última leitura com coleta (aproximação: a tecla que entregou depois da recusa deixa a mochila mais pesada).
+func _is_refused_and_empty_handed() -> bool:
+	return _delivery_refused and _model.weight() <= _last_weight
 
 
 ## O relógio da simulação ainda não chegou ao minuto `minute` (hora indisponível: não).

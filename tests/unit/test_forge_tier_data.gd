@@ -164,3 +164,11 @@ func test_a_missing_file_is_an_empty_list_and_a_present_invalid_file_fails() -> 
 	var decreasing: ForgeTierLoader.LoadResult = ForgeTierLoader.load_dir(_write_tiers_file(JSON.stringify(_rows(30, 20, 55))))
 	assert_false(decreasing.result.ok, "A regra do conjunto vale também para o arquivo lido do disco.")
 	assert_string_contains(decreasing.result.message, "menor que o do patamar anterior")
+
+
+func test_the_content_checker_and_the_loaders_know_the_tiers_of_the_skill_rule() -> void:
+	var checker: GDScript = load("res://tools/check_content_ids.gd")
+	var expected: Array = [SkillRule.TIER_APPRENTICE, SkillRule.TIER_PROFESSIONAL, SkillRule.TIER_MASTER]
+	assert_eq(Array(checker.get_script_constant_map()["SKILL_TIERS"]), expected, "O verificador de ids de conteúdo cita os mesmos patamares da regra da habilidade, na mesma ordem.")
+	assert_eq(Array(ForgeTierLoader.TIER_ORDER), expected, "O leitor dos patamares da forja usa os mesmos patamares da regra da habilidade.")
+	assert_eq(Array(ForgeRecipeLoader.MILESTONE_TIERS), expected, "O leitor das receitas usa os mesmos patamares da regra da habilidade.")
