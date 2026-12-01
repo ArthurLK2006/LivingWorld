@@ -29,6 +29,8 @@ var resource_nodes: Array[ResourceNodeDef] = []
 var gather_tiers: Array[GatherTierDef] = []
 ## Os bens que cada tipo de dono pode forjar (LW-148 T2a; `forgeable_goods.json`, lido pelo `ForgeableGoodLoader`): OPCIONAL e fora do construtor. Sem a lista nenhum tipo forja (`request_forge_goods` devolve `ECON_NOT_FORGEABLE`); a partida é só `metal` para o `player`.
 var forgeable_goods: Array[ForgeableGoodDef] = []
+## O parâmetro da venda de equipamento ao mercado (LW-148c C5-T1; `buyback_params.json`, lido pelo `BuybackParamsLoader`): OPCIONAL e fora do construtor. Nulo = sem venda. INERTE: o `EconomySetup` ainda NÃO o carrega (a fiação é da C5-T4) e nenhum código o lê (a venda é da C5-T3); só os testes o põem aqui, direto, como os de fluxo e da forja faziam.
+var buyback_params: BuybackParams
 
 
 func _init(good_defs: Array[GoodDef] = [], kind_defs: Array[OwnerKindDef] = [], targets: Array[MarketTargetDef] = [], params: PriceParams = null, development_build: bool = false, rules: TradeRules = null, recipe_defs: Dictionary[String, RecipeDef] = {}, params_of_sites: SiteParams = null, site_defs: Array[SiteDef] = [], post_defs: Array[PostDef] = [], caravan: CaravanParams = null, template_defs: Array[ContractTemplateDef] = [], limit_defs: Array[ContractLimitDef] = []) -> void:

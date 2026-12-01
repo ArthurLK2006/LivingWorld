@@ -50,12 +50,15 @@ class QualityTier:
 	var name_key: String
 	## O menor `quality` (1 a 100) que já é desta faixa.
 	var min_quality: int
+	## O multiplicador do valor da peça nesta faixa, em pontos-base (contrato 5, C5-T1; docs/modules/economy.md, 18.12): 10000 = o `base_value` sem ajuste, de 1 a 100000 [HIP]. Só LEITURA: a conta do `item_value` (`max(1, floor(base_value × value_bp / 10000))`) é da C5-T2.
+	var value_bp: int
 
 	## `record`: a linha de `quality_tiers.json` já validada.
 	func _init(record: Dictionary) -> void:
 		id = str(record["id"])
 		name_key = str(record["name_key"])
 		min_quality = record["min_quality"]
+		value_bp = record["value_bp"]
 
 	func to_record() -> Dictionary:
-		return {"id": id, "name_key": name_key, "min_quality": min_quality}
+		return {"id": id, "name_key": name_key, "min_quality": min_quality, "value_bp": value_bp}
