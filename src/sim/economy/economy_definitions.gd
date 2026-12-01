@@ -27,6 +27,8 @@ var flow_params: FlowParams
 ## Os nós de recurso do jogador (LW-160b1; `resource_nodes.json`, lido pelo `ResourceNodeLoader`) e os patamares de rendimento da coleta (`gather_tiers.json`, lido pelo `GatherTierLoader`): OPCIONAIS e fora do construtor. Sem os arquivos as listas são vazias. O `EconomySetup` os põe aqui e nenhum código os lê ainda (o estado dos nós é da LW-160b2).
 var resource_nodes: Array[ResourceNodeDef] = []
 var gather_tiers: Array[GatherTierDef] = []
+## Os bens que cada tipo de dono pode forjar (LW-148 T2a; `forgeable_goods.json`, lido pelo `ForgeableGoodLoader`): OPCIONAL e fora do construtor. Sem a lista nenhum tipo forja (`request_forge_goods` devolve `ECON_NOT_FORGEABLE`); a partida é só `metal` para o `player`.
+var forgeable_goods: Array[ForgeableGoodDef] = []
 
 
 func _init(good_defs: Array[GoodDef] = [], kind_defs: Array[OwnerKindDef] = [], targets: Array[MarketTargetDef] = [], params: PriceParams = null, development_build: bool = false, rules: TradeRules = null, recipe_defs: Dictionary[String, RecipeDef] = {}, params_of_sites: SiteParams = null, site_defs: Array[SiteDef] = [], post_defs: Array[PostDef] = [], caravan: CaravanParams = null, template_defs: Array[ContractTemplateDef] = [], limit_defs: Array[ContractLimitDef] = []) -> void:
