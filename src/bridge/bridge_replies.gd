@@ -73,6 +73,22 @@ class CharacterReply:
 		yaw = current_yaw
 
 
+## Resposta de `peek_saved_player` (LW-176b): `actor_id` e a posição guardada (`x_m` e `z_m`, metros) só valem se `result.ok`, isto é, se o jogo tem UM jogador salvo. Sem ele (jogo novo), com mais de um candidato ou sem o módulo do personagem a falha diz o motivo e `actor_id` fica em `IdGenerator.NO_ID`.
+class SavedPlayerReply:
+	extends RefCounted
+
+	var result: Result
+	var actor_id: int
+	var x_m: float
+	var z_m: float
+
+	func _init(reply_result: Result, saved_actor_id: int, saved_x_m: float, saved_z_m: float) -> void:
+		result = reply_result
+		actor_id = saved_actor_id
+		x_m = saved_x_m
+		z_m = saved_z_m
+
+
 ## Um ponto de interesse copiado: posição em metros (y = altura do terreno) e o alcance da interação. Só dados, sem tipos de `sim/`.
 class PointReply:
 	extends RefCounted
