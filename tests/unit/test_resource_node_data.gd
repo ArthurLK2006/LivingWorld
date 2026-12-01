@@ -249,7 +249,7 @@ func test_the_economy_setup_hands_over_the_nodes_and_the_tiers_and_refuses_an_in
 	var tier_values: Array = []
 	for tier: GatherTierDef in setup.definitions.gather_tiers:
 		tier_values.append([tier.id, tier.yield_bp])
-	assert_eq(tier_values, [["apprentice", 10000], ["professional", 12500], ["master", 15000]], "Os três patamares chegam nas definições.")
+	assert_eq(tier_values, [["apprentice", 10000], ["professional", 15000], ["master", 20000]], "Os três patamares chegam nas definições.")
 	var bare: EconomySetup = EconomySetup.from_dir(_economy_copy([NODES_FILE, TIERS_FILE]))
 	assert_true(bare.result.ok, "Os dois arquivos são opcionais: sem eles o jogo monta. %s" % bare.result.message)
 	assert_true(bare.definitions.resource_nodes.is_empty() and bare.definitions.gather_tiers.is_empty(), "Sem os arquivos as listas são vazias.")

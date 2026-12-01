@@ -169,8 +169,8 @@ func test_the_checks_run_in_the_contract_order_for_every_neighbour_pair() -> voi
 
 
 func test_the_yield_follows_the_tier_by_hand_with_the_real_data() -> void:
-	# Madeira rende 3: 3 x 10000 / 10000 = 3; 3 x 12500 / 10000 = 3 (3,75); 3 x 15000 / 10000 = 4 (4,5). Minério rende 2: 2; 2 (2,5); 3.
-	for expected: Array in [[WOOD, "apprentice", 3], [WOOD, "professional", 3], [WOOD, "master", 4], [ORE, "apprentice", 2], [ORE, "professional", 2], [ORE, "master", 3]]:
+	# Madeira rende 3: 3 x 10000 / 10000 = 3; 3 x 15000 / 10000 = 4 (4,5); 3 x 20000 / 10000 = 6. Minério rende 2: 2; 3; 4 (com os dados antigos, 12500 e 15000, o Profissional rendia o mesmo que o Aprendiz).
+	for expected: Array in [[WOOD, "apprentice", 3], [WOOD, "professional", 4], [WOOD, "master", 6], [ORE, "apprentice", 2], [ORE, "professional", 3], [ORE, "master", 4]]:
 		var rig: ResourceRig = ResourceRig.build()
 		rig.equip("tool", 1)
 		var started: ActivityReplies.ActivityResult = rig.start(str(expected[0]), START, str(expected[1]))
