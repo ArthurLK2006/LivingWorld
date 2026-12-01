@@ -137,6 +137,7 @@ func test_the_save_keeps_only_the_closed_routes_and_the_loaded_world_has_the_sam
 	_modules.world.request_close_route(ROUTE_BC)
 	_modules.world.request_close_route(ROUTE_AB)
 	assert_ne(original.world.state_hash(), open_hash, "Uma rota fechada muda o hash do mundo.")
+	_dispatch(original) # só se salva entre passos, com a fila de eventos vazia (arquitetura 18.4): fechar a rota publicou eventos, e a trava de salvar recusa o `capture_game()` com a fila pendente
 	var saved: Dictionary = original.capture_game()
 	assert_eq(saved["world"]["modules"][GameModules.WORLD_NAME], {"closed_routes": [ROUTE_AB, ROUTE_BC]}, "Só os ids das rotas fechadas, em ordem crescente.")
 	var decoded: DecodedSave = _codec.decode(_codec.encode(saved, GAME_VERSION))
