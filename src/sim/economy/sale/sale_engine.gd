@@ -73,8 +73,8 @@ func _paid_for(item_value: int, buyback_bp: int) -> int:
 
 
 func _check_parties(market_id: int, seller_id: int) -> Result:
-	if not _state.markets.has_market(market_id):
-		return Result.failure(EconomyCodes.UNKNOWN_MARKET, "SaleEngine.quote: o mercado %d não existe." % market_id)
+	if _state.markets == null or not _state.markets.has_market(market_id):
+		return Result.failure(EconomyCodes.UNKNOWN_MARKET, "SaleEngine.quote: o mercado %d não existe (ou o módulo está sem preços: `price_params.json`)." % market_id)
 	if not _state.book.has_owner(seller_id) or not SELLER_KINDS.has(_state.book.kind_of(seller_id)):
 		return Result.failure(EconomyCodes.UNKNOWN_OWNER, "SaleEngine.quote: o vendedor %d não é um dono conhecido que vende (esperado um dono do tipo %s)." % [seller_id, " ou ".join(SELLER_KINDS)])
 	var market_open: Result = _state.book.check_open(market_id)

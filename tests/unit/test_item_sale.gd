@@ -59,6 +59,17 @@ func test_without_a_port_nothing_is_sold() -> void:
 	_assert_refused(rig, EconomyCodes.NO_SALE_PORT)
 
 
+func test_a_module_without_price_params_refuses_with_an_unknown_market_instead_of_crashing() -> void:
+	var module: EconomyModule = EconomyModule.new()
+	module.set_item_sale_port(SaleRig.PortDouble.new())
+	var quote: SaleReplies.SaleQuote = module.peek_sale_quote(1, 2, 3)
+	assert_not_null(quote, "A cotação nunca devolve nulo.")
+	assert_eq(quote.result.code, EconomyCodes.UNKNOWN_MARKET, "Sem `price_params` não há mercado: recusa limpa, sem erro de execução.")
+	var sold: SaleReplies.SellResult = module.request_sell_item(1, 2, 3)
+	assert_not_null(sold, "A venda nunca devolve nulo.")
+	assert_eq(sold.result.code, EconomyCodes.UNKNOWN_MARKET, "A venda recusa do mesmo jeito.")
+
+
 func test_the_checks_run_in_order_and_each_refusal_changes_nothing() -> void:
 	var rig: SaleRig = _build()
 	# O mercado fica sem fundos o tempo todo: só a ÚLTIMA conferência o acusa.
