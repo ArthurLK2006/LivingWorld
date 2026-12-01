@@ -1,0 +1,5 @@
+[
+	{"id": "apprentice", "quality_bonus": 0},
+	{"id": "professional", "quality_bonus": 25},
+	{"id": "master", "quality_bonus": 55}
+]

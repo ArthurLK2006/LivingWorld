@@ -235,5 +235,6 @@
 	"origin.origin_road.name": "Estrada",
 	"origin.origin_road.story": "Você nasceu à beira de uma estrada, num abrigo de passagem onde os viajantes dormem e partem antes do amanhecer. Cresceu ouvindo notícias de longe e olhando para a próxima curva do caminho.",
 	"poi.poi_wood_a": "Um bosque de árvores altas.",
-	"poi.poi_ore_b": "Uma jazida de minério na rocha."
+	"poi.poi_ore_b": "Uma jazida de minério na rocha.",
+	"poi.poi_workshop_a": "Uma oficina com forja e bigorna."
 }
