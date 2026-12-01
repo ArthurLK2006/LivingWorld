@@ -30,10 +30,10 @@ func _ready_to_forge() -> void:
 	assert_true(_game.go_workshop().ok, "O jogador vai para junto da oficina.")
 
 
-## Leva a fabricação até o ponto dado, SEM salvar.
-func _play_to(point: Point) -> void:
+## Leva a fabricação até o ponto dado, SEM salvar. Devolve o minuto em que a sessão acaba (0 antes de partir).
+func _play_to(point: Point) -> int:
 	if point == Point.BEFORE_START:
-		return
+		return 0
 	var started: BridgePlayerCraftingReplies.StartCraftReply = _game.start()
 	assert_true(started.result.ok, started.result.message)
 	match point:
@@ -45,9 +45,10 @@ func _play_to(point: Point) -> void:
 			_game.advance_to(started.ends_minute)
 			var done: BridgePlayerCraftingReplies.FinishCraftReply = _game.finish()
 			assert_true(done.result.ok, done.result.message)
+	return started.ends_minute
 
 
-## Estraga o MUNDO VIVO depois do F5: conclui no relógio dele uma espada que o save não tem (com a sessão em curso, ou numa sessão nova com metal que o mercado dá).
+## Estraga o MUNDO VIVO depois do F5: conclui no relógio dele uma espada que o save não tem (com a sessão em curso, ou numa sessão nova com metal que o mercado dá), GASTA dinheiro (compra 1 de metal no mercado) e leva o jogador para LONGE da oficina. Depois do F9 a posição, a conta, o metal e os itens têm de ser os do F5, não os do jogo vivo.
 func _spoil_the_live_world() -> void:
 	if not _game.session().active:
 		if _game.held() < CraftAppGame.QUANTITY:
@@ -56,7 +57,11 @@ func _spoil_the_live_world() -> void:
 	_game.advance_to(_game.session().ends_minute)
 	var done: BridgePlayerCraftingReplies.FinishCraftReply = _game.finish()
 	assert_true(done.result.ok, done.result.message)
+	assert_true(_game.go_market().ok, "O jogo vivo anda: o jogador vai ao mercado.")
+	var bought: BridgePlayerEconomyReplies.PlayerTradeReply = _game.buy(1)
+	assert_true(bought.result.ok, bought.result.message)
 	_game.wait(LIVE_EXTRA_MINUTES)
+	assert_true(_game.go_far().ok, "E sai para longe da oficina.")
 
 
 ## Depois do F9 o jogador é o do F5, por inteiro, e os livros fecham.
@@ -90,13 +95,32 @@ func _finish_from_here(point: Point, kit_ids: Array[int]) -> void:
 	assert_eq(_game.broken(), [] as Array[String])
 
 
-## O roteiro dos cinco pontos: jogar até o ponto, F5, estragar o mundo vivo, F9, conferir o jogador e terminar.
-func _check_point(point: Point) -> void:
+## O hash final da MESMA jogada sem interrupção: outro jogo novo, o mesmo roteiro até o ponto e o mesmo fim, SEM F5, SEM estrago e SEM F9. O F5 e o F9 não podem deixar rastro: o mundo termina igual.
+func _uninterrupted_final_hash(point: Point) -> String:
+	var interrupted: CraftAppGame = _game
+	_game = CraftAppGame.mount("lw148t7_straight")
+	_game.open_player()
 	var kit_ids: Array[int] = _game.item_ids()
 	_ready_to_forge()
 	_play_to(point)
 	_game.settle()
+	_finish_from_here(point, kit_ids)
+	var final_hash: String = _game.runner().world.state_hash()
+	_game.release()
+	_game = interrupted
+	return final_hash
+
+
+## O roteiro dos cinco pontos: jogar até o ponto, F5, estragar o mundo vivo, F9, conferir o jogador e o `state_hash` e terminar (o hash final é o de uma execução sem interrupção).
+func _check_point(point: Point) -> void:
+	var kit_ids: Array[int] = _game.item_ids()
+	_ready_to_forge()
+	var ends: int = _play_to(point)
+	_game.settle()
+	if point == Point.AT_END:
+		assert_eq([_game.minute(), _game.remaining(), _game.session().active], [ends, 0, true], "No ponto do fim o relógio está NO minuto do fim e a sessão ainda não foi concluída.")
 	var saved: Dictionary = _game.snapshot()
+	var hash_at_save: String = _game.runner().world.state_hash()
 	var made_at_save: int = _game.new_swords(kit_ids).size()
 	assert_eq(made_at_save, 1 if point == Point.AFTER_FINISH else 0)
 	assert_eq(_game.session().active, point != Point.BEFORE_START and point != Point.AFTER_FINISH, "A sessão do ponto está como se esperava.")
@@ -105,8 +129,13 @@ func _check_point(point: Point) -> void:
 	assert_ne(_game.snapshot(), saved, "O mundo vivo mudou depois do F5.")
 	var loaded: Result = _game.f9()
 	assert_true(loaded.ok, loaded.message)
+	assert_eq(_game.runner().world.state_hash(), hash_at_save, "O F9 devolveu o MESMO `state_hash` do F5.")
 	_assert_restored(saved)
+	if point == Point.AT_END:
+		assert_eq([_game.minute(), _game.remaining(), _game.session().active], [ends, 0, true], "Depois do F9 ainda é o minuto do fim, com a sessão por concluir.")
 	_finish_from_here(point, kit_ids)
+	var final_hash: String = _game.runner().world.state_hash()
+	assert_eq(final_hash, _uninterrupted_final_hash(point), "O mundo no fim é o MESMO de uma execução sem F5, sem estrago e sem F9.")
 
 
 func test_moving_away_in_the_middle_cancels_the_session_by_itself_and_nothing_is_spent() -> void:

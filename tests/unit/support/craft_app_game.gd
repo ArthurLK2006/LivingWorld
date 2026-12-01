@@ -32,6 +32,8 @@ var forging: SkillDef
 var directory: DirAccess
 ## O que deu errado ao montar (vazio = montou).
 var problems: Array[String] = []
+## Os passos que deixaram evento na fila (vazio = a fila ficou vazia depois de cada `wait`); o `broken()` os acusa.
+var undelivered: Array[String] = []
 
 
 ## Monta o jogo real num mundo NOVO, com a pasta de salvamento de teste própria. O jogador ainda não existe (`open_player` o cria).
@@ -138,9 +140,11 @@ func minute() -> int:
 	return host.runner.world.context.clock.total_minutes()
 
 
-## Passa `minutes` minutos pelo relógio do jogo (um passo por minuto, com o despacho dos eventos).
+## Passa `minutes` minutos pelo relógio do jogo (um passo por minuto, com o despacho dos eventos). Depois do passo a fila de eventos TEM de estar vazia: um evento que ficou nela (nunca entregue) é anotado em `undelivered` e o `broken()` o acusa daí em diante.
 func wait(minutes: int) -> void:
 	host.runner.run_steps(minutes)
+	if host.runner.peek_capture_block() == SimulationRunner.BLOCK_EVENTS_PENDING:
+		undelivered.append("minuto %d: ficou evento na fila depois do passo" % minute())
 
 
 func advance_to(target_minute: int) -> void:
@@ -293,9 +297,10 @@ func forged_total() -> int:
 	return int(destroyed.get(METAL, {}).get("forged", 0))
 
 
-## O que NÃO fecha agora (vazio = tudo fecha): a conservação do dinheiro, a dos bens e o `validate` do mundo inteiro. Só a fila de eventos ainda por entregar (o que um comando acabou de publicar, antes do próximo passo) não conta como falha; depois de qualquer passo a fila está vazia e o `validate` inteiro vale.
+## O que NÃO fecha agora (vazio = tudo fecha): os passos que deixaram evento na fila (`undelivered`), a conservação do dinheiro, a dos bens e o `validate` do mundo inteiro. A linha "eventos pendentes" do `validate` só é ignorada porque cada `wait` já provou que a fila ficou vazia depois do passo: o que está na fila agora só pode ter vindo de um comando dado depois dele.
 func broken() -> Array[String]:
 	var found: Array[String] = []
+	found.append_array(undelivered)
 	var money: EconomyReplies.ConservationQuery = economy().peek_conservation()
 	if not money.ok:
 		found.append("dinheiro: soma %d, criado %d, destruído %d" % [money.sum, money.created, money.destroyed])

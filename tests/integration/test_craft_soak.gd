@@ -2,7 +2,8 @@ extends GutTest
 ## LW-148 T7 (docs/modules/economy.md, 18.11): o SOAK CURTO e DETERMINÍSTICO da fabricação, no JOGO REAL do app (`CraftAppGame`, com os 138 NPCs; só `--headless`, sem janela), como teste de integração comum (o molde de `tests/soak/` pede um `run_*` e roda fora da suíte; este roda na suíte). O jogador fabrica espadas em ciclo por 3 DIAS simulados:
 ## a cada 3 horas pega 3 de metal do ESTOQUE dos mercados (`request_transfer_goods`: nenhum dinheiro se move; o A, depois o B e o C), parte a sessão junto da oficina, espera os 20 minutos e conclui, até a mochila encher (o peso recusa a partida) ou o metal acabar. Três rodadas com a MESMA semente: duas fabricando e uma de CONTROLE, em que o jogador NÃO fabrica.
 ## O controle tira dos mercados o MESMO metal nas MESMAS vagas e o põe num depósito (um dono do tipo `site`): tirar metal do estoque é um efeito de mercado por si só (há NPCs cujo comportamento muda com o estoque), então comparar com um mundo sem esse consumo mediria o mercado, não a forja. Com o consumo igual, o que sobra é a fabricação.
-## Prova: (1) a conservação do dinheiro e dos bens e o `world.validate()` fecham TODO DIA; (2) as duas rodadas fabricando dão o MESMO `state_hash` (por dia e no fim): determinismo; (3) nenhum NPC morre, e o mundo dos NPCs (o estado do módulo, o dinheiro e os bens de cada um) e os estoques são IGUAIS aos do controle: a fabricação do jogador não os toca; (4) a contagem de espadas no mundo é o kit de origem mais as fabricadas, o metal destruído é 3 por espada e a habilidade é a conta à mão da regra.
+## Prova: (1) a conservação do dinheiro e dos bens e o `world.validate()` fecham TODO DIA; (2) as duas rodadas fabricando dão o MESMO `state_hash` (por dia e no fim): determinismo; (3) nenhum NPC morre, e o mundo dos NPCs (o estado do módulo, o dinheiro e os bens de cada um) e os saldos e todos os estoques dos três mercados são IGUAIS aos do controle: a fabricação do jogador não os toca; (4) a contagem de espadas no mundo é o kit de origem mais as fabricadas, o metal destruído é 3 por espada e a habilidade é a conta à mão da regra.
+## O que este soak NÃO mede (diverge do soak do contrato, `economy.md` 18.11): o metal NÃO é comprado (vem do estoque dos mercados e nenhum dinheiro se move), só a ESPADA é fabricada (as armaduras dependem do instrutor, T4, ainda sem ponte), não há teto de mercado e não se registra o tempo nem o metal até o Mestre; e a forja só roda até a mochila encher (cerca de 1,6 dia e 12 espadas): o resto dos 3 dias só deixa o mundo andar. O critério (18) e o teto ficam PENDENTES.
 
 const DAYS: int = 3
 ## Uma tentativa de ciclo a cada 3 horas: 8 por dia (1440 / 180).
@@ -39,6 +40,15 @@ func _metal_stocks(game: CraftAppGame) -> Array[int]:
 	for settlement: String in CraftAppGame.SETTLEMENTS:
 		stocks.append(game.economy().peek_stock(game.economy().peek_market_of(settlement).market_id, CraftAppGame.METAL).value)
 	return stocks
+
+
+## O saldo e TODOS os estoques (e preços) de cada um dos três mercados.
+func _markets(game: CraftAppGame) -> Dictionary:
+	var markets: Dictionary = {}
+	for settlement: String in CraftAppGame.SETTLEMENTS:
+		var market: EconomyReplies.MarketQuery = game.economy().peek_market_of(settlement)
+		markets[settlement] = {"balance": game.economy().peek_balance(market.market_id).balance, "rows": market.rows}
+	return markets
 
 
 ## Um ciclo na vaga `slot`: o metal do estoque dos mercados (a vaga é anotada em `feed_slots`), partir, esperar o fim e concluir. Devolve os minutos que passaram (0 sem metal ou com a mochila cheia, que PARA as tentativas).
@@ -96,6 +106,7 @@ func _play(control: bool, replay: Array[int]) -> Dictionary:
 	report["npc"] = game.host.npc.serialize()
 	report["npc_holdings"] = _npc_holdings(game)
 	report["stocks"] = _metal_stocks(game)
+	report["markets"] = _markets(game)
 	game.release()
 	return report
 
@@ -122,7 +133,8 @@ func test_three_days_of_forging_are_deterministic_conserved_and_leave_the_npc_wo
 	var daily: Array[String] = first["day_hashes"]
 	assert_ne(daily[0], daily[DAYS - 1], "O hash acompanha o mundo: dias diferentes, hashes diferentes (a igualdade acima não é vazia).")
 	assert_eq([control["made"], control["swords"], control["forged"]], [0, control["kit"], 0], "O controle não fabricou nada.")
-	assert_eq(control["stocks"], first["stocks"], "O controle tirou dos mercados o mesmo metal: os estoques são os mesmos.")
+	assert_eq(control["stocks"], first["stocks"], "O controle tirou dos mercados o mesmo metal: os estoques de metal são os mesmos.")
+	assert_eq(control["markets"], first["markets"], "E os saldos e TODOS os estoques dos três mercados são os mesmos.")
 	assert_false((first["npc_holdings"] as Dictionary).is_empty(), "Há NPCs com conta para comparar.")
 	assert_eq(first["npc"], control["npc"], "O mundo dos NPCs é IGUAL ao da rodada sem fabricação: a forja do jogador não o toca.")
 	assert_eq(first["npc_holdings"], control["npc_holdings"], "E o dinheiro e os bens de cada NPC também.")
