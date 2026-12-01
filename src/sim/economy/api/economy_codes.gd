@@ -42,3 +42,5 @@ const NODE_EMPTY: String = "ECON_NODE_EMPTY"
 const BAD_TIER: String = "ECON_BAD_TIER"
 const NO_ACTIVITY: String = "ECON_NO_ACTIVITY"
 const ACTIVITY_NOT_DONE: String = "ECON_ACTIVITY_NOT_DONE"
+## A forja (LW-148 T2a; 18.3): o bem não consta de `forgeable_goods.json` para o tipo do dono, ou o tipo do dono não forja nada (`request_forge_goods`; o `ECON_BAD_QUANTITY` e as falhas de bens já existem).
+const NOT_FORGEABLE: String = "ECON_NOT_FORGEABLE"
