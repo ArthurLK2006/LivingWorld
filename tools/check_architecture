@@ -40,6 +40,9 @@ scan_allowing() {
         failed=1
     fi
 }
+# ERE para o `allowed` do `scan_allowing`: linha inteira de comentário (`#` e `##`, com ou sem recuo) do relatório "arquivo:linha:texto" do rg.
+# Só as regras de fronteira da LW-148 T5c (mais abaixo) o usam, no mesmo critério das regras A a F: código com comentário no fim continua varrido.
+comment_only='^[^:]+:[0-9]+:[[:space:]]*#'
 # src/app fica de fora desta regra por enquanto: GameApp e SimulationHost estendem Node de propósito, e o
 # comentário "sem Node" de simulation_runner.gd daria falso positivo (proposta de desvio da LW-029A).
 scan 'simulação usa apresentação' '(^|[^A-Za-z0-9_])(Node[[:alnum:]_]*|Camera[[:alnum:]_]*|Control|get_node)([^A-Za-z0-9_]|$)|\$|res://scenes|src/presentation' "$root/src/sim" "$root/src/core" "$root/src/data" "$root/src/persistence"
@@ -107,6 +110,9 @@ fi
 # atribuir ou somar/subtrair a `balance`, `balances` ou `money` (inclusive `balance = ...`, `x.balance = ...` e `balances[id] = ...`) ou usar um membro privado do
 # Ledger (`_balances`, `_set_balance`). A atribuição simples `balance = ...` só é aceita em src/sim/economy/api/ (as respostas da porta guardam uma CÓPIA do saldo).
 # Busca de texto: guardar o valor em outro nome ou criar a conta de outro jeito não é visto ([LIM]); a defesa de fundo é o teste de ouro (soma das contas = criado − destruído).
+# (G) (LW-148 T5c; DEC-246; contrato 4) a economy e o character são módulos independentes: a economy não cita nenhuma classe de src/sim/character e o character não cita
+# nenhuma de src/sim/economy (nem a api/): as duas são da camada 3 e a regra A deixa passar entre pares. A regra só olha os arquivos dos dois módulos: o app (a raiz de composição,
+# que liga os dois por classes finas) e a ponte (que junta as chamadas) não são alcançados. Citar é usar o IDENTIFICADOR: texto entre aspas não conta (como na regra E).
 # Só nestas regras novas, linhas inteiras de comentário (começam com #) não contam; código com comentário no fim continua varrido.
 # [LIM] Não vê classes internas (`class X:`) nem referências por caminho (`preload`); a regra D também não vê o tipo que volta de
 # uma chamada sem nome nem o de uma variável com tipo inferido (`:=`).
@@ -166,6 +172,10 @@ if [ -n "$gd_files" ]; then
                 printf "E|%s:%d: \"%s\" (src/%s) é interna de src/sim/economy/; esperado quem está fora da economy citar só classes de src/sim/economy/api/.\n", FILENAME, FNR, name, where[name]
             if (rel ~ /^sim\/economy\// && (name in module_of) && module_of[name] == "sim/npc/")
                 printf "E|%s:%d: \"%s\" (src/%s) é do npc; esperado a economy nunca citar o npc (DEC-132).\n", FILENAME, FNR, name, where[name]
+            if (rel ~ /^sim\/economy\// && (name in module_of) && module_of[name] == "sim/character/")
+                printf "G|%s:%d: \"%s\" (src/%s) é do character; esperado a economy nunca citar o character (DEC-246).\n", FILENAME, FNR, name, where[name]
+            if (rel ~ /^sim\/character\// && (name in module_of) && module_of[name] == "sim/economy/")
+                printf "G|%s:%d: \"%s\" (src/%s) é da economy; esperado o character nunca citar a economy (DEC-246).\n", FILENAME, FNR, name, where[name]
         }
     }
     pass == 2 && $0 !~ /^[[:space:]]*#/ && rel !~ /^sim\/economy\/ledger\// {
@@ -181,7 +191,7 @@ if [ -n "$gd_files" ]; then
         printf '%s\n%s\n' 'ERRO: busca de import fora das camadas falhou' "$layer_report"
         failed=1
     else
-        for layer_rule in A B C D E F; do
+        for layer_rule in A B C D E F G; do
             case $layer_rule in
                 A) layer_label='import de camada superior' ;;
                 B) layer_label='apresentação cita classe da simulação' ;;
@@ -189,6 +199,7 @@ if [ -n "$gd_files" ]; then
                 D) layer_label='classe interna de módulo com api/ citada pela ponte ou por tools' ;;
                 E) layer_label='arquivo fora da economy cita classe interna dela (fora de api/) ou a economy cita o npc' ;;
                 F) layer_label='alteração de saldo fora do Ledger' ;;
+                G) layer_label='economy e character se citam (módulos independentes)' ;;
             esac
             layer_part=$(printf '%s\n' "$layer_report" | sed -n "s/^$layer_rule|//p")
             if [ -n "$layer_part" ]; then
@@ -198,5 +209,21 @@ if [ -n "$gd_files" ]; then
         done
     fi
 fi
+# Regra 4, continuação (LW-148 T5c; contrato 4: docs/modules/app.md A7 e docs/modules/economy.md 18.3 e 18.11): as fronteiras da fabricação e a trava de salvar, conferidas por NOME
+# (busca de texto com `rg`, como a regra do relógio). Linhas inteiras de comentário não contam (`comment_only`); código com comentário no fim continua varrido. Cada regra olha `src` inteiro
+# MENOS as pastas dela (`--glob '!**/src/...'`), então uma pasta nova de `src` já nasce coberta. [LIM] texto entre aspas conta (a busca de texto não o separa; por isso a exceção da (2)); `call("nome")` e `has_method` não
+# são vistos; a economy x character por classe é a regra G acima.
+# (1) `request_forge_goods` é o passo interno do `request_finish_craft`: só a economy o chama; a ponte e o resto NUNCA. Conta a chamada e a referência (`.nome(`, `.nome.call(`, `.nome` como
+# Callable); declarar um método de mesmo nome em outro módulo não é violação (sem o ponto antes do nome).
+scan_allowing 'request_forge_goods chamado fora de src/sim/economy' '\.request_forge_goods([^A-Za-z0-9_]|$)' "$comment_only" --glob '!**/src/sim/economy/**' "$root/src"
+# (2) o `ForgeDeliveryAdapter` mora no `app` (A7), que liga a porta da economy aos comandos do character; ninguém mais o cita (nem a economy, que só conhece a porta).
+# Única exceção (um arquivo e um uso): a mensagem de falha da porta (`NO_DELIVERY`, forge_delivery_port.gd) nomeia o adaptador DENTRO de um texto entre aspas, o que não é dependência; a LW-148 T5b1
+# troca esse texto e a exceção deixa de casar (pode sair então). Citar a classe no código desse arquivo continua violação.
+scan_allowing 'ForgeDeliveryAdapter citado fora de src/app' '(^|[^A-Za-z0-9_])ForgeDeliveryAdapter([^A-Za-z0-9_]|$)' "$comment_only"'|^[^:]+/economy/api/forge_delivery_port\.gd:[0-9]+:.*"[^"]*\(ForgeDeliveryAdapter\)' --glob '!**/src/app/**' "$root/src"
+# (3) a `ForgeDeliveryPort` é da economy (api/) e quem a cumpre é o `app`: character, ponte, apresentação, core e o resto nunca a citam (a regra E deixaria a ponte e os outros
+# módulos citarem qualquer classe de economy/api/).
+scan_allowing 'ForgeDeliveryPort citada fora de src/sim/economy e src/app' '(^|[^A-Za-z0-9_])ForgeDeliveryPort([^A-Za-z0-9_]|$)' "$comment_only" --glob '!**/src/sim/economy/**' --glob '!**/src/app/**' "$root/src"
+# (4) a captura do jogo e a trava de salvar (`capture_game` e `can_capture_game` do SimulationRunner) são do `app`; `src/persistence` recebe o resultado. Conta a chamada e a referência, como a (1).
+scan_allowing 'trava de salvar (capture_game) usada fora de src/app e src/persistence' '\.(can_)?capture_game([^A-Za-z0-9_]|$)' "$comment_only" --glob '!**/src/app/**' --glob '!**/src/persistence/**' "$root/src"
 if [ "$failed" -ne 0 ]; then exit 1; fi
 echo 'Arquitetura: nove verificações aprovadas.'
