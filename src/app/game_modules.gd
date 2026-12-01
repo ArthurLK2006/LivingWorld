@@ -4,7 +4,7 @@ extends RefCounted
 ## iniciar um jogo novo e os testes de integração a usam para montar o MESMO mundo (por isso é uma função única, pequena).
 ## Hoje o personagem, o `world` (LW-097c; o estado de rota), a `economy` (LW-088a; só a casca, sem comportamento) e o `npc` (LW-057), módulos registrados no `World` NESSA ordem (o `world` vem logo depois do personagem; a `economy` vem antes do `npc`,
 ## que vai abrir as contas dela), e o serviço de interação com pontos de interesse (LW-049; conteúdo, sem estado
-## salvo, por isso NÃO é registrado no `World` e não muda o save); cada módulo novo do jogo é criado aqui e em mais nenhum lugar. O que vem de `data/` (o terreno)
+## salvo, por isso NÃO é registrado no `World` e não muda o save); cada módulo novo do jogo é criado aqui e em mais nenhum lugar. LW-160d1: o adaptador da coleta (`GatherSkillAdapter`, DEC-246) liga o `GoodsGathered` da economia ao `request_use_skill` do `character`; não tem estado salvo (por isso NÃO é registrado no `World`) e fica no campo `gather_skill_adapter`, para o dono do jogo poder chamar `release()`. O que vem de `data/` (o terreno)
 ## entra pelo construtor do módulo, sem global nem autoload. Contrato: docs/modules/app.md.
 
 ## Nome do módulo `world` (LW-097c), registrado depois do `character` e antes da `economy`; também é a chave dele no save.
@@ -17,12 +17,14 @@ const ECONOMY_NAME: String = "economy"
 const NPC_NAME: String = "npc"
 
 var result: Result = Result.success()
-## Os cinco só valem se `result.ok`.
+## Os seis só valem se `result.ok`.
 var world: WorldModule
 var character: CharacterModule
 var economy: EconomyModule
 var npc: NpcModule
 var interaction: InteractionService
+## O adaptador da coleta (LW-160d1): guarda a assinatura do `GoodsGathered`; `release()` a cancela.
+var gather_skill_adapter: GatherSkillAdapter
 
 
 ## Registra no `runner` (ainda não iniciado) os módulos do jogo, com o terreno e os pontos de interesse já carregados (`points` pode
@@ -78,6 +80,7 @@ static func register(runner: SimulationRunner, terrain: TerrainData, points: Arr
 		return modules
 	modules.npc = npc_module
 	modules.interaction = InteractionService.new(points, runner.world.context)
+	modules.gather_skill_adapter = GatherSkillAdapter.new(runner.world.context.events, character_module)
 	return modules
 
 

@@ -192,3 +192,40 @@ func test_the_regrowth_is_counted_once() -> void:
 	var bytes: String = rig.bytes()
 	assert_true(rig.materialize(WOOD, now).ok, "materializar de novo no mesmo minuto")
 	assert_eq(rig.bytes(), bytes, "o tempo não conta duas vezes")
+
+
+func test_a_drained_node_that_regrows_before_a_late_finish_delivers_what_grew() -> void:
+	var rig: ResourceRig = ResourceRig.build()
+	rig.equip("tool", 1)
+	assert_true(rig.start(WOOD, START).result.ok)
+	assert_true(rig.take(WOOD, rig.stock_of(WOOD), START).ok, "o nó esvaziou")
+	var done: ActivityReplies.GatherResult = rig.finish(START + WOOD_MINUTES + REGROW_MINUTES)
+	assert_true(done.result.ok, done.result.message)
+	assert_eq(done.quantity, REGROW_UNITS, "entrega o que o nó regenerou até AGORA, não o que tinha no fim da coleta")
+	assert_eq(rig.state.goods.quantity_of(rig.player(), "wood"), REGROW_UNITS)
+	assert_eq(rig.stock_of(WOOD), 0, "o que regenerou foi para a mochila")
+	assert_true(rig.state.goods.is_conserved())
+
+
+func test_an_emptied_node_wins_over_a_full_bag_at_the_end() -> void:
+	var rig: ResourceRig = _track(ResourceRig.with_module(START))
+	var seen: Array[SimEvent] = rig.listen_gathered()
+	var player: int = rig.gather_start(TOOLS_ROOM_FOR_ONE)
+	assert_true(rig.move(rig.node_owner(WOOD), rig.market_id(), "wood", rig.module.peek_resource_node(WOOD).stock).ok, "o nó esvaziou")
+	assert_true(rig.move(rig.market_id(), player, rig.tool_good(), TOOLS_NO_ROOM - TOOLS_ROOM_FOR_ONE).ok, "a mochila encheu: não cabe nenhuma madeira")
+	rig.runner.run_steps(WOOD_MINUTES)
+	var done: ActivityReplies.GatherResult = rig.module.request_finish_gather(player)
+	assert_true(done.result.ok, "nó vazio vence mochila cheia: não é falha de capacidade")
+	assert_eq(done.quantity, 0)
+	assert_false(rig.module.peek_activity(player).active, "a atividade encerrou (não ficou presa)")
+	rig.runner.run_steps(1)
+	assert_eq(seen.size(), 0, "quantidade 0 não publica")
+
+
+func test_an_activity_on_an_unknown_node_is_refused_without_writing() -> void:
+	var rig: ResourceRig = ResourceRig.build()
+	assert_true(rig.begin_gather("node_ghost", START, START + WOOD_MINUTES), "atividade montada à mão num nó que não consta dos dados")
+	var bytes: String = rig.bytes()
+	var failed: ActivityReplies.GatherResult = rig.finish(START + WOOD_MINUTES)
+	assert_eq([failed.result.code, failed.quantity], [EconomyCodes.UNKNOWN_NODE, 0])
+	assert_eq(rig.bytes(), bytes, "falha sem escrever")
