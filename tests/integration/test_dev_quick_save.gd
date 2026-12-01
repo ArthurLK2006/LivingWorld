@@ -137,8 +137,10 @@ func test_a_newer_version_and_a_foreign_file_are_refused_and_the_world_survives(
 
 
 func test_a_valid_file_with_an_invalid_state_is_refused_and_the_world_survives() -> void:
-	var store: SaveStore = SaveStore.new(_dev_dir.get_current_dir(), JsonSaveCodec.new())
-	assert_true(store.save(DevQuickSave.DEV_SLOT, {"scheduler": {}}, GAME_VERSION).ok, "O arquivo em si é válido; o que está dentro dele não é.")
+	# O `SaveStore.save` já não grava payload sem `world` (trava de salvar, T5a): o arquivo válido com estado inválido é montado direto pelo codec, no caminho do slot.
+	var bytes: PackedByteArray = JsonSaveCodec.new().encode({"scheduler": {}}, GAME_VERSION)
+	assert_true(JsonSaveCodec.new().decode(bytes).result.ok, "O arquivo em si é válido; o que está dentro dele não é.")
+	_write(_dev_file(), bytes)
 	var outcome: Result = _assert_load_refused("estado inválido")
 	assert_eq(outcome.code, "LOAD_INVALID_PAYLOAD")
 

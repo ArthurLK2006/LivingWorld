@@ -8,6 +8,9 @@ extends RefCounted
 ## [HIP] Teto de passos por quadro: se a simulação não acompanha, a velocidade do mundo cai
 ## em vez de congelar o jogo (arquitetura 6.4).
 const MAX_TICKS_PER_FRAME: int = 60
+## Motivos fixos de `peek_capture_block()` (texto de log, não do jogador); qualquer OUTRO texto é o primeiro problema do `world.validate()`.
+const BLOCK_NOT_STARTED: String = "o jogo ainda não foi iniciado"
+const BLOCK_EVENTS_PENDING: String = "a fila de eventos não está vazia (há eventos publicados e ainda não entregues)"
 
 var world: World
 var scheduler: Scheduler
@@ -48,14 +51,34 @@ func start_new_game(configure_scheduler: Callable = Callable()) -> void:
 		configure_scheduler.call(scheduler)
 
 
-## Estado completo para salvar: mundo (núcleo e módulos) e agendador. Chamar só entre passos,
-## com a fila de eventos vazia (arquitetura 18.4); use `can_capture_game()` para conferir.
+## Estado completo para salvar: mundo (núcleo e módulos) e agendador. Chamar só entre passos, com a fila de eventos vazia (arquitetura 18.4) e o mundo íntegro. TRAVA DE SALVAR (emenda 2 do
+## contrato 4, T5a): se `peek_capture_block()` der um motivo, RECUSA: `push_error` com o motivo e devolve `{}` (o `SaveStore.save` recusa um payload sem `world` e `scheduler`, então esse `{}` nunca
+## vira arquivo). Vale para todo runner (jogo novo, carregado e montado à mão), sem registrar nada.
 func capture_game() -> Dictionary:
+	var block: String = peek_capture_block()
+	if not block.is_empty():
+		push_error("SimulationRunner.capture_game: recusado, o jogo não pode ser salvo agora (%s). Nada foi capturado (devolvo {}); esperado: jogo iniciado, fila de eventos vazia (despache antes) e `world.validate()` vazio." % block)
+		return {}
 	return {"world": world.serialize(), "scheduler": scheduler.serialize()}
 
 
+## Pode salvar agora? Verdadeiro SE E SOMENTE SE `peek_capture_block()` é vazio (um é o espelho do outro). Custa um `world.validate()`: consulta do SALVAR (F5, autosave, salvar manual), nunca por quadro.
 func can_capture_game() -> bool:
-	return _is_started and world.context.events.validate().is_empty()
+	return peek_capture_block().is_empty()
+
+
+## Primeiro motivo de o jogo NÃO poder ser salvo agora (texto de log, não do jogador), ou texto vazio se pode. Confere, nesta ordem: jogo iniciado (`BLOCK_NOT_STARTED`), fila de eventos vazia
+## (`BLOCK_EVENTS_PENDING`; arquitetura 18.4) e `world.validate()` vazio: o primeiro problema do `validate()` volta como está, com o prefixo do módulo (o `validate()` de cada módulo acusa o próprio
+## estado inconsistente, como a falha de integridade da forja). Não escreve nada.
+func peek_capture_block() -> String:
+	if not _is_started:
+		return BLOCK_NOT_STARTED
+	if not world.context.events.validate().is_empty():
+		return BLOCK_EVENTS_PENDING
+	var problems: Array[String] = world.validate()
+	if not problems.is_empty():
+		return problems[0]
+	return ""
 
 
 ## Carrega um save neste runner NOVO (ainda não iniciado), com os mesmos módulos registrados.

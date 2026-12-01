@@ -1,8 +1,10 @@
 class_name CharacterModule
 extends SimModule
 ## Estado lógico mínimo do jogador (LW-035; contrato em docs/modules/character.md): identidade,
-## posição e orientação de cada personagem, num Dictionary indexado por actor_id (o módulo não
-## supõe um jogador só). O corpo físico é da apresentação; aqui fica só a posição lógica.
+## posição e orientação de cada personagem, num Dictionary indexado por actor_id (o módulo guarda qualquer número de atores; só a LEITURA do jogador
+## salvo, `peek_actor_ids` (LW-176b), SUPÕE um ator único: o único ator é o jogador, porque os NPCs vivem no `npc` e o único criador de ator é `request_spawn`,
+## que só a ponte chama, acionada só pelo `PlayerBody`; um segundo criador de ator exige um campo explícito no save, decisão de Arthur).
+## O corpo físico é da apresentação; aqui fica só a posição lógica.
 ## O terreno entra pelo construtor e só é consultado: a regra de "dentro do mapa" é do world.
 ## LW-147b: aqui também mora o progresso das habilidades por uso (nível e pontos por ator). O catálogo
 ## delas (LW-147a) entra pelo construtor, opcional; quem chama `request_use_skill` são os adaptadores
@@ -176,6 +178,11 @@ func peek_character(actor_id: int) -> CharacterQuery:
 		return CharacterQuery.new(_unknown_actor("peek_character", actor_id), Vector3.ZERO, 0.0)
 	var state: CharacterState = _characters[actor_id]
 	return CharacterQuery.new(Result.success(), state.position, state.yaw, state.origin_id)
+
+
+## Os IDs dos personagens guardados, em ordem crescente, numa CÓPIA (LW-176b: a ponte acha o jogador que um save trouxe; os NPCs não são personagens deste módulo). SÓ consulta: nada muda e o formato do save é o mesmo.
+func peek_actor_ids() -> Array[int]:
+	return _sorted_ids()
 
 
 ## Nível, pontos e patamar da habilidade, em cópia (LW-147b). Habilidade nunca usada: o nível inicial dos dados e 0 pontos. Ator inexistente, módulo sem catálogo e habilidade desconhecida devolvem falha tratada. Só consulta: nunca cria linha no estado.

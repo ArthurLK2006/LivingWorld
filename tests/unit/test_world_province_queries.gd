@@ -131,6 +131,7 @@ func test_a_saved_game_loaded_into_a_new_world_gives_the_same_queries() -> void:
 	var first: GameModules = _new_game()
 	var runner: SimulationRunner = _runners[0]
 	assert_true(first.world.request_close_route("route_b_c").ok)
+	runner.world.context.events.dispatch() # só se salva entre passos, com a fila de eventos vazia (arquitetura 18.4): fechar a rota publicou eventos, e a trava de salvar recusa o `capture_game()` com a fila pendente
 	var decoded: DecodedSave = _codec.decode(_codec.encode(runner.capture_game(), GAME_VERSION))
 	var second_runner: SimulationRunner = SimulationRunner.new(WORLD_SEED)
 	_runners.append(second_runner)
