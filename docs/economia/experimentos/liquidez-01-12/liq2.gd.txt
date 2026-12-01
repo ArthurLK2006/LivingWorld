@@ -1,0 +1,248 @@
+extends SceneTree
+## Igual ao liq.gd (medicao so de leitura do dinheiro dos mercados, historico do livro-razao ligado so aqui) e mais: linhas S (estoque do
+## FoodStub), W (locais e postos rodando) e a opcao --c4, que EMULA "o posto paga so as horas de servico da rotina" zerando, so em memoria
+## e so nas horas sem `work` do oficio, o `wage_per_hour` do posto (nenhum arquivo do repositorio e editado; o jogo nao sabe).
+## Uso: -- --days N [--detail 0,1,2,5,10,20,30] [--fine D] [--c4]
+
+var _host: SimulationHostNode
+var _app: GameAppNode
+var _ledger: Ledger
+var _book: OwnerBook
+var _settlements: Array[String] = []
+var _market_letter: Dictionary = {}
+var _site_label: Dictionary = {}
+var _labels: Dictionary = {}
+var _npc_info: Dictionary = {}
+var _cursor: int = 0
+var _flows: Dictionary = {}
+var _cross: Dictionary = {}
+var _detail: Dictionary = {}
+var _c4: bool = false
+var _post_wage: Dictionary = {}
+var _work_hours: Dictionary = {}
+
+
+func _initialize() -> void:
+	var days: int = 30
+	var fine_days: int = 0
+	var detail_text: String = "0,1,2,3,5,7,10,15,20,25,30"
+	var arguments: PackedStringArray = OS.get_cmdline_user_args()
+	var index: int = 0
+	while index < arguments.size():
+		if arguments[index] == "--c4":
+			_c4 = true
+			index += 1
+			continue
+		match arguments[index]:
+			"--days":
+				days = int(arguments[index + 1])
+			"--fine":
+				fine_days = int(arguments[index + 1])
+			"--detail":
+				detail_text = arguments[index + 1]
+		index += 2
+	for piece: String in detail_text.split(","):
+		_detail[int(piece)] = true
+	_host = SimulationHostNode.new()
+	_app = GameAppNode.new()
+	_app.bind_host(_host)
+	_app.start_default_game(_host)
+	_ledger = _host.economy._state.ledger
+	_book = _host.economy._state.book
+	_ledger._record_history = true
+	_discover()
+	if _c4:
+		_load_work_hours()
+	_print_state(0, true)
+	for hour: int in range(1, days * 24 + 1):
+		if _c4:
+			_set_post_wages()
+		_host.runner.run_steps(60)
+		var at_day_end: bool = hour % 24 == 0
+		if hour <= fine_days * 24 or at_day_end:
+			_flush_flows(hour)
+			_print_state(hour, _detail.has(floori(hour / 24.0)) and at_day_end)
+	_host.runner.finish()
+	_host.free()
+	_app.free()
+	quit(0)
+
+
+func _discover() -> void:
+	var seen: Dictionary[String, bool] = {}
+	for npc_id: int in _host.npc.peek_npc_ids():
+		seen[_host.npc.peek_npc(npc_id).settlement_id] = true
+	_settlements.assign(seen.keys())
+	_settlements.sort()
+	for settlement_id: String in _settlements:
+		_market_letter[_host.economy.peek_market_of(settlement_id).market_id] = settlement_id.right(1).to_upper()
+		for site: EconomyReplies.SiteQuery in _host.economy.peek_sites_of(settlement_id).sites:
+			_site_label[site.workplace_id] = "site_%s_%s" % [site.place_id, site.recipe_id]
+		for post: EconomyReplies.PostQuery in _host.economy.peek_posts_of(settlement_id).posts:
+			_site_label[post.workplace_id] = "post_%s_%s" % [post.place_id, post.occupation_id]
+			_post_wage[post.workplace_id] = [post.wage_per_hour, post.occupation_id]
+
+
+## As horas de `work` de cada oficio de posto, lidas de data/routine_blocks.json (hora cheia H paga se from_hour <= H < to_hour).
+func _load_work_hours() -> void:
+	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/routine_blocks.json"))
+	for row: Dictionary in rows:
+		if str(row["action_id"]) != "work":
+			continue
+		var occupation: String = str(row["occupation_id"])
+		if not _work_hours.has(occupation):
+			_work_hours[occupation] = []
+		for hour: int in range(int(row["from_hour"]), int(row["to_hour"])):
+			_work_hours[occupation].append(hour)
+
+
+## Antes de cada bloco de 60 minutos: a hora cheia que o bloco vai processar e H = (hora absoluta) mod 24.
+func _set_post_wages() -> void:
+	var clock: SimClock = _host.runner.world.context.clock
+	var hour_of_day: int = (floori(clock.total_minutes() / 60.0) + 1) % 24
+	var posts: Dictionary = _host.economy._state.posts._posts
+	for post_id: int in _post_wage:
+		var original: int = _post_wage[post_id][0]
+		var works: bool = _work_hours.get(_post_wage[post_id][1], []).has(hour_of_day)
+		posts[post_id]["wage_per_hour"] = original if works else 0
+
+
+func _info(npc_id: int) -> Dictionary:
+	if not _npc_info.has(npc_id):
+		var query: NpcModule.NpcQuery = _host.npc.peek_npc(npc_id)
+		_npc_info[npc_id] = {"occ": query.occupation_id, "set": query.settlement_id.right(1).to_upper()}
+	return _npc_info[npc_id]
+
+
+func _label(owner_id: int) -> String:
+	if _labels.has(owner_id):
+		return str(_labels[owner_id])
+	var kind: String = _book.kind_of(owner_id)
+	var label: String = kind
+	if kind == "market":
+		label = "mkt_" + str(_market_letter.get(owner_id, "?"))
+	elif kind == "npc":
+		var info: Dictionary = _info(owner_id)
+		label = "npc_%s_%s" % [info["set"], info["occ"]]
+	elif kind == "merchant":
+		label = "merchant_%s" % _info(owner_id)["set"]
+	elif _site_label.has(owner_id):
+		label = str(_site_label[owner_id])
+	_labels[owner_id] = label
+	return label
+
+
+func _consume_history() -> void:
+	var history: Array[Dictionary] = _ledger._history
+	while _cursor < history.size():
+		var entry: Dictionary = history[_cursor]
+		_cursor += 1
+		var kind: String = str(entry["kind"])
+		var from_id: int = int(entry["from_id"])
+		var to_id: int = int(entry["to_id"])
+		var amount: int = int(entry["amount"])
+		var reason: String = str(entry["reason"])
+		var from_label: String = "(criado)" if kind == "mint" else _label(from_id)
+		var to_label: String = "(destruido)" if kind == "burn" else _label(to_id)
+		var from_is_market: bool = kind != "mint" and _market_letter.has(from_id)
+		var to_is_market: bool = kind != "burn" and _market_letter.has(to_id)
+		if from_is_market:
+			_add(_flows, "%s|out|%s|%s" % [_market_letter[from_id], reason, to_label], amount)
+		if to_is_market:
+			_add(_flows, "%s|in|%s|%s" % [_market_letter[to_id], reason, from_label], amount)
+		if not from_is_market and not to_is_market:
+			_add(_cross, "%s|%s|%s" % [from_label, to_label, reason], amount)
+
+
+func _add(table: Dictionary, key: String, amount: int) -> void:
+	var cell: Array = table.get(key, [0, 0])
+	cell[0] = int(cell[0]) + amount
+	cell[1] = int(cell[1]) + 1
+	table[key] = cell
+
+
+func _flush_flows(tick: int) -> void:
+	_consume_history()
+	var keys: Array = _flows.keys()
+	keys.sort()
+	for key: String in keys:
+		print("F|%d|%s|%d|%d" % [tick, key, _flows[key][0], _flows[key][1]])
+	keys = _cross.keys()
+	keys.sort()
+	for key: String in keys:
+		print("X|%d|%s|%d|%d" % [tick, key, _cross[key][0], _cross[key][1]])
+	_flows.clear()
+	_cross.clear()
+
+
+func _print_state(tick: int, with_detail: bool) -> void:
+	var economy: EconomyModule = _host.economy
+	var counts: Dictionary = _host.npc.peek_counts()
+	var created: int = 0
+	var destroyed: int = 0
+	for row: Dictionary in economy.peek_ledger_totals().rows:
+		created += int(row["created"])
+		destroyed += int(row["destroyed"])
+	var conservation: EconomyReplies.ConservationQuery = economy.peek_conservation()
+	print("V|%d|%d|%d|%d|%d|%s|%s|%d|%d|%d" % [tick, floori(tick / 24.0), int(counts[NpcModule.COUNT_ALIVE]), int(counts[NpcModule.COUNT_DEAD]), conservation.sum, "1" if conservation.ok else "0", "1" if economy.peek_goods_conservation().ok else "0", _host.runner.world.validate().size(), created, destroyed])
+	var sites_total: int = 0
+	var sites_running: int = 0
+	var posts_total: int = 0
+	var posts_running: int = 0
+	for settlement_id: String in _settlements:
+		for site: EconomyReplies.SiteQuery in economy.peek_sites_of(settlement_id).sites:
+			sites_total += 1
+			sites_running += 1 if site.running else 0
+		for post: EconomyReplies.PostQuery in economy.peek_posts_of(settlement_id).posts:
+			posts_total += 1
+			posts_running += 1 if post.running else 0
+		var stub: FoodStub.StockQuery = _host.npc.peek_food_stock(settlement_id)
+		print("S|%d|%s|%d|%d" % [tick, settlement_id.right(1).to_upper(), stub.stock, stub.max_stock])
+	print("W|%d|%d|%d|%d|%d" % [tick, sites_running, sites_total, posts_running, posts_total])
+	var sums: Dictionary = {}
+	var holders: Array = []
+	var dist: Dictionary = {}
+	for owner_id: int in _book.owner_ids():
+		var balance: int = _ledger.balance_of(owner_id)
+		var kind: String = _book.kind_of(owner_id)
+		var label: String = _label(owner_id)
+		holders.append([balance, owner_id, label])
+		var group: String = label
+		if kind == "npc":
+			var info: Dictionary = _info(owner_id)
+			var alive: bool = _host.npc.peek_npc(owner_id).is_alive
+			group = "npc%s_%s" % ["alive" if alive else "dead", info["set"]]
+			if with_detail and alive:
+				_add_dist(dist, "%s|%s" % [info["set"], info["occ"]], balance)
+		elif kind == "merchant":
+			group = "%s_%d" % [label, owner_id]
+		sums[group] = int(sums.get(group, 0)) + balance
+	var names: Array = sums.keys()
+	names.sort()
+	for group_name: String in names:
+		print("B|%d|%s|%d" % [tick, group_name, sums[group_name]])
+	if not with_detail:
+		return
+	holders.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	for rank: int in range(mini(12, holders.size())):
+		print("T|%d|%d|%d|%s|%d" % [tick, rank + 1, holders[rank][1], holders[rank][2], holders[rank][0]])
+	var dist_keys: Array = dist.keys()
+	dist_keys.sort()
+	for key: String in dist_keys:
+		var cell: Array = dist[key]
+		print("D|%d|%s|%d|%d|%d|%d" % [tick, key, cell[0], cell[1], cell[2], cell[3]])
+	for settlement_id: String in _settlements:
+		var market: EconomyReplies.MarketQuery = economy.peek_market_of(settlement_id)
+		for row: Dictionary in market.rows:
+			var good: String = str(row["good_id"])
+			print("M|%d|%s|%s|%d|%d|%d|%d|%d|%d|%s" % [tick, settlement_id.right(1).to_upper(), good, int(row["stock"]), int(row["target_stock"]), economy._state.markets.buy_cap_of(market.market_id, good), int(row["price"]), int(row["ask"]), int(row["bid"]), str(row["in_shortage"])])
+
+
+func _add_dist(table: Dictionary, key: String, balance: int) -> void:
+	if not table.has(key):
+		table[key] = [0, 0, balance, balance]
+	var cell: Array = table[key]
+	cell[0] = int(cell[0]) + 1
+	cell[1] = int(cell[1]) + balance
+	cell[2] = mini(int(cell[2]), balance)
+	cell[3] = maxi(int(cell[3]), balance)

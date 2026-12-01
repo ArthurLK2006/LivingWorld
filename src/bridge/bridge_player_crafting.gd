@@ -9,6 +9,8 @@ extends RefCounted
 const ACTIVITY_KIND: String = "craft"
 ## Não há como achar a estação: nenhum ponto do tipo pedido no mundo (ou a receita da sessão sumiu das do ator). Código da ponte; o ponto vem de `pois.json`.
 const CODE_NO_STATION: String = "BRIDGE_NO_STATION"
+## O id da habilidade da forja (`data/character/skills.json`). A ponte não cita o interior do `character`, então o valor se repete aqui; `tests/unit/test_bridge_player_items.gd` confere que é o mesmo de `ForgeCommands.SKILL_FORGING`.
+const SKILL_ID: String = "forging"
 
 
 ## As receitas do ator para a tela, SÓ LEITURA e em cópias: o que `peek_recipes` do `character` dá (receita, se é conhecida e como, dica de desbloqueio, qualidade de hoje) mais `held`, quanto do bem da receita o jogador TEM (da economia, o mesmo inventário de `peek_player_economy`). Ator desconhecido ou qualquer
@@ -101,6 +103,14 @@ static func view(character: CharacterModule, economy: EconomyModule, actor_id: i
 	var item_def_id: String = "" if recipe == null else recipe.item_def_id
 	var good_id: String = "" if recipe == null else recipe.good_id
 	return BridgePlayerCraftingReplies.CraftViewReply.new(Result.success(), true, activity.target_id, item_def_id, good_id, activity.quantity, activity.started_minute, activity.ends_minute, activity.remaining_minutes)
+
+
+## A habilidade de forja (`forging`) do ator, SÓ LEITURA e em cópia (LW-148 T6): o que `peek_skill` do `character` dá (nível, pontos e o id do patamar), sem conta nova de jogo. Ator desconhecido ou habilidade ausente: a falha do `character`.
+static func skill(character: CharacterModule, actor_id: int) -> BridgePlayerCraftingReplies.CraftSkillReply:
+	var query: SkillQuery = character.peek_skill(actor_id, SKILL_ID)
+	if not query.result.ok:
+		return BridgePlayerCraftingReplies.CraftSkillReply.new(query.result)
+	return BridgePlayerCraftingReplies.CraftSkillReply.new(Result.success(), query.level, query.points, query.tier)
 
 
 ## A estação da receita `recipe_id` DA SESSÃO (o `target_id` da atividade `craft`), ao alcance de `position`? A falha de `peek_recipes` volta como veio; receita que o ator não lista: `BRIDGE_NO_STATION`.
