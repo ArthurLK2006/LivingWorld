@@ -111,7 +111,7 @@ func test_load_from_refuses_bad_data_pointing_at_the_owner_and_keeps_the_book() 
 		[{"7": _row({"started_minute": "1"})}, "o dono 7: 'started_minute' deve ser um inteiro"],
 		[{"7": _row({"ends_minute": 1.5})}, "o dono 7: 'ends_minute' deve ser um inteiro"],
 		[{"7": _row({"quantity": "5"})}, "o dono 7: 'quantity' deve ser um inteiro"],
-		[{"7": _row({"kind": "craft"})}, "o dono 7: 'kind' é 'craft'"],
+		[{"7": _row({"kind": "dig"})}, "o dono 7: 'kind' é 'dig'"],
 		[{"7": _row({"target_id": ""})}, "o dono 7: 'target_id' está vazio"],
 		[{"7": _row({"tier_id": ""})}, "o dono 7: 'tier_id' está vazio"],
 		[{"7": _row({"started_minute": -1})}, "o dono 7: 'started_minute' é -1"],
@@ -119,7 +119,7 @@ func test_load_from_refuses_bad_data_pointing_at_the_owner_and_keeps_the_book() 
 		[{"7": _row({"quantity": 0})}, "o dono 7: 'quantity' é 0"],
 		[{"7": _row({"quantity": max_units + 1})}, "o dono 7: 'quantity' é %d" % (max_units + 1)],
 		# Dois donos ruins: o primeiro problema é o do MENOR ID, não o da ordem do objeto.
-		[{"12": _row({"quantity": 0}), "7": _row({"kind": "craft"})}, "o dono 7: 'kind'"],
+		[{"12": _row({"quantity": 0}), "7": _row({"kind": "dig"})}, "o dono 7: 'kind'"],
 	]
 	for entry: Array in cases:
 		var bad: Dictionary = entry[0]
@@ -162,7 +162,7 @@ func test_validate_alone_repeats_the_load_checks() -> void:
 	assert_eq(book.validate(), [] as Array[String], "sem os livros de fora, só o que o livro sabe sozinho")
 	assert_true(book.end(12))
 	# O `begin` não confere o dado (é do comando da 160c2); o `validate` confere.
-	assert_true(book.begin(12, "craft", WOOD, 5, 4, TIER, 0))
+	assert_true(book.begin(12, "dig", WOOD, 5, 4, TIER, 0))
 	var problems: Array[String] = book.validate()
 	assert_eq(problems.size(), 1)
-	assert_string_contains(problems[0], "o dono 12: 'kind' é 'craft'")
+	assert_string_contains(problems[0], "o dono 12: 'kind' é 'dig'")
