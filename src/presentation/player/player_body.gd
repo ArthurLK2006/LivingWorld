@@ -194,23 +194,39 @@ func _recover_if_below_terrain() -> void:
 		_place_at(Vector3(global_position.x, ground.height_m, global_position.z))
 
 
-## Pede à simulação um personagem para este corpo, abre a conta dele na economia (LW-105e; a ponte garante que abrir de novo não cria
-## dinheiro) e relata a posição de nascimento. Falha (ponte sem jogo ou sem módulo do personagem): um aviso no log e o corpo segue sem
-## relatar. Conta que a economia recusa abrir (ex.: `owner_kinds.json` sem o tipo `player`; sem definições a conta abre vazia, sem aviso):
-## um aviso e o corpo segue relatando. Nunca derruba nem trava o corpo.
+## Dá um personagem a este corpo, abre a conta dele na economia (LW-105e; a ponte garante que abrir de novo não cria dinheiro) e relata a posição
+## de nascimento. LW-176b: se o save trouxe o jogador (`peek_saved_player`) o corpo ADOTA esse ator (mesmo ID, mesma conta, mesma mochila e coleta) e
+## nasce no X e Z guardados, sobre o terreno, em vez de pedir um ator novo e deixar o salvo órfão; quem decide é `PlayerAdoption.decide` (pura). Sem jogador
+## salvo (jogo novo) pede à simulação um personagem, como sempre; posição salva que o terreno recusa ou save ambíguo: `push_error` e o mesmo nascimento de
+## jogo novo. Falha (ponte sem jogo ou sem módulo do personagem): um aviso no log e o corpo segue sem relatar. Conta que a economia recusa abrir (ex.:
+## `owner_kinds.json` sem o tipo `player`; sem definições a conta abre vazia, sem aviso): um aviso e o corpo segue relatando. Nunca derruba nem trava o corpo.
 func _spawn_character() -> void:
 	_actor_id = IdGenerator.NO_ID
 	_frames_since_report = 0
 	_warned_codes.clear()
-	var reply: BridgeReplies.SpawnCharacterReply = _bridge.request_spawn_character()
-	if not reply.result.ok:
-		_warn_once(reply.result, "o personagem não nasceu na simulação")
-		return
-	_actor_id = reply.actor_id
+	var decision: PlayerAdoption.Decision = _decide_adoption()
+	if decision.adopt:
+		_actor_id = decision.actor_id
+		_place_at(decision.ground_point)
+	else:
+		if not decision.problem.is_empty():
+			push_error("PlayerBody: %s" % decision.problem)
+		var reply: BridgeReplies.SpawnCharacterReply = _bridge.request_spawn_character()
+		if not reply.result.ok:
+			_warn_once(reply.result, "o personagem não nasceu na simulação")
+			return
+		_actor_id = reply.actor_id
 	var account: Result = _bridge.request_open_player_account(_actor_id)
 	if not account.ok:
 		_warn_once(account, "a conta do jogador não abriu na economia")
 	_report_position()
+
+
+## Pergunta à ponte se o save trouxe um jogador e, havendo, a altura do terreno no X e Z guardados; a decisão é da função pura `PlayerAdoption.decide`.
+func _decide_adoption() -> PlayerAdoption.Decision:
+	var saved: BridgeReplies.SavedPlayerReply = _bridge.peek_saved_player()
+	var ground: BridgeReplies.HeightReply = _bridge.peek_height(saved.x_m, saved.z_m) if saved.result.ok else null
+	return PlayerAdoption.decide(saved, ground)
 
 
 ## Envia a posição dos pés e o giro horizontal do nó de referência de direção (a câmera) ao personagem. Resposta recusada: aviso uma

@@ -160,6 +160,11 @@ func peek_character(actor_id: int) -> CharacterQuery:
 	return CharacterQuery.new(Result.success(), state.position, state.yaw, state.origin_id)
 
 
+## Os IDs dos personagens guardados, em ordem crescente, numa CÓPIA (LW-176b: a ponte acha o jogador que um save trouxe; os NPCs não são personagens deste módulo). SÓ consulta: nada muda e o formato do save é o mesmo.
+func peek_actor_ids() -> Array[int]:
+	return _sorted_ids()
+
+
 ## Nível, pontos e patamar da habilidade, em cópia (LW-147b). Habilidade nunca usada: o nível inicial dos dados e 0 pontos. Ator inexistente, módulo sem catálogo e habilidade desconhecida devolvem falha tratada. Só consulta: nunca cria linha no estado.
 func peek_skill(actor_id: int, skill_id: String) -> SkillQuery:
 	var access: Result = _skill_access("peek_skill", actor_id, skill_id)
