@@ -39,3 +39,28 @@ Jogador vendendo e comprando de fato (a venda não existe); outras sementes; K1 
 
 ## 8) Recomendação do Maestro (o que fazer com isto)
 **Deixar como está por ora (opção A do P16) e tratar a correção estrutural junto com a LW-094/095 (a sustentabilidade da comida) e os tributos da Fase 4.** Motivos: (1) o primeiro ciclo jogável dura poucas horas reais (um dia simulado = 30 minutos reais a 1x): o caixa de A dura cerca de 4,5 horas reais (zera no dia ~9), o de C cerca de 11 (dia ~23) e o de B cerca de 16 (dia ~32); a venda pode usar B ou C; (2) o K1 sozinho **não resolve** o povoado A (zera por volta do dia 20) e muda o equilíbrio aprovado (a renda dos 30 NPC dos postos cai de 24 para 11 por dia) e **todos** os hashes de partida longa (regravação com autorização específica, DEC-175); (3) a venda do contrato 5 já recusa com "o mercado não tem dinheiro" (`ECON_MARKET_NO_FUNDS`, decisão C5-5) e **não deve contar com o caixa de A depois do dia ~9** (o jogador pode vender em B ou C); (4) o dinheiro não some, só se concentra nos 30 NPC dos postos (53% no dia 30): o problema é de **circulação**, e criar dinheiro para compensar seria o erro (DEC-156).
+
+## 9) Medição do soak da venda (C5-T6; 01/12/2026)
+**Como foi medido:** `tools/run_tests res://tests/integration/test_sale_soak.gd` (jogo real do app, 138 NPCs, semente padrão, só `--headless`; os números saem com `gut.p`). O jogador cumpre 3 dias simulados, 3 ciclos por dia (comprar 3 de metal, fabricar a espada, vendê-la ao mercado A), um patamar por dia; os níveis 25 e 60 são dados de teste. A rodada de CONTROLE faz tudo igual mas NÃO vende. Duas rodadas iguais deram o mesmo `state_hash` e o mesmo estado serializado. **Sem proposta nova.**
+
+| Patamar (dia; qualidade) | A peça vale / o mercado paga | Metal dos 3 ciclos (sempre em A) | Líquido por ciclo | Soma |
+|---|---|---|---|---|
+| Aprendiz (dia 0; 30, Comum) | 60 / 30 | 56, 86, 63 | -26, -56, -33 | **-115** |
+| Profissional (dia 1; 55, Bem-feita) | 120 / 60 | 71, 102, 29 | -11, -42, +31 | **-22** |
+| Mestre (dia 2; 85, Excelente) | 150 / 75 | 60, 92, 79 | +15, -17, -4 | **-6** |
+
+**A tabela da 18.12: CONFIRMA** (nenhum número corrigido). O metal no dia 0, antes de qualquer compra (3, 4 e 8 unidades): **A 56, 80 e 235; B 56, 80 e 235; C 52, 70 e 151**; as 9 combinações pagam 30, 60 e 75 (espada), 35, 70 e 87 (leve) e 70, 140 e 175 (pesada). Logo, os resultados da tabela (-26 | -22, +4 | +8, +19 | +23 e as armaduras) valem **na primeira compra do dia 0 com o estoque de A cheio**; na corrida seguida a 2ª compra de cada dia custa bem mais (86, 102 e 92) e a 3ª varia com o estoque (63, 29 e 79), e o 1º ciclo do dia 1 (+4 pela tabela) saiu **-11**, porque o estoque de A estava em 6 e o metal custou 71.
+
+| Começo do... | Saldo de A | Saldo de B | Saldo de C | Estoque de metal A/B/C | Dinheiro do jogador |
+|---|---|---|---|---|---|
+| dia 0 | 3000 | 3000 | 3000 | 10/10/30 | 100 |
+| dia 1 | 2406 | 2436 | 3379 | 6/10/45 | 30 |
+| dia 2 | 1880 | 2324 | 4144 | 10/6/36 | 91 |
+| fim do dia 2 | 1466 | 2316 | 4194 | 5/6/32 | 85 |
+
+- **Recusas em 3 dias:** `ECON_MARKET_NO_FUNDS` **0**, `ECON_INSUFFICIENT_STOCK` **0**, nenhuma outra. O menor saldo de A foi 1466; o jogador sempre achou metal em A.
+- **Capital de teste:** o jogador precisou de **128 moedas** além das 100 iniciais (45 no dia 0 e 83 no dia 1; 0 no dia 2) para comprar o metal dos 9 ciclos; é dinheiro criado pelo `Ledger` de teste (motivo `game_start`), somado e igual nas duas rodadas.
+- **Efeito de C5-5 (o jogador esvazia o mercado):** no controle (sem vender) o saldo de A termina em **1961**; com as 9 vendas, em **1466**: a diferença é **495, exatamente a soma paga** (3 x 30 + 3 x 60 + 3 x 75). A queda de A foi de cerca de 346 por dia sem as vendas e de cerca de 511 com elas (extrapolação linear, NÃO medida: A zeraria no dia ~6 em vez de ~9). B e C ficaram iguais nas duas rodadas.
+- **Efeito nos NPCs (só métrica):** com e sem a venda, **138 vivos e 0 mortos** e o mesmo dinheiro somado dos NPCs (**12453**) nas duas rodadas; em 3 dias a venda do jogador não mexeu em nenhum NPC.
+- **P13b por conta à mão (NÃO medida, NÃO decidida):** sobre os mesmos custos medidos, uma recompra de 6000 pagaria 36, 72 e 90 e o resultado dos 9 ciclos seria -97, +14 e +39 (total **-44**, contra **-143** a 5000).
+- **Não medi:** mais de 3 dias, outras sementes, vendas em B e C, o custo de chegar ao nível 25 e ao 60 pela fabricação (228 espadas e 1.656 armaduras, 18.11), o jogador pagando instrutores e a tela.
