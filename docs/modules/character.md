@@ -106,7 +106,7 @@ Estado: **PLANEJADA (11/11/2026).** Nada desta seção existe no código; o que 
 | `request_record_forging_use(actor_id, item_def_id) -> Result` | 148 (contrato 4) | registra **um** uso de `forging` com a dificuldade da receita (por dentro, `request_use_skill`; pode publicar `SkillImproved` e `RecipeLearned`; E10); chamado **só** pelo adaptador do `app` (porta, `record_use`), **depois** da destruição do material |
 | `request_learn_recipe(actor_id, recipe_id)` | 161 (contrato 4) | grava a receita ensinada pelo instrutor (E10); a ponte paga antes |
 
-**Campos novos de consulta (contrato 1):** `peek_inventory` devolve, por instância, `quality`, `quality_tier`, `durability`, `weight` e `rarity` (da definição), mais o peso total e a capacidade; `peek_skill` devolve `level`, `points` e `tier` (o patamar).
+**Campos novos de consulta (contrato 1):** `peek_inventory` devolve, por instância, `quality`, `quality_tier`, `durability`, `weight` e `rarity` (da definição), mais o peso total e a capacidade; `peek_skill` devolve `level`, `points` e `tier` (o patamar). **LW-148b (02/12/2026, aditivo):** `peek_inventory` devolve também, por instância, `name_key`, `slot` (o da DEFINIÇÃO; `equipped_slot` é onde a instância está) e `durability_max`, os três da definição (definição desconhecida: texto vazio e 0), sem regra, save nem evento novos.
 
 **Códigos** (prefixo `CHARACTER_`, além dos da LW-035): `CHARACTER_ITEM_UNKNOWN`, `CHARACTER_ITEM_NOT_HERE`, `CHARACTER_SLOT_INVALID`, `CHARACTER_TOO_HEAVY`, `CHARACTER_TOO_FAR`, `CHARACTER_MODE_INVALID` e `CHARACTER_DATA_INVALID`. **`CHARACTER_ITEM_BOUND` saiu com o `bound` (contrato 1); `CHARACTER_MODE_INVALID` sai no contrato 2.**
 
