@@ -17,6 +17,14 @@
 - **O Maestro a mantém atualizada:** depois de cada integração que muda o jogo, ele atualiza o ramo (`git merge --ff-only origin/main`) e roda a importação. Arthur não precisa fazer nada.
 - O jogo **ainda não tem tela de salvar e carregar** (LW-176). O salvar e o carregar rápidos de desenvolvimento (**F5 salva, F9 carrega**, só em desenvolvimento, num slot de teste separado dos salvamentos normais) foram autorizados em 01/12/2026 (P11): a LW-176a trouxe as teclas e a LW-176b faz o F9 devolver também o jogador (posição, mochila, proficiência e coleta em andamento). O roteiro é o 2, abaixo.
 
+- **Estado em 02/12/2026:** a cópia está no `main` `4114c82`, com o primeiro ciclo inteiro (coletar, comprar metal, fabricar, vender) e importada. Nada foi visto em janela: **tudo abaixo segue PENDENTE de Arthur e o aceite visual NÃO FOI DADO**.
+
+## O ciclo inteiro, de ponta a ponta (a ordem que recomendo)
+
+Para conferir o primeiro ciclo jogável de uma vez, na cópia jogável, **nesta ordem**: (1) **roteiro 1** (coletar: você precisa comprar a ferramenta no mercado, 28 moedas); (2) comprar 3 de metal no mercado (a tela de mercado, aba "Mercado"); (3) **roteiro 3** (fabricar uma espada na oficina); (4) **roteiro 4** (vender a espada na aba "Vender equipamento": o dinheiro deve subir só o que a lista mostrou, uma vez); (5) **roteiro 2** (F5 antes da venda e F9 depois: a peça e o dinheiro voltam, e continua UM só personagem). O que olhar no conjunto: o **dinheiro** (começa em 100; no fim do ciclo da espada Comum ele deve estar em cerca de 46 se você comprou a ferramenta, o metal e vendeu a espada: 100 - 28 - 56 + 30), a **mochila** (a espada nova aparece e some na venda; a ferramenta e a madeira ficam), a **proficiência de forja** (sobe 1 uso por espada) e o **F9** (nada se duplica nem se perde). Os números exatos variam um pouco com o preço do metal do dia; o que não pode acontecer é dinheiro ou peça aparecer ou sumir sem explicação.
+
+**O que o Maestro já provou sem janela** (testes automáticos no `main`): o ciclo inteiro pela ponte com a conta do dinheiro à mão (`test_sale_cycle`), a conservação do dinheiro e dos bens e a mesma semente dando o mesmo resultado em 3 dias (`test_sale_soak`), a fabricação e as interrupções com F5 e F9 (`test_craft_*`), a venda com F5 e F9 e a falha de integridade travando o salvar (`test_item_sale_interruption`, `test_save_guard`), e a tela da venda (`test_sale_*`). **Não provam** como a tela parece, onde o mouse cai, se o texto cabe nas colunas nem se o Tab anda na ordem que você espera.
+
 ## Roteiro 1: coleta (madeira e minério)
 
 **Teclas:** W A S D andam, Shift corre, **E interage**, P pausa, 1 e 2 mudam a velocidade.
