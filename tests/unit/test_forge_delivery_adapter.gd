@@ -1,5 +1,5 @@
 extends GutTest
-## LW-148 T5b1 (docs/modules/app.md, A7, segundo formato de adaptador; docs/modules/economy.md, 18.11; docs/modules/character.md, E10): o `ForgeDeliveryAdapter` cumpre os QUATRO métodos da porta chamando, SEM regra de jogo, os comandos públicos do `character` REAL (dados reais, jogo montado como o do app: `CraftGame`). Aqui: cada método sozinho (sucesso, recusa repassada como veio, o `item_id` da instância criada, o `undo_deliver` que apaga SÓ ela, o `record_use` que registra UM uso), o espião (`SpyCharacter`) que prova UM comando do `character` por chamada, com o `owner_id` como `actor_id`, e nenhum outro (A7), a falha fechada sem personagem ou com resposta nula, a ligação pelo `GameModules.register` e a leitura dos dados da forja pelos dois setups (erro de dado = o jogo não sobe). O ciclo inteiro com a economia está em `tests/integration/test_craft_cycle.gd`.
+## LW-148 T5b1 (docs/modules/app.md, A7, segundo formato de adaptador; docs/modules/economy.md, 18.11; docs/modules/character.md, E10): o `ForgeDeliveryAdapter` cumpre os QUATRO métodos da porta chamando, SEM regra de jogo, os comandos públicos do `character` REAL (dados reais, jogo montado como o do app: `CraftGame`). Aqui: cada método sozinho (sucesso, recusa repassada como veio, o `item_id` da instância criada, o `undo_deliver` que apaga SÓ ela, o `record_use` que registra UM uso), o espião (`SpyCharacter`) que prova UM comando do `character` por chamada, com o `owner_id` como `actor_id`, e nenhum outro (A7), a falha fechada sem personagem ou com resposta nula (com a EXCEÇÃO do `deliver`, que REPASSA o nulo à economia como falha de integridade, 18.11, provada ponta a ponta com a economia REAL), a ligação pelo `GameModules.register` e a leitura dos dados da forja pelos dois setups (erro de dado = o jogo não sobe). O ciclo inteiro com a economia está em `tests/integration/test_craft_cycle.gd`.
 
 const OWNER_UNKNOWN: int = 987654
 const NO_SUCH_ITEM: String = "item_nothing"
@@ -19,7 +19,7 @@ var _dirs: Array[String] = []
 var _runners: Array[SimulationRunner] = []
 
 
-## O `character` com todos os quatro comandos devolvendo NULO (um erro de execução dentro dele devolveria isso): o adaptador nunca pode deixar o nulo passar.
+## O `character` com todos os quatro comandos devolvendo NULO (um erro de execução dentro dele devolveria isso): `can_deliver`, `undo_deliver` e `record_use` nunca deixam o nulo passar (falha); o `deliver` o REPASSA como nulo (a economia o lê como falha de integridade, 18.11).
 class SilentCharacter:
 	extends CharacterModule
 
@@ -48,6 +48,30 @@ class HollowCharacter:
 
 	func request_create_forged_item(_actor_id: int, _item_def_id: String) -> ForgedItemResult:
 		return ForgedItemResult.new(null)
+
+
+## O `character` do jogo (o REAL, por dentro) cujo `request_create_forged_item` CRIA o item forjado DE VERDADE e DEPOIS devolve NULO: é o defeito que a revisão da C5-T4 achou (um erro de execução depois de a instância existir também devolve nulo). Os outros comandos delegam como vieram.
+class NullAfterCreateCharacter:
+	extends CharacterModule
+
+	var real: CharacterModule
+
+	func _init(real_module: CharacterModule) -> void:
+		super(null)
+		real = real_module
+
+	func peek_can_create_forged_item(actor_id: int, item_def_id: String, goods_weight_after: int) -> Result:
+		return real.peek_can_create_forged_item(actor_id, item_def_id, goods_weight_after)
+
+	func request_create_forged_item(actor_id: int, item_def_id: String) -> ForgedItemResult:
+		real.request_create_forged_item(actor_id, item_def_id)
+		return null
+
+	func request_retract_forged_item(actor_id: int, item_id: int) -> Result:
+		return real.request_retract_forged_item(actor_id, item_id)
+
+	func request_record_forging_use(actor_id: int, item_def_id: String) -> Result:
+		return real.request_record_forging_use(actor_id, item_def_id)
 
 
 ## O `character` REAL (dados reais) que ANOTA cada comando chamado de FORA (o nome, o `actor_id` e os outros argumentos, na ordem) e delega ao comando de verdade: prova que cada método do adaptador chama UM comando, uma vez, com o `owner_id` como `actor_id`, e nenhum outro (A7). Uma chamada de DENTRO do próprio `character` (o `request_record_forging_use` chama o `request_use_skill`) não conta: só vale a mais externa.
@@ -271,17 +295,23 @@ func test_each_method_calls_exactly_one_character_command_once_with_the_owner_as
 	assert_eq(spy.calls, [["request_record_forging_use", actor, NO_SUCH_ITEM]], "a recusa do record_use não chama outro comando")
 
 
-func test_without_a_character_or_with_a_null_answer_every_method_fails_never_null() -> void:
+func test_without_a_character_every_method_fails_and_a_null_answer_fails_the_three_others_but_the_deliver_passes_it_through() -> void:
 	var adapters: Array[ForgeDeliveryAdapter] = [ForgeDeliveryAdapter.new(null), ForgeDeliveryAdapter.new(SilentCharacter.new()), ForgeDeliveryAdapter.new(HollowCharacter.new())]
 	var codes: Array[String] = [ForgeDeliveryAdapter.CODE_NO_CHARACTER, ForgeDeliveryAdapter.CODE_NO_ANSWER, ForgeDeliveryAdapter.CODE_NO_ANSWER]
 	for index: int in adapters.size():
 		var adapter: ForgeDeliveryAdapter = adapters[index]
 		var label: String = ["sem personagem", "character que devolve nulo", "resultado sem Result"][index]
 		var made: ForgeDeliveryPort.DeliverResult = adapter.deliver(1, CraftGame.ITEM)
-		assert_not_null(made, "deliver nunca nulo: %s" % label)
-		assert_false(made.result.ok, "deliver falha: %s" % label)
-		assert_eq(made.result.code, codes[index], "deliver, o código: %s" % label)
-		assert_eq(made.item_id, IdGenerator.NO_ID, "ninguém criou nada: %s" % label)
+		if index == 1:
+			assert_null(made, "deliver REPASSA o nulo do character: a economia o lê como falha de integridade (18.11): %s" % label)
+		else:
+			assert_not_null(made, "deliver devolve o resultado: %s" % label)
+			assert_eq(made.item_id, IdGenerator.NO_ID, "ninguém criou nada: %s" % label)
+			if index == 2:
+				assert_null(made.result, "deliver REPASSA o resultado sem Result: a economia o lê como falha de integridade (18.11): %s" % label)
+			else:
+				assert_false(made.result.ok, "deliver falha: %s" % label)
+				assert_eq(made.result.code, codes[index], "deliver, o código: %s" % label)
 		if index == 2:
 			continue
 		var results: Array[Result] = [adapter.can_deliver(1, CraftGame.ITEM, 0), adapter.undo_deliver(1, 7), adapter.record_use(1, CraftGame.ITEM)]
@@ -289,6 +319,33 @@ func test_without_a_character_or_with_a_null_answer_every_method_fails_never_nul
 			assert_not_null(result, "nunca nulo: %s" % label)
 			assert_false(result.ok, "falha fechada: %s" % label)
 			assert_eq(result.code, codes[index], "o código: %s" % label)
+
+
+## O defeito que a revisão da C5-T4 achou no mesmo padrão do `take` (18.11), pela porta REAL e pela economia REAL: o `character` CRIA o item (a instância existe, o material ainda está inteiro) e DEPOIS devolve nulo. O nulo chega à economia, que o lê como FALHA DE INTEGRIDADE; transformado em falha comum (o adaptador antigo) ela creria que nada foi criado, o jogador ficaria com o item DE GRAÇA e o jogo salvaria a corrupção.
+func test_a_null_deliver_after_the_item_was_created_is_an_integrity_fault_with_the_material_kept_through_the_real_economy() -> void:
+	var game: CraftGame = _game()
+	game.economy().set_forge_delivery_port(ForgeDeliveryAdapter.new(NullAfterCreateCharacter.new(game.character())))
+	assert_true(game.start().result.ok, "a sessão partiu")
+	game.wait(CraftGame.MINUTES)
+	var metal_before: int = game.held()
+	assert_eq(metal_before, CraftGame.HELD, "o material está inteiro antes de terminar")
+	var market: int = game.economy().peek_market_of(CraftGame.SETTLEMENT).market_id
+	var balance_before: int = game.economy().peek_balance(game.player).balance
+	var done: ActivityReplies.CraftResult = game.finish()
+	assert_push_error("FALHA DE INTEGRIDADE")
+	assert_eq([done.result.ok, done.result.code], [false, EconomyCodes.INTEGRITY_FAULT], "o nulo do deliver chega à economia: ela não sabe se o item foi criado")
+	assert_eq(game.held(), metal_before, "o material NÃO foi destruído: o estoque igual ao de antes")
+	assert_eq(game.forged_total(), 0, "e nada foi registrado como forjado")
+	assert_eq(game.swords().size(), 1, "a instância foi realmente criada (é o defeito que o teste simula)")
+	assert_string_contains(game.economy().peek_integrity_fault(), "o deliver da porta devolveu nulo")
+	assert_false(game.economy().validate().is_empty(), "o validate() acusa a falha (é por ele que a trava de salvar enxerga)")
+	assert_eq(game.start().result.code, EconomyCodes.INTEGRITY_FAULT, "enquanto a falha existir, nenhuma fabricação nova")
+	assert_eq(game.finish().result.code, EconomyCodes.INTEGRITY_FAULT, "e nenhuma conclusão repetida: a entrega não se repete")
+	assert_eq(game.swords().size(), 1, "a recusa não criou outra instância")
+	var sold: SaleReplies.SellResult = game.economy().request_sell_item(market, game.player, game.item_ids()[0])
+	assert_eq(sold.result.code, EconomyCodes.INTEGRITY_FAULT, "enquanto a falha existir, nenhuma venda")
+	assert_eq(game.economy().peek_balance(game.player).balance, balance_before, "e as recusas não mudam dinheiro nenhum")
+	assert_eq(game.held(), metal_before, "nem material")
 
 
 func test_register_creates_the_adapter_after_character_and_economy_and_a_failed_registration_creates_none() -> void:
