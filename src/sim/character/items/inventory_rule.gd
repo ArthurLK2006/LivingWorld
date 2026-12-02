@@ -30,7 +30,7 @@ static func total_weight(items: Dictionary[int, ItemInstance]) -> int:
 	return total
 
 
-## As instâncias de `state` vistas de fora, em CÓPIA e em ordem crescente de `item_id` (LW-148 partes 2a e 2b): cada uma com a faixa da qualidade (do catálogo), a raridade da definição (vazia se a definição não consta) e o slot em que está equipada (vazio = no inventário).
+## As instâncias de `state` vistas de fora, em CÓPIA e em ordem crescente de `item_id` (LW-148 partes 2a, 2b e 148b): cada uma com a faixa da qualidade (do catálogo), a raridade, a chave do nome, o slot e o teto da durabilidade da DEFINIÇÃO (vazios e 0 se a definição não consta) e o slot em que está equipada (vazio = no inventário).
 static func views_of(state: CharacterState, catalog: ItemCatalog) -> Array[ItemView]:
 	var slot_of: Dictionary[int, String] = EquipmentRule.slots_by_item(state.equipped)
 	var views: Array[ItemView] = []
@@ -38,7 +38,10 @@ static func views_of(state: CharacterState, catalog: ItemCatalog) -> Array[ItemV
 		var instance: ItemInstance = state.items[item_id]
 		var def: ItemDef = catalog.def_of(instance.def_id)
 		var equipped_slot: String = slot_of.get(item_id, "")
-		views.append(ItemView.new(instance, catalog.tier_of(instance.quality), "" if def == null else def.rarity, equipped_slot))
+		if def == null:
+			views.append(ItemView.new(instance, catalog.tier_of(instance.quality), "", equipped_slot))
+		else:
+			views.append(ItemView.new(instance, catalog.tier_of(instance.quality), def.rarity, equipped_slot, def.name_key, def.slot, def.durability_max))
 	return views
 
 
