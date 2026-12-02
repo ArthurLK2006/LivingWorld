@@ -31,7 +31,7 @@ var _dirs: Array[String] = []
 var _sold: Array[Array] = []
 
 
-## O `character` com os DOIS comandos devolvendo NULO (um erro de execução dentro dele devolveria isso): o adaptador nunca pode deixar o nulo passar.
+## O `character` com os DOIS comandos devolvendo NULO (um erro de execução dentro dele devolveria isso): no `can_take` o nulo vira falha limpa; no `take` o nulo PASSA como veio (a economia o trata como falha de integridade, 18.12).
 class SilentCharacter:
 	extends CharacterModule
 
@@ -42,6 +42,24 @@ class SilentCharacter:
 		return null
 
 	func request_transfer_item(_from_id: int, _to_id: int, _item_id: int, _cause: String) -> Result:
+		return null
+
+
+## O `character` que REMOVE a peça de verdade (delega ao `character` real) e DEPOIS devolve NULO: o erro de execução que a 18.12 teme (a peça saiu e o resultado não chegou). A economia não pode estornar.
+class NullAfterTakeCharacter:
+	extends CharacterModule
+
+	var real: CharacterModule
+
+	func _init(real_module: CharacterModule) -> void:
+		super(null)
+		real = real_module
+
+	func peek_item_value(actor_id: int, item_id: int) -> ItemValue:
+		return real.peek_item_value(actor_id, item_id)
+
+	func request_transfer_item(from_id: int, to_id: int, item_id: int, cause: String) -> Result:
+		real.request_transfer_item(from_id, to_id, item_id, cause)
 		return null
 
 
@@ -305,7 +323,7 @@ func test_each_method_calls_exactly_one_character_command_once_and_nothing_else(
 	assert_eq(spy.calls, [["request_transfer_item", actor, MARKET, NO_SUCH_ITEM, "sale"]], "a recusa do take não chama outro comando")
 
 
-func test_without_a_character_or_with_a_null_answer_every_method_fails_never_null() -> void:
+func test_without_a_character_both_methods_fail_and_a_null_answer_fails_the_can_take_but_passes_through_the_take() -> void:
 	var without: ItemSaleAdapter = ItemSaleAdapter.new(null)
 	var no_value: ItemSalePort.CanTakeResult = without.can_take(1, 2)
 	assert_not_null(no_value, "sem personagem o can_take não devolve nulo")
@@ -317,11 +335,11 @@ func test_without_a_character_or_with_a_null_answer_every_method_fails_never_nul
 	var silent_value: ItemSalePort.CanTakeResult = silent.can_take(1, 2)
 	assert_eq([silent_value.result.ok, silent_value.result.code, silent_value.item_value], [false, ItemSaleAdapter.CODE_NO_ANSWER, 0], "resposta nula do character no can_take vira falha")
 	var silent_take: Result = silent.take(1, MARKET, 2)
-	assert_eq([silent_take.ok, silent_take.code], [false, ItemSaleAdapter.CODE_NO_ANSWER], "resposta nula do character no take vira falha")
+	assert_null(silent_take, "resposta nula do character no take PASSA como veio: a economia a trata como falha de integridade (sem estorno), e uma falha comum a faria estornar uma peça que talvez já tenha saído")
 	var hollow: ItemSaleAdapter = ItemSaleAdapter.new(HollowCharacter.new())
 	var hollow_value: ItemSalePort.CanTakeResult = hollow.can_take(1, 2)
 	assert_eq([hollow_value.result.ok, hollow_value.result.code], [false, ItemSaleAdapter.CODE_NO_ANSWER], "um ItemValue sem Result também vira falha")
-	for message: String in [no_value.result.message, no_take.message, silent_value.result.message, silent_take.message]:
+	for message: String in [no_value.result.message, no_take.message, silent_value.result.message]:
 		assert_true(message.contains("ItemSaleAdapter"), "a mensagem diz de quem é: %s" % message)
 
 
@@ -414,3 +432,33 @@ func test_a_game_without_the_buyback_file_boots_but_the_sale_is_refused_with_dat
 	var sold: SaleReplies.SellResult = modules.economy.request_sell_item(market, spawned.actor_id, sword)
 	assert_eq([sold.result.ok, sold.result.code], [false, EconomyCodes.DATA_INVALID], "sem o parâmetro o mercado não sabe quanto pagar")
 	assert_true(_item_ids(modules.character, spawned.actor_id).has(sword), "e a peça fica com o jogador")
+
+
+## O ponto que a 18.12 mais teme: o `character` JÁ tirou a peça e só então o resultado se perde (nulo). O adaptador repassa o nulo e a economia declara a FALHA DE INTEGRIDADE sem estornar: o jogador fica com o dinheiro (e sem a peça), o mercado perdeu o mesmo valor (a soma não muda), a venda e a fabricação ficam bloqueadas e o `validate()` acusa. Se o adaptador transformasse o nulo em falha comum, a economia ESTORNARIA e o jogador perderia a peça E o dinheiro.
+func test_a_null_take_after_the_piece_left_is_an_integrity_fault_with_no_refund_through_the_real_economy() -> void:
+	var game: CraftGame = _game()
+	var runner: SimulationRunner = SimulationRunner.new(CraftGame.SEED, CraftGame.START_MINUTE)
+	_runners.append(runner)
+	var modules: GameModules = GameModules.register(runner, game.terrain, [], null, game.economy_setup, game.world_setup, game.character_setup)
+	assert_true(modules.result.ok, modules.result.message)
+	runner.start_new_game()
+	var spawned: SpawnResult = modules.character.request_spawn()
+	assert_true(spawned.result.ok, spawned.result.message)
+	var actor: int = spawned.actor_id
+	assert_true(modules.economy.request_open_owner(actor, BridgePlayerEconomy.OWNER_KIND).ok)
+	var sword: int = _create(modules.character, actor, SWORD, QUALITY_WELL_MADE)
+	var market: int = modules.economy.peek_market_of(CraftGame.SETTLEMENT).market_id
+	modules.economy.set_item_sale_port(ItemSaleAdapter.new(NullAfterTakeCharacter.new(modules.character)))
+	var player_before: int = modules.economy.peek_balance(actor).balance
+	var market_before: int = modules.economy.peek_balance(market).balance
+	var sold: SaleReplies.SellResult = modules.economy.request_sell_item(market, actor, sword)
+	assert_push_error("FALHA DE INTEGRIDADE")
+	assert_eq([sold.result.ok, sold.result.code], [false, EconomyCodes.INTEGRITY_FAULT], "o nulo do take chega à economia: ela não sabe se a peça saiu")
+	assert_eq(modules.economy.peek_balance(actor).balance, player_before + PAID_WELL_MADE, "SEM estorno: o pagamento ficou com o jogador")
+	assert_eq(modules.economy.peek_balance(market).balance, market_before - PAID_WELL_MADE, "e o mercado perdeu o mesmo valor: o dinheiro total não mudou")
+	assert_false(_item_ids(modules.character, actor).has(sword), "a peça realmente saiu (é o defeito que o teste simula)")
+	assert_string_contains(modules.economy.peek_integrity_fault(), "NÃO houve estorno")
+	assert_false(modules.economy.validate().is_empty(), "o validate() acusa a falha (é por ele que a trava de salvar enxerga)")
+	var again: SaleReplies.SellResult = modules.economy.request_sell_item(market, actor, _create(modules.character, actor, SWORD, QUALITY_COMMON))
+	assert_eq(again.result.code, EconomyCodes.INTEGRITY_FAULT, "enquanto a falha existir, nenhuma venda nova")
+	assert_eq(modules.economy.peek_balance(actor).balance, player_before + PAID_WELL_MADE, "e a recusa não muda dinheiro nenhum")
