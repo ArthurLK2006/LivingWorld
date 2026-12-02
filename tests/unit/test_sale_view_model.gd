@@ -110,6 +110,27 @@ func test_each_refresh_reads_the_offers_once_with_the_ids_asked_and_keeps_only_c
 	assert_eq(_bridge.reads.size(), 2, "Cada atualização relê a ponte: nunca número velho.")
 
 
+## O mutante "a tela calcula o valor x 0,5": todo caso acima tem pago = metade do valor; aqui o valor é 60 e o pago é 33, e a lista da página (a coluna "O mercado paga") tem de mostrar o 33 da ponte, não 30.
+func test_the_paid_amount_is_the_bridges_and_never_half_of_the_value() -> void:
+	var entries: Array[BridgePlayerSalesReplies.SaleOfferEntry] = []
+	entries.append(_entry(4, SWORD, 30, "common", "", SaleReplies.SaleQuote.new(Result.success(), 60, 33)))
+	entries.append(_entry(6, SWORD, 30, "common", "", SaleReplies.SaleQuote.new(Result.failure(EconomyCodes.MARKET_NO_FUNDS, "sem fundos"), 60, 33)))
+	_bridge.reply = BridgePlayerSalesReplies.SaleOffersReply.new(Result.success(), MARKET, 100, entries)
+	assert_true(_model.refresh(_bridge, ACTOR, MARKET))
+	var rows: Array[SaleViewModel.Row] = _model.rows()
+	assert_eq([rows[0].item_value, rows[0].paid, rows[1].item_value, rows[1].paid], [60, 33, 60, 33], "O modelo só repete o que a ponte entregou: valor 60 e pago 33, na vendável e na do mercado sem fundos.")
+	var parent: Control = Control.new()
+	add_child_autofree(parent)
+	var page: SalePage = SalePage.new()
+	page.setup(_bridge, _texts, ACTOR, parent)
+	page.refresh(MARKET, false, 100)
+	page.set_shown(true)
+	var cells: Array[Array] = []
+	for item: TreeItem in (parent.find_child("SaleList", true, false) as Tree).get_root().get_children():
+		cells.append([item.get_text(SaleLayout.COLUMN_VALUE), item.get_text(SaleLayout.COLUMN_PAID)])
+	assert_eq(cells, [["60", "33"], ["60", "33"]] as Array[Array], "A página mostra o valor e o que o mercado paga como vieram (33), sem fazer a conta.")
+
+
 func test_a_null_bridge_is_invalid() -> void:
 	assert_false(_model.refresh(null, ACTOR, MARKET))
 	assert_eq([_model.is_valid(), _model.rows().size(), _model.market_funds()], [false, 0, 0])

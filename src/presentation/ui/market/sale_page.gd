@@ -64,6 +64,7 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, parent: Control) -> 
 	_layout.close_button.pressed.connect(close_requested.emit)
 	_layout.list.item_selected.connect(_choose)
 	_confirm.confirmed.connect(_on_confirmed)
+	_confirm.cancelled.connect(_refocus)
 	_update_actions()
 
 
@@ -152,6 +153,17 @@ func _on_confirmed(item_id: int) -> void:
 		return
 	_asked = IdGenerator.NO_ID
 	sell_requested.emit(item_id)
+
+
+## O painel fechou por Voltar, Esc ou `interact`: o `SaleConfirm` já devolveu o foco a quem o tinha; se ninguém o tinha (ou quem tinha não aparece mais), ele vai ao botão Vender da linha (ou, desligado, à lista da aba), então o teclado nunca fica sem foco.
+func _refocus() -> void:
+	if _layout.page.get_viewport().gui_get_focus_owner() != null:
+		return
+	var target: Control = _layout.sell_button
+	if _layout.sell_button.disabled:
+		target = _layout.list
+	if target.is_visible_in_tree():
+		target.grab_focus()
 
 
 ## A linha que acabou de ser escolhida passa a ser A escolhida.

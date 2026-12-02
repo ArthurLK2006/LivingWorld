@@ -275,6 +275,50 @@ func test_closing_the_screen_changing_tab_or_pausing_the_clock_closes_the_dialog
 	assert_true(_bridge.request_pause(false).ok)
 
 
+## Ajuste da revisão (a): a janela de até 1 s entre apertar P e o próximo `refresh`: o painel ainda está aberto e o botão ainda parece ligado, mas a `MarketView` confere o relógio NA HORA de enviar.
+func test_pausing_right_before_the_confirmation_sends_nothing_even_before_the_next_refresh() -> void:
+	_ask(_sword)
+	assert_true(_bridge.request_pause(true).ok)
+	assert_true(_is_confirm_open(), "Sem `refresh`, o painel ainda está aberto (a janela de até 1 s).")
+	_press(YES)
+	assert_eq([_bridge.sales, _bridge.requests, _game.item_ids().has(_sword), _is_confirm_open()], [[] as Array[Array], [] as Array[String], true, false], "O relógio parado na hora de confirmar: nenhuma venda sai e a peça segue com o jogador.")
+	assert_true(_bridge.request_pause(false).ok)
+
+
+## Ajuste da revisão (b): Voltar, Esc e `interact` devolvem o foco ao botão Vender, também quando ninguém o tinha ao abrir (o teclado nunca fica sem foco).
+func test_closing_the_dialog_by_back_escape_or_interact_gives_the_focus_back_to_the_sell_button_even_if_nobody_had_it() -> void:
+	_view.open(_game.market_id())
+	_press(TAB_SALE)
+	_choose(_sword)
+	var sell: Button = _node(SELL) as Button
+	for way: String in ["back", "escape", "interact"]:
+		for nobody_had_it: bool in [false, true]:
+			sell.grab_focus()
+			if nobody_had_it:
+				sell.get_viewport().gui_release_focus()
+			_press(SELL)
+			assert_true(_is_confirm_open(), "O painel abre (%s, sem foco antes: %s)." % [way, nobody_had_it])
+			match way:
+				"back":
+					_press(BACK)
+				"escape":
+					_view._input(_action(MarketView.ACTION_CANCEL))
+				"interact":
+					_view._input(_action(InputActions.INTERACT))
+			assert_eq([_is_confirm_open(), sell.has_focus(), _bridge.sales.size()], [false, true, 0], "Cancelar por '%s' (sem foco antes: %s) devolve o foco ao botão Vender e não envia nada." % [way, nobody_had_it])
+
+
+## Ajuste da revisão (c): o texto do resultado do ciclo anterior não aparece ao abrir a tela de novo.
+func test_opening_the_screen_again_clears_the_old_result_text() -> void:
+	_ask(_sword)
+	_press(YES)
+	assert_eq(_label(RESULT), _text("sale.sold", {"item": _name_of(SaleAppGame.SWORD, "well_made"), "paid": SaleAppGame.PAID_WELL_MADE}), "A venda deixou o texto do resultado.")
+	_view.close()
+	_view.open(_game.market_id())
+	_press(TAB_SALE)
+	assert_eq(_label(RESULT), "", "Ao abrir de novo, a linha de resultado do ciclo anterior não aparece.")
+
+
 ## O painel sozinho (`SaleConfirm`), sem jogo: a frase por abertura, os sinais e o fechar sozinho.
 func _make_confirm() -> SaleConfirm:
 	_confirm_parent = Control.new()
