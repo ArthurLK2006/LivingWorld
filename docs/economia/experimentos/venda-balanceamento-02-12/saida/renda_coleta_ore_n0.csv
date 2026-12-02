@@ -1,0 +1,11 @@
+dia,bem,patamar_fim,sessoes,coletado,vendido,moedas,minutos_ativos,segundos_reais,moedas_por_min_real,carregando_fim,estoque_ponto_fim,saldo_A,saldo_B,saldo_C,dinheiro_jogador,nivel_fim,pontos_fim
+0,ore,apprentice,26,52,52,160,390,487.5,19.7,0,1,2220,2589,3190,232,10,9
+1,ore,apprentice,6,12,4,11,90,112.5,5.9,8,13,1884,2397,3907,243,11,3
+2,ore,apprentice,0,0,0,0,0,0.0,0.0,8,30,1559,2423,3623,243,11,3
+3,ore,apprentice,0,0,0,0,0,0.0,0.0,8,30,1223,2507,3287,243,11,3
+4,ore,apprentice,0,0,0,0,0,0.0,0.0,8,30,923,2834,2910,243,11,3
+5,ore,apprentice,0,0,0,0,0,0.0,0.0,8,30,587,3432,2250,243,11,3
+6,ore,apprentice,2,4,4,8,30,37.5,12.8,8,27,262,4024,1775,251,11,9
+7,ore,apprentice,0,0,0,0,0,0.0,0.0,8,30,2,4380,1391,251,11,9
+8,ore,apprentice,0,0,0,0,0,0.0,0.0,8,30,2,4218,1499,251,11,9
+9,ore,apprentice,2,4,4,8,30,37.5,12.8,8,30,1,3928,1665,259,11,15
