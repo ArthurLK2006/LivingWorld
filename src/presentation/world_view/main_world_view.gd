@@ -16,6 +16,7 @@ const BODY_DRIVER_NAME: String = "NpcBodyDriver"
 const MARKET_VIEW_NAME: String = "MarketView"
 const GATHER_VIEW_NAME: String = "GatherView"
 const WORKSHOP_VIEW_NAME: String = "WorkshopView"
+const INVENTORY_VIEW_NAME: String = "InventoryView"
 
 ## Viagem visível dos comerciantes (LW-099b2b): com ele ligado a cena cria a reserva e a vista dos corpos das caravanas (`CaravanBodiesView`); DESLIGADO por padrão (nada é criado nem lido) até Arthur ver o resultado na janela.
 @export var caravans_visible: bool = false
@@ -43,6 +44,8 @@ var _market_view: MarketView
 var _gather_view: GatherView
 ## A interface da oficina (LW-148 T6), criada em código como a da coleta: só existe se o jogador nasceu; a tecla `interact` perto da oficina a aciona pela `InteractionView`.
 var _workshop_view: WorkshopView
+## A interface da mochila e do equipamento (LW-148b, parte 2), criada em código como a da oficina: só existe se o jogador nasceu; a tecla `inventory_toggle` a abre e fecha (ela mesma lê a tecla, sem passar pela `InteractionView`).
+var _inventory_view: InventoryView
 ## O painel de depuração de NPC (LW-082g): só existe em build de desenvolvimento (nulo fora dele).
 var _npc_inspector: NpcInspectorPanel
 ## O painel de depuração da economia (LW-108d): só existe em build de desenvolvimento (nulo fora dele).
@@ -83,6 +86,7 @@ func _ready() -> void:
 		_setup_market_view(bridge)
 		_setup_gather_view(bridge)
 		_setup_workshop_view(bridge)
+		_setup_inventory_view(bridge)
 	_setup_npc_bodies(bridge)
 	_interaction_view.set_npc_bodies(_bodies_view)
 	_setup_caravans(bridge)
@@ -134,6 +138,8 @@ func _setup_market_view(bridge: SimBridge) -> void:
 
 func _open_market(market_id: int) -> void:
 	_interaction_view.set_blocked(true)
+	if _inventory_view != null:
+		_inventory_view.set_blocked(true)
 	_market_view.open(market_id)
 
 
@@ -164,6 +170,26 @@ func _setup_workshop_view(bridge: SimBridge) -> void:
 	_interaction_view.workshop_requested.connect(_workshop_view.activate)
 	_workshop_view.opened.connect(_interaction_view.set_blocked.bind(true))
 	_workshop_view.closed.connect(_interaction_view.set_blocked.bind(false))
+
+
+## A interface da mochila e do equipamento (LW-148b, parte 2): no padrão da oficina, o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então o inventário ABERTO impede abrir o mercado e a oficina. No sentido contrário, o mercado e a oficina ABERTOS bloqueiam o inventário (a tecla do inventário não abre por cima): a oficina pelos sinais dela, o mercado por `_open_market` (a `MarketView` só emite `closed`).
+## `setup` que falha: a tela é descartada e a cena segue sem ela.
+func _setup_inventory_view(bridge: SimBridge) -> void:
+	_inventory_view = InventoryView.new()
+	_inventory_view.name = INVENTORY_VIEW_NAME
+	add_child(_inventory_view)
+	var frozen: Array[Node] = [_player, _camera]
+	if not _inventory_view.setup(bridge, _texts, _player.get_actor_id(), frozen):
+		_inventory_view.queue_free()
+		_inventory_view = null
+		return
+	_inventory_view.opened.connect(_interaction_view.set_blocked.bind(true))
+	_inventory_view.closed.connect(_interaction_view.set_blocked.bind(false))
+	if _market_view != null:
+		_market_view.closed.connect(_inventory_view.set_blocked.bind(false))
+	if _workshop_view != null:
+		_workshop_view.opened.connect(_inventory_view.set_blocked.bind(true))
+		_workshop_view.closed.connect(_inventory_view.set_blocked.bind(false))
 
 
 ## Os corpos dos NPCs (LW-072f). A `NpcBodiesView` liga o interruptor de corpos da simulação ao ser ligada à ponte e o motorista é ligado logo em seguida, neste
