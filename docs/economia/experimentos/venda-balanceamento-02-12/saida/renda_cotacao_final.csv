@@ -1,0 +1,7 @@
+mercado,bem,ok,codigo,moedas,saldo_mercado_depois
+A,ore,0,ECON_MARKET_NO_FUNDS,0,0
+B,ore,1,,4,4073
+C,ore,0,ECON_MARKET_FULL,0,1642
+A,wood,0,ECON_MARKET_FULL,0,0
+B,wood,0,ECON_MARKET_FULL,0,4073
+C,wood,1,,1,1641
