@@ -46,7 +46,7 @@
 **O que o aditivo propõe.**
 1. **Tarefas (3 PRs):** (1) a ponte: `request_equip`, `request_unequip` e `peek_inventory_view`, repasses finos sem regra de jogo, com testes; (2) o `ViewModel` e a tela do inventário no padrão da oficina, aberta por `inventory_toggle`: peças (nome, qualidade, peso, durabilidade, slot), botões Equipar e Desequipar, peso e capacidade, tudo por chave de texto; (3) o roteiro 5 (equipar e tentar vender a peça equipada) e a ligação com a aba de venda.
 2. **O que o aditivo NÃO traz:** baú e casa, soltar no chão, arrastar e soltar, combate.
-3. **Autorizações (arquivos protegidos):** as emendas **E1, E2 e E5** de `docs/operacao/EMENDAS_PROTEGIDAS_PROPOSTAS_02-12.md` (tecla I no `project.godot`; a dependência da LW-148b em relação à LW-172 e à LW-171, **conferida sem dependência técnica real**; a DEC-200 dividida em inventário e HUD), com os diffs exatos e **nenhuma aplicada**. A seção P8 do `presentation.md` não é protegida e entra com o aditivo aprovado.
+3. **Autorizações (arquivos protegidos):** as emendas **EP1, EP2 e EP5** de `docs/operacao/EMENDAS_PROTEGIDAS_PROPOSTAS_02-12.md` (tecla I no `project.godot`; a dependência da LW-148b em relação à LW-172 e à LW-171, **conferida sem dependência técnica real**; a DEC-200 dividida em inventário e HUD), com os diffs exatos e **nenhuma aplicada**. A seção P8 do `presentation.md` não é protegida e entra com o aditivo aprovado.
 
 **Fatos extras (conferidos em `origin/main`).** Há **2 slots** (`weapon` e `armor`); equipar sobre um slot ocupado **troca em silêncio** (a peça de antes volta para a mochila, sem aviso); **não existe** comando de soltar (só o contrato 2 prevê `request_pickup_item` e `GroundItem`); equipar não confere o peso; a peça com durabilidade 0 não equipa; o kit inicial é uma espada e uma armadura leve de qualidade 30 (se nascem equipadas, não verifiquei). A ponte hoje não entrega peso nem o slot da definição na leitura de peças.
 
@@ -57,7 +57,7 @@
 - **Atomicidade da troca (conferida no código):** equipar só grava `equipped[slot] = item` no `character` e a peça antiga **continua** na lista de itens, sem movimento: **não duplica nem perde por construção**; a mochila cheia não importa (a carga é por peso e equipar não muda o peso); a escrita é única, sem meio-termo; `equipped` é salvo e validado ao carregar. Testes novos: trocar sobre slot ocupado, peça quebrada recusada, salvar e carregar (F5 e F9) e `validate()`.
 - **Documentos que mudam depois da aprovação:** `DECISIONS.md` (DEC-200, protegido), `presentation.md` (P8), `bridge.md` (B4, hoje PLANEJADA), `character.md` (E2, E7), `app.md` (A6), `project.godot` `[input]` (protegido) e `input_actions.gd`, `data/text/pt_br.json` e o roteiro 5 de `TESTES_MANUAIS.md`.
 
-**Arthur decide (P25):** autorizar as emendas E1, E2 e E5. **Desbloqueia:** o inventário jogável (3 PRs) e, depois, o combate básico (que precisa de arma equipada, contrato 2).
+**Arthur decide (P25):** autorizar as emendas EP1, EP2 e EP5. **Desbloqueia:** o inventário jogável (3 PRs) e, depois, o combate básico (que precisa de arma equipada, contrato 2).
 
 ## Contrato 2 (combate): o rascunho contra as suas decisões (P1)
 
