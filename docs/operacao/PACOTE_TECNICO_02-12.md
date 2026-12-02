@@ -14,7 +14,7 @@
 | 6 | Mapa de controles e pendências do Contrato 2 | `docs/operacao/CONTROLES_E_CONTRATO2_02-12.md` | proposta (P20, P24, P27) |
 | 7 | Sequência de implementação | seção 4 abaixo | proposta |
 
-As emendas exatas aos arquivos protegidos (tecla I, LW-148b, DEC-240, DEC-242, DEC-200) estão em `docs/operacao/EMENDAS_PROTEGIDAS_PROPOSTAS_02-12.md`, **nenhuma aplicada** (P25).
+As emendas exatas aos arquivos protegidos (tecla I, LW-148b, DEC-240, DEC-242, DEC-200) estão em `docs/operacao/EMENDAS_PROTEGIDAS_PROPOSTAS_02-12.md`. **Arthur autorizou a EP1, a EP2, a EP3 e a EP5 em 02/12/2026 ("Autorizo EP1, 2, 3 e 5") e elas foram aplicadas no PR #264; a EP4 (DEC-242) espera a P20.**
 
 ## 2. Inventário: o escopo mínimo jogável (LW-148b)
 

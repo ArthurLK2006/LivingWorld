@@ -9,7 +9,7 @@
 | 1. Decisões de design agora aprovadas | as 15 da seção 2 | Arthur (já decidiu) |
 | 2. Ajustes técnicos já autorizados | manter os testes e a cópia jogável; medir a economia (E4a e E4b) sem alterar dados oficiais; preparar documentos e rascunhos; correções de infraestrutura que não mudam o jogo (PR #261: o `godot --import` do CI caía ao importar CSVs de experimento) | o Maestro, pelo Regime 14.2 |
 | 3. Propostas que ainda exigem o aceite dele | o pacote técnico de 02/12 (progressão, economia e fundição, inventário, instrutor, controles e Contrato 2); os aditivos A e B (PR #257, rascunho); qualquer contrato novo | Arthur |
-| 4. Alterações em arquivos protegidos (AGENTS.md 12.5) | emendas à DEC-240, DEC-242, DEC-200 e novas DEC; emenda do roadmap para a LW-148b; `project.godot` (tecla I e demais controles); GDD | Arthur, com autorização específica por emenda; as emendas exatas estão em `EMENDAS_PROTEGIDAS_PROPOSTAS_02-12.md`, **nenhuma aplicada** |
+| 4. Alterações em arquivos protegidos (AGENTS.md 12.5) | emendas à DEC-240, DEC-242, DEC-200 e novas DEC; emenda do roadmap para a LW-148b; `project.godot` (tecla I e demais controles); GDD | Arthur, com autorização específica por emenda; as emendas exatas estão em `EMENDAS_PROTEGIDAS_PROPOSTAS_02-12.md`; **a EP1, a EP2, a EP3 e a EP5 foram autorizadas por ele em 02/12/2026 e aplicadas no PR #264; a EP4 espera a P20** |
 
 ## 2. As 15 decisões
 
@@ -63,7 +63,7 @@
 
 ## 4. O que este registro NÃO fez
 
-- Nenhum arquivo protegido, dado oficial, controle ou teste foi alterado. A recompra segue 5000.
+- Arquivos protegidos: só mudaram as emendas EP1, EP2, EP3 e EP5, que Arthur autorizou por escrito em 02/12/2026 (PR #264). Nenhum dado oficial, controle de combate ou teste foi alterado. A recompra segue 5000.
 - Nenhum aceite visual ou manual foi registrado.
 - Nenhum contrato (incluindo o PR #207) foi tratado como aprovado; os aditivos A e B seguem em rascunho (PR #257).
 - As perguntas que dependem de Arthur estão em `docs/operacao/PENDENCIAS.md` (P20 em diante).
