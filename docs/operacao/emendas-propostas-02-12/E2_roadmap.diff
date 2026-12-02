@@ -1,5 +1,0 @@
---- a/docs/DEVELOPMENT_ROADMAP.md
-+++ b/docs/DEVELOPMENT_ROADMAP.md
-@@ -1226 +1226 @@
--| **LW-148b** | IMPL | [NÚCLEO] | **Tela de inventário e equipamento** por `ViewModel` (DEC-200) | depois da LW-172 | LW-148, LW-172 | sem a tela o jogador não equipa nem confere o que carrega |
-+| **LW-148b** | IMPL | [NÚCLEO] | **Tela de inventário e equipamento** por `ViewModel` (DEC-200; tecla I; slots Arma e Armadura; troca atômica) | depois da LW-148 (a LW-172 migra a tela para a pilha de contextos quando existir) | LW-148 | sem a tela o jogador não equipa nem confere o que carrega; **sem dependência técnica da LW-171 e da LW-172** (conferido em 02/12/2026; autorizado por Arthur na orientação consolidada, decisão 13) |

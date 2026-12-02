@@ -19,7 +19,7 @@
 +
 +| Campo | Conteúdo |
 +|---|---|
-+| **Status** | APROVADA por Arthur em 02/12/2026 (orientação consolidada, decisão 13: "opção B: primeira versão funcional e expansível"), **só a parte de inventário e equipamento**; a parte do HUD de combate seguiu para a DEC-247 (PROPOSTA). |
++| **Status** | APROVADA por Arthur em 02/12/2026 (orientação consolidada, O-13 (D3): "opção B: primeira versão funcional e expansível"), **só a parte de inventário e equipamento**; a parte do HUD de combate seguiu para a DEC-247 (PROPOSTA). |
 +| **Contexto** | O GDD 21.2 pede HUD e inventário; o roadmap da Fase 5 não tem tarefa para eles. A DEC-200 (PROPOSTA do revisor, 11/11/2026) juntava as duas coisas; Arthur as separou em 02/12/2026. |
 +| **Decisão** | Uma tarefa na Fase 5: **tela de inventário e equipamento** (LW-148b), por `ViewModel`, aberta e fechada pela tecla **I**: itens carregados com qualidade, durabilidade, peso e atributos quando houver; equipar e desequipar nos slots **Arma** e **Armadura** (estrutura aberta a novas categorias e slots); indicação clara do que está equipado; **troca atômica**, sem duplicar nem perder a peça (inclusive com mochila cheia, interrupção e salvar e carregar). |
 @@ -3001 +3002 @@
@@ -38,5 +38,8 @@
 +| **Decisão** | Uma tarefa nova na Fase 5: **HUD de combate** (vida, estamina, alvo), por `ViewModel`, depois da revisão de Arthur. |
 +| **Justificativa** | Recomendação do revisor no pré-voo da Fase 5 (`docs/decisions/0014-pre-voo-da-fase-5.md`, seção 4, pergunta Q19); a revisão é de Arthur. |
 +| **Consequências** | LW-153b (HUD de combate); entra na revisão do Contrato 2. |
-+| **Data / versão** | emenda de 02/12/2026 (orientação consolidada de Arthur, decisão 13) |
++| **Data / versão** | emenda de 02/12/2026 (orientação consolidada de Arthur, O-13 (D3)) |
 +| **Relações** | DEC-182, DEC-200 |
+@@ -3851 +3866 @@
+-Copiar, preencher e usar o próximo número livre (`DEC-247` em diante, na faixa da frente B, DEC-240 a DEC-259: as DEC-240 a DEC-246 foram registradas em 28/11/2026; a faixa da frente A, DEC-237 a DEC-239, está esgotada, e um número novo da frente A pede outra faixa a Arthur, para não colidir com a frente B). **Nunca reutilizar um número.** **Faixas de números por frente (nota de processo de 11/11/2026, autorizada por Arthur, para evitar colisão entre as tarefas em paralelo):** a frente A (economia da Fase 3) usa DEC-237 a DEC-239 (a DEC-234 a DEC-236 foram registradas na LW-117i), a frente B (Fase 5) usa DEC-240 a DEC-259 e a frente C (Fase 4) usa DEC-260 a DEC-279; quem passar da faixa pede outra a Arthur; a frente de arte (Maestro) usa DEC-280 a DEC-299 (nota de processo de 13/11/2026, confirmada por Arthur em 13/11/2026).
++Copiar, preencher e usar o próximo número livre (`DEC-248` em diante, na faixa da frente B, DEC-240 a DEC-259: as DEC-240 a DEC-246 foram registradas em 28/11/2026 e a DEC-247 em 02/12/2026; a faixa da frente A, DEC-237 a DEC-239, está esgotada, e um número novo da frente A pede outra faixa a Arthur, para não colidir com a frente B). **Nunca reutilizar um número.** **Faixas de números por frente (nota de processo de 11/11/2026, autorizada por Arthur, para evitar colisão entre as tarefas em paralelo):** a frente A (economia da Fase 3) usa DEC-237 a DEC-239 (a DEC-234 a DEC-236 foram registradas na LW-117i), a frente B (Fase 5) usa DEC-240 a DEC-259 e a frente C (Fase 4) usa DEC-260 a DEC-279; quem passar da faixa pede outra a Arthur; a frente de arte (Maestro) usa DEC-280 a DEC-299 (nota de processo de 13/11/2026, confirmada por Arthur em 13/11/2026).

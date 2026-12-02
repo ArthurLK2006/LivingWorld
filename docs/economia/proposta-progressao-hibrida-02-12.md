@@ -6,7 +6,7 @@
 
 - 6 a 10 h de dedicação ativa a 1x são **12 a 20 dias de jogo** (1 dia = 30 min reais); 15 a 25 h são **30 a 50 dias**.
 - Hoje o Profissional exige **850 pontos** de habilidade e o Mestre mais **3.290**. Para caber nas janelas, o jogo precisa dar de **43 a 71 pontos por dia** na primeira fase e de **66 a 110** na segunda.
-- **A fabricação em si ocupa pouco do dia** (a espada leva 25 s reais; 2,5% a 15% do dia, tabela 5 abaixo). O resto das horas é coleta, contratos, deslocamento e exploração. **O ritmo é decidido pelo suprimento de metal por dia, não pelo relógio da forja.**
+- **A fabricação em si ocupa pouco do dia** (a espada leva 25 s reais; 2,5% a 15% do dia, tabela 10 do modelo). O resto das horas é coleta, contratos, deslocamento e exploração. **O ritmo é decidido pelo suprimento de metal por dia, não pelo relógio da forja.**
 
 ## 2. Onde o jogo de hoje falha (medido pelo modelo)
 
@@ -57,7 +57,7 @@ Dois defeitos de desenho: **(1)** as janelas de dificuldade das receitas (20, 45
 | 12 | 5,0 h | 13,0 h | 15,0% |
 | ilimitado | 1,5 h | 5,0 h | só o tempo de oficina |
 
-Para as janelas de Arthur o mundo precisa entregar ao jogador **de 6 a 9 metais por dia** de forma sustentável. **Quanto o mundo consegue** é a pergunta do estudo das cadeias (`docs/economia/proposta-cadeias-sustentaveis-02-12.md`).
+Para as janelas de Arthur o mundo precisa entregar ao jogador **de 6 a 9 metais por dia** de forma sustentável. **Quanto o mundo consegue** é a pergunta do estudo das cadeias (`docs/economia/proposta-cadeias-sustentaveis-02-12.md`, em preparação, no PR seguinte).
 
 ## 6. Decisões e hipóteses (o que depende de Arthur)
 

@@ -34,10 +34,10 @@ Decisões que fixam controles: **DEC-116** (APROVADA: WASD e "nenhuma tecla fixa
 | **Botão direito segurado e arrastado** | orbita a câmera, como hoje | não muda |
 | **Espaço** | **esquiva** em combate; **pulo** fora de combate (ver 3.2: **depende de Arthur**) | muda o pulo |
 | **- e =** (e as teclas de mais e menos do teclado numérico) | velocidade do tempo 1x e 2x | as teclas mudam (1 e 2 saem) |
-| **I** | abre e fecha o inventário (Esc também fecha) | novo, ver `ADITIVOS_RASCUNHO_02-12.md` |
+| **I** | abre e fecha o inventário (Esc também fecha) | novo, ver `ADITIVOS_RASCUNHO_02-12.md` (PR #257, em rascunho) |
 | E, WASD, Shift, P, rolagem, setas | **sem mudança** | - |
 
-**Alternativas para o teclado, sem mouse:** `Tab` próximo alvo hostil, `X` liga ou desliga o ataque automático, `R` ação especial (letras são [HIP], sugestão do Maestro; Q, F e T ficam livres). O `Tab` hoje abre o inspetor de depuração alternativo: mudaria para F4 (só no build de depuração).
+**Alternativas para o teclado, sem mouse:** `Tab` próximo alvo hostil, `X` liga ou desliga o ataque automático, `R` ação especial (letras são [HIP], sugestão do Maestro; hoje Q e F não têm uso no jogo, mas o SP6 de teste em `tests/soak/sp6` usa Q, R, F e T, e T e N são de depuração: a escolha final é dele). O `Tab` hoje é o atalho alternativo de um inspetor de depuração (`inspector_toggle_alt`): mudaria para F4 (a confirmar se esses inspetores existem fora do build de depuração).
 
 ## 3. Os conflitos e as opções (a escolha é de Arthur)
 
