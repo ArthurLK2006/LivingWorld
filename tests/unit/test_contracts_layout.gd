@@ -70,7 +70,7 @@ func test_the_market_layout_only_gains_the_tab_header_and_its_page_nodes_keep_th
 	column_children.append(_layout.page)
 	assert_eq(_market.column.get_children(), column_children, "A coluna tem o cabeçalho, a página do mercado (seis nós, nenhum mudou de pai) e a de contratos.")
 	assert_eq(_market.market_page.size(), 6, "Título, estado, tabela, ações, resultado e dicas.")
-	assert_eq([_market.close_button.find_next_valid_focus(), _market.goods.find_prev_valid_focus(), _market.contracts_tab.find_next_valid_focus()], [_market.goods, _market.contracts_tab, _market.goods], "O ciclo de Tab da página do mercado é o da LW-106; o cabeçalho se alcança com Shift+Tab.")
+	assert_eq([_market.close_button.find_next_valid_focus(), _market.goods.find_prev_valid_focus(), _market.contracts_tab.find_next_valid_focus(), _market.sale_tab.find_next_valid_focus(), _market.sale_tab.find_prev_valid_focus(), _market.contracts_tab.find_prev_valid_focus()], [_market.goods, _market.sale_tab, _market.sale_tab, _market.goods, _market.contracts_tab, _market.market_tab], "O ciclo de Tab da página do mercado é o da LW-106; o cabeçalho se alcança com Shift+Tab (LW-148c C5-T5: a terceira aba, a de venda, vem logo depois da de contratos: a tabela volta à ÚLTIMA aba e a última aba leva à tabela).")
 
 
 func test_with_the_market_page_hidden_tab_goes_through_the_header_the_two_lists_and_the_four_buttons_and_wraps() -> void:
@@ -78,7 +78,7 @@ func test_with_the_market_page_hidden_tab_goes_through_the_header_the_two_lists_
 		node.visible = false
 	_layout.page.visible = true
 	var current: Control = _market.market_tab
-	for next: Control in [_market.contracts_tab, _layout.open_list, _layout.mine_list, _layout.accept_button, _layout.deliver_button, _layout.abandon_button, _layout.close_button, _market.market_tab]:
+	for next: Control in [_market.contracts_tab, _market.sale_tab, _layout.open_list, _layout.mine_list, _layout.accept_button, _layout.deliver_button, _layout.abandon_button, _layout.close_button, _market.market_tab]:
 		current = current.find_next_valid_focus()
 		assert_eq(current, next, "Tab segue a ordem de criação, sem passar pelo que está escondido.")
 

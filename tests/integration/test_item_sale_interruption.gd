@@ -113,7 +113,7 @@ func test_the_sale_double_failure_blocks_sale_and_craft_refuses_the_f5_without_a
 	ledger.modes = {2: SaleRig.MODE_FAIL}
 	var failed: BridgePlayerSalesReplies.SellItemReply = _game.sell(sword)
 	assert_push_error("FALHA DE INTEGRIDADE")
-	assert_eq([failed.result.code, failed.text_key, failed.paid], [EconomyCodes.INTEGRITY_FAULT, BridgePlayerSalesReplies.FALLBACK_KEY, 0], "A retirada recusada E o estorno falhando: `ECON_INTEGRITY_FAULT`, com a chave de reserva.")
+	assert_eq([failed.result.code, failed.text_key, failed.paid], [EconomyCodes.INTEGRITY_FAULT, "sale.integrity", 0], "A retirada recusada E o estorno falhando: `ECON_INTEGRITY_FAULT`, com a chave PRÓPRIA da falha de integridade (C5-T5; antes caía na chave de reserva).")
 	assert_eq(adapter.calls, PORT_CALLS_SALE, "A porta foi chamada na ordem do contrato: confere e tira (que falhou).")
 	assert_eq(ledger.transfers.size(), 2, "O pagamento e o estorno (que falhou).")
 	assert_eq([_game.funds() - int(good["funds"]), _game.item_ids().has(sword)], [SaleAppGame.PAID_COMMON, true], "É a própria falha: o dinheiro foi pago e a peça ficou com o jogador.")

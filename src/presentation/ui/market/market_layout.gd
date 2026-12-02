@@ -7,7 +7,7 @@ extends RefCounted
 ## tabela, quantidade, Comprar, Vender, Fechar (a tabela receber o foco ao abrir é decisão da tela).
 ## LW-107e1: a coluna ganha o cabeçalho de abas "Mercado | Contratos" (dois botões de alternância, o primeiro filho da coluna) e `market_page` lista os nós da página do mercado (todos os outros filhos da coluna), para a tela trocar
 ## de página só por `visible`, sem mudar o pai de nenhum nó; a página de contratos se pendura na `column` como irmã. Os botões do cabeçalho ficam FORA do ciclo de Tab que a LW-106 definiu (o `focus_next` do Fechar aponta
-## para a tabela): o foco ao abrir e o ciclo da página do mercado seguem os de sempre, e o cabeçalho se alcança com Shift+Tab ou com o mouse.
+## para a tabela): o foco ao abrir e o ciclo da página do mercado seguem os de sempre, e o cabeçalho se alcança com Shift+Tab ou com o mouse. LW-148c C5-T5: o cabeçalho ganha a terceira aba, "Vender equipamento" (`sale_tab`), e a página dela (`SaleLayout`) também se pendura na `column` como irmã.
 
 ## Colunas da tabela dos bens (a tela escreve os títulos e preenche as linhas).
 const COLUMN_NAME: int = 0
@@ -30,6 +30,7 @@ var panel: PanelContainer
 var column: VBoxContainer
 var market_tab: Button
 var contracts_tab: Button
+var sale_tab: Button
 var market_page: Array[Control] = []
 var title: Label
 var funds: Label
@@ -85,6 +86,7 @@ func build(parent: Control) -> void:
 	var tabs: Node = _add(column, HBoxContainer.new(), "MarketTabs")
 	market_tab = _tab(tabs, "MarketTabMarket")
 	contracts_tab = _tab(tabs, "MarketTabContracts")
+	sale_tab = _tab(tabs, "MarketTabSale")
 	column.move_child(tabs, 0)
 	close_button.focus_next = close_button.get_path_to(goods)
 
