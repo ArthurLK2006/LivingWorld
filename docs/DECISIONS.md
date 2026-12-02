@@ -3654,7 +3654,7 @@ Cada entrada tem: **Identificador** (`DEC-NNN`, sequencial, nunca reutilizado), 
 
 | Campo | Conteúdo |
 |---|---|
-| **Status** | PROPOSTA (separada da DEC-200 por Arthur em 02/12/2026: "o HUD ainda precisa de revisão"; não é APROVADA). |
+| **Status** | PROPOSTA (separada da DEC-200 por Arthur em 02/12/2026: "HUD de combate, que ainda precisa de revisão"; não é APROVADA). |
 | **Contexto** | A DEC-200 (11/11/2026) propunha, junto com o inventário, um HUD de combate. |
 | **Decisão** | Uma tarefa nova na Fase 5: **HUD de combate** (vida, estamina, alvo), por `ViewModel`, depois da revisão de Arthur. |
 | **Justificativa** | Recomendação do revisor no pré-voo da Fase 5 (`docs/decisions/0014-pre-voo-da-fase-5.md`, seção 4, pergunta Q19); a revisão é de Arthur. |
