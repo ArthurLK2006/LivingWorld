@@ -57,7 +57,7 @@ Dois defeitos de desenho: **(1)** as janelas de dificuldade das receitas (20, 45
 | 12 | 5,0 h | 13,0 h | 15,0% |
 | ilimitado | 1,5 h | 5,0 h | só o tempo de oficina |
 
-Para as janelas de Arthur o mundo precisa entregar ao jogador **de 6 a 9 metais por dia** de forma sustentável. **Quanto o mundo consegue** é a pergunta do estudo das cadeias (`docs/economia/proposta-cadeias-sustentaveis-02-12.md`, em preparação, no PR seguinte).
+Para as janelas de Arthur o mundo precisa entregar ao jogador **de 6 a 9 metais por dia** de forma sustentável. **Quanto o mundo consegue** é a pergunta do estudo das cadeias (`docs/economia/proposta-cadeias-sustentaveis-02-12.md`).
 
 ## 6. Decisões e hipóteses (o que depende de Arthur)
 
