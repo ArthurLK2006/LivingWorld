@@ -1,0 +1,98 @@
+diff --git aa/src/sim/economy/exp_flags.gd bb/src/sim/economy/exp_flags.gd
+index e69de29..fc53908 100644
+--- aa/src/sim/economy/exp_flags.gd
++++ bb/src/sim/economy/exp_flags.gd
+@@ -0,0 +1,21 @@
++class_name ExpFlags
++extends RefCounted
++## EXPERIMENTO E4b (02/12/2026), SÓ no worktree descartável `exp-e4b`: NUNCA vai para o `main`. Interruptores das alternativas de sustentabilidade das cadeias produtivas. `LW_FLAGS` é uma lista separada por vírgula (ex.: "A,B,F");
++## sem a variável (ou sem a flag) o comportamento é o do `main`, igual byte a byte. A = só produz se a margem esperada da hora é >= 0 (`ProductionBook._pays_off`); B = folha só da equipe do lote, em rodízio (`ProductionBook._payroll_plan`);
++## D = rodízio dos locais (JÁ existe no `main`: LW-094b, regra R, `SupplyRules.rotated_order` com a hora absoluta; esta flag não muda nada); E = só dados (cópia do `data/` do worktree); F = postos de serviço pagos só com o caixa do mercado acima de uma reserva.
++
++## Flag F: a reserva do caixa de cada mercado (20% do caixa inicial de 3000 do tipo `market`, `owner_kinds.json`).
++const F_RESERVE: int = 600
++
++static var _flags: Dictionary[String, bool] = {}
++static var _loaded: bool = false
++## Só para o harness medir (nada do jogo lê): quantas horas a flag A segurou, por local de produção, um lote que o mercado compraria.
++static var a_blocked: Dictionary[int, int] = {}
++
++
++static func has(flag: String) -> bool:
++	if not _loaded:
++		_loaded = true
++		for part: String in OS.get_environment("LW_FLAGS").split(",", false):
++			_flags[part.strip_edges()] = true
++	return _flags.has(flag)
+diff --git aa/src/sim/economy/posts/service_post_book.gd bb/src/sim/economy/posts/service_post_book.gd
+index 63072f3..c868935 100644
+--- aa/src/sim/economy/posts/service_post_book.gd
++++ bb/src/sim/economy/posts/service_post_book.gd
+@@ -89,8 +89,19 @@ func state_of(post_id: int) -> Dictionary:
+ 
+ 
+ ## A folha da hora de TODOS os postos; devolve um `WagesPaid` por posto pago para quem chama publicar. Sem equipe ou com salário 0 não há folha nem evento (e o posto não está parado).
+-func hour_step() -> Array[SimEvent]:
++func hour_step(hour: int = 0) -> Array[SimEvent]:
+ 	var events: Array[SimEvent] = []
++	# E4b flag F: por mercado, o que a folha de todos os postos pediria e o que há ACIMA da reserva (ExpFlags.F_RESERVE); cada posto paga a mesma proporção da equipe, em rodízio pela hora absoluta, e nunca leva o caixa abaixo da reserva.
++	var need: Dictionary[int, int] = {}
++	var spare: Dictionary[int, int] = {}
++	if ExpFlags.has("F"):
++		for post_id: int in post_ids():
++			var post: Dictionary = _posts[post_id]
++			var post_market: int = _markets.market_of(post[KEY_SETTLEMENT])
++			if post_market != IdGenerator.NO_ID and not (post[KEY_WORKERS] as Array).is_empty() and int(post[KEY_WAGE]) > 0:
++				need[post_market] = int(need.get(post_market, 0)) + int(post[KEY_WAGE]) * (post[KEY_WORKERS] as Array).size()
++		for post_market: int in need:
++			spare[post_market] = maxi(0, _payer.balance_of(post_market) - ExpFlags.F_RESERVE)
+ 	for post_id: int in post_ids():
+ 		var state: Dictionary = _posts[post_id]
+ 		var workers: Array = state[KEY_WORKERS]
+@@ -99,6 +110,17 @@ func hour_step() -> Array[SimEvent]:
+ 			state[KEY_STOPPED] = false
+ 			continue
+ 		var market_id: int = _markets.market_of(state[KEY_SETTLEMENT])
++		if ExpFlags.has("F") and market_id != IdGenerator.NO_ID:
++			var everyone: Array[int] = []
++			everyone.assign(workers)
++			var paid_count: int = everyone.size() if int(spare[market_id]) >= int(need[market_id]) else IntMath.floor_div(everyone.size() * int(spare[market_id]), int(need[market_id]))
++			var team: Array[int] = SupplyRules.rotated_team(everyone, hour + post_id, paid_count)
++			if paid_count < 1 or not _payer.can_pay(market_id, wage, team) or not _payer.pay(market_id, wage, team).ok:
++				state[KEY_STOPPED] = true
++				continue
++			state[KEY_STOPPED] = false
++			events.append(WagesPaid.new(post_id, wage, team))
++			continue
+ 		if market_id == IdGenerator.NO_ID or not _payer.can_pay(market_id, wage, workers) or not _payer.pay(market_id, wage, workers).ok:
+ 			state[KEY_STOPPED] = true
+ 			continue
+diff --git aa/src/sim/economy/production/wage_payer.gd bb/src/sim/economy/production/wage_payer.gd
+index 180444c..fcd0e9f 100644
+--- aa/src/sim/economy/production/wage_payer.gd
++++ bb/src/sim/economy/production/wage_payer.gd
+@@ -13,6 +13,11 @@ func _init(owner_book: OwnerBook, money_ledger: Ledger) -> void:
+ 
+ 
+ ## A folha da hora cabe? Saldo de `wage` vezes o número de trabalhadores, todos com a conta aberta e cada transferência aceita pelo `Ledger` (por exemplo o teto de saldo de quem recebe). Salário 0 (ou ninguém para pagar) sempre cabe.
++## E4b flag F: o saldo do pagador (a reserva do caixa do mercado).
++func balance_of(payer_id: int) -> int:
++	return _ledger.balance_of(payer_id)
++
++
+ func can_pay(payer_id: int, wage: int, worker_ids: Array) -> bool:
+ 	if wage <= 0 or worker_ids.is_empty():
+ 		return true
+diff --git aa/src/sim/economy/support/economy_runtime.gd bb/src/sim/economy/support/economy_runtime.gd
+index cbd04de..3857b35 100644
+--- aa/src/sim/economy/support/economy_runtime.gd
++++ bb/src/sim/economy/support/economy_runtime.gd
+@@ -55,7 +55,7 @@ static func run_flow_hour(state: EconomyState, world: WorldModule, now: int) ->
+ ## traz o minuto da PRÓPRIA hora), as vagas (a conferência de quem falta nos locais de trabalho) e, por fim, o postador de contratos de entrega (LW-107c2): um contrato vencido nesta hora já abre espaço para o próximo.
+ static func run_production_hour(state: EconomyState, events: EventBus, ids: IdGenerator, now: int) -> void:
+ 	if state.posts != null:
+-		for event: SimEvent in state.posts.hour_step():
++		for event: SimEvent in state.posts.hour_step(IntMath.floor_div(now, SimClock.MINUTES_PER_HOUR)):
+ 			events.publish(event)
+ 	if state.production != null:
+ 		for event: SimEvent in state.production.hour_step(IntMath.floor_div(now, SimClock.MINUTES_PER_HOUR)):

@@ -35,7 +35,7 @@ As emendas exatas aos arquivos protegidos (tecla I, LW-148b, DEC-240, DEC-242, D
 
 | Etapa | O que | Depende de | Provas | Autorização necessária |
 |---|---|---|---|---|
-| 0, agora | PR #262 (documentos), aditivos em rascunho (#257), E4b em andamento; manter o CI e a cópia jogável | nada | CI verde | nenhuma (Regime 14.2) |
+| 0, agora | PR #262 (documentos, integrado), PR das cadeias (E4a e E4b medidos), aditivos em rascunho (#257); manter o CI e a cópia jogável | nada | CI verde | nenhuma (Regime 14.2) |
 | 1 | **Respostas e emendas** | as respostas P20 a P27 | diffs já conferidos com `git apply --check` | **P25** (EP1, EP2, EP3, EP5; EP4 depois da P20) |
 | 2 | **Inventário jogável** (3 PRs) | EP1, EP2, EP5 | testes de equipar, troca, salvar e carregar, `validate()`; roteiro manual 5 | as emendas |
 | 3 | **Cadeias produtivas**: as regras de oferta que ele aprovar, em PRs pequenos, cada uma com simulação comparável antes e depois | P23 | simulações em 3 sementes e choques, conservação, determinismo, rito da DEC-175 para os hashes | P23 |

@@ -1,0 +1,1 @@
+D = rodizio dos locais: JA EXISTE no main (LW-094b, regra R). `economy_runtime.gd:61` passa a hora absoluta a `ProductionBook.hour_step(hour)` e `production_book.gd:122` itera `SupplyRules.rotated_order(site_ids(), hour)` (`supply_rules.gd`). Nenhuma linha a mudar.
