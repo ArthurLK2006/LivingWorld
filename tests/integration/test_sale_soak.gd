@@ -113,6 +113,9 @@ func _play(control: bool) -> Dictionary:
 	assert_eq(game.problems, [] as Array[String], "O jogo real montou e o jogador abriu a conta pela ponte.")
 	var report: Dictionary = {"rows": [], "refusals": {}, "top_ups": [0, 0, 0] as Array[int], "day_hashes": [] as Array[String], "open_days": [] as Array[int], "market_days": [], "level_uses": [], "made": 0, "sold": 0, "skipped": 0}
 	var kit_pieces: int = game.item_ids().size()
+	var money_start: EconomyReplies.ConservationQuery = game.economy().peek_conservation()
+	report["created_start"] = money_start.created
+	report["destroyed_start"] = money_start.destroyed
 	report["quotes"] = _quotes(game)
 	var base: int = game.minute()
 	for day: int in DAYS:
@@ -139,6 +142,9 @@ func _play(control: bool) -> Dictionary:
 	report["npc_counts"] = game.host.npc.peek_counts()
 	report["npc_funds"] = _npc_funds(game)
 	report["topped_up"] = game.topped_up
+	var money_end: EconomyReplies.ConservationQuery = game.economy().peek_conservation()
+	report["created_end"] = money_end.created
+	report["destroyed_end"] = money_end.destroyed
 	game.release()
 	return report
 
@@ -178,10 +184,13 @@ func test_three_days_of_selling_in_the_three_tiers_are_deterministic_conserved_a
 		assert_true(run["pieces_ok"], "Rodada %s: as peças são o kit mais as fabricadas menos as vendidas." % label)
 		assert_true(run["forged_ok"], "Rodada %s: o metal destruído é 3 por espada fabricada." % label)
 		assert_eq(run["minute"], first["minute"], "Rodada %s: o mesmo relógio." % label)
+		assert_eq(int(run["created_end"]) - int(run["topped_up"]), int(run["created_start"]), "Rodada %s: nenhuma moeda foi CRIADA durante os dias, fora o capital de teste (conferência INDEPENDENTE do `Ledger`, que só confere a soma contra o que ele mesmo registrou como criado)." % label)
+		assert_eq(run["destroyed_end"], run["destroyed_start"], "Rodada %s: nenhuma moeda foi destruída." % label)
 	assert_gt(int(first["made"]), 0, "O jogador fabricou: o soak exercitou a forja.")
 	assert_gt(int(first["sold"]), 0, "E vendeu: o soak exercitou a venda.")
 	assert_eq(control["sold"], 0, "O controle NÃO vendeu.")
 	assert_eq(control["made"], first["made"], "Mas fabricou o mesmo.")
+	assert_eq([first["created_end"] - first["topped_up"], first["destroyed_end"]], [control["created_end"] - control["topped_up"], control["destroyed_end"]], "Vender não cria nem destrói moeda: o criado (sem o capital de teste) e o destruído são os mesmos do controle que não vende.")
 	assert_eq(first["day_hashes"], second["day_hashes"], "A mesma semente dá o MESMO `state_hash`, dia a dia.")
 	assert_eq(first["final_hash"], second["final_hash"], "E no fim dos %d dias." % DAYS)
 	assert_true(first["serialized"] == second["serialized"], "E o mesmo estado serializado (economia, personagem e NPCs).")
@@ -202,11 +211,15 @@ func test_the_nine_combinations_of_piece_and_tier_pay_what_the_table_says() -> v
 			ids.append(game.add_piece(str(definition["def"]), int(TIERS[index]["quality"])))
 		assert_eq(game.problems, [] as Array[String], "As três peças de teste cabem na mochila.")
 		var listed: BridgePlayerSalesReplies.SaleOffersReply = game.offers()
+		assert_true(listed.result.ok, "A ponte lista as ofertas: %s" % listed.result.message)
 		for index: int in TIERS.size():
+			var found: int = 0
 			for entry: BridgePlayerSalesReplies.SaleOfferEntry in listed.offers:
 				if entry.item_id != ids[index]:
 					continue
+				found += 1
 				var by_hand: int = SaleCycleGame.value_of(int(definition["base"]), int(TIERS[index]["value_bp"]))
 				assert_eq([entry.quality_tier, entry.item_value, entry.paid], [TIERS[index]["tier"], (definition["values"] as Array)[index], (definition["paid"] as Array)[index]], "%s, %s: a tabela da 18.12." % [definition["def"], TIERS[index]["name"]])
 				assert_eq([entry.item_value, entry.paid], [by_hand, SaleCycleGame.paid_for(by_hand)], "E a conta à mão da regra.")
+			assert_eq(found, 1, "%s, %s: a oferta traz a peça UMA vez (sem achá-la, nenhuma afirmação de valor rodaria)." % [definition["def"], TIERS[index]["name"]])
 		game.release()
