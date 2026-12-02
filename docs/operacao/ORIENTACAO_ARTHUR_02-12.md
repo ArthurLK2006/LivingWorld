@@ -63,7 +63,7 @@
 
 ## 4. O que este registro NÃO fez
 
-- Arquivos protegidos: só mudaram as emendas EP1, EP2, EP3 e EP5, que Arthur autorizou por escrito em 02/12/2026 (PR #264). Nenhum dado oficial, controle de combate ou teste foi alterado. A recompra segue 5000.
+- Arquivos protegidos: só mudaram as emendas EP1, EP2, EP3 e EP5, que Arthur autorizou por escrito em 02/12/2026 (PR #264). Nenhum dado oficial nem controle de combate foi alterado; o único teste que mudou foi o do mapa de entradas, que só ganhou a tecla I e a contagem (junto da constante da ação em `input_actions.gd`, no mesmo PR #264). A recompra segue 5000.
 - Nenhum aceite visual ou manual foi registrado.
 - Nenhum contrato (incluindo o PR #207) foi tratado como aprovado; os aditivos A e B seguem em rascunho (PR #257).
 - As perguntas que dependem de Arthur estão em `docs/operacao/PENDENCIAS.md` (P20 em diante).
