@@ -28,7 +28,7 @@ O arquivo diz 98 de 192 (51,0%) e isso está certo; o que ele não mostra é que
 | Se Arthur aceitar LW-100 e LW-147 (propostas do pacote de aceite 3) | 100 de 192 (52,1%) | 12 de 30 (40,0%) | 2 de 47 (4,3%) |
 | ... e LW-098, LW-107 e LW-108 (pacote 2, depois das conferências e decisões dele) | 103 de 192 (53,6%) | 15 de 30 (50,0%) | 2 de 47 (4,3%) |
 | ... e LW-095 e LW-101 (esta depende da sua decisão P9) | 105 de 192 (54,7%) | 17 de 30 (56,7%) | 2 de 47 (4,3%) |
-| ... e LW-117, LW-118 e LW-149 (teto: as 10 em auditoria aceitas) | 108 de 192 (56,3%) | 17 de 30 (56,7%) | 3 de 47 (6,4%) |
+| ... e LW-117, LW-118 e LW-149 (cenário hipotético: o teto se as 10 em auditoria fossem aceitas; a LW-149 não está em nenhum pacote de aceite) | 108 de 192 (56,3%) | 17 de 30 (56,7%) | 3 de 47 (6,4%) |
 
 ## 3. Formato novo (o menor acréscimo)
 
