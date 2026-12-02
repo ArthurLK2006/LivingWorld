@@ -6,10 +6,11 @@ extends RefCounted
 ## A chave do texto do sucesso da venda e a de reserva da recusa.
 const KEY_SOLD: String = "sale.sold"
 const FALLBACK_KEY: String = "sale.failed"
-## A chave de cada recusa que tem texto próprio, pelo código de quem recusou (o `world`, a economia ou o `character`). Os outros códigos (`ECON_SELL_FAILED`, `ECON_INTEGRITY_FAULT`, mercado desconhecido, vendedor sem conta, valor ou dado inválido, ator desconhecido...) usam `FALLBACK_KEY`.
+## A chave de cada recusa que tem texto próprio, pelo código de quem recusou (o `world`, a economia ou o `character`). A falha de integridade (`ECON_INTEGRITY_FAULT`: a venda e a fabricação ficam bloqueadas e o jogo avisa que não salva; C5-T5) tem a chave `sale.integrity`. Os outros códigos (`ECON_SELL_FAILED`, mercado desconhecido, vendedor sem conta, valor ou dado inválido, ator desconhecido...) usam `FALLBACK_KEY`.
 const FAILURE_KEYS: Dictionary[String, String] = {
 	MarketReach.CODE_PLACE_TOO_FAR: "sale.too_far",
 	EconomyCodes.MARKET_NO_FUNDS: "sale.market_no_funds",
+	EconomyCodes.INTEGRITY_FAULT: "sale.integrity",
 	CharacterModule.CODE_ITEM_IN_USE: "sale.in_use",
 	CharacterModule.CODE_ITEM_UNKNOWN: "sale.no_item",
 	CharacterModule.CODE_ITEM_NOT_HERE: "sale.no_item",

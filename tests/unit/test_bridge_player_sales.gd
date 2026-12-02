@@ -273,7 +273,16 @@ func test_the_failure_keys_are_the_documented_ones_and_any_other_code_uses_the_f
 	assert_eq(BridgePlayerSalesReplies.failure_key(CharacterModule.CODE_ITEM_IN_USE), "sale.in_use")
 	assert_eq(BridgePlayerSalesReplies.failure_key(CharacterModule.CODE_ITEM_UNKNOWN), "sale.no_item")
 	assert_eq(BridgePlayerSalesReplies.failure_key(CharacterModule.CODE_ITEM_NOT_HERE), "sale.no_item")
-	for code: String in [EconomyCodes.INTEGRITY_FAULT, EconomyCodes.SELL_FAILED, EconomyCodes.UNKNOWN_MARKET, EconomyCodes.UNKNOWN_OWNER, EconomyCodes.NO_SALE_PORT, EconomyCodes.BAD_VALUE, EconomyCodes.DATA_INVALID, CharacterModule.CODE_UNKNOWN_ACTOR, SimBridge.CODE_NO_GAME, "QUALQUER_OUTRO"]:
+	for code: String in [EconomyCodes.SELL_FAILED, EconomyCodes.UNKNOWN_MARKET, EconomyCodes.UNKNOWN_OWNER, EconomyCodes.NO_SALE_PORT, EconomyCodes.BAD_VALUE, EconomyCodes.DATA_INVALID, CharacterModule.CODE_UNKNOWN_ACTOR, SimBridge.CODE_NO_GAME, "QUALQUER_OUTRO"]:
 		assert_eq(BridgePlayerSalesReplies.failure_key(code), "sale.failed", "O código %s usa a chave de reserva." % code)
 	for key: String in BridgePlayerSalesReplies.FAILURE_KEYS.values():
 		assert_true(key.begins_with("sale."), "Toda chave de recusa é do grupo `sale.*`: %s" % key)
+
+
+## LW-148c C5-T5: a falha de integridade (a venda e a fabricação ficam bloqueadas e o jogo avisa que não salva) ganhou texto PRÓPRIO; antes caía na chave de reserva.
+func test_the_integrity_fault_has_its_own_text_key_and_the_other_failures_keep_the_fallback() -> void:
+	assert_eq(BridgePlayerSalesReplies.failure_key(EconomyCodes.INTEGRITY_FAULT), "sale.integrity", "A falha de integridade tem a chave própria.")
+	assert_eq(BridgePlayerSalesReplies.FAILURE_KEYS[EconomyCodes.INTEGRITY_FAULT], "sale.integrity", "E ela está na tabela documentada.")
+	var failed: BridgePlayerSalesReplies.SellItemReply = BridgePlayerSalesReplies.SellItemReply.new(Result.failure(EconomyCodes.INTEGRITY_FAULT, "falha de teste"), 7)
+	assert_eq([failed.result.code, failed.text_key, failed.item_id, failed.item_value, failed.paid], [EconomyCodes.INTEGRITY_FAULT, "sale.integrity", 7, 0, 0], "A resposta traz a chave própria, sem valor nem pagamento.")
+	assert_eq(BridgePlayerSalesReplies.failure_key(EconomyCodes.SELL_FAILED), BridgePlayerSalesReplies.FALLBACK_KEY, "A falha comum da venda segue na chave de reserva.")

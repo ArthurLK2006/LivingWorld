@@ -7,6 +7,7 @@ extends CanvasLayer
 ## LW-107e1, e2a e e2b (contrato em "Quadro de contratos (LW-107)"): a tela tem a aba "Contratos" e a página dela é do `ContractsPage` (dados, nós, textos, listas, detalhe, escolha e as regras dos botões Aceitar e Entregar). Aqui ficam o cabeçalho "Mercado | Contratos", que troca a
 ## página só por `visible` (ao abrir, a aba "Mercado" vem escolhida), e as chamadas da página: `open` ao abrir e `refresh` no MESMO ritmo da tela (junto do `refresh`, esteja a aba escolhida ou não, com a pausa do relógio). A `MarketView` é também a ÚNICA que ENVIA `request_contract_accept` e
 ## `request_contract_deliver` e, desde a LW-107f4c, `request_contract_abandon` (`_send_contract`, ligado aos sinais `accept_requested`, `deliver_requested` e `abandon_requested` da página; relógio pausado ou tela fechada: não envia nada): mostra a resposta pela página (`show_reply`) e refaz as consultas. Fechar, na aba, fecha a tela como o do mercado: a página só o pede (`close_requested`).
+## LW-148c C5-T5 (contrato em "Aba de venda de equipamento (LW-148c C5-T5)"): a TERCEIRA aba, "Vender equipamento", é da `SalePage` (a lista das peças, o botão Vender e a confirmação, que a venda não se desfaz). Aqui ficam a aba no cabeçalho, a página mostrada (`_show_page`) e a ÚNICA chamada de `request_sell_item` (`_send_sale`, ligada ao `sell_requested` da página, que só sai DEPOIS da confirmação; mesmas condições: relógio pausado ou tela fechada, nada é enviado).
 
 ## Valores [HIP]: a camada (acima do HUD) e o intervalo das consultas com a tela aberta (preço, estoque e dinheiro mudam sozinhos).
 const LAYER_INDEX: int = 10
@@ -30,6 +31,11 @@ const KEY_GOOD_NAME: String = "good.%s.name"
 ## Chaves do cabeçalho de abas (LW-107e1); as chaves da página de contratos são do `ContractsPage`.
 const KEY_TAB_MARKET: String = "ui.contracts.tab_market"
 const KEY_TAB_CONTRACTS: String = "ui.contracts.tab_contracts"
+const KEY_TAB_SALE: String = "ui.market.tab_sale"
+## As três páginas do cabeçalho de abas (`_show_page`).
+const PAGE_MARKET: int = 0
+const PAGE_CONTRACTS: int = 1
+const PAGE_SALE: int = 2
 ## O separador do detalhe da página de contratos é do `ContractsPage`; o nome fica aqui porque `tests/integration/test_contracts_tab.gd` o lê da tela.
 const FACT_SEPARATOR: String = ContractsPage.FACT_SEPARATOR
 const COLUMN_KEYS: Dictionary[int, String] = {
@@ -52,6 +58,7 @@ var _previous_modes: Dictionary[Node, Node.ProcessMode] = {}
 var _layout: MarketLayout = MarketLayout.new()
 var _model: MarketViewModel = MarketViewModel.new()
 var _contracts: ContractsPage = ContractsPage.new()
+var _sale: SalePage = SalePage.new()
 var _items: Dictionary[String, TreeItem] = {}
 var _refresh_left_s: float = 0.0
 
@@ -91,6 +98,8 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	_layout.sell_button.pressed.connect(sell)
 	_layout.close_button.pressed.connect(close)
 	_setup_contracts()
+	_setup_sale()
+	_show_page(PAGE_MARKET)
 	return true
 
 
@@ -115,8 +124,9 @@ func open(market_id: int) -> void:
 		set_process(true)
 	_layout.result.text = ""
 	_contracts.open()
+	_sale.open()
 	_layout.hints.text = _texts.get_text(KEY_HINTS, {"cancel_key": _key_of(ACTION_CANCEL), "interact_key": _key_of(InputActions.INTERACT)})
-	_show_page(false)
+	_show_page(PAGE_MARKET)
 	refresh()
 	_layout.goods.grab_focus()
 
@@ -154,6 +164,7 @@ func refresh() -> void:
 	_layout.buy_button.disabled = not is_valid or is_paused
 	_layout.sell_button.disabled = _layout.buy_button.disabled
 	_contracts.refresh(_market_id, is_paused)
+	_sale.refresh(_market_id, is_paused, _model.funds())
 
 
 ## Pede a COMPRA do bem escolhido, na quantidade do campo. Sem bem escolhido, tela inválida, relógio pausado ou tela fechada: não envia nada.
@@ -175,7 +186,7 @@ func _process(delta: float) -> void:
 ## `_input` e não `_unhandled_input`: o campo de quantidade tem o foco e consumiria a tecla antes. LW-107f4c: com o painel de confirmação do abandono aberto, `ui_cancel` e `interact` só o cancelam (`consume_cancel`, no INÍCIO): o evento é dado como tratado e a tela CEDE A VEZ, segue aberta e só fecha com o painel já fechado. Sem painel aberto, a tela aberta fecha
 ## com `ui_cancel` e `interact` e o evento é dado como tratado; fechada, nada é tocado (a `InteractionView` ainda lê a tecla).
 func _input(event: InputEvent) -> void:
-	if _contracts.consume_cancel(event):
+	if _contracts.consume_cancel(event) or _sale.consume_cancel(event):
 		get_viewport().set_input_as_handled()
 	elif visible and (event.is_action_pressed(ACTION_CANCEL) or event.is_action_pressed(InputActions.INTERACT)):
 		close()
@@ -237,13 +248,29 @@ func _setup_contracts() -> void:
 	_contracts.setup(_bridge, _texts, _actor_id, _layout.column)
 	_layout.market_tab.text = _texts.get_text(KEY_TAB_MARKET)
 	_layout.contracts_tab.text = _texts.get_text(KEY_TAB_CONTRACTS)
-	_layout.market_tab.pressed.connect(_show_page.bind(false))
-	_layout.contracts_tab.pressed.connect(_show_page.bind(true))
+	_layout.market_tab.pressed.connect(_show_page.bind(PAGE_MARKET))
+	_layout.contracts_tab.pressed.connect(_show_page.bind(PAGE_CONTRACTS))
 	_contracts.close_requested.connect(close)
 	_contracts.accept_requested.connect(_send_contract.bind(_bridge.request_contract_accept))
 	_contracts.deliver_requested.connect(_send_contract.bind(_bridge.request_contract_deliver))
 	_contracts.abandon_requested.connect(_send_contract.bind(_bridge.request_contract_abandon))
-	_show_page(false)
+
+
+## A aba "Vender equipamento" (LW-148c C5-T5): liga a página (`SalePage`: cria os nós sob a coluna do painel, irmã das outras, e escreve os textos dela), escreve o texto da aba, liga o clique dela e o pedido de fechar da página (o MESMO `close`) e liga o aviso `sell_requested` da página (só depois da confirmação) ao envio (`_send_sale`).
+func _setup_sale() -> void:
+	_sale.setup(_bridge, _texts, _actor_id, _layout.column)
+	_layout.sale_tab.text = _texts.get_text(KEY_TAB_SALE)
+	_layout.sale_tab.pressed.connect(_show_page.bind(PAGE_SALE))
+	_sale.close_requested.connect(close)
+	_sale.sell_requested.connect(_send_sale)
+
+
+## Envia o pedido de VENDER a peça `item_id` ao mercado da tela (a `MarketView` é a única que envia; a página só avisa DEPOIS da confirmação): mostra a resposta pela página (`show_reply`: o texto da `text_key`, nunca sucesso inventado) e refaz as consultas. Tela fechada ou relógio pausado: não envia nada.
+func _send_sale(item_id: int) -> void:
+	if not visible or _is_game_paused():
+		return
+	_sale.show_reply(_bridge.request_sell_item(_actor_id, _market_id, item_id))
+	refresh()
 
 
 ## Envia o pedido de ACEITAR, ENTREGAR ou ABANDONAR o contrato `contract_id` (a `MarketView` é a única que envia): `request` é o pedido da ponte que o sinal da página liga a esta ação (LW-107f4c: o abandono, só depois da confirmação do painel). Mostra a resposta na página (o texto da `text_key` e, no sucesso, a recompensa) e refaz as consultas. Tela fechada ou relógio pausado: não envia nada.
@@ -255,15 +282,22 @@ func _send_contract(contract_id: int, request: Callable) -> void:
 	refresh()
 
 
-## Mostra UMA das duas páginas (a do mercado ou a de contratos), marca a aba escolhida e, com a tela aberta, dá o foco à lista principal da página. Só `visible` muda: nenhum nó muda de pai.
-func _show_page(is_contracts: bool) -> void:
+## Mostra UMA das três páginas (`PAGE_MARKET`, `PAGE_CONTRACTS` ou `PAGE_SALE`), marca a aba escolhida e, com a tela aberta, dá o foco à lista principal da página. Só `visible` muda: nenhum nó muda de pai.
+func _show_page(page: int) -> void:
 	for node: Control in _layout.market_page:
-		node.visible = not is_contracts
-	_contracts.set_shown(is_contracts)
-	_layout.market_tab.set_pressed_no_signal(not is_contracts)
-	_layout.contracts_tab.set_pressed_no_signal(is_contracts)
+		node.visible = page == PAGE_MARKET
+	_contracts.set_shown(page == PAGE_CONTRACTS)
+	_sale.set_shown(page == PAGE_SALE)
+	_layout.market_tab.set_pressed_no_signal(page == PAGE_MARKET)
+	_layout.contracts_tab.set_pressed_no_signal(page == PAGE_CONTRACTS)
+	_layout.sale_tab.set_pressed_no_signal(page == PAGE_SALE)
 	if visible:
-		(_contracts.main_list() if is_contracts else _layout.goods).grab_focus()
+		var focused: Tree = _layout.goods
+		if page == PAGE_CONTRACTS:
+			focused = _contracts.main_list()
+		elif page == PAGE_SALE:
+			focused = _sale.main_list()
+		focused.grab_focus()
 
 
 ## Tecla da ação para a linha de dicas, lida do InputMap (primeira palavra do texto do evento, ex.: "E"), como a `InteractionView` faz com `interact`.
