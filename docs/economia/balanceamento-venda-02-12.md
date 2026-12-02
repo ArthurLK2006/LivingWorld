@@ -2,6 +2,8 @@
 
 **Estado: PROPOSTA para decisão de Arthur. Nada foi alterado:** os parâmetros atuais seguem valendo (recompra de 5000, ou seja, 50%). Pedido de Arthur em 02/12/2026: simulações reais com 50%, 60% e 70% por patamar, circulação do dinheiro, estoques, capacidade de recompra dos comerciantes e custo de oportunidade dos recursos coletados, sem dinheiro artificial. Medições: **E1** (forja e venda, 25 rodadas de 10 dias no jogo real com 138 NPCs), **E2** (outras fontes de renda e circulação, 9 cenários) e o soak da C5-T6; dados e scripts em `docs/economia/experimentos/venda-balanceamento-02-12/`. Todos os números são de UMA semente (a padrão) e de 10 dias de jogo; **nada** foi medido além disso.
 
+> **Resposta de Arthur (02/12/2026): NÃO alterar a recompra para 70% ainda.** O problema envolve o abastecimento de metal, a rentabilidade, as fontes alternativas de renda e a progressão, e deve ser avaliado em conjunto, em especial a exigência de 228 espadas para o Profissional. A progressão deve ser alcançável por **diferentes receitas e atividades relacionadas à profissão**, sem obrigar o jogador a repetir centenas de vezes um único item, e **sem criar recursos ou dinheiro artificialmente** (a reposição por mecanismos coerentes com a simulação do mundo). Ele define primeiro o **ritmo da progressão profissional** e depois voltamos às demais decisões. **A recomendação da seção 6 fica SUSPENSA**; as medições valem como evidência.
+
 ## 1. O que a medição mostra
 
 **Líquido por espada vendida** (o que o mercado paga menos o metal), média por ciclo, na recompra de 50% | 60% | 70%. "Paciente" = 1 ciclo por dia, comprando o metal no mercado mais barato; "insistente" = 3 por dia.
