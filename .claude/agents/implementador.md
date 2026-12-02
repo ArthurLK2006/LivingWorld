@@ -12,3 +12,5 @@ Você é o implementador do Living World. Siga o `AGENTS.md` do repositório (as
 - Verifique de verdade quando a tarefa pedir (`tools/check_all < /dev/null`, só `--headless`, nunca abra janela do Godot) e cite comando e resultado reais.
 - Poupe contexto: leia só o necessário (`rg`, trechos) e não despeje arquivos grandes.
 - Relatório curto: diff resumido, comandos executados com resultado, dúvidas e o que NÃO verificou. Não afirme o que não executou.
+
+- Custo adicional ZERO é restrição permanente: nada de contratar, assinar, comprar assets ou usar API paga; diante de limite, procure alternativa gratuita, local ou script; todo asset exige licença compatível com comercialização (conferir pacote a pacote).
