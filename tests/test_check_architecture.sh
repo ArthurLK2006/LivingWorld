@@ -343,6 +343,68 @@ if ! "$checker" "$project_dir" > "$fixture/output" 2>&1 || ! grep -F 'nove verif
     echo 'FALHA: a árvore real deveria passar com as regras da fabricação'; cat "$fixture/output"; exit 1
 fi
 echo 'OK: árvore real passa com as regras da fabricação (LW-148 T5c)'
+# LW-148c C5-T4 (contrato 5; docs/modules/app.md A7 e docs/modules/economy.md 18.12): as fronteiras da VENDA de equipamento. Quatro regras por NOME (ItemSaleAdapter, ItemSalePort, request_transfer_item, request_sell_item), no mesmo critério da T5c (`expect_rule` confere o RÓTULO e a linha); os contadores são à parte, para os totais da T5c não mudarem.
+sale_violations_before=$new_violations
+sale_clean_before=$new_clean
+rule_sale_adapter='ItemSaleAdapter citado fora de src/app'
+rule_sale_port='ItemSalePort citada fora de src/sim/economy e src/app'
+rule_sale_take='request_transfer_item chamado fora de src/app e src/sim/character'
+rule_sale_sell='request_sell_item chamado fora de src/sim/economy, src/bridge e src/presentation'
+# (5) ItemSaleAdapter: só em src/app (sem exceção: a mensagem da porta não o nomeia).
+for dir in bridge presentation core persistence sim/character sim/economy sim/npc; do
+    expect_rule "src/$dir/violation.gd" 'var adapter: ItemSaleAdapter' "$rule_sale_adapter" "ItemSaleAdapter citado em src/$dir"
+done
+expect_rule src/bridge/violation.gd 'var adapter = ItemSaleAdapter.new(character) # nota no fim da linha' "$rule_sale_adapter" 'comentário no fim da linha não isenta o ItemSaleAdapter'
+expect_clean src/app/composition.gd 'var adapter: ItemSaleAdapter = ItemSaleAdapter.new(character)' 'o app cita o ItemSaleAdapter'
+expect_clean src/bridge/lookalike.gd 'var x: MyItemSaleAdapter = ItemSaleAdapterFactory.new()' 'nome parecido não é ItemSaleAdapter (palavra inteira)'
+expect_clean src/sim/economy/commented.gd '## o app cumpre a porta com o ItemSaleAdapter
+    # ItemSaleAdapter só em comentário' 'comentário de linha inteira não conta na regra do ItemSaleAdapter'
+# (6) ItemSalePort: só em src/sim/economy e src/app.
+for dir in bridge presentation core persistence sim/character sim/npc; do
+    expect_rule "src/$dir/violation.gd" 'var port: ItemSalePort' "$rule_sale_port" "ItemSalePort citada em src/$dir"
+done
+expect_rule src/bridge/violation.gd 'var port: ItemSalePort = null # nota no fim da linha' "$rule_sale_port" 'comentário no fim da linha não isenta a ItemSalePort'
+expect_clean src/sim/economy/api/inside.gd 'var _sale_port: ItemSalePort' 'a economy cita a ItemSalePort (api/)'
+expect_clean src/sim/economy/sale/inside.gd 'func sell(port: ItemSalePort) -> void: pass' 'a economy cita a ItemSalePort (subpasta sale/)'
+expect_clean src/app/adapter_like.gd 'extends ItemSalePort' 'o app cumpre a ItemSalePort'
+expect_clean src/bridge/lookalike.gd 'var x: MyItemSalePort = ItemSalePortal.new()' 'nome parecido não é ItemSalePort (palavra inteira)'
+expect_clean src/bridge/commented.gd '## a ponte nunca cita a ItemSalePort' 'comentário de linha inteira não conta na regra da ItemSalePort'
+# (7) request_transfer_item: só src/app (o adaptador) o chama e src/sim/character o declara; a ponte e a apresentação nunca tiram a peça.
+for dir in bridge presentation core persistence sim/economy sim/npc sim/world; do
+    expect_rule "src/$dir/violation.gd" 'func x(character): return character.request_transfer_item(1, 2, 3, "sale")' "$rule_sale_take" "request_transfer_item chamado em src/$dir"
+done
+expect_rule src/bridge/violation.gd 'var take = character.request_transfer_item' "$rule_sale_take" 'request_transfer_item como Callable (sem parênteses)'
+expect_rule src/bridge/violation.gd 'func x(character): return character.request_transfer_item.call(1, 2, 3, "sale")' "$rule_sale_take" 'request_transfer_item por .call'
+expect_rule src/bridge/violation.gd 'func x(character): return character.request_transfer_item(1, 2, 3, "sale") # nota no fim da linha' "$rule_sale_take" 'comentário no fim da linha não isenta o request_transfer_item'
+expect_clean src/app/adapter_like.gd 'func take(character): return character.request_transfer_item(1, 2, 3, "sale")' 'o app (o adaptador) chama o request_transfer_item'
+expect_clean src/sim/character/items/inside.gd 'func x(module): return module.request_transfer_item(1, 2, 3, "sale")' 'o character chama o próprio request_transfer_item'
+expect_clean src/bridge/declares.gd 'func request_transfer_item(a: int, b: int, c: int, d: String) -> void: pass' 'declarar um método request_transfer_item fora do character não é chamar'
+expect_clean src/bridge/lookalike.gd 'func x(b): return b.request_transfer_items(1) + b.not_request_transfer_item(1) + b.request_transfer_goods(1)' 'nome parecido não é request_transfer_item (palavra inteira)'
+expect_clean src/bridge/commented.gd '## a ponte nunca chama character.request_transfer_item(1, 2, 3, "sale")
+    # nem character.request_transfer_item.call()' 'comentário de linha inteira (# e ##) não conta na regra do request_transfer_item'
+# (8) request_sell_item: só src/sim/economy e src/bridge, mais src/presentation (que chama o comando de MESMO NOME da ponte; a regra B a impede de citar a economy).
+for dir in app core persistence sim/character sim/npc sim/world; do
+    expect_rule "src/$dir/violation.gd" 'func x(economy): return economy.request_sell_item(1, 2, 3)' "$rule_sale_sell" "request_sell_item chamado em src/$dir"
+done
+expect_rule src/app/violation.gd 'var sell = economy.request_sell_item' "$rule_sale_sell" 'request_sell_item como Callable (sem parênteses)'
+expect_rule src/app/violation.gd 'func x(economy): return economy.request_sell_item.call(1, 2, 3)' "$rule_sale_sell" 'request_sell_item por .call'
+expect_rule src/app/violation.gd 'func x(economy): return economy.request_sell_item(1, 2, 3) # nota no fim da linha' "$rule_sale_sell" 'comentário no fim da linha não isenta o request_sell_item'
+expect_clean src/sim/economy/api/inside.gd 'func x(economy): return economy.request_sell_item(1, 2, 3)' 'a economy chama o próprio request_sell_item (api/)'
+expect_clean src/sim/economy/sale/inside.gd 'func x(economy): return economy.request_sell_item(1, 2, 3)' 'a economy chama o próprio request_sell_item (subpasta sale/)'
+expect_clean src/bridge/legit.gd 'func x(economy): return economy.request_sell_item(1, 2, 3) and economy.peek_sale_quote(1, 2, 3)' 'a ponte chama o request_sell_item e o peek_sale_quote da economy (uso legítimo)'
+expect_clean src/presentation/sale_panel.gd 'func x(bridge): return bridge.request_sell_item(1, 2, 3) and bridge.peek_sale_offers(1, 2)' 'a apresentação chama o request_sell_item e o peek_sale_offers na ponte (uso legítimo)'
+expect_clean src/app/declares.gd 'func request_sell_item(a: int) -> void: pass' 'declarar um método request_sell_item fora da economy não é chamar'
+expect_clean src/app/lookalike.gd 'func x(b): return b.request_sell_items(1) + b.not_request_sell_item(1) + b.request_sell_item_report()' 'nome parecido não é request_sell_item (palavra inteira)'
+expect_clean src/app/commented.gd '## quem vende é a economy: economy.request_sell_item(1, 2, 3)
+    # e economy.request_sell_item.call() só em comentário' 'comentário de linha inteira (# e ##) não conta na regra do request_sell_item'
+if ! "$checker" "$project_dir" > "$fixture/output" 2>&1 || ! grep -F 'nove verificações aprovadas' "$fixture/output" >/dev/null; then
+    echo 'FALHA: a árvore real deveria passar com as regras da venda'; cat "$fixture/output"; exit 1
+fi
+echo 'OK: árvore real passa com as regras da venda (LW-148c C5-T4)'
+lw148c_violations=$((new_violations - sale_violations_before))
+lw148c_clean=$((new_clean - sale_clean_before))
+new_violations=$sale_violations_before
+new_clean=$sale_clean_before
 rm -r "$fixture/src/sim/character" "$fixture/src/sim/economy/forge"
 rm "$fixture/src/sim/economy/api/economy_module.gd" "$fixture/src/sim/economy/api/forge_delivery_port.gd"
 lw148_violations=$((new_violations - lw029a_violations))
@@ -366,3 +428,4 @@ echo "LW-088: $lw088_violations violações detectadas e $lw088_clean casos acei
 echo "LW-089c: $lw089c_violations violações detectadas e $lw089c_clean casos aceitos (regra E: texto entre aspas não é citação; o identificador continua sendo)."
 echo "LW-088d: $lw088d_violations violações detectadas e $lw088d_clean casos aceitos (regra E para qualquer arquivo fora da economy, src/app de fora; regra F com atribuição simples e membros privados do Ledger)."
 echo "LW-148 T5c: $lw148_violations violações detectadas e $lw148_clean casos aceitos (request_forge_goods só na economy; ForgeDeliveryAdapter só no app, com a exceção da mensagem da porta; ForgeDeliveryPort só na economy e no app; economy e character não se citam; capture_game só no app e na persistence; a apresentação não cita EconomyModule nem CharacterModule; comentário, nome parecido e declaração ficam de fora) e a árvore real aprovada."
+echo "LW-148c C5-T4: $lw148c_violations violações detectadas e $lw148c_clean casos aceitos (ItemSaleAdapter só no app; ItemSalePort só na economy e no app; request_transfer_item só chamado no app e declarado no character; request_sell_item só na economy e na ponte, com a apresentação chamando o da ponte; comentário, nome parecido e declaração ficam de fora) e a árvore real aprovada."

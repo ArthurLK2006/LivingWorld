@@ -8,6 +8,7 @@ extends RefCounted
 ## LW-100e: lê também `flow_params.json` (os parâmetros do fluxo agregado por rota; arquivo OBRIGATÓRIO, como o da caravana) e os põe nas definições (`flow_params`, fora do construtor); com a chave de nenhuma rota ligada nada os usa e o jogo é igual ao de antes (9.16.6).
 ## LW-160b1: lê também `resource_nodes.json` (os nós de recurso da coleta) e `gather_tiers.json` (os patamares de rendimento), ambos OPCIONAIS, e os põe nas definições (fora do construtor); nada os usa ainda.
 ## LW-148 T5b1: lê também `forgeable_goods.json` (os bens que cada tipo de dono pode forjar; arquivo OPCIONAL, sem ele nenhum tipo forja) e o põe nas definições (`forgeable_goods`, fora do construtor); só o `request_forge_goods` e o `request_finish_craft` o leem.
+## LW-148c C5-T4: lê também `buyback_params.json` (o parâmetro da venda de equipamento ao mercado, `buyback_bp`; arquivo OPCIONAL, sem ele o jogo continua sem venda e o `request_sell_item` recusa com `ECON_DATA_INVALID`; presente e inválido, o setup falha) e o põe nas definições (`buyback_params`, fora do construtor); só o `SaleEngine` o lê.
 
 const CODE_INVALID: String = "ECONOMY_SETUP_INVALID"
 const DEFAULT_DIR: String = "res://data/economy"
@@ -53,6 +54,9 @@ static func from_dir(data_dir: String = DEFAULT_DIR, is_development_build: bool 
 	var forgeable: ForgeableGoodLoader.LoadResult = ForgeableGoodLoader.load_dir(data_dir, goods.goods, goods.kinds)
 	if not forgeable.result.ok:
 		return setup._fail("bens forjáveis", forgeable.result)
+	var buyback: BuybackParamsLoader.LoadResult = BuybackParamsLoader.load_dir(data_dir)
+	if not buyback.result.ok:
+		return setup._fail("parâmetros da recompra", buyback.result)
 	var conflict: String = place_conflict(production.sites, posts.posts)
 	if not conflict.is_empty():
 		return setup._fail("locais de trabalho", Result.failure(EconomyCodes.DATA_INVALID, conflict))
@@ -61,6 +65,7 @@ static func from_dir(data_dir: String = DEFAULT_DIR, is_development_build: bool 
 	setup.definitions.resource_nodes = nodes.nodes
 	setup.definitions.gather_tiers = tiers.tiers
 	setup.definitions.forgeable_goods = forgeable.entries
+	setup.definitions.buyback_params = buyback.params
 	return setup
 
 
