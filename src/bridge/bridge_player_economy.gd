@@ -19,7 +19,7 @@ static func open_account(character: CharacterModule, economy: EconomyModule, act
 	return economy.request_open_owner(actor_id, OWNER_KIND)
 
 
-## O saldo, o peso e os bens do jogador, em cópia. Ator desconhecido para o `character`, ou sem conta aberta na economia: falha tratada, com o código de quem recusou.
+## O saldo, o peso (dos bens em `weight`; bens mais peças em `carried_weight`) e os bens do jogador, em cópia. Ator desconhecido para o `character`, ou sem conta aberta na economia: falha tratada, com o código de quem recusou.
 static func view(character: CharacterModule, economy: EconomyModule, actor_id: int) -> BridgePlayerEconomyReplies.PlayerEconomyReply:
 	var known: CharacterQuery = character.peek_character(actor_id)
 	if not known.result.ok:
@@ -33,7 +33,7 @@ static func view(character: CharacterModule, economy: EconomyModule, actor_id: i
 	var goods: Array[Dictionary] = []
 	for row: Dictionary in inventory.rows:
 		goods.append(row.duplicate())
-	return BridgePlayerEconomyReplies.PlayerEconomyReply.new(Result.success(), balance.balance, inventory.weight, inventory.capacity, goods)
+	return BridgePlayerEconomyReplies.PlayerEconomyReply.new(Result.success(), balance.balance, inventory.weight, inventory.capacity, goods, piece_weight(character, actor_id))
 
 
 ## A ordem de compra (`buy`) ou de venda (`sell`) do jogador num mercado, na ORDEM do contrato (docs/modules/bridge.md, "Proximidade do mercado"). (1) O ator é um personagem do `character`: um ID solto, de NPC ou de outro dono
@@ -50,8 +50,14 @@ static func trade(character: CharacterModule, economy: EconomyModule, places: Ar
 		var reach: Result = MarketReach.peek_within_reach(places, market.settlement_id, known.position)
 		if not reach.ok:
 			return BridgePlayerEconomyReplies.PlayerTradeReply.new(reach, 0, 0, side)
-	var traded: EconomyReplies.TradeResult = economy.request_trade(actor_id, market_id, good_id, quantity, side)
+	# A economia não conhece as peças: a ponte só passa o peso delas, e quem aplica o limite é a economia.
+	var traded: EconomyReplies.TradeResult = economy.request_trade(actor_id, market_id, good_id, quantity, side, piece_weight(character, actor_id))
 	return BridgePlayerEconomyReplies.PlayerTradeReply.new(traded.result, traded.quantity, traded.total, side)
+
+
+## O peso das PEÇAS do ator, para os pontos em que bens ENTRAM (compra e coleta) e para o total das telas: a economia não conhece as peças. O ator já foi conferido por quem chama; a consulta só falha sem catálogo de itens, jogo em que não há peças, e então responde 0.
+static func piece_weight(character: CharacterModule, actor_id: int) -> int:
+	return character.peek_inventory(actor_id).total_weight
 
 
 ## A cotação da ordem de compra (`buy`) ou de venda (`sell`) do jogador (LW-107h), SÓ LEITURA: repasse fino do `EconomyModule.peek_quote`, a mesma conta de `request_trade` no mesmo instante, sem executar. (1) O ator é um personagem do `character` (ID solto ou de NPC: o código dele). (2) A economia confere ator, mercado, bem, lado, quantidade (1 a `max_order_quantity` por ordem),

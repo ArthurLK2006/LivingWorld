@@ -32,7 +32,8 @@ static func start(character: CharacterModule, economy: EconomyModule, interactio
 	var known_skill: SkillQuery = character.peek_skill(actor_id, SKILL_ID)
 	if not known_skill.result.ok:
 		return BridgePlayerGatheringReplies.StartReply.new(known_skill.result)
-	var started: ActivityReplies.ActivityResult = economy.request_start_gather(actor_id, node.node_id, known_skill.tier)
+	# O peso das peças vai à economia (ela não as conhece), que aplica o limite de carga.
+	var started: ActivityReplies.ActivityResult = economy.request_start_gather(actor_id, node.node_id, known_skill.tier, BridgePlayerEconomy.piece_weight(character, actor_id))
 	return BridgePlayerGatheringReplies.StartReply.new(started.result, node.node_id, started.ends_minute)
 
 
@@ -49,7 +50,7 @@ static func finish(character: CharacterModule, economy: EconomyModule, interacti
 			var reach: Result = interaction.peek_within_reach(known.position, node.poi_id)
 			if not reach.ok:
 				return BridgePlayerGatheringReplies.FinishReply.new(reach)
-	var done: ActivityReplies.GatherResult = economy.request_finish_gather(actor_id)
+	var done: ActivityReplies.GatherResult = economy.request_finish_gather(actor_id, BridgePlayerEconomy.piece_weight(character, actor_id))
 	return BridgePlayerGatheringReplies.FinishReply.new(done.result, done.quantity, done.good_id)
 
 

@@ -53,7 +53,8 @@ func _quote(market_id: int, good_id: String, quantity: int, side: String, actor_
 
 ## Executa a ordem: tudo ou nada. Falhas: as de `quote` mais `ECON_UNKNOWN_OWNER`, `ECON_OWNER_CLOSED`, `ECON_INSUFFICIENT_FUNDS` (o ator compra sem dinheiro), `ECON_MARKET_NO_FUNDS` (o mercado não paga a venda),
 ## `ECON_INSUFFICIENT_GOODS` (o ator vende o que não tem) e `ECON_CAPACITY_EXCEEDED` (quem recebe não carrega o peso).
-func execute(actor_id: int, market_id: int, good_id: String, quantity: int, side: String) -> Outcome:
+## `buyer_item_weight`: peso das PEÇAS de quem compra (0 para quem não as tem, como o NPC); na compra ele soma aos bens no limite de capacidade.
+func execute(actor_id: int, market_id: int, good_id: String, quantity: int, side: String, buyer_item_weight: int = 0) -> Outcome:
 	var quoted: Outcome = _quote(market_id, good_id, quantity, side, actor_id, true)
 	if not quoted.result.ok:
 		return quoted
@@ -68,6 +69,9 @@ func execute(actor_id: int, market_id: int, good_id: String, quantity: int, side
 	var goods_ok: Result = _goods.check_transfer(seller, buyer, good_id, quantity)
 	if not goods_ok.ok:
 		return Outcome.new(goods_ok, 0, 0, 0)
+	# Os bens sozinhos já passaram acima; aqui entra o que o `GoodsStore` não conhece.
+	if buying and buyer_item_weight > 0 and _goods.weight_of(actor_id) + quantity * _goods.weight_per_unit(good_id) + buyer_item_weight > _goods.capacity_of(actor_id):
+		return Outcome.new(Result.failure(EconomyCodes.CAPACITY_EXCEEDED, "TradeEngine.execute: o dono %d (capacidade %d, bens %d, peças %d) não comporta %d de '%s'." % [actor_id, _goods.capacity_of(actor_id), _goods.weight_of(actor_id), buyer_item_weight, quantity, good_id]), 0, 0, 0)
 	var money_ok: Result = _ledger.check_transfer(payer, payee, quoted.total, Ledger.REASON_TRADE)
 	if not money_ok.ok:
 		return Outcome.new(money_ok, 0, 0, 0)

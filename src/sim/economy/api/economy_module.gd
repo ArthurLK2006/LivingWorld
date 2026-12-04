@@ -267,10 +267,11 @@ func request_set_flow_enabled(route_id: String, enabled: bool) -> Result:
 
 ## A ordem de compra (`buy`) ou de venda (`sell`) de um ator num mercado: ATÔMICA, pelo `TradeEngine` (docs/modules/economy.md, seção 5). Falhas: `ECON_UNKNOWN_MARKET`, `ECON_UNKNOWN_GOOD`, `ECON_BAD_QUANTITY`, `ECON_TRADE_BANNED`,
 ## `ECON_UNKNOWN_OWNER`, `ECON_OWNER_CLOSED`, `ECON_INSUFFICIENT_STOCK`, `ECON_MARKET_FULL`, `ECON_INSUFFICIENT_FUNDS`, `ECON_MARKET_NO_FUNDS`, `ECON_INSUFFICIENT_GOODS` e `ECON_CAPACITY_EXCEEDED`; nada muda se falha.
-func request_trade(actor_id: int, market_id: int, good_id: String, quantity: int, side: String) -> EconomyReplies.TradeResult:
+## `carried_item_weight`: peso das PEÇAS do ator (a economia não as conhece; a ponte o passa). Na COMPRA, bens mais peças não passam da capacidade (character.md E1, limite duro: `ECON_CAPACITY_EXCEEDED`).
+func request_trade(actor_id: int, market_id: int, good_id: String, quantity: int, side: String, carried_item_weight: int = 0) -> EconomyReplies.TradeResult:
 	if _state.engine == null:
 		return EconomyReplies.TradeResult.new(Result.failure(EconomyCodes.UNKNOWN_MARKET, "EconomyModule.request_trade: o mercado %d não existe (o módulo não tem mercados)." % market_id), 0, 0, 0)
-	var outcome: TradeEngine.Outcome = _state.engine.execute(actor_id, market_id, good_id, quantity, side)
+	var outcome: TradeEngine.Outcome = _state.engine.execute(actor_id, market_id, good_id, quantity, side, carried_item_weight)
 	return EconomyReplies.TradeResult.new(outcome.result, outcome.quantity, outcome.total, outcome.tariff)
 
 
@@ -285,16 +286,18 @@ func request_start_caravan(trader_id: int, origin_market_id: int, destination_ma
 
 ## A PARTIDA da coleta do jogador (LW-160c2; 18.10), feita pelo `Gathering`: confere NESTA ORDEM, sem escrever, e só então abre o nó (no primeiro uso, com um ID de `ids`), materializa a regeneração e guarda a atividade. Devolve o minuto em que ela termina (`ends_minute`); a ferramenta é exigida e NÃO se gasta; o patamar `tier_id` vem da ponte (a economia só confere que existe). Falhas: `ECON_NOT_GATHERER`,
 ## `ECON_UNKNOWN_NODE`, `ECON_ACTIVITY_BUSY`, `ECON_TOOL_MISSING`, `ECON_NODE_EMPTY`, `ECON_CAPACITY_EXCEEDED` e `ECON_BAD_TIER`; nada muda se falha (nem o nó abre, nem ID é gasto). O alcance do jogador ao nó é conferido pela ponte, não aqui.
-func request_start_gather(owner_id: int, node_id: String, tier_id: String) -> ActivityReplies.ActivityResult:
+## `carried_item_weight` (peso das PEÇAS, passado pela ponte) conta na capacidade junto dos bens.
+func request_start_gather(owner_id: int, node_id: String, tier_id: String, carried_item_weight: int = 0) -> ActivityReplies.ActivityResult:
 	if _ids == null or _clock == null:
 		return ActivityReplies.ActivityResult.new(Result.failure(EconomyCodes.DATA_INVALID, "EconomyModule.request_start_gather: módulo sem setup (sem relógio nem IDs); esperado um módulo registrado no World."))
-	return Gathering.new(_state).start(owner_id, node_id, tier_id, _now(), _ids)
+	return Gathering.new(_state).start(owner_id, node_id, tier_id, _now(), _ids, carried_item_weight)
 
 
 ## O FIM da coleta (LW-160c2; 18.10), feito pelo `Gathering`: no minuto de `ends_minute` ou depois, entrega `min(rendimento, estoque do nó, o que cabe)` por TRANSFERÊNCIA nó para jogador (materializa a regeneração antes) e encerra a atividade, UMA vez: o segundo pedido é `ECON_NO_ACTIVITY`. Nó vazio no fim encerra com `quantity` 0; nada cabe é `ECON_CAPACITY_EXCEEDED` e a atividade fica. Publica o `GoodsGathered` UMA vez, só se o resultado é ok e `quantity` é 1 ou mais, depois de o estado mudar.
 ## Falhas: `ECON_NO_ACTIVITY`, `ECON_ACTIVITY_NOT_DONE`, `ECON_OWNER_CLOSED` (ou `ECON_UNKNOWN_OWNER`), `ECON_UNKNOWN_NODE` e `ECON_CAPACITY_EXCEEDED`; nada muda se falha.
-func request_finish_gather(owner_id: int) -> ActivityReplies.GatherResult:
-	var done: ActivityReplies.GatherResult = Gathering.new(_state).finish(owner_id, _now())
+## O que cabe é medido com as PEÇAS (`carried_item_weight`) somadas aos bens.
+func request_finish_gather(owner_id: int, carried_item_weight: int = 0) -> ActivityReplies.GatherResult:
+	var done: ActivityReplies.GatherResult = Gathering.new(_state).finish(owner_id, _now(), carried_item_weight)
 	if done.result.ok and done.quantity >= 1 and _events != null:
 		_events.publish(GoodsGathered.new(owner_id, done.node_id, done.good_id, done.quantity, done.difficulty))
 	return done
