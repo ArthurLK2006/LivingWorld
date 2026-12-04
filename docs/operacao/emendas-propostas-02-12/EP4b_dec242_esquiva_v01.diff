@@ -1,0 +1,11 @@
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -348 +348 @@
+-| DEC-242 | Combate do v0.1: híbrido básico; bloqueio, esquiva e combate avançado na Expansão C (emenda à DEC-182) | APROVADA |
++| DEC-242 | Combate do v0.1: híbrido básico, ação especial no botão direito e esquiva; combate avançado na Expansão C (emenda à DEC-182) | APROVADA |
+@@ -3581 +3581 @@
+-### DEC-242 — Combate do v0.1: híbrido básico; bloqueio, esquiva e combate avançado na Expansão C (emenda à DEC-182)
++### DEC-242 — Combate do v0.1: híbrido básico, ação especial no botão direito e esquiva; combate avançado na Expansão C (emenda à DEC-182)
+@@ -3587 +3587 @@
+-| **Decisão** | O v0.1 mantém o **combate híbrido básico**: o primeiro clique seleciona o alvo; o segundo clique ou um comando inicia o ataque automático, que pode ser interrompido; habilidades nas teclas 1 a 4; estamina, posição e ferimento simples; zoom por rolagem. **Bloqueio, esquiva, combos, aparadas e escudo** ficam como **Expansão C**, depois do novo playtest de Arthur que a DEC-182 já exige. Espaço e botão direito ficam reservados. |
++| **Decisão** | O v0.1 mantém o **combate híbrido básico**: o primeiro clique seleciona o alvo; o segundo clique ou um comando inicia o ataque automático, que pode ser interrompido; habilidades nas teclas 1 a 4; estamina, posição e ferimento simples; zoom por rolagem. **Emenda de 02/12/2026 (orientação consolidada de Arthur):** o **bloqueio básico universal não é requisito do v0.1** (habilidades defensivas e escudo podem voltar como habilidade própria); o **botão direito é a ação especial de combate** (toque curto; segurar e arrastar segue orbitando a câmera); a **esquiva entra no v0.1 no Espaço** (com um alvo hostil selecionado ou nos 5 s depois de dar ou levar dano; fora disso o Espaço é pulo). **Combos, aparadas e escudo** ficam como **Expansão C**, depois do novo playtest de Arthur que a DEC-182 já exige. |

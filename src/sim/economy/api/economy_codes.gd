@@ -32,3 +32,25 @@ const WORKER_ALREADY_ASSIGNED: String = "ECON_WORKER_ALREADY_ASSIGNED"
 const CARAVAN_BUSY: String = "ECON_CARAVAN_BUSY"
 const NO_ROUTE: String = "ECON_NO_ROUTE"
 const TRADER_NOT_ALLOWED: String = "ECON_TRADER_NOT_ALLOWED"
+## Coleta (LW-160b2; 18.10): o nó de recurso não consta de `resource_nodes.json` (`ResourceNodes.open_if_needed` e `materialize`, `peek_resource_node`).
+const UNKNOWN_NODE: String = "ECON_UNKNOWN_NODE"
+## Os comandos da coleta do jogador (LW-160c2; 18.10): não é o jogador, ele já tem atividade, falta a ferramenta, o nó está vazio, patamar desconhecido, não há atividade para terminar e ainda não deu o tempo.
+const NOT_GATHERER: String = "ECON_NOT_GATHERER"
+const ACTIVITY_BUSY: String = "ECON_ACTIVITY_BUSY"
+const TOOL_MISSING: String = "ECON_TOOL_MISSING"
+const NODE_EMPTY: String = "ECON_NODE_EMPTY"
+const BAD_TIER: String = "ECON_BAD_TIER"
+const NO_ACTIVITY: String = "ECON_NO_ACTIVITY"
+const ACTIVITY_NOT_DONE: String = "ECON_ACTIVITY_NOT_DONE"
+## A forja (LW-148 T2a; 18.3): o bem não consta de `forgeable_goods.json` para o tipo do dono, ou o tipo do dono não forja nada (`request_forge_goods`; o `ECON_BAD_QUANTITY` e as falhas de bens já existem).
+const NOT_FORGEABLE: String = "ECON_NOT_FORGEABLE"
+## A duração da sessão de produção (LW-148 T2b; 18.11; o nome vem da 18.4): `duration_minutes` menor que 1.
+const BAD_DURATION: String = "ECON_BAD_DURATION"
+## A sessão de produção do jogador (LW-148 T2b; 18.11): a porta de entrega do item não está ligada (ou não deu resposta válida ao `can_deliver`: nada muda e a sessão fica); a conclusão falhou na destruição do material e FOI DESFEITA (a sessão fica); e a FALHA DE INTEGRIDADE (a destruição e o desfazer falharam, ou o `deliver` não devolveu resultado utilizável: a sessão é encerrada e a fabricação fica bloqueada até o jogo ser reaberto).
+const NO_DELIVERY: String = "ECON_NO_DELIVERY"
+const FORGE_FAILED: String = "ECON_FORGE_FAILED"
+const INTEGRITY_FAULT: String = "ECON_INTEGRITY_FAULT"
+## A venda de equipamento (LW-148c C5-T3; 18.12): a porta de venda não está ligada (`set_item_sale_port`); a venda falhou e NADA ficou pela metade (o `can_take` sem resposta válida, o pagamento que não se fez, ou o `take` que falhou e o pagamento foi DESFEITO); e o valor da peça menor que 1 (o nome vem da 18.5). A falha de INTEGRIDADE da venda é o `ECON_INTEGRITY_FAULT` acima, o mesmo da forja.
+const NO_SALE_PORT: String = "ECON_NO_SALE_PORT"
+const SELL_FAILED: String = "ECON_SELL_FAILED"
+const BAD_VALUE: String = "ECON_BAD_VALUE"

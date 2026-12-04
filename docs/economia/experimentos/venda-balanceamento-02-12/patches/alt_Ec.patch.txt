@@ -1,0 +1,32 @@
+diff --git a/data/economy/recipe_outputs.json b/data/economy/recipe_outputs.json
+index be6a090..0326d98 100644
+--- a/data/economy/recipe_outputs.json
++++ b/data/economy/recipe_outputs.json
+@@ -3,10 +3,10 @@
+ 	{"id": "cut_wood_out_wood", "recipe_id": "cut_wood", "good_id": "wood", "quantity": 6},
+ 	{"id": "mine_ore_out_ore", "recipe_id": "mine_ore", "good_id": "ore", "quantity": 4},
+ 	{"id": "shear_wool_out_wool", "recipe_id": "shear_wool", "good_id": "wool", "quantity": 4},
+-	{"id": "mill_flour_out_flour", "recipe_id": "mill_flour", "good_id": "flour", "quantity": 6},
+-	{"id": "bake_bread_out_bread", "recipe_id": "bake_bread", "good_id": "bread", "quantity": 6},
+-	{"id": "saw_plank_out_plank", "recipe_id": "saw_plank", "good_id": "plank", "quantity": 4},
+-	{"id": "smelt_metal_out_metal", "recipe_id": "smelt_metal", "good_id": "metal", "quantity": 3},
++	{"id": "mill_flour_out_flour", "recipe_id": "mill_flour", "good_id": "flour", "quantity": 11},
++	{"id": "bake_bread_out_bread", "recipe_id": "bake_bread", "good_id": "bread", "quantity": 7},
++	{"id": "saw_plank_out_plank", "recipe_id": "saw_plank", "good_id": "plank", "quantity": 8},
++	{"id": "smelt_metal_out_metal", "recipe_id": "smelt_metal", "good_id": "metal", "quantity": 4},
+ 	{"id": "forge_tool_out_tool", "recipe_id": "forge_tool", "good_id": "tool", "quantity": 2},
+-	{"id": "weave_fabric_out_fabric", "recipe_id": "weave_fabric", "good_id": "fabric", "quantity": 4}
++	{"id": "weave_fabric_out_fabric", "recipe_id": "weave_fabric", "good_id": "fabric", "quantity": 5}
+ ]
+diff --git a/data/economy/recipes.json b/data/economy/recipes.json
+index dbca941..e2e1e4c 100644
+--- a/data/economy/recipes.json
++++ b/data/economy/recipes.json
+@@ -7,6 +7,6 @@
+ 	{"id": "bake_bread", "name_key": "recipe.bake_bread.name", "occupation_id": "artisan", "workers_per_batch": 3, "max_batches_per_hour": 1, "wage_per_hour": 2},
+ 	{"id": "saw_plank", "name_key": "recipe.saw_plank.name", "occupation_id": "artisan", "workers_per_batch": 3, "max_batches_per_hour": 1, "wage_per_hour": 2},
+ 	{"id": "smelt_metal", "name_key": "recipe.smelt_metal.name", "occupation_id": "artisan", "workers_per_batch": 3, "max_batches_per_hour": 1, "wage_per_hour": 2},
+-	{"id": "forge_tool", "name_key": "recipe.forge_tool.name", "occupation_id": "artisan", "workers_per_batch": 3, "max_batches_per_hour": 1, "wage_per_hour": 2},
++	{"id": "forge_tool", "name_key": "recipe.forge_tool.name", "occupation_id": "artisan", "workers_per_batch": 2, "max_batches_per_hour": 1, "wage_per_hour": 2},
+ 	{"id": "weave_fabric", "name_key": "recipe.weave_fabric.name", "occupation_id": "artisan", "workers_per_batch": 3, "max_batches_per_hour": 1, "wage_per_hour": 2}
+ ]

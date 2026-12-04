@@ -5,6 +5,10 @@ extends RefCounted
 ## LW-098d3: lê também `caravan_params.json` (os parâmetros do comerciante) e os põe nas definições; a porta de rotas do `world`, quem a entrega à economia é o `GameModules`.
 ## LW-107c1: lê também `contract_templates.json` (os modelos do postador; arquivo OPCIONAL) e os põe nas definições; nada os usa até o `ContractPoster` (LW-107c2).
 ## LW-107f2: lê também `contract_limits.json` (o limite de encomendas aceitas ao mesmo tempo, por categoria; arquivo OPCIONAL) e o põe nas definições; só `EconomyModule.peek_contract_limit` o lê.
+## LW-100e: lê também `flow_params.json` (os parâmetros do fluxo agregado por rota; arquivo OBRIGATÓRIO, como o da caravana) e os põe nas definições (`flow_params`, fora do construtor); com a chave de nenhuma rota ligada nada os usa e o jogo é igual ao de antes (9.16.6).
+## LW-160b1: lê também `resource_nodes.json` (os nós de recurso da coleta) e `gather_tiers.json` (os patamares de rendimento), ambos OPCIONAIS, e os põe nas definições (fora do construtor); nada os usa ainda.
+## LW-148 T5b1: lê também `forgeable_goods.json` (os bens que cada tipo de dono pode forjar; arquivo OPCIONAL, sem ele nenhum tipo forja) e o põe nas definições (`forgeable_goods`, fora do construtor); só o `request_forge_goods` e o `request_finish_craft` o leem.
+## LW-148c C5-T4: lê também `buyback_params.json` (o parâmetro da venda de equipamento ao mercado, `buyback_bp`; arquivo OPCIONAL, sem ele o jogo continua sem venda e o `request_sell_item` recusa com `ECON_DATA_INVALID`; presente e inválido, o setup falha) e o põe nas definições (`buyback_params`, fora do construtor); só o `SaleEngine` o lê.
 
 const CODE_INVALID: String = "ECONOMY_SETUP_INVALID"
 const DEFAULT_DIR: String = "res://data/economy"
@@ -32,16 +36,36 @@ static func from_dir(data_dir: String = DEFAULT_DIR, is_development_build: bool 
 	var caravan: CaravanParamsLoader.LoadResult = CaravanParamsLoader.load_dir(data_dir)
 	if not caravan.result.ok:
 		return setup._fail("parâmetros do comerciante", caravan.result)
+	var flow: FlowParamsLoader.LoadResult = FlowParamsLoader.load_dir(data_dir)
+	if not flow.result.ok:
+		return setup._fail("parâmetros do fluxo", flow.result)
 	var templates: ContractTemplateLoader.LoadResult = ContractTemplateLoader.load_dir(data_dir)
 	if not templates.result.ok:
 		return setup._fail("modelos de contrato", templates.result)
 	var limits: ContractLimitLoader.LoadResult = ContractLimitLoader.load_dir(data_dir)
 	if not limits.result.ok:
 		return setup._fail("limites de contrato", limits.result)
+	var nodes: ResourceNodeLoader.LoadResult = ResourceNodeLoader.load_dir(data_dir, goods.goods)
+	if not nodes.result.ok:
+		return setup._fail("nós de recurso", nodes.result)
+	var tiers: GatherTierLoader.LoadResult = GatherTierLoader.load_dir(data_dir)
+	if not tiers.result.ok:
+		return setup._fail("patamares de coleta", tiers.result)
+	var forgeable: ForgeableGoodLoader.LoadResult = ForgeableGoodLoader.load_dir(data_dir, goods.goods, goods.kinds)
+	if not forgeable.result.ok:
+		return setup._fail("bens forjáveis", forgeable.result)
+	var buyback: BuybackParamsLoader.LoadResult = BuybackParamsLoader.load_dir(data_dir)
+	if not buyback.result.ok:
+		return setup._fail("parâmetros da recompra", buyback.result)
 	var conflict: String = place_conflict(production.sites, posts.posts)
 	if not conflict.is_empty():
 		return setup._fail("locais de trabalho", Result.failure(EconomyCodes.DATA_INVALID, conflict))
 	setup.definitions = EconomyDefinitions.new(goods.goods, goods.kinds, markets.targets, markets.params, is_development_build, null, production.recipes, production.params, production.sites, posts.posts, caravan.params, templates.templates, limits.limits)
+	setup.definitions.flow_params = flow.params
+	setup.definitions.resource_nodes = nodes.nodes
+	setup.definitions.gather_tiers = tiers.tiers
+	setup.definitions.forgeable_goods = forgeable.entries
+	setup.definitions.buyback_params = buyback.params
 	return setup
 
 

@@ -1,0 +1,4 @@
+--- a/src/app/input_actions.gd
++++ b/src/app/input_actions.gd
+@@ -17,0 +18 @@
++const INVENTORY_TOGGLE: StringName = &"inventory_toggle"

@@ -1,0 +1,14 @@
+{
+ "recipes": {
+  "forge_tool": {
+   "workers_per_batch": 2
+  }
+ },
+ "recipe_outputs": {
+  "mill_flour_out_flour": 11,
+  "bake_bread_out_bread": 7,
+  "saw_plank_out_plank": 8,
+  "smelt_metal_out_metal": 4,
+  "weave_fabric_out_fabric": 5
+ }
+}

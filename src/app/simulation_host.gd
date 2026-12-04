@@ -26,24 +26,63 @@ var economy: EconomyModule
 ## `start_minute` (LW-042b): tempo simulado em que o mundo novo começa, repassado ao `SimulationRunner`; o padrão 0 é 00:00 do dia 1.
 ## `economy_setup` (LW-093): os dados da economia já lidos; sem ele a `economy` nasce sem definições (sem bens, mercados nem dinheiro inicial), como antes.
 ## `world_setup` (LW-097c): as rotas já lidas e o sinal de build de desenvolvimento; sem ele o módulo `world` nasce sem rotas.
-func start_new_game(world_seed: int, terrain: TerrainData = null, points: Array[PointOfInterest] = [], npc_setup: NpcSetup = null, start_minute: int = 0, economy_setup: EconomySetup = null, world_setup: WorldSetup = null) -> void:
+## `character_setup` (LW-147 e LW-148, ligação): os catálogos de habilidades e de itens já lidos; sem ele o `character` nasce sem catálogos (os comandos de habilidade e de item recusam), como antes.
+func start_new_game(world_seed: int, terrain: TerrainData = null, points: Array[PointOfInterest] = [], npc_setup: NpcSetup = null, start_minute: int = 0, economy_setup: EconomySetup = null, world_setup: WorldSetup = null, character_setup: CharacterSetup = null) -> void:
 	if runner != null:
 		runner.finish()
+	_clear_modules()
+	runner = SimulationRunner.new(world_seed, start_minute)
+	var modules: GameModules = _register_game_modules(runner, terrain, points, npc_setup, economy_setup, world_setup, character_setup)
+	if modules != null:
+		if modules.result.ok:
+			_adopt_modules(modules)
+		else:
+			push_error("SimulationHost.start_new_game: módulos do jogo não registrados (%s): %s" % [modules.result.code, modules.result.message])
+	runner.start_new_game()
+
+
+## Carrega um save (`payload`, já lido e conferido pelo codec) num runner NOVO, com os módulos registrados como em `start_new_game` (mesmos parâmetros de dados), e SÓ se tudo deu
+## certo encerra o runner atual e passa a usar o novo (LW-176a; AGENTS 12.6). Qualquer falha devolve o Result e deixa o mundo atual INTOCADO. Os módulos do host (`character`, `npc`
+## etc.) passam a ser os do mundo novo: quem guardou um deles (a ponte do `GameApp`) precisa pedir de novo.
+func load_game(payload: Dictionary, terrain: TerrainData = null, points: Array[PointOfInterest] = [], npc_setup: NpcSetup = null, economy_setup: EconomySetup = null, world_setup: WorldSetup = null, character_setup: CharacterSetup = null) -> Result:
+	var world_seed: int = runner.world.context.rng.world_seed if runner != null else 0
+	var candidate: SimulationRunner = SimulationRunner.new(world_seed)
+	var modules: GameModules = _register_game_modules(candidate, terrain, points, npc_setup, economy_setup, world_setup, character_setup)
+	if modules != null and not modules.result.ok:
+		candidate.finish()
+		return Result.failure(modules.result.code, "SimulationHost.load_game: módulos do jogo não registrados: %s" % modules.result.message)
+	var loaded: Result = candidate.load_game(payload)
+	if not loaded.ok:
+		candidate.finish()
+		return loaded
+	if runner != null:
+		runner.finish()
+	_clear_modules()
+	runner = candidate
+	if modules != null:
+		_adopt_modules(modules)
+	return Result.success()
+
+
+## Registra os módulos do jogo em `target` (GameModules); sem terreno não há módulos e devolve nulo. Quem chama decide o que fazer com o resultado do registro.
+func _register_game_modules(target: SimulationRunner, terrain: TerrainData, points: Array[PointOfInterest], npc_setup: NpcSetup, economy_setup: EconomySetup, world_setup: WorldSetup, character_setup: CharacterSetup) -> GameModules:
+	if terrain == null:
+		return null
+	return GameModules.register(target, terrain, points, npc_setup, economy_setup, world_setup, character_setup)
+
+
+func _adopt_modules(modules: GameModules) -> void:
+	character = modules.character
+	interaction = modules.interaction
+	npc = modules.npc
+	economy = modules.economy
+
+
+func _clear_modules() -> void:
 	character = null
 	interaction = null
 	npc = null
 	economy = null
-	runner = SimulationRunner.new(world_seed, start_minute)
-	if terrain != null:
-		var modules: GameModules = GameModules.register(runner, terrain, points, npc_setup, economy_setup, world_setup)
-		if modules.result.ok:
-			character = modules.character
-			interaction = modules.interaction
-			npc = modules.npc
-			economy = modules.economy
-		else:
-			push_error("SimulationHost.start_new_game: módulos do jogo não registrados (%s): %s" % [modules.result.code, modules.result.message])
-	runner.start_new_game()
 
 
 ## Avança a simulação conforme o tempo do quadro. Devolve quantos passos rodaram.

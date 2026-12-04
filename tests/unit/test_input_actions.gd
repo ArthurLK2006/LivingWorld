@@ -2,7 +2,7 @@ extends GutTest
 ## LW-044: mapa de entradas. Todas as ações existem no InputMap com as teclas de E1 (por tecla física), nenhuma tecla vale para
 ## duas ações, e a pausa do GameApp é tratada pela AÇÃO, sem tecla fixa. Sem janela.
 
-const ACTION_COUNT: int = 22
+const ACTION_COUNT: int = 25
 const GAME_APP_SOURCE: String = "res://src/app/game_app.gd"
 const UNSPECIFIED: KeyLocation = KEY_LOCATION_UNSPECIFIED
 ## Teclas padrão da decisão E1 de Arthur (DEC-116): ação -> [tecla física, localização].
@@ -26,6 +26,9 @@ const EXPECTED_KEYS: Dictionary[StringName, Array] = {
 	InputActions.INSPECTOR_NEXT: [KEY_N, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INSPECTOR_PREVIOUS: [KEY_B, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INSPECTOR_TRACE: [KEY_T, KEY_LOCATION_UNSPECIFIED],
+	InputActions.QUICK_SAVE: [KEY_F5, KEY_LOCATION_UNSPECIFIED],
+	InputActions.QUICK_LOAD: [KEY_F9, KEY_LOCATION_UNSPECIFIED],
+	InputActions.INVENTORY_TOGGLE: [KEY_I, KEY_LOCATION_UNSPECIFIED],
 }
 ## Botões de mouse da decisão D3 do lote 3: ação -> botão (botão direito arrastado gira a câmera, a roda dá zoom).
 const MOUSE_BUTTONS: Dictionary[StringName, MouseButton] = {

@@ -12,6 +12,9 @@ extends RefCounted
 ## LW-108b: três consultas de leitura da economia (`peek_economy_*`) para o painel econômico de depuração; a conta fica em `BridgeEconomyInspect`.
 ## LW-107b: o quadro de contratos do jogador (`peek_contract_board`, `request_contract_accept` e `request_contract_deliver`); a lógica fica em `BridgePlayerContracts` e só se delega aqui. LW-107f3: também `request_contract_abandon`.
 ## LW-099b1: `peek_caravan_bodies`, a consulta só de leitura das caravanas para a viagem visível (a conta fica em `BridgeCaravans`; só se delega aqui).
+## LW-160d2: a coleta do jogador (`request_start_gather`, `request_finish_gather`, `request_cancel_gather`, `peek_gather` e `peek_gather_nodes`; a lógica fica em `BridgePlayerGathering`, o alcance é regra do `world` e só se delega aqui) e o relato de posição, que cancela a coleta ao sair do alcance.
+## LW-148 T5b2: a fabricação do jogador (`peek_recipes`, `peek_craft`, `request_start_craft`, `request_finish_craft` e `request_cancel_craft`; a lógica fica em `BridgePlayerCrafting`, o alcance da oficina é regra do `world` e só se delega aqui) e o relato de posição, que também cancela a sessão ao sair do alcance da oficina.
+## LW-148c C5-T4: a venda de equipamento do jogador (`request_sell_item` e `peek_sale_offers`; a lógica fica em `BridgePlayerSales`, o alcance do mercado é regra do `world` e só se delega aqui) e o `_craft_gap`, o preâmbulo "sem jogo ou módulos" que as chamadas de coleta, comércio, contratos, fabricação e venda dividem.
 
 const CODE_NO_GAME: String = "BRIDGE_NO_GAME"
 const CODE_NO_TERRAIN: String = "BRIDGE_NO_TERRAIN"
@@ -155,13 +158,15 @@ func request_converse(actor_id: int, npc_id: int) -> BridgeReplies.ConverseReply
 	return BridgeReplies.ConverseReply.new(outcome.result, outcome.text_key, outcome.was_promoted)
 
 
-## Pede o nascimento de um personagem (ID novo, no ponto de nascimento do terreno). Quem pede é quem guarda o `actor_id`: a ponte
-## não é dona de "o jogador" e pode atender vários atores. `actor_id` só vale se `result.ok`.
-func request_spawn_character() -> BridgeReplies.SpawnCharacterReply:
+## Pede o nascimento de um personagem (ID novo). Quem pede é quem guarda o `actor_id`: a ponte não é dona de "o jogador" e pode atender
+## vários atores. `actor_id` só vale se `result.ok`. LW-149b: `origin_id` é repassado ao módulo (`CharacterModule.request_spawn`): vazio
+## = a origem padrão do jogo com catálogo (a primeira do arquivo) ou o ponto de nascimento do terreno (sem catálogo); desconhecida = recusa
+## `CHARACTER_ORIGIN_UNKNOWN`, sem gastar ID. Resposta e códigos são os do módulo.
+func request_spawn_character(origin_id: String = "") -> BridgeReplies.SpawnCharacterReply:
 	var character: CharacterModule = _character()
 	if character == null:
 		return BridgeReplies.SpawnCharacterReply.new(_missing_character("request_spawn_character"), IdGenerator.NO_ID)
-	var spawn: SpawnResult = character.request_spawn()
+	var spawn: SpawnResult = character.request_spawn(origin_id)
 	return BridgeReplies.SpawnCharacterReply.new(spawn.result, spawn.actor_id)
 
 
@@ -169,15 +174,32 @@ func request_spawn_character() -> BridgeReplies.SpawnCharacterReply:
 ## ao corpo: o fluxo é de um sentido só (arquitetura 6.2). Valor não finito, fora do mapa ou ator desconhecido: falha tratada do módulo.
 ## LW-070: com o relato aceito e a ponte ligada ao `npc`, repassa a ele o FOCO do LOD (`request_set_focus`) com a posição que ficou
 ## GUARDADA no personagem (como em request_interact), nunca o valor cru. Se o `npc` recusar o foco (ex.: LOD sem parâmetros) a falha dele
-## é devolvida, mas o relato do personagem já foi guardado.
+## é devolvida, mas o relato do personagem já foi guardado. LW-160d2: com o relato aceito, a coleta em andamento do ator é CANCELADA se a posição guardada saiu do alcance do nó (o retorno e o foco do LOD não mudam). LW-148 T5b2: o mesmo vale para a sessão de fabricação, com o alcance da oficina.
 func request_report_position(actor_id: int, position: Vector3, yaw: float) -> Result:
 	var character: CharacterModule = _character()
 	if character == null:
 		return _missing_character("request_report_position")
 	var reported: Result = character.report_position(actor_id, position, yaw)
+	if reported.ok:
+		_cancel_activity_if_out_of_reach(character, actor_id)
 	if not reported.ok or _npc == null:
 		return reported
 	return _npc.request_set_focus(actor_id, character.peek_character(actor_id).position)
+
+
+## LW-160d2 e LW-148 T5b2: a conta é do `BridgePlayerGathering` (coleta) ou do `BridgePlayerCrafting` (fabricação); aqui só se lê a atividade UMA vez por relato (`peek_activity`) e se escolhe quem mede: sem atividade, sai sem consultar nó, receita nem `world`. Sem economia ou sem pontos de interesse não há o que cancelar.
+func _cancel_activity_if_out_of_reach(character: CharacterModule, actor_id: int) -> void:
+	var economy: EconomyModule = _economy()
+	var interaction: InteractionService = _interaction()
+	if economy == null or interaction == null:
+		return
+	var activity: ActivityReplies.ActivityQuery = economy.peek_activity(actor_id)
+	if not activity.active:
+		return
+	if activity.kind == BridgePlayerCrafting.ACTIVITY_KIND:
+		BridgePlayerCrafting.cancel_if_out_of_reach(character, economy, interaction, actor_id, activity)
+	else:
+		BridgePlayerGathering.cancel_if_out_of_reach(character, economy, interaction, actor_id)
 
 
 ## Cópia da posição e da orientação guardadas na simulação para o ator. Ator desconhecido: falha tratada, sem derrubar.
@@ -189,105 +211,230 @@ func peek_character(actor_id: int) -> BridgeReplies.CharacterReply:
 	return BridgeReplies.CharacterReply.new(query.result, query.position, query.yaw)
 
 
+## LW-176b: o jogador que o save trouxe (SÓ LEITURA; sem campo novo no save), para o corpo ADOTAR o ator salvo em vez de criar outro depois do F9. A conta é do `BridgeSavedPlayer` (o único personagem do `character`, com a posição X e Z guardada); jogo novo, ambiguidade ou ponte sem o módulo do personagem: falha com código, sem derrubar.
+func peek_saved_player() -> BridgeReplies.SavedPlayerReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgeReplies.SavedPlayerReply.new(_missing_character("peek_saved_player"), IdGenerator.NO_ID, 0.0, 0.0)
+	return BridgeSavedPlayer.peek(character)
+
+
 ## LW-105: abre a conta de dinheiro e o inventário do jogador na economia (o tipo `player` de `owner_kinds.json`: saldo inicial por `mint` `game_start` e capacidade de peso, [HIP]).
 ## Idempotente. Só vale para um ator que o `character` conhece (ator desconhecido: o código dele, nada é aberto). A ponte não decide QUANDO: quem guarda o `actor_id` chama.
 func request_open_player_account(actor_id: int) -> Result:
-	var character: CharacterModule = _character()
-	if character == null:
-		return _missing_character("request_open_player_account")
-	var economy: EconomyModule = _economy()
-	if economy == null:
-		return _missing_economy("request_open_player_account")
-	return BridgePlayerEconomy.open_account(character, economy, actor_id)
+	var gap: Result = _craft_gap("request_open_player_account")
+	if not gap.ok:
+		return gap
+	return BridgePlayerEconomy.open_account(_character(), _economy(), actor_id)
 
 
 ## LW-105: o saldo (do `Ledger`), o peso, a capacidade e os bens do jogador, em CÓPIA (`BridgePlayerEconomyReplies.PlayerEconomyReply`). Ator desconhecido ou sem conta aberta: falha tratada.
 func peek_player_economy(actor_id: int) -> BridgePlayerEconomyReplies.PlayerEconomyReply:
-	var character: CharacterModule = _character()
-	if character == null:
-		return BridgePlayerEconomyReplies.PlayerEconomyReply.new(_missing_character("peek_player_economy"))
-	var economy: EconomyModule = _economy()
-	if economy == null:
-		return BridgePlayerEconomyReplies.PlayerEconomyReply.new(_missing_economy("peek_player_economy"))
-	return BridgePlayerEconomy.view(character, economy, actor_id)
+	var gap: Result = _craft_gap("peek_player_economy")
+	if not gap.ok:
+		return BridgePlayerEconomyReplies.PlayerEconomyReply.new(gap)
+	return BridgePlayerEconomy.view(_character(), _economy(), actor_id)
 
 
 ## LW-105: a ordem de compra (`buy`) ou de venda (`sell`) do jogador num mercado (`BridgePlayerEconomyReplies.SIDE_BUY` e `SIDE_SELL`), atômica, pela `economy`. Só para um ator que o `character` conhece. A resposta traz o
 ## resultado, a quantidade e o total e SEMPRE a chave do texto (a de compra ou de venda, ou a da recusa pelo código). LW-105d: antes da economia a ponte só COORDENA a proximidade, perguntando ao `world` (`MarketReach`, dono da regra e do alcance) se a posição guardada do jogador está ao alcance do mercado; longe: `PLACE_TOO_FAR` (sem tradução) com a chave `economy.trade.too_far`, sem mudar nada.
 func request_trade(actor_id: int, market_id: int, good_id: String, quantity: int, side: String) -> BridgePlayerEconomyReplies.PlayerTradeReply:
-	var character: CharacterModule = _character()
-	if character == null:
-		return BridgePlayerEconomyReplies.PlayerTradeReply.new(_missing_character("request_trade"), 0, 0, side)
-	var economy: EconomyModule = _economy()
-	if economy == null:
-		return BridgePlayerEconomyReplies.PlayerTradeReply.new(_missing_economy("request_trade"), 0, 0, side)
-	return BridgePlayerEconomy.trade(character, economy, _places, actor_id, market_id, good_id, quantity, side)
+	var gap: Result = _craft_gap("request_trade")
+	if not gap.ok:
+		return BridgePlayerEconomyReplies.PlayerTradeReply.new(gap, 0, 0, side)
+	return BridgePlayerEconomy.trade(_character(), _economy(), _places, actor_id, market_id, good_id, quantity, side)
 
 
 ## LW-107h: a cotação de uma ordem do jogador (SÓ LEITURA, SEM exigir alcance; `BridgePlayerEconomyReplies.TradeQuoteReply`), repasse fino do `EconomyModule.peek_quote`: a mesma conta de `request_trade` no mesmo instante, sem executar (não confere fundos nem peso). Só para um ator que o `character` conhece; a recusa, da ponte ou da economia, vai sem tradução e sem chave de texto. Serve só à aba Contratos (a aba Mercado segue sem cotação por quantidade).
 func peek_trade_quote(actor_id: int, market_id: int, good_id: String, quantity: int, side: String) -> BridgePlayerEconomyReplies.TradeQuoteReply:
-	var character: CharacterModule = _character()
-	if character == null:
-		return BridgePlayerEconomyReplies.TradeQuoteReply.new(_missing_character("peek_trade_quote"))
-	var economy: EconomyModule = _economy()
-	if economy == null:
-		return BridgePlayerEconomyReplies.TradeQuoteReply.new(_missing_economy("peek_trade_quote"))
-	return BridgePlayerEconomy.quote(character, economy, actor_id, market_id, good_id, quantity, side)
+	var gap: Result = _craft_gap("peek_trade_quote")
+	if not gap.ok:
+		return BridgePlayerEconomyReplies.TradeQuoteReply.new(gap)
+	return BridgePlayerEconomy.quote(_character(), _economy(), actor_id, market_id, good_id, quantity, side)
 
 
 ## LW-106b: o mercado ao alcance do jogador (SÓ LEITURA), pela posição GUARDADA no `character`. A ponte só delega: a regra e o alcance são do `world` (`MarketReach`); nenhum ao alcance: `PLACE_TOO_FAR` do `world`, sem tradução.
 func peek_market_in_reach(actor_id: int) -> BridgePlayerEconomyReplies.MarketInReachReply:
+	var gap: Result = _craft_gap("peek_market_in_reach")
+	if not gap.ok:
+		return BridgePlayerEconomyReplies.MarketInReachReply.new(gap)
+	return BridgePlayerEconomy.market_in_reach(_character(), _economy(), _places, actor_id)
+
+
+## LW-160d2: PARTE a coleta do jogador no nó do ponto `poi_id` (`BridgePlayerGatheringReplies.StartReply`, com a chave do texto). A ponte só coordena, na ordem do contrato (docs/modules/bridge.md, "Coleta"): ator personagem, nó do ponto, alcance (regra do `world`, pela posição GUARDADA), patamar da habilidade `gathering` e a economia; cada recusa volta como veio.
+func request_start_gather(actor_id: int, poi_id: String) -> BridgePlayerGatheringReplies.StartReply:
+	var gap: Result = _craft_gap("request_start_gather", true)
+	if not gap.ok:
+		return BridgePlayerGatheringReplies.StartReply.new(gap)
+	return BridgePlayerGathering.start(_character(), _economy(), _interaction(), actor_id, poi_id)
+
+
+## LW-160d2: TERMINA a coleta do jogador (`BridgePlayerGatheringReplies.FinishReply`): com atividade, confere de novo o alcance (longe: a recusa do `world` e a atividade continua) e entrega pela economia.
+func request_finish_gather(actor_id: int) -> BridgePlayerGatheringReplies.FinishReply:
+	var gap: Result = _craft_gap("request_finish_gather", true)
+	if not gap.ok:
+		return BridgePlayerGatheringReplies.FinishReply.new(gap)
+	return BridgePlayerGathering.finish(_character(), _economy(), _interaction(), actor_id)
+
+
+## LW-160d2: CANCELA a coleta do jogador, sem entregar nada (idempotente: sem atividade é sucesso sem efeito). Só para um ator que o `character` conhece.
+func request_cancel_gather(actor_id: int) -> Result:
+	var gap: Result = _craft_gap("request_cancel_gather")
+	if not gap.ok:
+		return gap
+	return BridgePlayerGathering.cancel(_character(), _economy(), actor_id)
+
+
+## LW-160d2: a coleta em andamento do jogador (SÓ LEITURA; `BridgePlayerGatheringReplies.GatherViewReply`, em cópia; `active` falso sem atividade).
+func peek_gather(actor_id: int) -> BridgePlayerGatheringReplies.GatherViewReply:
+	var gap: Result = _craft_gap("peek_gather")
+	if not gap.ok:
+		return BridgePlayerGatheringReplies.GatherViewReply.new(gap)
+	return BridgePlayerGathering.view(_character(), _economy(), actor_id)
+
+
+## LW-160e: a habilidade de coleta do jogador (SÓ LEITURA; `BridgePlayerGatheringReplies.GatherSkillReply`, em cópia: nível, pontos e patamar), para a interface mostrar a proficiência.
+func peek_gather_skill(actor_id: int) -> BridgePlayerGatheringReplies.GatherSkillReply:
 	var character: CharacterModule = _character()
 	if character == null:
-		return BridgePlayerEconomyReplies.MarketInReachReply.new(_missing_character("peek_market_in_reach"))
+		return BridgePlayerGatheringReplies.GatherSkillReply.new(_missing_character("peek_gather_skill"))
+	return BridgePlayerGathering.skill(character, actor_id)
+
+
+## LW-160d2: os nós de recurso (SÓ LEITURA; `BridgePlayerGatheringReplies.GatherNodesReply`, por `node_id`), com o ponto e o estoque, para a interface mostrar o estoque perto do ponto.
+func peek_gather_nodes() -> BridgePlayerGatheringReplies.GatherNodesReply:
 	var economy: EconomyModule = _economy()
 	if economy == null:
-		return BridgePlayerEconomyReplies.MarketInReachReply.new(_missing_economy("peek_market_in_reach"))
-	return BridgePlayerEconomy.market_in_reach(character, economy, _places, actor_id)
+		return BridgePlayerGatheringReplies.GatherNodesReply.new(_missing_economy("peek_gather_nodes"))
+	return BridgePlayerGathering.nodes(economy)
+
+
+## LW-148 T5b2: as receitas do jogador (SÓ LEITURA; `BridgePlayerCraftingReplies.RecipesReply`, em cópias): receita, o que o jogador tem do bem (`held`), se conhece (`known`, `known_by`), a dica do que a destrava e a qualidade de hoje. A ponte só junta o `character` e a economia; a leitura que falha volta como veio.
+func peek_recipes(actor_id: int) -> BridgePlayerCraftingReplies.RecipesReply:
+	var gap: Result = _craft_gap("peek_recipes")
+	if not gap.ok:
+		return BridgePlayerCraftingReplies.RecipesReply.new(gap)
+	return BridgePlayerCrafting.recipes(_character(), _economy(), actor_id)
+
+
+## LW-148 T5b2: a sessão de fabricação em andamento do jogador (SÓ LEITURA; `BridgePlayerCraftingReplies.CraftViewReply`, em cópia; `active` falso sem sessão `craft`).
+func peek_craft(actor_id: int) -> BridgePlayerCraftingReplies.CraftViewReply:
+	var gap: Result = _craft_gap("peek_craft")
+	if not gap.ok:
+		return BridgePlayerCraftingReplies.CraftViewReply.new(gap)
+	return BridgePlayerCrafting.view(_character(), _economy(), actor_id)
+
+
+## LW-148 T5b2: PARTE a fabricação da receita `recipe_id` (`BridgePlayerCraftingReplies.StartCraftReply`, com a chave do texto). A ponte só coordena, na ordem do contrato (docs/modules/economy.md, 18.11): ator personagem, plano e receita conhecida (do `character`), alcance da oficina (regra do `world`, pela posição GUARDADA) e a economia; cada recusa volta como veio.
+func request_start_craft(actor_id: int, recipe_id: String) -> BridgePlayerCraftingReplies.StartCraftReply:
+	var gap: Result = _craft_gap("request_start_craft", true)
+	if not gap.ok:
+		return BridgePlayerCraftingReplies.StartCraftReply.new(gap, recipe_id)
+	return BridgePlayerCrafting.start(_character(), _economy(), _interaction(), actor_id, recipe_id)
+
+
+## LW-148 T5b2: TERMINA a fabricação do jogador (`BridgePlayerCraftingReplies.FinishCraftReply`): com sessão, confere de novo o alcance da oficina (longe: a recusa do `world` e a sessão continua, antes da economia) e conclui pela economia, que cria o item, destrói o material e repassa as falhas dela sem reescrever.
+func request_finish_craft(actor_id: int) -> BridgePlayerCraftingReplies.FinishCraftReply:
+	var gap: Result = _craft_gap("request_finish_craft", true)
+	if not gap.ok:
+		return BridgePlayerCraftingReplies.FinishCraftReply.new(gap)
+	return BridgePlayerCrafting.finish(_character(), _economy(), _interaction(), actor_id)
+
+
+## LW-148 T5b2: CANCELA a sessão de FABRICAÇÃO do jogador sem mover bem nenhum (idempotente: sem sessão, ou com uma coleta em curso, é sucesso sem efeito e a coleta continua). Só para um ator que o `character` conhece; a economia tem UM cancelar para as duas atividades e a ponte confere o tipo.
+func request_cancel_craft(actor_id: int) -> Result:
+	var gap: Result = _craft_gap("request_cancel_craft")
+	if not gap.ok:
+		return gap
+	return BridgePlayerCrafting.cancel(_character(), _economy(), actor_id)
+
+
+## LW-148 T6: a habilidade de forja do jogador (SÓ LEITURA; `BridgePlayerCraftingReplies.CraftSkillReply`, em cópia: nível, pontos e patamar), para a interface mostrar a proficiência (no molde de `peek_gather_skill`).
+func peek_craft_skill(actor_id: int) -> BridgePlayerCraftingReplies.CraftSkillReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerCraftingReplies.CraftSkillReply.new(_missing_character("peek_craft_skill"))
+	return BridgePlayerCrafting.skill(character, actor_id)
+
+
+## LW-148 T6: as instâncias de item do jogador (SÓ LEITURA; `BridgePlayerItemsReplies.PlayerItemsReply`, em cópia e por `item_id`, com o peso total e a capacidade): TODAS as instâncias, forjadas ou não, para a mochila de equipamentos da oficina e, depois, a tela de venda do contrato 5.
+func peek_player_items(actor_id: int) -> BridgePlayerItemsReplies.PlayerItemsReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerItemsReplies.PlayerItemsReply.new(_missing_character("peek_player_items"))
+	return BridgePlayerItems.view(character, actor_id)
+
+
+## LW-148b: o jogador EQUIPA a peça `item_id` (`BridgePlayerEquipmentReplies.EquipReply`: o `Result` do `character` SEM tradução, o slot e a peça que estava nele). A ponte só repassa; a regra (peça do ator, slot da definição, peça quebrada, troca) é do `character`.
+func request_equip(actor_id: int, item_id: int) -> BridgePlayerEquipmentReplies.EquipReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerEquipmentReplies.EquipReply.new(_missing_character("request_equip"))
+	return BridgePlayerEquipment.equip(character, actor_id, item_id)
+
+
+## LW-148b: o jogador DESEQUIPA o slot `slot` (a peça volta à mochila; a mesma `EquipReply`). Repasse fino, como `request_equip`.
+func request_unequip(actor_id: int, slot: String) -> BridgePlayerEquipmentReplies.EquipReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerEquipmentReplies.EquipReply.new(_missing_character("request_unequip"))
+	return BridgePlayerEquipment.unequip(character, actor_id, slot)
+
+
+## LW-148b: a tela de inventário (SÓ LEITURA; `BridgePlayerEquipmentReplies.InventoryViewReply`, em cópia): peças, bens, lista de slots, peso total e capacidade. Precisa do `character` e da economia (os bens são dela), como `peek_recipes`.
+func peek_inventory_view(actor_id: int) -> BridgePlayerEquipmentReplies.InventoryViewReply:
+	var gap: Result = _craft_gap("peek_inventory_view")
+	if not gap.ok:
+		return BridgePlayerEquipmentReplies.InventoryViewReply.new(gap)
+	return BridgePlayerEquipment.overview(_character(), _economy(), actor_id)
 
 
 ## LW-107b: o quadro de contratos de entrega do jogador no mercado `market_id` (SÓ LEITURA, sem exigir alcance; `BridgePlayerContractsReplies.ContractBoardReply`, com `now` lido do relógio na mesma consulta). A ponte só delega: a regra e o contrato são da `economy` e a lista, de `BridgePlayerContracts`.
 func peek_contract_board(actor_id: int, market_id: int) -> BridgePlayerContractsReplies.ContractBoardReply:
-	var character: CharacterModule = _character()
-	if character == null:
-		return BridgePlayerContractsReplies.ContractBoardReply.new(_missing_character("peek_contract_board"))
-	var economy: EconomyModule = _economy()
-	if economy == null:
-		return BridgePlayerContractsReplies.ContractBoardReply.new(_missing_economy("peek_contract_board"))
-	return BridgePlayerContracts.board(character, economy, _clock().total_minutes(), actor_id, market_id)
+	var gap: Result = _craft_gap("peek_contract_board")
+	if not gap.ok:
+		return BridgePlayerContractsReplies.ContractBoardReply.new(gap)
+	return BridgePlayerContracts.board(_character(), _economy(), _clock().total_minutes(), actor_id, market_id)
 
 
 ## LW-107b: o jogador aceita o contrato de entrega (`BridgePlayerContractsReplies.ContractActionReply`, com a chave do texto). A ponte só delega: os passos (ator, contrato, tipo, alcance do mercado pelo `world`, prazo) e a recusa com `BRIDGE_CONTRACT_EXPIRED` estão em `BridgePlayerContracts`; o comando é da `economy`.
 func request_contract_accept(actor_id: int, contract_id: int) -> BridgePlayerContractsReplies.ContractActionReply:
-	var character: CharacterModule = _character()
-	if character == null:
-		return BridgePlayerContractsReplies.ContractActionReply.new(_missing_character("request_contract_accept"), contract_id)
-	var economy: EconomyModule = _economy()
-	if economy == null:
-		return BridgePlayerContractsReplies.ContractActionReply.new(_missing_economy("request_contract_accept"), contract_id)
-	return BridgePlayerContracts.accept(character, economy, _places, _clock().total_minutes(), actor_id, contract_id)
+	var gap: Result = _craft_gap("request_contract_accept")
+	if not gap.ok:
+		return BridgePlayerContractsReplies.ContractActionReply.new(gap, contract_id)
+	return BridgePlayerContracts.accept(_character(), _economy(), _places, _clock().total_minutes(), actor_id, contract_id)
 
 
 ## LW-107b: o jogador entrega o contrato de entrega que aceitou, junto do mercado destino (`BridgePlayerContractsReplies.ContractActionReply`, com a chave do texto). A ponte só delega; os bens, a custódia e o `ContractCompleted` são da `economy`.
 func request_contract_deliver(actor_id: int, contract_id: int) -> BridgePlayerContractsReplies.ContractActionReply:
-	var character: CharacterModule = _character()
-	if character == null:
-		return BridgePlayerContractsReplies.ContractActionReply.new(_missing_character("request_contract_deliver"), contract_id)
-	var economy: EconomyModule = _economy()
-	if economy == null:
-		return BridgePlayerContractsReplies.ContractActionReply.new(_missing_economy("request_contract_deliver"), contract_id)
-	return BridgePlayerContracts.deliver(character, economy, _places, actor_id, contract_id)
+	var gap: Result = _craft_gap("request_contract_deliver")
+	if not gap.ok:
+		return BridgePlayerContractsReplies.ContractActionReply.new(gap, contract_id)
+	return BridgePlayerContracts.deliver(_character(), _economy(), _places, actor_id, contract_id)
 
 
 ## LW-107f3: o jogador abandona o contrato de entrega que aceitou, de QUALQUER lugar e antes do prazo (`BridgePlayerContractsReplies.ContractActionReply`, com a chave do texto). A ponte só delega; o estado `failed`, o `closed_reason`, a custódia e o `ContractFailed` são da `economy`.
 func request_contract_abandon(actor_id: int, contract_id: int) -> BridgePlayerContractsReplies.ContractActionReply:
-	var character: CharacterModule = _character()
-	if character == null:
-		return BridgePlayerContractsReplies.ContractActionReply.new(_missing_character("request_contract_abandon"), contract_id)
-	var economy: EconomyModule = _economy()
-	if economy == null:
-		return BridgePlayerContractsReplies.ContractActionReply.new(_missing_economy("request_contract_abandon"), contract_id)
-	return BridgePlayerContracts.abandon(character, economy, actor_id, contract_id)
+	var gap: Result = _craft_gap("request_contract_abandon")
+	if not gap.ok:
+		return BridgePlayerContractsReplies.ContractActionReply.new(gap, contract_id)
+	return BridgePlayerContracts.abandon(_character(), _economy(), actor_id, contract_id)
+
+
+## LW-148c C5-T4: VENDE uma peça do jogador ao mercado `market_id` (`BridgePlayerSalesReplies.SellItemReply`, com a chave do texto `sale.*`). A ponte só coordena, na ordem do contrato (docs/modules/bridge.md, "Venda de equipamento"): ator personagem, alcance do mercado (regra do `world`, pela posição GUARDADA, a mesma do comércio) e a economia, que confere, paga e tira a peça pela porta; cada recusa volta como veio.
+func request_sell_item(actor_id: int, market_id: int, item_id: int) -> BridgePlayerSalesReplies.SellItemReply:
+	var gap: Result = _craft_gap("request_sell_item")
+	if not gap.ok:
+		return BridgePlayerSalesReplies.SellItemReply.new(gap, item_id)
+	return BridgePlayerSales.sell(_character(), _economy(), _places, actor_id, market_id, item_id)
+
+
+## LW-148c C5-T4: as ofertas do mercado `market_id` pelas peças do jogador (SÓ LEITURA e em cópias, SEM exigir alcance; `BridgePlayerSalesReplies.SaleOffersReply`): uma linha por peça com o valor e o pago da cotação da economia, ou o motivo da recusa (equipada, mercado sem fundos...), e o saldo do mercado. A leitura que falha volta como veio, sem lista parcial.
+func peek_sale_offers(actor_id: int, market_id: int) -> BridgePlayerSalesReplies.SaleOffersReply:
+	var gap: Result = _craft_gap("peek_sale_offers")
+	if not gap.ok:
+		return BridgePlayerSalesReplies.SaleOffersReply.new(gap, market_id)
+	return BridgePlayerSales.offers(_character(), _economy(), actor_id, market_id)
 
 
 ## Intenções de NPC em S0 que a apresentação ainda não cumpriu (LW-070), em CÓPIAS, em ordem crescente de NPC, com o destino em metros e a
@@ -441,6 +588,17 @@ func _missing_economy(caller: String) -> Result:
 	if _host == null or _host.runner == null:
 		return _missing_game(caller)
 	return Result.failure(CODE_NO_ECONOMY, "SimBridge.%s: o jogo atual não tem o módulo da economia; esperado um jogo iniciado com terreno (SimulationHost.start_new_game(seed, terreno, ...))." % caller)
+
+
+## LW-148 T6: a recusa de quem FALTA para a fabricação, na ordem de sempre (personagem, economia e, com `with_interaction`, o serviço de interação), ou sucesso se está tudo: as cinco chamadas da fabricação a dividem em vez de repetir o preâmbulo (as mensagens são as de sempre).
+func _craft_gap(caller: String, with_interaction: bool = false) -> Result:
+	if _character() == null:
+		return _missing_character(caller)
+	if _economy() == null:
+		return _missing_economy(caller)
+	if with_interaction and _interaction() == null:
+		return _missing_interaction(caller)
+	return Result.success()
 
 
 func _missing_game(caller: String) -> Result:

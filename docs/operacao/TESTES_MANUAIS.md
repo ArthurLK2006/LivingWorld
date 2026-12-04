@@ -1,0 +1,93 @@
+# Testes manuais de Arthur: registro e roteiros
+
+> **Teste funcional não é aceite visual.** Este arquivo guarda os roteiros dos testes que só Arthur faz (no Godot, com janela) e o registro do que ele respondeu. O **aceite visual** (o jogo está claro e bonito o bastante?) só vale quando Arthur o dá por escrito; nada aqui o presume, e testes automáticos do Maestro (sempre sem janela) nunca o substituem. O Maestro **não abre a janela do Godot** sem autorização expressa de Arthur para aquela execução.
+
+## Registro
+
+| Data | O que foi testado | Quem testa | Resultado funcional | Aceite visual |
+|---|---|---|---|---|
+| 01/12/2026 | Coleta jogável (LW-160a a 160f), roteiro 1 abaixo | Arthur | **PENDENTE**: Arthur não pôde testar em 01/12/2026 e deixou o desenvolvimento seguir sem ele | **NÃO DADO** |
+| 01/12/2026 | F5 e F9, salvar e carregar rápidos com o jogador (LW-176a e LW-176b), roteiro 2 abaixo | Arthur | **PENDENTE**: o Maestro provou o F9 por testes automáticos (mesmo personagem, posição, saldo, mochila, proficiência e coleta em andamento), **sem janela**; falta a prova na tela | **NÃO DADO** |
+| 01/12/2026 | Oficina jogável: fabricar uma espada (LW-148 T6), roteiro 3 abaixo | Arthur | **PENDENTE**: nada foi visto em janela; há só testes automáticos sem janela | **NÃO DADO** |
+| 01/12/2026 | Venda de equipamento na tela de mercado (LW-148c C5-T5), roteiro 4 abaixo | Arthur | **PENDENTE**: nada foi visto em janela; há só testes automáticos sem janela | **NÃO DADO** |
+
+## A cópia jogável
+
+- Fica na pasta `.worktrees/jogar-coleta` do repositório, no ramo `jogar-coleta`, **sempre igual ao `main`** e já importada, para Arthur rodar sem mexer no checkout dele. O comando: `"/Applications/Godot 2.app/Contents/MacOS/Godot" --path <pasta do repositório>/.worktrees/jogar-coleta`.
+- **O Maestro a mantém atualizada:** depois de cada integração que muda o jogo, ele atualiza o ramo (`git merge --ff-only origin/main`) e roda a importação. Arthur não precisa fazer nada.
+- O jogo **ainda não tem tela de salvar e carregar** (LW-176). O salvar e o carregar rápidos de desenvolvimento (**F5 salva, F9 carrega**, só em desenvolvimento, num slot de teste separado dos salvamentos normais) foram autorizados em 01/12/2026 (P11): a LW-176a trouxe as teclas e a LW-176b faz o F9 devolver também o jogador (posição, mochila, proficiência e coleta em andamento). O roteiro é o 2, abaixo.
+
+- **Estado em 02/12/2026:** a cópia está no `main` `4114c82`, com o primeiro ciclo inteiro (coletar, comprar metal, fabricar, vender) e importada. Nada foi visto em janela: **tudo abaixo segue PENDENTE de Arthur e o aceite visual NÃO FOI DADO**.
+
+## O ciclo inteiro, de ponta a ponta (a ordem que recomendo)
+
+Para conferir o primeiro ciclo jogável de uma vez, na cópia jogável, **nesta ordem**: (1) **roteiro 1** (coletar: você precisa comprar a ferramenta no mercado, 28 moedas); (2) comprar 3 de metal no mercado (a tela de mercado, aba "Mercado"); (3) **roteiro 3** (fabricar uma espada na oficina); (4) **roteiro 4** (vender a espada na aba "Vender equipamento": o dinheiro deve subir só o que a lista mostrou, uma vez); (5) **roteiro 2** (F5 antes da venda e F9 depois: a peça e o dinheiro voltam, e continua UM só personagem). O que olhar no conjunto: o **dinheiro** (começa em 100; no fim do ciclo da espada Comum ele deve estar em cerca de 46 se você comprou a ferramenta, o metal e vendeu a espada: 100 - 28 - 56 + 30), a **mochila** (a espada nova aparece e some na venda; a ferramenta e a madeira ficam), a **proficiência de forja** (sobe 1 uso por espada) e o **F9** (nada se duplica nem se perde). Os números exatos variam um pouco com o preço do metal do dia; o que não pode acontecer é dinheiro ou peça aparecer ou sumir sem explicação.
+
+**O que o Maestro já provou sem janela** (testes automáticos no `main`): o ciclo inteiro pela ponte com a conta do dinheiro à mão (`test_sale_cycle`), a conservação do dinheiro e dos bens e a mesma semente dando o mesmo resultado em 3 dias (`test_sale_soak`), a fabricação e as interrupções com F5 e F9 (`test_craft_*`), a venda com F5 e F9 e a falha de integridade travando o salvar (`test_item_sale_interruption`, `test_save_guard`), e a tela da venda (`test_sale_*`). **Não provam** como a tela parece, onde o mouse cai, se o texto cabe nas colunas nem se o Tab anda na ordem que você espera.
+
+## Roteiro 1: coleta (madeira e minério)
+
+**Teclas:** W A S D andam, Shift corre, **E interage**, P pausa, 1 e 2 mudam a velocidade.
+
+1. **Abrir a cópia.** Você nasce em (100, 512) olhando para o leste. Há marcadores ciano em x=120 e x=220 (teste de alcance).
+2. **Comprar a ferramenta.** Vá à praça do povoado A (o mercado fica em (313, 556)), aperte **E** perto dele e compre a ferramenta (valor base 26; você começa com 100 moedas).
+3. **Ir ao bosque.** Ele fica a 88 m a oeste e 19 m ao sul da praça, em (225, 575); o marcador é verde-musgo.
+4. **Chegar a até 3 m.** Aparece o aviso **"[E] Coletar"**.
+5. **Apertar E.** Aparece a barra **"Coletando Madeira... N%"**. A coleta dura 10 minutos de jogo, cerca de 12,5 s a 1× (6 s com a tecla 2).
+6. **Receber.** No fim a madeira entra sozinha na mochila (a linha "Mochila" mostra os itens e o peso, por exemplo "Peso: 17 de 60"). O rendimento é **3** madeiras como Aprendiz, **4** como Profissional e **6** como Mestre.
+7. **Conferir a proficiência.** A linha **"Coleta: Aprendiz, nível N, pontos: P"** sobe a cada coleta. (Chegar a Profissional leva umas 2,6 horas reais a 1×: é o que o playtest deve dizer se está lento.)
+8. **Cancelar.** Aperte **E**, e no meio da barra ande mais de 3 m (segure S por cerca de 1 s): a barra some e aparece **"Você se afastou: a coleta foi cancelada."**; nada entra na mochila.
+9. **Encher a mochila.** Repita até encher (4 a 5 coletas): aparece **"Você não consegue carregar mais nada."**. Se a coleta já estava pronta, foi recusada por peso e você se afastou, o aviso de cancelamento também aparece.
+10. **Minério.** A jazida fica a leste, em (760, 625) (marcador cinza-azulado); funciona igual e rende **2**, **3** e **4** por patamar.
+11. **NPC perto do bosque.** Com um NPC ao alcance, o **E conversa com ele** e não coleta.
+
+**O que anotar (resposta curta basta):** funcionou do começo ao fim? Algo estranho no **jogo** (regra, número, tempo) ou na **tela** (visual)? A barra e o tempo estão confortáveis? O rendimento está bom? O Maestro registra a resposta na tabela acima como **resultado funcional**, e **só marca o aceite visual quando você o der**.
+
+## Roteiro 2: F5 e F9 (salvar e carregar rápidos, só em desenvolvimento)
+
+**Antes:** a cópia jogável precisa estar na versão com a LW-176b (o Maestro avisa). O slot é o **de teste** (`user://dev_saves`), separado de qualquer salvamento normal; o F5 seguinte guarda o anterior como backup (até 3). O F9 carrega **só o arquivo principal** e **recarrega a cena**: a tela pisca e o jogo volta pronto.
+
+1. **F9 sem save (só se nunca usou o F5).** Aperte F9 logo ao abrir: aparece **"Não foi possível carregar o slot de teste: ..."** e o jogo **continua como estava**.
+2. **Preparar e F5.** Vá ao bosque (225, 575), colete madeira, confira a **mochila e o peso** e a linha **"Coleta: Aprendiz, nível N, pontos: P"** e anote onde você está (o marcador verde do bosque serve de referência). Aperte **F5**: aparece **"Jogo salvo no slot de teste."**.
+3. **Mudar tudo.** Ande uns 30 m para longe, colete mais uma vez (a mochila e os pontos mudam) e comece **outra coleta** sem esperar a barra acabar.
+4. **F9.** Aparece **"Jogo carregado do slot de teste."**. Confira que você **volta ao lugar do F5**, que a **mochila e o peso** e o **nível e os pontos da coleta** são os do F5 e que a **barra da coleta** é a do F5 (se havia uma em andamento). Se abrir o painel do mercado (**E** perto dele), a linha **"Dinheiro: N"** também é a do F5.
+5. **F9 de novo, três vezes seguidas.** O resultado é **sempre o mesmo**: nenhum personagem em dobro e o dinheiro **não sobe** (sem 100 moedas a mais por F9).
+6. **F5 duas vezes seguidas.** Não dá erro (o primeiro salvamento vira backup); o F9 depois devolve o do segundo F5.
+
+**Não volta (limite conhecido, não é falha):** o **giro do corpo e a câmera** (o save não guarda). **O que anotar:** o F9 devolveu **tudo** o que está no passo 4? Houve piscada estranha, erro na tela ou personagem em dobro? Funcionou do começo ao fim?
+
+## Roteiro 3: fabricar uma espada (oficina)
+
+**Antes:** a cópia jogável precisa estar na versão com a LW-148 T6 (o Maestro avisa). Faça numa partida nova (100 moedas; na mochila de equipamentos, a Espada e a Armadura leve do kit). **Teclas:** W A S D andam, Shift corre, **E interage** (e fecha o painel; **Esc** também), P pausa, 1 e 2 mudam a velocidade, **F5 salva e F9 carrega** (só em desenvolvimento).
+
+1. **Abrir a cópia** (o comando está em "A cópia jogável").
+2. **Comprar metal.** Vá à praça do povoado A (mercado em (313, 556)), aperte **E** perto dele, escolha **Metal**, quantidade **3**, **Comprar**. No começo do jogo custa **56 moedas** (sobram 44; o preço muda com o tempo). Não compre outra coisa antes: com 100 moedas só dá para um lote de 3. Feche com **E**.
+3. **Ir à oficina.** É o marcador **violeta**, a cerca de 11 m do mercado, em (306, 564). A até 3 m aparece **"[E] Oficina"**.
+4. **Abrir o painel (E) e ler.** O boneco e a câmera ficam parados. Confira: **"Forja: Aprendiz, nível 0, pontos: 0"**; **Espada** com "Metal 3 (você tem 3) · 20 min · Qualidade: Comum (30)" e o botão **Fabricar** ativo; **Armadura leve** e **Armadura pesada** com o botão apagado e o porquê ("Travada: patamar Profissional ou instrutor por 400 moedas" e "Travada: patamar Mestre ou instrutor por 1200 moedas"; ainda não há tela para pagar o instrutor); e **"Na mochila: Espada (Comum) · Armadura leve (Comum)"** (as peças iniciais).
+5. **Começar e se afastar (cancelar).** Aperte **Fabricar** na Espada: o painel fecha, aparece **"Você começa a fabricar."** e, no alto da tela, a barra **"Fabricando Espada… N%"** com **"Faltam N min"**. Antes do fim, ande para longe, mais de 3 m (cerca de 1 s segurando **S**): a barra some e aparece **"Você se afastou: a fabricação foi cancelada."** Volte e abra o painel: o metal continua **3** e não há espada nova.
+6. **F5 e F9 no meio.** Aperte **Fabricar** de novo. No meio da barra (por exemplo 40%) aperte **F5** ("Jogo salvo no slot de teste."), deixe a barra andar mais um pouco e aperte **F9** ("Jogo carregado do slot de teste."): a tela pisca e a **barra volta como estava no F5**, sem aviso de cancelamento. O giro da câmera não volta (limite conhecido).
+7. **Concluir.** A fabricação inteira leva cerca de **25 s** a 1× (a metade com a tecla 2). No fim, perto da oficina, o aviso vira **"[E] Concluir"**; aperte **E**: **"Você fabricou: Espada (Comum)."** (no último minuto o tempo diz "Falta 1 min").
+8. **Conferir.** Abra o painel: "Na mochila" termina com a **segunda Espada (Comum)**, "você tem **0**" de metal e os **pontos de Forja subiram** (acima de 0).
+9. **Sem metal.** Ainda no painel, aperte **Fabricar**: aparece **"Você não tem material suficiente."** e nada começa.
+
+**O que anotar (resposta curta basta):** funcionou do começo ao fim? Algo estranho no **jogo** (regra, preço, tempo) ou na **tela** (texto cortado, painel ou barra fora do lugar, a barra no alto brigando com o quadro da coleta à direita, o marcador violeta fácil de achar)? O Maestro registra a resposta na tabela acima como **resultado funcional**, e **só marca o aceite visual quando você o der**.
+
+**O que este roteiro NÃO prova:** o aceite visual (é só seu); fabricar as armaduras (travadas: exigem patamar ou instrutor); qualidade acima de Comum; a recusa por mochila cheia, a falha da forja e a falha de integridade (só em testes automáticos); equipar, usar ou vender a espada (a venda tem o roteiro 4); o salvamento normal (só o slot de teste do F5 e F9); se preço, tempo e renda são divertidos ou sustentáveis a longo prazo.
+
+## Roteiro 4: vender equipamento (aba "Vender equipamento" do mercado)
+
+**Antes:** a cópia jogável precisa estar na versão com a LW-148c C5-T5 (o Maestro avisa). Faça numa partida nova (100 moedas; na mochila de equipamentos, a Espada e a Armadura leve do kit, **fora de uso**). O mercado compra a peça pela **metade do valor** e **a venda não se desfaz**: o mercado não guarda a peça e você não a recompra. **Teclas:** W A S D andam, Shift corre, **E interage** (e fecha o painel; **Esc** também), P pausa, **F5 salva e F9 carrega** (só em desenvolvimento). A terceira aba se alcança com o mouse ou com **Tab e Shift+Tab**.
+
+1. **Abrir a cópia** (o comando está em "A cópia jogável"), ir à praça do povoado A (mercado em (313, 556)) e apertar **E** perto dele. Confira que o cabeçalho tem **três abas**: "Mercado", "Contratos" e **"Vender equipamento"**.
+2. **Ler a lista.** Aperte a aba **Vender equipamento** (ou, pelo teclado, **Shift+Tab** a partir da tabela e **Enter**). Confira: **"Dinheiro: N"** e **"Dinheiro do mercado: N"** no alto; as colunas **Peça, Nível, Valor, O mercado paga e Situação**; a **Espada** com nível "Comum (...)", valor **60** e o mercado pagando **30**; a **Armadura leve** com valor **70** e o mercado pagando **35**; a coluna Situação **vazia** nas duas e o botão **Vender** ativo na linha escolhida.
+3. **Voltar não vende.** Escolha a **Espada** e aperte **Vender**: abre o painel **"Vender Espada (Comum) por 30 moedas? A venda não se desfaz."** com **Vender** e **Voltar** (o foco começa em **Voltar**). Aperte **Voltar** (ou **Esc**, ou **E**): o painel fecha, a tela **continua aberta** e **nada muda** (o dinheiro e a lista são os mesmos).
+4. **F5 antes de vender.** Com a tela aberta, aperte **F5** ("Jogo salvo no slot de teste.") e anote o **seu dinheiro** e as peças da lista. O **"Dinheiro do mercado"** muda sozinho com o relógio andando (os NPCs negociam nele): **não o compare em nenhum passo**; só o seu dinheiro e a peça valem.
+5. **Vender, com clique duplo.** Escolha a **Espada**, aperte **Vender** e, no painel, dê **dois cliques rápidos e seguidos no botão Vender do painel** (o clique duplo é de propósito). Tem de aparecer **uma única venda**: **"Você vendeu Espada (Comum) por 30 moedas."** uma vez só, o **seu dinheiro sobe 30** (nunca 60), a **Espada some da lista** e a **Armadura leve continua nela**. O segundo clique cai na tela de trás: no máximo escolhe outra linha ou abre a pergunta de novo (se abrir, aperte **Voltar**). O "Dinheiro do mercado" também muda, mas **não confira esse número**.
+6. **Não se desfaz.** Confira que a Espada **não aparece** em nenhuma lista do mercado (ele não a guarda) e que não há como comprá-la de volta.
+7. **F9 depois.** Aperte **F9** ("Jogo carregado do slot de teste."): a tela pisca; abra o mercado (**E**) e a aba **Vender equipamento**. Confira só **duas coisas**: a **Espada voltou à lista** e o **seu dinheiro** é o do passo 4 (o F9 devolve a peça **e** o seu dinheiro). **Não compare o "Dinheiro do mercado"**: ele muda sozinho com o relógio.
+8. **Pausa.** Com a aba aberta, aperte **P**: o botão **Vender** fica **apagado**. Se o painel de confirmação estava aberto, ele **fecha sozinho** e nada é vendido. Aperte **P** de novo para voltar.
+9. **Peça equipada (só se você conseguir equipar).** Ainda **não há tela nem tecla para equipar**, então este caso só existe em testes automáticos. Se alguma peça aparecer com a situação **"Peça equipada: só dá para vender o que não está em uso."**, o botão Vender dela tem de estar **apagado**: anote.
+
+**O que anotar (resposta curta basta):** funcionou do começo ao fim? O clique duplo vendeu **uma só vez**? O F9 devolveu **a peça e o seu dinheiro**? Algo estranho no **jogo** (valor, preço, o seu dinheiro) ou na **tela** (texto cortado, colunas apertadas, botão ou painel fora do lugar, a terceira aba difícil de achar)? O Maestro registra a resposta na tabela acima como **resultado funcional**, e **só marca o aceite visual quando você o der**.
+
+**O que este roteiro NÃO prova:** o aceite visual (é só seu); a falha de integridade e a venda que falha e se desfaz (só em testes automáticos; o aviso da integridade começa com "O jogo encontrou um erro interno" e manda reabrir o jogo e carregar o último salvamento); o **mercado sem fundos** ("O mercado está sem dinheiro para pagar essa peça."): o mercado começa com 3000 moedas e não dá para esvaziá-lo no jogo de hoje, então só os testes automáticos cobrem; a recusa por estar longe (a tela fica parada junto do mercado); o salvamento normal (só o slot de teste do F5 e F9); o ciclo inteiro (coletar, fabricar e vender), que é o teste da C5-T6; se o valor e o preço da venda são divertidos ou sustentáveis.

@@ -1,7 +1,7 @@
 class_name FlowParamsLoader
 extends RefCounted
 ## Lê e valida data/economy/flow_params.json pelo módulo `data` (LW-100b; docs/modules/economy.md, 9.16.2; docs/economy/dados.md): uma linha só, `id` = `flow_defaults`, duas colunas `INT` com a faixa do contrato. O que o esquema não vê é conferido aqui: uma linha só e o `id` certo. Falha com `ECON_DATA_INVALID`, arquivo, item e campo.
-## Nunca executa nada do arquivo. Não lê outras tabelas e fica INERTE até a LW-100e (a fiação no `app`); molde do `CaravanParamsLoader`.
+## Nunca executa nada do arquivo. Não lê outras tabelas; o `EconomySetup` o chama desde a LW-100e (a fiação no `app`); molde do `CaravanParamsLoader`.
 
 const PARAMS_TABLE: String = "flow_params"
 const PARAMS_FILE: String = "flow_params.json"

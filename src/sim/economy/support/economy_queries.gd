@@ -110,6 +110,23 @@ static func peek_goods_conservation(state: EconomyState) -> EconomyReplies.Goods
 	return EconomyReplies.GoodsConservationQuery.new(state.goods.conservation_rows())
 
 
+## A atividade do jogador (LW-160c1; 18.10) no minuto `now`, só leitura e em cópia: dono sem atividade (ou que nem existe) dá a resposta VAZIA e ok (`active` falso), nunca erro. `remaining_minutes` nunca é negativo: depois do fim é 0 (a entrega só acontece no comando de terminar, da 160c2).
+static func peek_activity(state: EconomyState, owner_id: int, now: int) -> ActivityReplies.ActivityQuery:
+	var reply: ActivityReplies.ActivityQuery = ActivityReplies.ActivityQuery.new(Result.success())
+	var row: ActivityBook.ActivityRow = state.activities.row_of(owner_id)
+	if row == null:
+		return reply
+	reply.active = true
+	reply.kind = row.kind
+	reply.target_id = row.target_id
+	reply.started_minute = row.started_minute
+	reply.ends_minute = row.ends_minute
+	reply.remaining_minutes = maxi(0, row.ends_minute - now)
+	reply.tier_id = row.tier_id
+	reply.quantity = row.quantity
+	return reply
+
+
 ## O mercado do assentamento (`ECON_UNKNOWN_MARKET` se o assentamento não tem).
 static func peek_market_of(state: EconomyState, settlement_id: String) -> EconomyReplies.MarketQuery:
 	var market_id: int = IdGenerator.NO_ID if state.markets == null else state.markets.market_of(settlement_id)

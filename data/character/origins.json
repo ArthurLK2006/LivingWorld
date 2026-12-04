@@ -1,0 +1,5 @@
+[
+	{"id": "origin_field", "name_key": "origin.origin_field.name", "birthplace_kind": "field", "start_place_id": "a_home_01", "story_key": "origin.origin_field.story"},
+	{"id": "origin_city", "name_key": "origin.origin_city.name", "birthplace_kind": "city", "start_place_id": "b_market_01", "story_key": "origin.origin_city.story"},
+	{"id": "origin_road", "name_key": "origin.origin_road.name", "birthplace_kind": "road", "start_place_id": "b_rest_01", "story_key": "origin.origin_road.story"}
+]

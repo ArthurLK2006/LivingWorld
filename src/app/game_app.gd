@@ -29,6 +29,10 @@ var _is_terrain_loaded: bool = false
 var _places: Array[Place] = []
 ## Assentamentos lidos junto com os locais; o `npc` (LW-067) monta com eles o serviço de consultas do `world`.
 var _settlements: Array[Settlement] = []
+## Pasta do slot de teste do salvar e carregar rápido (LW-176a). Pública só para o teste trocá-la por uma temporária: o jogo usa a padrão, fora dos salvamentos normais.
+var dev_save_directory: String = DevQuickSave.DEFAULT_DIRECTORY
+## Aviso do último salvar ou carregar rápido que a apresentação ainda não mostrou: `{"key": chave de texto, "values": valores}`; vazio se não há.
+var _dev_notice: Dictionary = {}
 
 
 func _ready() -> void:
@@ -44,7 +48,7 @@ func _ready() -> void:
 ## usar um host próprio, sem reiniciar o mundo dos autoloads.
 func start_default_game(host: SimulationHostNode) -> void:
 	_places = _load_places()
-	host.start_new_game(DEFAULT_WORLD_SEED, _terrain_or_load(), _load_points(), _load_npc_setup(), NEW_GAME_START_MINUTE, _load_economy_setup(), _load_world_setup())
+	host.start_new_game(DEFAULT_WORLD_SEED, _terrain_or_load(), _load_points(), _load_npc_setup(), NEW_GAME_START_MINUTE, _load_economy_setup(), _load_world_setup(), _load_character_setup())
 
 
 func bind_host(host: SimulationHostNode) -> void:
@@ -130,6 +134,15 @@ func _load_economy_setup() -> EconomySetup:
 	return setup
 
 
+## Dados do personagem de `CharacterSetup.DEFAULT_DIR` (LW-147, LW-148 e LW-149b): habilidades, itens e, com os locais já lidos (`_places`), as origens e o kit inicial; nulo (depois de push_error) se não carregarem, e o jogo segue sem os catálogos (os comandos de habilidade e de item recusam, como antes).
+func _load_character_setup() -> CharacterSetup:
+	var setup: CharacterSetup = CharacterSetup.from_dir(CharacterSetup.DEFAULT_DIR, _places)
+	if not setup.result.ok:
+		push_error("GameApp: dados do personagem não carregados de '%s': %s" % [CharacterSetup.DEFAULT_DIR, setup.result.message])
+		return null
+	return setup
+
+
 ## Terreno de terrain_dir, ou nulo (depois de push_error) se não carregar. Sem `quit`: o GameApp também roda
 ## dentro de testes e ferramentas.
 func _load_terrain() -> TerrainData:
@@ -158,6 +171,78 @@ func handle_key(event: InputEvent) -> bool:
 	return true
 
 
+## Trata as AÇÕES de salvar e carregar rápido (InputActions.QUICK_SAVE e QUICK_LOAD; sem tecla fixa), SÓ em build de desenvolvimento (LW-176a): `is_development_build` entra por
+## parâmetro (quem chama lê `OS.is_debug_build()`; a simulação nunca lê `OS`) e fora dele nada acontece. Devolve verdadeiro se o evento era de uma das duas e foi consumido.
+func handle_dev_key(event: InputEvent, is_development_build: bool) -> bool:
+	match DevQuickSave.request_for(event, is_development_build):
+		DevQuickSave.Request.SAVE:
+			quick_save()
+			return true
+		DevQuickSave.Request.LOAD:
+			quick_load()
+			return true
+	return false
+
+
+## Salva o mundo vivo no slot de teste e deixa o aviso do resultado para a tela, inclusive a falha (nada é gravado se o jogo não pode ser capturado agora).
+func quick_save() -> Result:
+	var outcome: Result = DevQuickSave.new(dev_save_directory, GAME_VERSION).save(_host.runner if _host != null else null)
+	_post_dev_result(outcome, DevQuickSave.KEY_SAVED, DevQuickSave.KEY_SAVE_FAILED)
+	return outcome
+
+
+## Carrega o slot de teste: tudo é validado num runner novo antes de o mundo vivo ser trocado (`_adopt_saved_game`); qualquer falha deixa o jogo como estava e vira aviso.
+func quick_load() -> Result:
+	var outcome: Result = DevQuickSave.new(dev_save_directory, GAME_VERSION).load(_adopt_saved_game)
+	_post_dev_result(outcome, DevQuickSave.KEY_LOADED, DevQuickSave.KEY_LOAD_FAILED)
+	return outcome
+
+
+## Deixa um aviso para a apresentação mostrar (chave de texto e valores); o GameApp não conhece UI, a tela o pega com `take_dev_notice()`.
+func post_dev_notice(text_key: String, values: Dictionary = {}) -> void:
+	_dev_notice = {"key": text_key, "values": values}
+
+
+## Entrega o aviso pendente (e o esquece); vazio se não há.
+func take_dev_notice() -> Dictionary:
+	var notice: Dictionary = _dev_notice
+	_dev_notice = {}
+	return notice
+
+
+## O aviso do resultado. A falha de INTEGRIDADE do mundo (trava de salvar, emenda 2 do contrato 4) mostra a frase fixa `KEY_BLOCKED_INTEGRITY`, sem valores: o detalhe técnico vai só para o log.
+func _post_dev_result(outcome: Result, ok_key: String, failed_key: String) -> void:
+	if outcome.ok:
+		post_dev_notice(ok_key)
+	elif outcome.code == DevQuickSave.CODE_BLOCKED_INTEGRITY:
+		post_dev_notice(DevQuickSave.KEY_BLOCKED_INTEGRITY)
+	else:
+		post_dev_notice(failed_key, {"reason": outcome.message})
+
+
+## Entrega o save lido ao host com os dados de um jogo novo (lidos de novo, como em `start_default_game`; terreno e locais já lidos são reaproveitados). Só se o host trocou o mundo:
+## a ponte, que guarda o `npc` do mundo antigo, é invalidada e a cena atual recarrega, parada desde já, para as vistas nascerem do mundo novo.
+func _adopt_saved_game(payload: Dictionary) -> Result:
+	if _host == null:
+		return Result.failure(SimulationHostNode.CODE_NO_GAME, "GameApp.quick_load: nenhum host de simulação ligado; esperado bind_host antes.")
+	var loaded: Result = _host.load_game(payload, _terrain_or_load(), _load_points(), _load_npc_setup(), _load_economy_setup(), _load_world_setup(), _load_character_setup())
+	if loaded.ok:
+		_bridge = null
+		_reload_scene()
+	return loaded
+
+
+## Recarrega a cena atual, PARADA desde já (nenhum nó dela relata mais nada ao mundo novo). Sem árvore ou sem cena (GameApp criado à mão, testes): nada.
+func _reload_scene() -> void:
+	if not is_inside_tree() or get_tree().current_scene == null:
+		return
+	var scene: Node = get_tree().current_scene
+	var previous_mode: Node.ProcessMode = scene.process_mode
+	scene.process_mode = Node.PROCESS_MODE_DISABLED
+	if get_tree().reload_current_scene() != OK:
+		scene.process_mode = previous_mode
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if handle_key(event):
+	if handle_key(event) or handle_dev_key(event, OS.is_debug_build()):
 		get_viewport().set_input_as_handled()

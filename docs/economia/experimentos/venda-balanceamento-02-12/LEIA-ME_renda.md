@@ -1,0 +1,20 @@
+# LEIA-ME: experimento E2 (02/12/2026), as fontes de renda do jogador e o custo de oportunidade do tempo
+
+**O que é.** Uma medição, no jogo real do app (`SaleCycleGame`, mundo novo, os 3 mercados A, B e C). Nenhum arquivo de `src/` ou `data/` mudou, nenhum parâmetro foi proposto e nenhum dinheiro foi criado: o jogador usou só a bolsa inicial de 100 moedas (a ferramenta de 28 saiu dela; `top_up` = 0, conferido em cada cenário). Fica FORA do `main`.
+
+**Como reproduzir** (um Godot por vez, só `--headless`, `nice -n 10`, `< /dev/null`; cerca de 30 s por cenário):
+1. copiar `exp_renda.gd.txt` para `tests/integration/exp_renda.gd` (arquivo TEMPORÁRIO: não commitar; sem o prefixo `test_` a suíte não o roda);
+2. `sh rodar_renda.sh <pasta-de-logs> circulacao cotacao coleta_wood_n0 coleta_wood_n25 coleta_wood_n60 coleta_ore_n0 coleta_ore_n25 coleta_ore_n60 progressao`;
+3. `python3 -I resumir_renda.py <pasta-de-logs> saida --resumo` (lê as linhas `CSV,<tipo>,<cenario>,...` do log do GUT e escreve os `.csv` abaixo).
+
+**Cenários.** `circulacao`: 10 dias sem o jogador agir (saldos, estoques, preços, `Ledger` por motivo, fluxos por tipo de dono, quadro de contratos). `cotacao`: o jogador pega 9 de madeira e 2 de minério e NUNCA vende; cotação da venda de 1..N unidades por dia (o preço sem o jogador vender) e, no fim do dia 10, venda real de 1 unidade em cada mercado. `coleta_<bem>_n<nível>`: laço de 10 dias (coleta o que cabe na mochila, vende unidade por unidade no mercado que paga mais, repete; espera 60 min se o ponto está abaixo do rendimento pleno) com `gathering` no nível 0 (aprendiz), 25 (profissional) e 60 (mestre; nível de TESTE por usos da API pública). `progressao`: quantas sessões de coleta levam ao nível 25 e 60 (conta de `SkillRule`).
+
+**Arquivos em `saida/`.** `renda_<cenario>.csv` é a tabela principal (`dia` nas coletas; `mercado` na circulação e na cotação); `renda_<cenario>_<tipo>.csv` são as demais: `sessao`, `venda`, `recusa`, `falha`, `ponto`, `cot`, `quadro`, `contrato`, `ledger`, `fluxo`, `custo`, `final`, `inicio`, `fim`. `renda_tabela_minuto_real.csv` é a tabela da conta do tempo (por bem, patamar, mercado e dia: preço da 1ª unidade da sonda, teto e o realizado em moedas por minuto real), pronta para comparar com a forja da E1 (sem números dela).
+
+**Definições.** Dia N = 24 h contadas do início do jogo (minuto 345, 05:45). Linhas de ESTADO do dia N (saldos, estoques, cotações) = começo do dia N (o dia 10 é o fim do décimo dia); linhas de FLUXO e `dia` do dia N = o que aconteceu durante o dia N. 1 minuto de jogo = 1,25 s reais a 1x. Renda por minuto real = moedas ÷ (minutos de COLETA × 1,25 s ÷ 60).
+
+**O que NÃO está contado.** O deslocamento: a medição teleporta o jogador (`request_report_position`); distâncias em linha reta do ponto até A/B/C estão nos `inicio` (madeira 90, 587 e 441 m; minério 452, 55 e 299 m; a 4 m/s de caminhada, `src/presentation/player/player_body.gd`, `WALK_SPEED_MPS`). Também não os cliques de venda (instantâneos), a viagem dos NPCs, nem a forja (é da E1). A coleta usa "esperar 60 min" quando o ponto não tem o rendimento pleno: essa espera não entra nos minutos ativos. `NODE_BELOW_YIELD` e `BACKPACK_FULL` (em `falha`) são decisões do laço de medição, não códigos do jogo.
+
+**Contratos.** O quadro está VAZIO em A, B e C nos 11 instantes medidos (dias 0 a 10) e `peek_contracts()` é 0: `data/economy/contract_templates.json` é `[]`, então o postador (`ContractPoster`) não tem modelo para postar; aceitar um contrato inexistente devolve `ECON_UNKNOWN_CONTRACT`. Os modelos dormentes (`contract_templates.initial.json`: pão, farinha, grão) NÃO estão ligados; a "CONTA dos modelos dormentes" de `resumir_renda.py --resumo` (recompensa pela fórmula do postador menos a cotação de COMPRA medida, dias 0 e 5) é só estimativa e não é o jogo real.
+
+**Auxiliares.** `analise_renda_extra.py.txt` são as consultas usadas para ler os `.csv` (saldos, `Ledger`, fluxos, caminho de preços); `rodar_renda.sh` roda um cenário por vez.

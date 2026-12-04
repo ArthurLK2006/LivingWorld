@@ -2,7 +2,7 @@ extends Node3D
 ## Script da cena principal: entrega a ponte à TerrainView e à DecorationView, faz o PlayerBody nascer, liga a câmera de terceira
 ## pessoa ao jogador (e o jogador à câmera, que é a referência de direção dele) e informa o foco do terreno: a posição do
 ## PlayerBody; se ele não nascer, a da câmera, que fica onde a cena a pôs (D1 de Arthur: direto, sem passar pela ponte). Carrega os
-## textos de jogo (UiText) e os entrega ao HUD (LW-051) e à InteractionView (LW-050). Cria em código os corpos dos NPCs em S0 (LW-072f), a tela de mercado (LW-106e) e as praças dos mercados (ART-2b), e, só com o interruptor `caravans_visible` ligado (nasce DESLIGADO), os corpos das caravanas (LW-099b2b). Sem regra de jogo.
+## textos de jogo (UiText) e os entrega ao HUD (LW-051) e à InteractionView (LW-050). Cria em código os corpos dos NPCs em S0 (LW-072f), a tela de mercado (LW-106e), a interface da coleta (LW-160e) e as praças dos mercados (ART-2b), e, só com o interruptor `caravans_visible` ligado (nasce DESLIGADO), os corpos das caravanas (LW-099b2b). Sem regra de jogo.
 
 ## Árvores e pedras de blockout (LW-043): dados em data/world, só visuais.
 const DECORATIONS_PATH: String = "res://data/world/decorations.json"
@@ -14,6 +14,9 @@ const BODIES_VIEW_NAME: String = "NpcBodiesView"
 const CARAVANS_VIEW_NAME: String = "CaravanBodiesView"
 const BODY_DRIVER_NAME: String = "NpcBodyDriver"
 const MARKET_VIEW_NAME: String = "MarketView"
+const GATHER_VIEW_NAME: String = "GatherView"
+const WORKSHOP_VIEW_NAME: String = "WorkshopView"
+const INVENTORY_VIEW_NAME: String = "InventoryView"
 
 ## Viagem visível dos comerciantes (LW-099b2b): com ele ligado a cena cria a reserva e a vista dos corpos das caravanas (`CaravanBodiesView`); DESLIGADO por padrão (nada é criado nem lido) até Arthur ver o resultado na janela.
 @export var caravans_visible: bool = false
@@ -37,10 +40,18 @@ var _body_driver: NpcBodyDriver
 var _caravans_view: CaravanBodiesView
 ## A tela de mercado (LW-106e), criada em código como as outras views: só existe se o jogador nasceu; a tecla `interact` a abre pela `InteractionView`.
 var _market_view: MarketView
+## A interface da coleta (LW-160e), criada em código como a tela de mercado: só existe se o jogador nasceu; a tecla `interact` INICIA a coleta pela `InteractionView`.
+var _gather_view: GatherView
+## A interface da oficina (LW-148 T6), criada em código como a da coleta: só existe se o jogador nasceu; a tecla `interact` perto da oficina a aciona pela `InteractionView`.
+var _workshop_view: WorkshopView
+## A interface da mochila e do equipamento (LW-148b, parte 2), criada em código como a da oficina: só existe se o jogador nasceu; a tecla `inventory_toggle` a abre e fecha (ela mesma lê a tecla, sem passar pela `InteractionView`).
+var _inventory_view: InventoryView
 ## O painel de depuração de NPC (LW-082g): só existe em build de desenvolvimento (nulo fora dele).
 var _npc_inspector: NpcInspectorPanel
 ## O painel de depuração da economia (LW-108d): só existe em build de desenvolvimento (nulo fora dele).
 var _economy_inspector: EconomyInspectorPanel
+## O aviso curto do salvar e carregar rápido de desenvolvimento (LW-176a): só existe em build de desenvolvimento (nulo fora dele).
+var _dev_quick_notice: DevQuickNotice
 ## Só informa o foco depois de a TerrainView ter sido ligada a uma ponte.
 var _is_terrain_ready: bool = false
 
@@ -73,6 +84,9 @@ func _ready() -> void:
 		_camera.setup(bridge, _player)
 		_interaction_view.setup(bridge, _player, _terrain_view, _texts, _prompt_label, _result_label)
 		_setup_market_view(bridge)
+		_setup_gather_view(bridge)
+		_setup_workshop_view(bridge)
+		_setup_inventory_view(bridge)
 	_setup_npc_bodies(bridge)
 	_interaction_view.set_npc_bodies(_bodies_view)
 	_setup_caravans(bridge)
@@ -82,6 +96,7 @@ func _ready() -> void:
 	_npc_inspector = NpcInspectorMount.mount(self, bridge, _texts, OS.is_debug_build())
 	# Depois do painel de NPC, de propósito: a entrada não tratada chega primeiro ao último nó da árvore, e assim o Shift+Tab é do painel da economia (LW-108d).
 	_economy_inspector = EconomyInspectorMount.mount(self, bridge, _texts, OS.is_debug_build())
+	_dev_quick_notice = DevQuickNotice.mount(self, app, _texts, OS.is_debug_build())
 
 
 ## As praças dos mercados (ART-2b) no lugar das caixas brancas: criadas em código antes do terreno, como as caixas, e ligadas aos mesmos sinais de chunk; só apresentação.
@@ -123,7 +138,58 @@ func _setup_market_view(bridge: SimBridge) -> void:
 
 func _open_market(market_id: int) -> void:
 	_interaction_view.set_blocked(true)
+	if _inventory_view != null:
+		_inventory_view.set_blocked(true)
 	_market_view.open(market_id)
+
+
+## A interface da coleta (LW-160e): a barra de progresso e a linha da mochila, ao lado da tela de mercado (as duas só leem a ponte); a tela se atualiza sozinha no próprio `_process` e a `InteractionView` avisa cada pedido da tecla (`gather_requested`)
+## para ela reler a ponte na hora. `setup` que falha: a tela é descartada e a cena segue sem ela.
+func _setup_gather_view(bridge: SimBridge) -> void:
+	_gather_view = GatherView.new()
+	_gather_view.name = GATHER_VIEW_NAME
+	add_child(_gather_view)
+	if not _gather_view.setup(bridge, _texts, _player.get_actor_id()):
+		_gather_view.queue_free()
+		_gather_view = null
+		return
+	_interaction_view.gather_requested.connect(_gather_view.refresh)
+
+
+## A interface da oficina (LW-148 T6): o painel (lista de receitas e botão Fabricar) e a barra da fabricação, no padrão do mercado para abrir e fechar: o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então só a tela lê o `interact`. A tecla perto da oficina chega pelo sinal da `InteractionView` (`workshop_requested`: abre o painel ou, com a fabricação
+## pronta, conclui). `setup` que falha: a tela é descartada e a cena segue sem ela (a oficina vira um ponto comum).
+func _setup_workshop_view(bridge: SimBridge) -> void:
+	_workshop_view = WorkshopView.new()
+	_workshop_view.name = WORKSHOP_VIEW_NAME
+	add_child(_workshop_view)
+	var frozen: Array[Node] = [_player, _camera]
+	if not _workshop_view.setup(bridge, _texts, _player.get_actor_id(), frozen):
+		_workshop_view.queue_free()
+		_workshop_view = null
+		return
+	_interaction_view.workshop_requested.connect(_workshop_view.activate)
+	_workshop_view.opened.connect(_interaction_view.set_blocked.bind(true))
+	_workshop_view.closed.connect(_interaction_view.set_blocked.bind(false))
+
+
+## A interface da mochila e do equipamento (LW-148b, parte 2): no padrão da oficina, o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então o inventário ABERTO impede abrir o mercado e a oficina. No sentido contrário, o mercado e a oficina ABERTOS bloqueiam o inventário (a tecla do inventário não abre por cima): a oficina pelos sinais dela, o mercado por `_open_market` (a `MarketView` só emite `closed`).
+## `setup` que falha: a tela é descartada e a cena segue sem ela.
+func _setup_inventory_view(bridge: SimBridge) -> void:
+	_inventory_view = InventoryView.new()
+	_inventory_view.name = INVENTORY_VIEW_NAME
+	add_child(_inventory_view)
+	var frozen: Array[Node] = [_player, _camera]
+	if not _inventory_view.setup(bridge, _texts, _player.get_actor_id(), frozen):
+		_inventory_view.queue_free()
+		_inventory_view = null
+		return
+	_inventory_view.opened.connect(_interaction_view.set_blocked.bind(true))
+	_inventory_view.closed.connect(_interaction_view.set_blocked.bind(false))
+	if _market_view != null:
+		_market_view.closed.connect(_inventory_view.set_blocked.bind(false))
+	if _workshop_view != null:
+		_workshop_view.opened.connect(_inventory_view.set_blocked.bind(true))
+		_workshop_view.closed.connect(_inventory_view.set_blocked.bind(false))
 
 
 ## Os corpos dos NPCs (LW-072f). A `NpcBodiesView` liga o interruptor de corpos da simulação ao ser ligada à ponte e o motorista é ligado logo em seguida, neste

@@ -1,0 +1,15 @@
+class_name ItemValue
+extends RefCounted
+## A resposta de `peek_item_value` (LW-148c C5-T2; docs/modules/character.md, E11): a falha tratada, ou o valor da instância pela qualidade (`value`), a `quality` dela e a faixa (`tier_id`). Na falha os três são 0, 0 e vazio. Só dados.
+
+var result: Result
+var value: int
+var quality: int
+var tier_id: String
+
+
+func _init(query_result: Result, item_value: int = 0, item_quality: int = 0, item_tier_id: String = "") -> void:
+	result = query_result
+	value = item_value
+	quality = item_quality
+	tier_id = item_tier_id

@@ -15,6 +15,10 @@ const KEY_CONTRACTS: String = ContractBook.KEY_CONTRACTS
 const KEY_CARAVANS: String = "caravans"
 ## Só quando o livro do fluxo NÃO é virgem (9.16.6); o valor é o objeto de `FlowBook.serialize`. Chave presente com objeto vazio é recusada: o livro virgem nem leva a chave.
 const KEY_TRADE_FLOW: String = "trade_flow"
+## Só quando o livro dos nós de recurso NÃO é virgem (LW-160b2; 18.10); o valor é o objeto de `ResourceNodeBook.serialize`. Chave presente com objeto vazio é recusada: o livro virgem nem leva a chave. O dono do nó e o estoque dele já estão nos blocos `owners` e `goods`.
+const KEY_RESOURCE_NODES: String = "resource_nodes"
+## Só quando o livro da atividade do jogador NÃO é virgem (LW-160c1; 18.10); o valor é o objeto de `ActivityBook.serialize` (o ID do dono em texto, por ID crescente). Chave presente com objeto vazio é recusada: o livro virgem nem leva a chave. O dono e o tipo dele já estão no bloco `owners`.
+const KEY_ACTIVITIES: String = "activities"
 
 
 ## Sem dono e sem movimento: bloco vazio (nada entra no hash além da presença do módulo).
@@ -36,18 +40,22 @@ static func serialize(state: EconomyState) -> Dictionary:
 		block[KEY_CARAVANS] = state.caravans.serialize()
 	if not state.flow.is_pristine():
 		block[KEY_TRADE_FLOW] = state.flow.serialize()
+	if not state.nodes.is_pristine():
+		block[KEY_RESOURCE_NODES] = state.nodes.serialize()
+	if not state.activities.is_pristine():
+		block[KEY_ACTIVITIES] = state.activities.serialize()
 	return block
 
 
-## Aceita o bloco vazio ou os campos conhecidos (`owners` e `ledger` sempre; `goods`, `markets`, `production`, `posts`, `contracts`, `caravans` e `trade_flow` quando há), tudo conferido antes de trocar o estado; qualquer outra chave é recusada com mensagem clara.
+## Aceita o bloco vazio ou os campos conhecidos (`owners` e `ledger` sempre; `goods`, `markets`, `production`, `posts`, `contracts`, `caravans`, `trade_flow`, `resource_nodes` e `activities` quando há), tudo conferido antes de trocar o estado; qualquer outra chave é recusada com mensagem clara.
 static func load_into(target: EconomyState, data: Dictionary) -> Result:
 	var names: PackedStringArray = PackedStringArray()
 	for key: Variant in data.keys():
 		names.append(str(key))
 	names.sort()
 	for name: String in names:
-		if not [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW].has(name):
-			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s'." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW])
+		if not [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW].has(name):
+			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s'." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW])
 	# Variant: valores crus do save (JSON); o tipo é conferido na linha seguinte.
 	var raw_owners: Variant = data.get(KEY_OWNERS)
 	var raw_ledger: Variant = data.get(KEY_LEDGER)
@@ -58,12 +66,18 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 	var raw_contracts: Variant = data.get(KEY_CONTRACTS, {})
 	var raw_caravans: Variant = data.get(KEY_CARAVANS, [])
 	var raw_flow: Variant = data.get(KEY_TRADE_FLOW, {})
+	var raw_nodes: Variant = data.get(KEY_RESOURCE_NODES, {})
+	var raw_activities: Variant = data.get(KEY_ACTIVITIES, {})
 	if typeof(raw_owners) != TYPE_DICTIONARY or typeof(raw_ledger) != TYPE_DICTIONARY or typeof(raw_goods) != TYPE_DICTIONARY or typeof(raw_markets) != TYPE_DICTIONARY or typeof(raw_production) != TYPE_DICTIONARY or typeof(raw_posts) != TYPE_DICTIONARY or typeof(raw_contracts) != TYPE_DICTIONARY:
 		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s' e '%s' devem ser objetos e estar os dois no bloco 'economy' (e '%s', '%s', '%s', '%s' e '%s', se houver, também objetos)." % [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_CONTRACTS])
 	if typeof(raw_caravans) != TYPE_ARRAY:
 		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s', se houver, deve ser uma lista." % KEY_CARAVANS)
 	if typeof(raw_flow) != TYPE_DICTIONARY:
 		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s', se houver, deve ser um objeto." % KEY_TRADE_FLOW)
+	if typeof(raw_nodes) != TYPE_DICTIONARY:
+		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s', se houver, deve ser um objeto." % KEY_RESOURCE_NODES)
+	if typeof(raw_activities) != TYPE_DICTIONARY:
+		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s', se houver, deve ser um objeto." % KEY_ACTIVITIES)
 	var market_data: Dictionary = raw_markets
 	var book: OwnerBook = OwnerBook.new()
 	var loaded: Result = book.load_from(raw_owners)
@@ -128,6 +142,26 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 		var flow_problems: Array[String] = flow.validate()
 		if not flow_problems.is_empty():
 			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s': %s." % [KEY_TRADE_FLOW, flow_problems[0]])
+	var nodes: ResourceNodeBook = ResourceNodeBook.new(book, goods, target.definitions)
+	if data.has(KEY_RESOURCE_NODES):
+		var nodes_data: Dictionary = raw_nodes
+		loaded = nodes.load_from(nodes_data)
+		if not loaded.ok:
+			return loaded
+		# As conferências cruzadas (definições, dono, tipo e estoque) também valem ANTES de trocar o estado: o livro as dá pelo mesmo `validate()`.
+		var node_problems: Array[String] = nodes.validate()
+		if not node_problems.is_empty():
+			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s': %s." % [KEY_RESOURCE_NODES, node_problems[0]])
+	var activities: ActivityBook = ActivityBook.new(book, target.definitions)
+	if data.has(KEY_ACTIVITIES):
+		var activities_data: Dictionary = raw_activities
+		loaded = activities.load_from(activities_data)
+		if not loaded.ok:
+			return loaded
+		# As conferências cruzadas (o dono existe, está aberto e é do tipo `player`; o nó e o patamar constam das definições) também valem ANTES de trocar o estado: o livro as dá pelo mesmo `validate()`.
+		var activity_problems: Array[String] = activities.validate()
+		if not activity_problems.is_empty():
+			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s': %s." % [KEY_ACTIVITIES, activity_problems[0]])
 	target.book = book
 	target.ledger = ledger
 	target.goods = goods
@@ -138,6 +172,8 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 	target.contracts = contracts
 	target.caravans = caravans
 	target.flow = flow
+	target.nodes = nodes
+	target.activities = activities
 	return Result.success()
 
 
@@ -166,6 +202,10 @@ static func validation_problems(state: EconomyState) -> Array[String]:
 		problems.append("[caravans] " + problem)
 	for problem: String in state.flow.validate():
 		problems.append("[trade_flow] " + problem)
+	for problem: String in state.nodes.validate():
+		problems.append("[resource_node] " + problem)
+	for problem: String in state.activities.validate():
+		problems.append("[activity] " + problem)
 	return problems
 
 
@@ -189,4 +229,10 @@ static func summary(state: EconomyState) -> Dictionary:
 	# O fluxo (LW-100c2; AGENTS 4.15): a chave só aparece quando o livro não é virgem, pelo mesmo motivo acima.
 	if not state.flow.is_pristine():
 		report["flow_lots"] = state.flow.lot_ids().size()
+	# Os nós de recurso (LW-160b2; AGENTS 4.15): a chave só aparece quando o livro não é virgem, pelo mesmo motivo acima (o resumo inteiro é comparado em testes sem nós abertos).
+	if not state.nodes.is_pristine():
+		report["resource_nodes"] = state.nodes.node_ids().size()
+	# As atividades do jogador (LW-160c1; AGENTS 4.15): a chave só aparece quando o livro não é virgem, pelo mesmo motivo acima.
+	if not state.activities.is_pristine():
+		report["activities"] = state.activities.owner_ids().size()
 	return report

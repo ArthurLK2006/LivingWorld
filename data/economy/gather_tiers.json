@@ -1,0 +1,5 @@
+[
+	{"id": "apprentice", "yield_bp": 10000},
+	{"id": "professional", "yield_bp": 15000},
+	{"id": "master", "yield_bp": 20000}
+]

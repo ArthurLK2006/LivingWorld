@@ -1,7 +1,7 @@
 extends SceneTree
 ## LW-093a (DEC-137): o verificador de ids de conteúdo. (1) Cada id de conteúdo escrito como CONSTANTE no código (`FLEE_ACTION_ID = "flee"`, `HELP_MEMORY_KIND`, `KIND_SITE`...) existe na tabela de `data/` que é dona dele; um id
-## trocado ou removido em `data/` deixa de quebrar o código sem aviso. (2) Cada coluna que as tabelas da economia (e o `population.json`) usam para citar o id de OUTRO módulo existe na tabela do dono (`need_id`, `occupation_id`,
-## `settlement_id`, `place_id`, `work_place_id`, e o `owner_kind` do ofício do comerciante contra os tipos de dono da economia; a economia não importa o `npc` nem o `world`, então o esquema dela deixa essas colunas como texto livre, D1); e cada local de produção ocupa um local `work` do próprio povoado, sem
+## trocado ou removido em `data/` deixa de quebrar o código sem aviso. (2) Cada coluna que as tabelas da economia, o `population.json`, o `routine_blocks.json` e o `food_stub.json` (auditoria de 30/11/2026) usam para citar o id de OUTRA tabela, de outro módulo ou do próprio `npc`, existe na tabela do dono (`need_id`, `occupation_id`, `yield_occupation_id`, `action_id`,
+## `settlement_id`, `place_id`, `work_place_id`, o `start_place_id` das origens e o `item_def_id` do kit inicial do personagem (LW-149a, contra os locais do `world` e os itens do `character`), o `poi_id`, o `good_id` e o `tool_good_id` dos nós de recurso (LW-160b1, contra os pontos do `world` e os bens da economia), as colunas das receitas de forja (LW-148 T1: o `item_def_id` contra os itens do `character`, o `good_id` contra os bens, o `station_kind` contra o `kind` dos pontos do `world`, o `milestone_tier` e o `id` dos patamares contra os três patamares da habilidade e o `instructor_occupation_id` contra os ofícios do `npc`; as duas colunas de marco e de instrutor aceitam vazio), e o `owner_kind` do ofício do comerciante contra os tipos de dono da economia; a economia não importa o `npc` nem o `world`, então o esquema dela deixa essas colunas como texto livre, D1); e cada local de produção ocupa um local `work` do próprio povoado, sem
 ## repetir, com `workers_wanted` até a capacidade do local. Nenhum comportamento de jogo muda: só lê. Uso: tools/check_content_ids [raiz-do-projeto]. Código 0 (tudo existe) ou 1 (problemas, cada um com o arquivo e o id).
 
 const ID_FIELD: String = "id"
@@ -13,7 +13,10 @@ const CONSTANT_RULES: Array[Dictionary] = [
 	{"name": "^(?!KEY_|CODE_)[A-Z0-9_]+_MEMORY_KIND$", "table": "memory_kinds.json", "scope": ""},
 	{"name": "^KIND_", "table": "economy/owner_kinds.json", "scope": "src/sim/economy/"},
 ]
-## Colunas que citam o id de outro módulo: `file` (em `data/`), `column`, tabela dona. Coluna ausente na linha é pulada (`need_id` só existe nos bens de comida; `work_place_id` entra com a LW-097; `owner_kind` só existe no ofício do comerciante, LW-098f1).
+## Colunas que citam o id de outra tabela: `file` (em `data/`), `column`, tabela dona. Coluna ausente na linha é pulada (`need_id` só existe nos bens de comida; `work_place_id` entra com a LW-097; `owner_kind` só existe no ofício do comerciante, LW-098f1).
+## Os patamares da habilidade (as constantes `SkillRule.TIER_*` do `character`): vocabulário fixo, sem tabela própria; citado por `milestone_tier` e pelo `id` dos patamares da forja (referência com `"tiers": true`).
+const SKILL_TIERS: Array[String] = ["apprentice", "professional", "master"]
+## Chaves opcionais de uma referência (LW-148 T1): `owner_column` (a coluna da tabela dona que guarda os valores; padrão `id`, o `kind` dos pontos de interesse é outra), `allow_empty` (a coluna pode ficar vazia) e `tiers` (o dono é o conjunto fixo `SKILL_TIERS`, não uma tabela).
 const REFERENCES: Array[Dictionary] = [
 	{"file": "economy/goods.json", "column": "need_id", "owner": "needs.json"},
 	{"file": "economy/recipes.json", "column": "occupation_id", "owner": "occupations.json"},
@@ -22,6 +25,28 @@ const REFERENCES: Array[Dictionary] = [
 	{"file": "economy/production_sites.json", "column": "place_id", "owner": "world/places.json"},
 	{"file": "population.json", "column": "work_place_id", "owner": "world/places.json"},
 	{"file": "occupations.json", "column": "owner_kind", "owner": "economy/owner_kinds.json"},
+	{"file": "character/origins.json", "column": "start_place_id", "owner": "world/places.json"},
+	{"file": "character/starting_kit.json", "column": "item_def_id", "owner": "character/items.json"},
+	{"file": "economy/service_posts.json", "column": "settlement_id", "owner": "world/settlements.json"},
+	{"file": "economy/service_posts.json", "column": "place_id", "owner": "world/places.json"},
+	{"file": "economy/service_posts.json", "column": "occupation_id", "owner": "occupations.json"},
+	{"file": "population.json", "column": "occupation_id", "owner": "occupations.json"},
+	{"file": "population.json", "column": "settlement_id", "owner": "world/settlements.json"},
+	{"file": "routine_blocks.json", "column": "occupation_id", "owner": "occupations.json"},
+	{"file": "routine_blocks.json", "column": "action_id", "owner": "actions.json"},
+	{"file": "food_stub.json", "column": "settlement_id", "owner": "world/settlements.json"},
+	{"file": "food_stub.json", "column": "yield_occupation_id", "owner": "occupations.json"},
+	{"file": "economy/resource_nodes.json", "column": "poi_id", "owner": "world/pois.json"},
+	{"file": "economy/resource_nodes.json", "column": "good_id", "owner": "economy/goods.json"},
+	{"file": "economy/resource_nodes.json", "column": "tool_good_id", "owner": "economy/goods.json"},
+	{"file": "economy/forgeable_goods.json", "column": "good_id", "owner": "economy/goods.json"},
+	{"file": "economy/forgeable_goods.json", "column": "owner_kind_id", "owner": "economy/owner_kinds.json"},
+	{"file": "character/forge_recipes.json", "column": "item_def_id", "owner": "character/items.json"},
+	{"file": "character/forge_recipes.json", "column": "good_id", "owner": "economy/goods.json"},
+	{"file": "character/forge_recipes.json", "column": "station_kind", "owner": "world/pois.json", "owner_column": "kind"},
+	{"file": "character/forge_recipes.json", "column": "milestone_tier", "tiers": true, "allow_empty": true},
+	{"file": "character/forge_recipes.json", "column": "instructor_occupation_id", "owner": "occupations.json", "allow_empty": true},
+	{"file": "character/forge_tiers.json", "column": "id", "tiers": true},
 ]
 const SITES_FILE: String = "economy/production_sites.json"
 const PLACES_FILE: String = "world/places.json"
@@ -70,13 +95,34 @@ func _check_constants() -> void:
 
 func _check_references() -> void:
 	for reference: Dictionary in REFERENCES:
+		var known: Dictionary[String, bool] = _known_values(reference)
 		for row: Dictionary in _rows(str(reference["file"])):
 			if not row.has(reference["column"]):
 				continue
-			_checks += 1
 			var cited: String = str(row[reference["column"]])
-			if not _ids_of(str(reference["owner"])).has(cited):
-				_problems.append("data/%s: item '%s', campo '%s': o id '%s' não existe em data/%s" % [reference["file"], row.get(ID_FIELD, "?"), reference["column"], cited, reference["owner"]])
+			if cited.is_empty() and bool(reference.get("allow_empty", false)):
+				continue
+			_checks += 1
+			if not known.has(cited):
+				_problems.append("data/%s: item '%s', campo '%s': o id '%s' %s" % [reference["file"], row.get(ID_FIELD, "?"), reference["column"], cited, _missing_message(reference)])
+
+
+## Os valores que a referência aceita: o conjunto fixo dos patamares (`"tiers": true`) ou a coluna `owner_column` (padrão `id`) da tabela dona.
+func _known_values(reference: Dictionary) -> Dictionary[String, bool]:
+	if bool(reference.get("tiers", false)):
+		var tiers: Dictionary[String, bool] = {}
+		for tier: String in SKILL_TIERS:
+			tiers[tier] = true
+		return tiers
+	return _ids_of(str(reference["owner"]), str(reference.get("owner_column", ID_FIELD)))
+
+
+## O fim da mensagem de um id que não existe: onde ele deveria estar.
+func _missing_message(reference: Dictionary) -> String:
+	if bool(reference.get("tiers", false)):
+		return "não é um dos patamares da habilidade (%s)" % ", ".join(SKILL_TIERS)
+	var column: String = str(reference.get("owner_column", ID_FIELD))
+	return "não existe em data/%s%s" % [reference["owner"], "" if column == ID_FIELD else " (coluna '%s')" % column]
 
 
 ## Cada local de produção ocupa um local `work` do próprio povoado, que nenhum outro local de produção ocupa, e a equipe desejada cabe no local. Id que não existe já foi apontado por `_check_references`.
@@ -103,11 +149,11 @@ func _check_sites() -> void:
 			_problems.append("data/%s: item '%s', campo 'workers_wanted': %d passa da capacidade (%d) do local '%s'" % [SITES_FILE, site_id, int(site.get("workers_wanted", 0)), int(place.get("capacity", 0)), place_id])
 
 
-## Os ids da tabela (arquivo em `data/`), em um conjunto.
-func _ids_of(table: String) -> Dictionary[String, bool]:
+## Os valores da coluna `column` (padrão: o `id`) da tabela (arquivo em `data/`), em um conjunto.
+func _ids_of(table: String, column: String = ID_FIELD) -> Dictionary[String, bool]:
 	var ids: Dictionary[String, bool] = {}
 	for row: Dictionary in _rows(table):
-		ids[str(row.get(ID_FIELD, ""))] = true
+		ids[str(row.get(column, ""))] = true
 	return ids
 
 

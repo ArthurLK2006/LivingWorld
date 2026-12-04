@@ -36,9 +36,13 @@ func _init(directory: String, codec: SaveCodec, backup_count: int = DEFAULT_BACK
 	_backup_count = maxi(backup_count, 0)
 
 
+## Recusa (`SAVE_INVALID_PAYLOAD`) um payload sem `world` e `scheduler` (dicionários) ANTES de tocar em qualquer arquivo: nem `.tmp`, nem recuperação de um `.tmp` antigo, nem backup girado. É a defesa em
+## profundidade da trava de salvar (emenda 2 do contrato 4): o `{}` de um `capture_game()` recusado nunca vira arquivo válido nem empurra o save bom para `.bak1`.
 func save(slot: int, payload: Dictionary, game_version: String) -> Result:
 	if slot < 0:
 		return Result.failure("SAVE_INVALID_SLOT", "SaveStore.save: slot %d inválido (use 0 ou maior)." % slot)
+	if typeof(payload.get("world")) != TYPE_DICTIONARY or typeof(payload.get("scheduler")) != TYPE_DICTIONARY:
+		return Result.failure("SAVE_INVALID_PAYLOAD", "SaveStore.save: o payload não tem 'world' e 'scheduler' (dicionários); nada foi gravado e o save anterior ficou como estava. Esperado: o resultado de `SimulationRunner.capture_game()` (que devolve {} quando o jogo não pode ser salvo).")
 	_recover_unfinished_save(slot)
 	var final_file: String = _final_path(slot)
 	var tmp_path: String = final_file + TMP_SUFFIX

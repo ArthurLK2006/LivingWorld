@@ -22,8 +22,15 @@ var caravan_params: CaravanParams
 var contract_templates: Array[ContractTemplateDef] = []
 ## Os limites de encomendas aceitas ao mesmo tempo, uma linha por categoria (LW-107f2; `contract_limits.json`, lido pelo `ContractLimitLoader`): OPCIONAIS. Sem o arquivo a lista é vazia (nenhuma categoria tem limite definido); só `EconomyModule.peek_contract_limit` a lê.
 var contract_limits: Array[ContractLimitDef] = []
-## Os parâmetros PRÓPRIOS do fluxo agregado por rota (LW-100d1a; `flow_params.json`, lido pelo `FlowParamsLoader`): OPCIONAIS e fora do construtor. Nulo = sem fluxo (`request_set_flow_enabled` devolve `ECON_NO_ROUTE`). Nada os põe no jogo montado ainda (é da LW-100e); os testes os põem direto.
+## Os parâmetros PRÓPRIOS do fluxo agregado por rota (LW-100d1a; `flow_params.json`, lido pelo `FlowParamsLoader`): OPCIONAIS e fora do construtor. Nulo = sem fluxo (`request_set_flow_enabled` devolve `ECON_NO_ROUTE`). O `EconomySetup` lê o arquivo e os põe aqui no jogo montado desde a LW-100e; os testes de fluxo também os põem direto.
 var flow_params: FlowParams
+## Os nós de recurso do jogador (LW-160b1; `resource_nodes.json`, lido pelo `ResourceNodeLoader`) e os patamares de rendimento da coleta (`gather_tiers.json`, lido pelo `GatherTierLoader`): OPCIONAIS e fora do construtor. Sem os arquivos as listas são vazias. O `EconomySetup` os põe aqui e nenhum código os lê ainda (o estado dos nós é da LW-160b2).
+var resource_nodes: Array[ResourceNodeDef] = []
+var gather_tiers: Array[GatherTierDef] = []
+## Os bens que cada tipo de dono pode forjar (LW-148 T2a; `forgeable_goods.json`, lido pelo `ForgeableGoodLoader`): OPCIONAL e fora do construtor. Sem a lista nenhum tipo forja (`request_forge_goods` devolve `ECON_NOT_FORGEABLE`); a partida é só `metal` para o `player`.
+var forgeable_goods: Array[ForgeableGoodDef] = []
+## O parâmetro da venda de equipamento ao mercado (LW-148c C5-T1; `buyback_params.json`, lido pelo `BuybackParamsLoader`): OPCIONAL e fora do construtor. Nulo = sem venda. O `EconomySetup` o carrega (LW-148c C5-T4) e o `SaleEngine` (C5-T3) o lê para o `buyback_bp`; os testes de economia o põem aqui direto, como os de fluxo e da forja.
+var buyback_params: BuybackParams
 
 
 func _init(good_defs: Array[GoodDef] = [], kind_defs: Array[OwnerKindDef] = [], targets: Array[MarketTargetDef] = [], params: PriceParams = null, development_build: bool = false, rules: TradeRules = null, recipe_defs: Dictionary[String, RecipeDef] = {}, params_of_sites: SiteParams = null, site_defs: Array[SiteDef] = [], post_defs: Array[PostDef] = [], caravan: CaravanParams = null, template_defs: Array[ContractTemplateDef] = [], limit_defs: Array[ContractLimitDef] = []) -> void:

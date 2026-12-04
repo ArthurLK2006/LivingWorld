@@ -4,7 +4,7 @@ extends RefCounted
 ## iniciar um jogo novo e os testes de integração a usam para montar o MESMO mundo (por isso é uma função única, pequena).
 ## Hoje o personagem, o `world` (LW-097c; o estado de rota), a `economy` (LW-088a; só a casca, sem comportamento) e o `npc` (LW-057), módulos registrados no `World` NESSA ordem (o `world` vem logo depois do personagem; a `economy` vem antes do `npc`,
 ## que vai abrir as contas dela), e o serviço de interação com pontos de interesse (LW-049; conteúdo, sem estado
-## salvo, por isso NÃO é registrado no `World` e não muda o save); cada módulo novo do jogo é criado aqui e em mais nenhum lugar. O que vem de `data/` (o terreno)
+## salvo, por isso NÃO é registrado no `World` e não muda o save); cada módulo novo do jogo é criado aqui e em mais nenhum lugar. LW-160d1: o adaptador da coleta (`GatherSkillAdapter`, DEC-246) liga o `GoodsGathered` da economia ao `request_use_skill` do `character`; não tem estado salvo (por isso NÃO é registrado no `World`) e fica no campo `gather_skill_adapter`, para o dono do jogo poder chamar `release()`. LW-148 T5b1: o adaptador da forja (`ForgeDeliveryAdapter`, DEC-246 emendada) cumpre a porta de entrega do item forjado e é ligado à `economy` por `set_forge_delivery_port`; também não tem estado salvo e fica no campo `forge_delivery_adapter`. LW-148c C5-T4: o adaptador da venda (`ItemSaleAdapter`, DEC-246 emendada) cumpre a porta de venda do equipamento e é ligado à `economy` por `set_item_sale_port`; também sem estado salvo, no campo `item_sale_adapter`. O que vem de `data/` (o terreno)
 ## entra pelo construtor do módulo, sem global nem autoload. Contrato: docs/modules/app.md.
 
 ## Nome do módulo `world` (LW-097c), registrado depois do `character` e antes da `economy`; também é a chave dele no save.
@@ -17,12 +17,18 @@ const ECONOMY_NAME: String = "economy"
 const NPC_NAME: String = "npc"
 
 var result: Result = Result.success()
-## Os cinco só valem se `result.ok`.
+## Os oito só valem se `result.ok` (os cinco módulos e serviços e os três adaptadores).
 var world: WorldModule
 var character: CharacterModule
 var economy: EconomyModule
 var npc: NpcModule
 var interaction: InteractionService
+## O adaptador da coleta (LW-160d1): guarda a assinatura do `GoodsGathered`; `release()` a cancela.
+var gather_skill_adapter: GatherSkillAdapter
+## O adaptador da forja (LW-148 T5b1; DEC-246 emendada): cumpre a `ForgeDeliveryPort` da economia, que o guarda num campo (`set_forge_delivery_port`); este campo existe para os testes e o dono do jogo poderem vê-lo, a economia não depende dele.
+var forge_delivery_adapter: ForgeDeliveryAdapter
+## O adaptador da venda de equipamento (LW-148c C5-T4; DEC-246 emendada): cumpre a `ItemSalePort` da economia, que o guarda num campo (`set_item_sale_port`); este campo existe para os testes e o dono do jogo poderem vê-lo, a economia não depende dele.
+var item_sale_adapter: ItemSaleAdapter
 
 
 ## Registra no `runner` (ainda não iniciado) os módulos do jogo, com o terreno e os pontos de interesse já carregados (`points` pode
@@ -30,12 +36,19 @@ var interaction: InteractionService
 ## `result` de falha, o `npc` nasce sem definições e sem nenhum NPC (o comportamento dos testes que não precisam de população). Terreno nulo
 ## ou runner já iniciado: falha tratada em `result`, sem módulo nenhum registrado. `economy_setup` (LW-090c): os dados da economia já lidos (EconomySetup); sem ele a `economy` nasce sem definições (sem bens e sem mercados, como a casca), porque o NPC ainda não usa a economia e criar os mercados gastaria os primeiros IDs do `core` (a ligação do jogo é da LW-093); com um EconomySetup de falha, falha tratada em `result`.
 ## `world_setup` (LW-097c): as rotas já lidas e o sinal de build de desenvolvimento (WorldSetup); sem ele o `world` nasce sem rotas, mas é registrado (tem o bloco dele no save). LW-098d3: a `economy` (com `economy_setup`) recebe esse `world` pelo construtor, a porta de rotas da caravana (economy.md, 9.2); sem `world_setup` ele é o `world` vazio e nenhuma caravana acha caminho.
-static func register(runner: SimulationRunner, terrain: TerrainData, points: Array[PointOfInterest] = [], npc_setup: NpcSetup = null, economy_setup: EconomySetup = null, world_setup: WorldSetup = null) -> GameModules:
+## `character_setup` (LW-147 e LW-148, ligação): os catálogos de habilidades e de itens já lidos (CharacterSetup); com ele o `character` os recebe, e a capacidade de carga é a `weight_capacity` do tipo de dono do jogador nas definições da `economy_setup` (sem a economia, ou sem esse tipo, -1: o módulo não confere o peso). Sem ele (ou nulo) o `character` nasce como antes, sem catálogos: `request_use_skill`, `request_create_item` e `peek_inventory` recusam. LW-149b: com `places` no setup ele traz também as origens e o kit inicial, que o `character` recebe (nulos = o personagem de antes). Com `result` de falha, falha tratada em `result` (o código e a mensagem do setup) ANTES de registrar qualquer módulo.
+static func register(runner: SimulationRunner, terrain: TerrainData, points: Array[PointOfInterest] = [], npc_setup: NpcSetup = null, economy_setup: EconomySetup = null, world_setup: WorldSetup = null, character_setup: CharacterSetup = null) -> GameModules:
 	var modules: GameModules = GameModules.new()
 	if terrain == null:
 		modules.result = Result.failure("GAME_MODULES_NO_TERRAIN", "GameModules.register: terreno nulo; esperado um TerrainData carregado para o módulo '%s'." % CHARACTER_NAME)
 		return modules
 	var character_module: CharacterModule = CharacterModule.new(terrain)
+	if character_setup != null:
+		if not character_setup.result.ok:
+			modules.result = character_setup.result
+			return modules
+		var forge: ForgeDataLoader.LoadResult = character_setup.forge
+		character_module = CharacterModule.new(terrain, character_setup.skills, character_setup.items, _player_capacity(economy_setup), character_setup.origins, character_setup.kit, forge.recipes if forge != null else null, forge.tiers if forge != null else null)
 	var registered: Result = runner.register_module(CHARACTER_NAME, character_module)
 	if not registered.ok:
 		modules.result = registered
@@ -72,4 +85,21 @@ static func register(runner: SimulationRunner, terrain: TerrainData, points: Arr
 		return modules
 	modules.npc = npc_module
 	modules.interaction = InteractionService.new(points, runner.world.context)
+	modules.gather_skill_adapter = GatherSkillAdapter.new(runner.world.context.events, character_module)
+	# LW-148 T5b1: a porta de entrega do item forjado (síncrona, DENTRO do `request_finish_craft`) entra pelo setter da economia; o load real monta módulos novos por este mesmo `register`, então a porta volta ligada.
+	modules.forge_delivery_adapter = ForgeDeliveryAdapter.new(character_module)
+	economy_module.set_forge_delivery_port(modules.forge_delivery_adapter)
+	# LW-148c C5-T4: a porta de venda do equipamento (o `can_take` e o `take`, síncronos, DENTRO do `request_sell_item`) entra pelo setter da economia, como a da forja; o load real monta módulos novos por este mesmo `register`, então a porta volta ligada.
+	modules.item_sale_adapter = ItemSaleAdapter.new(character_module)
+	economy_module.set_item_sale_port(modules.item_sale_adapter)
 	return modules
+
+
+## A capacidade de carga do personagem (LW-148): a `weight_capacity` do tipo de dono do jogador nas definições da economia, a mesma do inventário de mercadorias dele. Sem a economia (ou com ela inválida, que `register` aponta adiante) ou sem esse tipo: `CharacterModule.NO_CAPACITY`, o módulo não confere o peso.
+static func _player_capacity(economy_setup: EconomySetup) -> int:
+	if economy_setup == null or not economy_setup.result.ok:
+		return CharacterModule.NO_CAPACITY
+	for kind: OwnerKindDef in economy_setup.definitions.kinds:
+		if kind.id == ContractTemplateLoader.KIND_PLAYER:
+			return kind.weight_capacity
+	return CharacterModule.NO_CAPACITY
