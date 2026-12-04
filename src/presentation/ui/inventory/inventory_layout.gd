@@ -1,12 +1,13 @@
 class_name InventoryLayout
 extends RefCounted
-## A CRIAÇÃO dos nós da interface da mochila e do equipamento, em código (LW-148b, parte 2; contrato em docs/modules/presentation.md, P8): sob o `Control` raiz que a `InventoryView` entrega, monta o PAINEL centralizado (`PanelContainer` > `MarginContainer` > `VBoxContainer`) com o título, a faixa dos cartões de slot, a lista rolável da mochila, a lista dos bens, a linha do peso, a do resultado, a de dicas e o botão Fechar, e os entrega por CAMPOS nomeados e tipados.
+## A CRIAÇÃO dos nós da interface da mochila e do equipamento, em código (LW-148b, parte 2; contrato em docs/modules/presentation.md, P8): sob o `Control` raiz que a `InventoryView` entrega, monta o PAINEL centralizado (`PanelContainer` > `MarginContainer` > `VBoxContainer`) com o título, a faixa dos cartões de slot, a lista rolável da mochila (a rolagem segue o foco do teclado), os bens em grade de `GOODS_COLUMNS` colunas, a linha do peso, a do resultado, a de dicas e o botão Fechar, e os entrega por CAMPOS nomeados e tipados.
 ## Os cartões (um por slot), as linhas das peças e as dos bens são DINÂMICOS: `reset_rows` os remove e `add_card`, `add_row`, `add_good` e `add_note` criam os novos (nenhum nó velho sobra). NÃO escreve texto (rótulos e botões ficam vazios: quem escreve é a tela), NÃO lê a ponte, NÃO tem regra de jogo e NÃO define estilo: só aponta o papel de cada rótulo por `theme_type_variation`, com os nomes do `MarketTheme` (o `Theme` é posto pela `InventoryView` no `Control` raiz). A ordem de Tab é a ordem de criação: os Guardar, os Equipar e, por último, o Fechar.
 
-## Valores [HIP]: a largura do painel (px), a altura da lista rolável da mochila e a largura mínima de um cartão de slot.
+## Valores [HIP]: a largura do painel (px), a altura da lista rolável da mochila, a largura mínima de um cartão de slot e as colunas da grade dos bens. O pior caso (os 10 bens e a mochila cheia) precisa caber na janela padrão (1152 x 648): `tests/integration/test_inventory_real_scene.gd`.
 const PANEL_WIDTH_PX: float = 720.0
-const LIST_HEIGHT_PX: float = 150.0
+const LIST_HEIGHT_PX: float = 140.0
 const CARD_MIN_WIDTH_PX: float = 300.0
+const GOODS_COLUMNS: int = 4
 ## Nomes fixos dos nós (os testes os procuram por eles; os dinâmicos levam o slot, o `item_id` ou o `good_id` no fim).
 const PANEL_NAME: String = "InventoryPanel"
 const TITLE_NAME: String = "InventoryTitle"
@@ -56,13 +57,14 @@ var slots: HBoxContainer
 var backpack_title: Label
 var backpack: VBoxContainer
 var goods_title: Label
-var goods: VBoxContainer
+var goods: GridContainer
 var weight: Label
 var result: Label
 var hints: Label
 var close_button: Button
 ## Os botões Guardar e Equipar de agora, pelo nome do nó (`UNEQUIP_PREFIX + slot`, `EQUIP_PREFIX + item_id`), na ordem de criação: a tela os usa para o foco.
 var buttons: Dictionary[String, Button] = {}
+var _backpack_scroll: ScrollContainer
 
 
 ## Cria todos os nós sob `parent` e preenche os campos. O painel é VISÍVEL por si: quem o esconde é a `CanvasLayer` da tela (a `InventoryView` nasce com `visible = false` e só a liga ao abrir). Chamar uma vez por tela. Raiz nula: push_error e nada é criado.
@@ -83,10 +85,12 @@ func build(parent: Control) -> void:
 	var scroll: ScrollContainer = _add(column, ScrollContainer.new(), "InventoryBackpackScroll") as ScrollContainer
 	scroll.custom_minimum_size = Vector2(0.0, LIST_HEIGHT_PX)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_backpack_scroll = scroll
 	backpack = _add(scroll, VBoxContainer.new(), BACKPACK_NAME) as VBoxContainer
 	backpack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	goods_title = _label(column, GOODS_TITLE_NAME, MarketTheme.STATUS)
-	goods = _add(column, VBoxContainer.new(), GOODS_NAME) as VBoxContainer
+	goods = _add(column, GridContainer.new(), GOODS_NAME) as GridContainer
+	goods.columns = GOODS_COLUMNS
 	weight = _label(column, WEIGHT_NAME, MarketTheme.STATUS)
 	result = _label(column, RESULT_NAME, MarketTheme.RESULT)
 	hints = _label(column, HINTS_NAME, MarketTheme.HINT)
@@ -128,6 +132,7 @@ func add_row(item_id: int) -> RowNodes:
 	nodes.piece_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nodes.equip_button = _add(nodes.row, Button.new(), EQUIP_PREFIX + str(item_id)) as Button
 	nodes.equip_button.disabled = true
+	nodes.equip_button.focus_entered.connect(_follow_focus_later, CONNECT_DEFERRED)
 	buttons[EQUIP_PREFIX + str(item_id)] = nodes.equip_button
 	return nodes
 
@@ -138,8 +143,17 @@ func add_good(good_id: String) -> Label:
 
 
 ## Uma nota solta (o "nenhuma peça" e o "nenhum bem") no fim da lista `list`.
-func add_note(list: VBoxContainer, node_name: String) -> Label:
+func add_note(list: Container, node_name: String) -> Label:
 	return _label(list, node_name, MarketTheme.HINT)
+
+
+## Uma releitura que refaz as linhas devolve o foco antes de os nós novos terem posição (o `follow_focus` erraria o alvo): a rolagem se ajusta de novo, adiada para depois do arranjo.
+func _follow_focus_later() -> void:
+	if not is_instance_valid(_backpack_scroll) or not _backpack_scroll.is_inside_tree():
+		return
+	var focused: Control = _backpack_scroll.get_viewport().gui_get_focus_owner()
+	if focused != null and _backpack_scroll.is_ancestor_of(focused):
+		_backpack_scroll.ensure_control_visible(focused)
 
 
 ## Dá o nome fixo ao nó, pendura-o no pai e o devolve.
