@@ -11,6 +11,7 @@
 | 01/12/2026 | Oficina jogável: fabricar uma espada (LW-148 T6), roteiro 3 abaixo | Arthur | **PENDENTE**: nada foi visto em janela; há só testes automáticos sem janela | **NÃO DADO** |
 | 01/12/2026 | Venda de equipamento na tela de mercado (LW-148c C5-T5), roteiro 4 abaixo | Arthur | **PENDENTE**: nada foi visto em janela; há só testes automáticos sem janela | **NÃO DADO** |
 | 02/12/2026 | Mochila e equipamento: equipar, trocar e guardar (LW-148b), roteiro 5 abaixo | Arthur | **PENDENTE**: nada foi visto em janela; há só testes automáticos sem janela | **NÃO DADO** |
+| 04/12/2026 | Ciclo completo com a mochila: coletar, fabricar, equipar, vender, salvar e carregar, roteiro 6 abaixo | Arthur | **PENDENTE**: o mesmo ciclo passa em teste automático na cena real, sem janela | **NÃO DADO** |
 
 ## A cópia jogável
 
@@ -22,7 +23,7 @@
 
 ## O ciclo inteiro, de ponta a ponta (a ordem que recomendo)
 
-Para conferir o primeiro ciclo jogável de uma vez, na cópia jogável, **nesta ordem**: (1) **roteiro 1** (coletar: você precisa comprar a ferramenta no mercado, 28 moedas); (2) comprar 3 de metal no mercado (a tela de mercado, aba "Mercado"); (3) **roteiro 3** (fabricar uma espada na oficina); (4) **roteiro 4** (vender a espada na aba "Vender equipamento": o dinheiro deve subir só o que a lista mostrou, uma vez); (5) **roteiro 2** (F5 antes da venda e F9 depois: a peça e o dinheiro voltam, e continua UM só personagem). O que olhar no conjunto: o **dinheiro** (começa em 100; no fim do ciclo da espada Comum ele deve estar em cerca de 46 se você comprou a ferramenta, o metal e vendeu a espada: 100 - 28 - 56 + 30), a **mochila** (a espada nova aparece e some na venda; a ferramenta e a madeira ficam), a **proficiência de forja** (sobe 1 uso por espada) e o **F9** (nada se duplica nem se perde). Os números exatos variam um pouco com o preço do metal do dia; o que não pode acontecer é dinheiro ou peça aparecer ou sumir sem explicação. Depois do ciclo, o **roteiro 5** confere a mochila: equipar a espada, trocar, guardar e tentar vendê-la equipada.
+Para conferir o primeiro ciclo jogável de uma vez, na cópia jogável, **nesta ordem**: (1) **roteiro 1** (coletar: você precisa comprar a ferramenta no mercado, 28 moedas); (2) comprar 3 de metal no mercado (a tela de mercado, aba "Mercado"); (3) **roteiro 3** (fabricar uma espada na oficina); (4) **roteiro 4** (vender a espada na aba "Vender equipamento": o dinheiro deve subir só o que a lista mostrou, uma vez); (5) **roteiro 2** (F5 antes da venda e F9 depois: a peça e o dinheiro voltam, e continua UM só personagem). O que olhar no conjunto: o **dinheiro** (começa em 100; no fim do ciclo da espada Comum ele deve estar em cerca de 46 se você comprou a ferramenta, o metal e vendeu a espada: 100 - 28 - 56 + 30), a **mochila** (a espada nova aparece e some na venda; a ferramenta e a madeira ficam), a **proficiência de forja** (sobe 1 uso por espada) e o **F9** (nada se duplica nem se perde). Os números exatos variam um pouco com o preço do metal do dia; o que não pode acontecer é dinheiro ou peça aparecer ou sumir sem explicação. Depois do ciclo, o **roteiro 5** confere a mochila: equipar a espada, trocar, guardar e tentar vendê-la equipada. O **roteiro 6** faz o ciclo inteiro de uma vez, já com a mochila.
 
 **O que o Maestro já provou sem janela** (testes automáticos no `main`): o ciclo inteiro pela ponte com a conta do dinheiro à mão (`test_sale_cycle`), a conservação do dinheiro e dos bens e a mesma semente dando o mesmo resultado em 3 dias (`test_sale_soak`), a fabricação e as interrupções com F5 e F9 (`test_craft_*`), a venda com F5 e F9 e a falha de integridade travando o salvar (`test_item_sale_interruption`, `test_save_guard`), e a tela da venda (`test_sale_*`). **Não provam** como a tela parece, onde o mouse cai, se o texto cabe nas colunas nem se o Tab anda na ordem que você espera.
 
@@ -110,3 +111,21 @@ Para conferir o primeiro ciclo jogável de uma vez, na cópia jogável, **nesta 
 **O que anotar (resposta curta basta):** funcionou do começo ao fim? A **troca** devolveu a peça de antes, sem duplicar nem perder? Algo estranho no **jogo** (peso, peça, o que o painel diz) ou na **tela** (texto cortado, cartões ou botões fora do lugar, a lista difícil de ler, a tecla **I** fácil de achar)? O Maestro registra a resposta na tabela acima como **resultado funcional**, e **só marca o aceite visual quando você o der**.
 
 **O que este roteiro NÃO prova:** o aceite visual (é só seu); a **peça quebrada** (hoje nada gasta a durabilidade no jogo; só os testes automáticos cobrem a recusa); atributos de combate, soltar no chão, arrastar e soltar, baú e HUD de combate (ficam de fora do v0.1 do inventário); o salvamento normal (só o slot de teste do F5 e F9); se o layout é bonito ou confortável.
+
+## Roteiro 6: o ciclo completo com a mochila
+
+**Antes:** a cópia jogável atualizada (o Maestro avisa) e uma **partida nova**; faça tudo **sem fechar o jogo**. **Teclas:** W A S D andam, Shift corre, **E interage**, **I abre a mochila**, Esc fecha, P pausa, F5 salva e F9 carrega. Os preços mudam um pouco com o tempo de jogo: os números abaixo são os do começo.
+
+1. **Mochila (I):** a Espada e a Armadura leve do kit e **"Peso: 10 / 60"**. Feche.
+2. **Mercado** (praça do povoado A, perto de (313, 556), tecla E): compre **1 Ferramenta** (cerca de 28): dinheiro **72**, peso **12**.
+3. **Bosque** (225, 575), tecla E: ao terminar, **3 madeiras**, peso **27**, e a linha da coleta com **pontos: 9**.
+4. **Mercado:** compre **3 de Metal** (cerca de 56 ao todo): dinheiro **16**, peso **42**.
+5. **Oficina** (marcador violeta perto de (306, 564); E): **Fabricar** a Espada. Com a barra andando, abra a mochila (**I**), **equipe** a Espada do kit e feche: **a fabricação continua**. No fim, conclua com **E**: chega a segunda Espada e a forja passa a **nível 2**.
+6. **Mochila:** equipe a Espada nova (a do kit volta à lista), guarde, equipe de novo e equipe a Armadura leve. O peso fica **31** o tempo todo e **nada some nem se duplica**.
+7. **Oficina (E):** a linha **"Na mochila"** marca as peças **"equipada"**. Feche.
+8. **Mercado, aba Vender equipamento:** a peça equipada mostra a situação e o **Vender** fica apagado; venda a **Espada solta** (a do kit), confirmando **"por 30 moedas"**: dinheiro **46**, peso **27**.
+9. **F5** (se o jogo recusar salvar logo depois de uma venda ou compra, espere um instante e aperte de novo: ele só salva depois de processar o último acontecimento, e não salva pausado nesse intervalo); guarde a Espada na mochila e compre 1 pão; **F9**: a tela pisca e volta tudo do F5 (equipados, **46** moedas, peso **27**, madeira **3**), com **um só personagem**.
+
+**O que anotar (resposta curta basta):** funcionou do começo ao fim? Algum número, peça ou dinheiro sumiu ou apareceu sem explicação? Algo estranho na **tela** (texto cortado, painel fora do lugar, clique que não pega)? O Maestro registra como **resultado funcional**, e **só marca o aceite visual quando você o der**.
+
+**O que este roteiro NÃO prova:** o aceite visual (é só seu); peça quebrada, falha de integridade, mercado sem fundos; o salvamento normal (só o slot de teste do F5 e F9).
