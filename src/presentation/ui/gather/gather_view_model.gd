@@ -95,7 +95,7 @@ func refresh(bridge: SimBridge, actor_id: int) -> bool:
 	for held: Dictionary in player.goods:
 		_pack.append(PackLine.new(str(held["good_id"]), int(held["quantity"])))
 	_pack.sort_custom(_line_before)
-	_weight = player.weight
+	_weight = player.carried_weight
 	_capacity = player.capacity
 	for entry: BridgePlayerGatheringReplies.GatherNodeEntry in node_list.nodes:
 		_nodes.append(NodeRow.new(entry.node_id, entry.poi_id, entry.good_id, entry.stock, entry.max_stock))

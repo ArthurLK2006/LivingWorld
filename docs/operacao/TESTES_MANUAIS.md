@@ -35,10 +35,10 @@ Para conferir o primeiro ciclo jogável de uma vez, na cópia jogável, **nesta 
 3. **Ir ao bosque.** Ele fica a 88 m a oeste e 19 m ao sul da praça, em (225, 575); o marcador é verde-musgo.
 4. **Chegar a até 3 m.** Aparece o aviso **"[E] Coletar"**.
 5. **Apertar E.** Aparece a barra **"Coletando Madeira... N%"**. A coleta dura 10 minutos de jogo, cerca de 12,5 s a 1× (6 s com a tecla 2).
-6. **Receber.** No fim a madeira entra sozinha na mochila (a linha "Mochila" mostra os itens e o peso, por exemplo "Peso: 17 de 60"). O rendimento é **3** madeiras como Aprendiz, **4** como Profissional e **6** como Mestre.
+6. **Receber.** No fim a madeira entra sozinha na mochila (a linha "Mochila" mostra os itens e o peso, por exemplo "Peso: 27 de 60": o total soma os bens e as peças do kit, 10). O rendimento é **3** madeiras como Aprendiz, **4** como Profissional e **6** como Mestre.
 7. **Conferir a proficiência.** A linha **"Coleta: Aprendiz, nível N, pontos: P"** sobe a cada coleta. (Chegar a Profissional leva umas 2,6 horas reais a 1×: é o que o playtest deve dizer se está lento.)
 8. **Cancelar.** Aperte **E**, e no meio da barra ande mais de 3 m (segure S por cerca de 1 s): a barra some e aparece **"Você se afastou: a coleta foi cancelada."**; nada entra na mochila.
-9. **Encher a mochila.** Repita até encher (4 a 5 coletas): aparece **"Você não consegue carregar mais nada."**. Se a coleta já estava pronta, foi recusada por peso e você se afastou, o aviso de cancelamento também aparece.
+9. **Encher a mochila.** Repita até encher (com o kit e a ferramenta, a **3ª coleta** quase enche e a **4ª já não começa**): aparece **"Você não consegue carregar mais nada."**. Se a coleta já estava pronta, foi recusada por peso e você se afastou, o aviso de cancelamento também aparece.
 10. **Minério.** A jazida fica a leste, em (760, 625) (marcador cinza-azulado); funciona igual e rende **2**, **3** e **4** por patamar.
 11. **NPC perto do bosque.** Com um NPC ao alcance, o **E conversa com ele** e não coleta.
 

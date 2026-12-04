@@ -21,8 +21,8 @@ func _init(economy_state: EconomyState) -> void:
 
 ## PARTE a coleta do dono no nó, com o patamar `tier_id` (que vem da ponte), no minuto `now`; `ids` só serve para abrir o nó no primeiro uso. Confere, NESTA ORDEM e sem escrever nada: (1) dono `player` aberto (`ECON_NOT_GATHERER`); (2) nó conhecido (`ECON_UNKNOWN_NODE`); (3) sem atividade em curso (`ECON_ACTIVITY_BUSY`); (4) a ferramenta na mochila (`ECON_TOOL_MISSING`); (5) o nó com estoque, PROJETADO a `now` (`ECON_NODE_EMPTY`); (6) uma unidade cabe no inventário (`ECON_CAPACITY_EXCEEDED`); (7) patamar conhecido (`ECON_BAD_TIER`).
 ## Só depois escreve, nesta ordem: materializa o nó, abre-o se for o primeiro uso e guarda a atividade (`ends_minute` = `now` + duração do nó; `quantity` = `max(1, floor_div(yield_units * yield_bp, 10000))`, no máximo o `max_stock` do nó). Falha de `materialize` ou de `open_if_needed` (dado inconsistente) volta como veio.
-func start(owner_id: int, node_id: String, tier_id: String, now: int, ids: IdGenerator) -> ActivityReplies.ActivityResult:
-	var refused: Result = _check_start(owner_id, node_id, tier_id, now)
+func start(owner_id: int, node_id: String, tier_id: String, now: int, ids: IdGenerator, item_weight: int = 0) -> ActivityReplies.ActivityResult:
+	var refused: Result = _check_start(owner_id, node_id, tier_id, now, item_weight)
 	if not refused.ok:
 		return ActivityReplies.ActivityResult.new(refused)
 	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, node_id)
@@ -39,7 +39,8 @@ func start(owner_id: int, node_id: String, tier_id: String, now: int, ids: IdGen
 
 
 ## TERMINA a coleta do dono no minuto `now`, UMA vez. Falhas, nesta ordem e sem escrever: `ECON_NO_ACTIVITY` (sem atividade `gather`; dono desconhecido também), `ECON_ACTIVITY_NOT_DONE` (antes de `ends_minute`; NO minuto exato já vale), a falha do `OwnerBook.check_open` (dono fechado) e `ECON_UNKNOWN_NODE` (defensivo). Depois, pela projeção do nó e do inventário: nó VAZIO encerra a atividade com `quantity` 0 (sucesso); nada cabe (`ECON_CAPACITY_EXCEEDED`) MANTÉM a atividade e não grava nem a regeneração; senão entrega `min(quantidade da atividade, estoque, o que cabe)` por transferência, materializando a regeneração antes, e encerra a atividade.
-func finish(owner_id: int, now: int) -> ActivityReplies.GatherResult:
+## `item_weight` (peso das peças, também no `start`) ocupa capacidade junto dos bens.
+func finish(owner_id: int, now: int, item_weight: int = 0) -> ActivityReplies.GatherResult:
 	var row: ActivityBook.ActivityRow = _state.activities.row_of(owner_id)
 	var refused: Result = _check_finish(owner_id, row, now)
 	if not refused.ok:
@@ -48,9 +49,9 @@ func finish(owner_id: int, now: int) -> ActivityReplies.GatherResult:
 	var nodes: ResourceNodes = ResourceNodes.new(_state)
 	var available: int = nodes.view_of(row.target_id, now).stock
 	var wanted: int = mini(row.quantity, available)
-	var fits: int = _fits(owner_id, node.good_id, wanted)
+	var fits: int = _fits(owner_id, node.good_id, wanted, item_weight)
 	if available > 0 and fits <= 0:
-		return _gather_failure(EconomyCodes.CAPACITY_EXCEEDED, "Gathering.finish: nada cabe no inventário do dono %d (peso %d de %d); libere espaço e termine de novo." % [owner_id, _state.goods.weight_of(owner_id), _state.goods.capacity_of(owner_id)])
+		return _gather_failure(EconomyCodes.CAPACITY_EXCEEDED, "Gathering.finish: nada cabe no inventário do dono %d (peso %d de %d); libere espaço e termine de novo." % [owner_id, _state.goods.weight_of(owner_id) + item_weight, _state.goods.capacity_of(owner_id)])
 	var materialized: Result = nodes.materialize(row.target_id, now)
 	if not materialized.ok:
 		return ActivityReplies.GatherResult.new(materialized)
@@ -69,7 +70,7 @@ func cancel(owner_id: int) -> Result:
 
 
 ## A primeira recusa da partida, na ordem do contrato (18.10); nenhuma escreve.
-func _check_start(owner_id: int, node_id: String, tier_id: String, now: int) -> Result:
+func _check_start(owner_id: int, node_id: String, tier_id: String, now: int, item_weight: int) -> Result:
 	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, node_id)
 	if not _state.book.check_open(owner_id).ok or _state.book.kind_of(owner_id) != ActivityBook.KIND_PLAYER:
 		return Result.failure(EconomyCodes.NOT_GATHERER, "Gathering.start: o dono %d não existe, está fechado ou não é do tipo '%s'; só o jogador coleta." % [owner_id, ActivityBook.KIND_PLAYER])
@@ -83,7 +84,7 @@ func _check_start(owner_id: int, node_id: String, tier_id: String, now: int) -> 
 		return Result.failure(EconomyCodes.NODE_EMPTY, "Gathering.start: o nó '%s' está vazio no minuto %d." % [node_id, now])
 	var wanted: Dictionary[String, int] = {}
 	wanted[node.good_id] = ROOM_REQUIRED
-	if not _state.goods.has_room_for(owner_id, wanted):
+	if not _state.goods.has_room_for(owner_id, wanted) or _fits(owner_id, node.good_id, ROOM_REQUIRED, item_weight) < ROOM_REQUIRED:
 		return Result.failure(EconomyCodes.CAPACITY_EXCEEDED, "Gathering.start: nem %d unidade de '%s' cabe no inventário do dono %d." % [ROOM_REQUIRED, node.good_id, owner_id])
 	if _tier_of(tier_id) == null:
 		return Result.failure(EconomyCodes.BAD_TIER, "Gathering.start: o patamar '%s' não existe em gather_tiers.json." % tier_id)
@@ -119,12 +120,12 @@ func _tier_of(tier_id: String) -> GatherTierDef:
 	return null
 
 
-## Quantas das `wanted` unidades do bem cabem no dono: `floor_div(capacidade - peso, peso por unidade)`, nunca negativo e nunca mais que `wanted`; bem sem peso: tudo cabe.
-func _fits(owner_id: int, good_id: String, wanted: int) -> int:
+## Quantas das `wanted` unidades do bem cabem no dono: `floor_div(capacidade - bens - peças, peso por unidade)`, nunca negativo e nunca mais que `wanted`; bem sem peso: tudo cabe.
+func _fits(owner_id: int, good_id: String, wanted: int, item_weight: int) -> int:
 	var unit_weight: int = _state.goods.weight_per_unit(good_id)
 	if unit_weight <= 0:
 		return wanted
-	var free: int = _state.goods.capacity_of(owner_id) - _state.goods.weight_of(owner_id)
+	var free: int = _state.goods.capacity_of(owner_id) - _state.goods.weight_of(owner_id) - maxi(0, item_weight)
 	return mini(wanted, maxi(0, IntMath.floor_div(free, unit_weight)))
 
 
