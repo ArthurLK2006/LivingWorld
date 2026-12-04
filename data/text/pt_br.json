@@ -111,7 +111,7 @@
 	"gather.progress": "Coletando {good}… {percent}%",
 	"gather.pack": "Mochila: {goods}",
 	"gather.pack_item": "{good} {quantity}",
-	"gather.pack_empty": "vazia",
+	"gather.pack_empty": "sem bens",
 	"gather.pack_weight": "Peso: {weight} de {capacity}",
 	"ui.interact_gather_prompt": "[{key}] Coletar",
 	"ui.gather.skill": "Coleta: {tier}, nível {level}, pontos: {points}",

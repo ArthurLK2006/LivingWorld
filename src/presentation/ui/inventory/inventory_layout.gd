@@ -8,6 +8,9 @@ const PANEL_WIDTH_PX: float = 720.0
 const LIST_HEIGHT_PX: float = 140.0
 const CARD_MIN_WIDTH_PX: float = 300.0
 const GOODS_COLUMNS: int = 4
+## O respiro do texto dentro do cartão do slot (px): dos lados e em cima e embaixo (a altura do pior caso é apertada).
+const CARD_PADDING_X_PX: int = 8
+const CARD_PADDING_Y_PX: int = 4
 ## Nomes fixos dos nós (os testes os procuram por eles; os dinâmicos levam o slot, o `item_id` ou o `good_id` no fim).
 const PANEL_NAME: String = "InventoryPanel"
 const TITLE_NAME: String = "InventoryTitle"
@@ -114,7 +117,12 @@ func add_card(slot: String) -> CardNodes:
 	nodes.card = _add(slots, PanelContainer.new(), CARD_PREFIX + slot) as PanelContainer
 	nodes.card.custom_minimum_size = Vector2(CARD_MIN_WIDTH_PX, 0.0)
 	nodes.card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var column: VBoxContainer = _add(nodes.card, VBoxContainer.new(), CARD_PREFIX + slot + "_Column") as VBoxContainer
+	var padding: MarginContainer = _add(nodes.card, MarginContainer.new(), CARD_PREFIX + slot + "_Padding") as MarginContainer
+	for side: String in ["left", "right"]:
+		padding.add_theme_constant_override("margin_" + side, CARD_PADDING_X_PX)
+	for side: String in ["top", "bottom"]:
+		padding.add_theme_constant_override("margin_" + side, CARD_PADDING_Y_PX)
+	var column: VBoxContainer = _add(padding, VBoxContainer.new(), CARD_PREFIX + slot + "_Column") as VBoxContainer
 	nodes.title_label = _label(column, SLOT_TITLE_PREFIX + slot, MarketTheme.STATUS)
 	nodes.piece_label = _label(column, SLOT_PIECE_PREFIX + slot, MarketTheme.STATUS)
 	nodes.piece_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

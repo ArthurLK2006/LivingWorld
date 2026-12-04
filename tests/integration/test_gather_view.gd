@@ -329,7 +329,7 @@ func test_the_key_near_the_wood_without_a_tool_is_refused_with_its_text() -> voi
 	assert_false(_bridge.peek_gather(_actor_id).active)
 	assert_false(_bar().visible, "Recusada: nenhuma barra.")
 	assert_true(_gather.visible, "A mochila segue à vista.")
-	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("vazia").replace("Mochila: vazia", "Mochila: vazia"), "Sem bens: 'vazia' e o peso.")
+	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("sem bens"), "Sem bens: a frase diz isso (o peso ainda conta as peças) e o peso.")
 	_assert_no_missing_text()
 
 
