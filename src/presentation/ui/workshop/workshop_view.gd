@@ -31,6 +31,7 @@ const KEY_REMAINING: String = "ui.craft.remaining"
 const KEY_REMAINING_ONE: String = "ui.craft.remaining_one"
 const KEY_PACK: String = "ui.craft.pack"
 const KEY_PACK_ITEM: String = "ui.craft.pack_item"
+const KEY_PACK_ITEM_EQUIPPED: String = "ui.craft.pack_item_equipped"
 const KEY_PACK_EMPTY: String = "ui.craft.pack_empty"
 const KEY_CANCELLED: String = "ui.craft.cancelled"
 const KEY_UNAVAILABLE: String = "ui.craft.unavailable"
@@ -305,11 +306,12 @@ func _locked_text(recipe: WorkshopViewModel.RecipeRow) -> String:
 	return _texts.get_text(KEY_LOCKED_INSTRUCTOR if recipe.has_instructor() else KEY_LOCKED, values)
 
 
-## "Na mochila: Espada (Comum) · Armadura leve (Comum)" (sem equipamentos, "Na mochila: nenhum equipamento"): só chaves de texto e o separador.
+## "Na mochila: Espada (Comum, equipada) · Armadura leve (Comum)" (a peça equipada é marcada; sem equipamentos, "Na mochila: nenhum equipamento"): só chaves de texto e o separador.
 func _pack_text() -> String:
 	var parts: PackedStringArray = []
 	for item: WorkshopViewModel.ItemRow in _model.items():
-		parts.append(_texts.get_text(KEY_PACK_ITEM, {"item": _item_name(item.def_id), "tier": _tier_name(item.quality_tier)}))
+		var key: String = KEY_PACK_ITEM if item.equipped_slot.is_empty() else KEY_PACK_ITEM_EQUIPPED
+		parts.append(_texts.get_text(key, {"item": _item_name(item.def_id), "tier": _tier_name(item.quality_tier)}))
 	if parts.is_empty():
 		parts.append(_texts.get_text(KEY_PACK_EMPTY))
 	return _texts.get_text(KEY_PACK, {"items": DETAIL_SEPARATOR.join(parts)})

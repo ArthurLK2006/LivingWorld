@@ -535,3 +535,16 @@ func test_every_craft_response_key_has_a_real_text() -> void:
 	for key: String in keys:
 		assert_true(_texts.has_key(key), "A chave %s existe no catálogo." % key)
 	assert_eq(_text("craft.failed"), "Não foi possível fabricar agora.", "A falha de integridade tem uma frase fixa e genérica, sem detalhe técnico.")
+
+
+func test_the_pack_line_marks_the_equipped_pieces_and_unmarks_the_stored_one() -> void:
+	var sword_id: int = 0
+	for item: ItemView in _host.character.peek_inventory(_actor_id).items:
+		if item.def_id == "item_sword":
+			sword_id = item.item_id
+	assert_true(_host.character.request_equip(_actor_id, sword_id).ok)
+	_workshop.open()
+	assert_eq(_label(WorkshopLayout.PACK_NAME).text, "Na mochila: Espada (Comum, equipada) · Armadura leve (Comum)", "Só a peça equipada é marcada.")
+	assert_true(_host.character.request_unequip(_actor_id, "weapon").ok)
+	_workshop.refresh()
+	assert_eq(_label(WorkshopLayout.PACK_NAME).text, TEXT_KIT_PACK, "Guardada, a marca sai.")

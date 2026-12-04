@@ -149,6 +149,7 @@
 	"ui.craft.remaining_one": "Falta {minutes} min",
 	"ui.craft.pack": "Na mochila: {items}",
 	"ui.craft.pack_item": "{item} ({tier})",
+	"ui.craft.pack_item_equipped": "{item} ({tier}, equipada)",
 	"ui.craft.pack_empty": "nenhum equipamento",
 	"ui.craft.cancelled": "Você se afastou: a fabricação foi cancelada.",
 	"ui.craft.unavailable": "A oficina não está disponível agora.",
