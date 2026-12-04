@@ -6,8 +6,8 @@
 
 **As quatro regras (A+B+F+G) não criam uma economia dinâmica: trocam "empresas paradas e quebradas" por "empresas paradas e solventes".** Sem o jogador, as 14 unidades ficam paradas quase o tempo todo nos dois mundos (hoje: 98,6% das horas; com ABFG: 99,5%). Isso **não atende** o seu pedido de não aceitar empresas que só sobrevivem paradas. Faltam, pelo menos, duas coisas:
 
-1. **Procura.** Quase ninguém compra: o `FoodStub` alimenta os NPCs de graça e, no ABFG, os NPCs gastaram **164 moedas** nos mercados em 60 dias (hoje: 5.627) e o mercador 273 (hoje: 3.870).
-2. **Margem em duas receitas.** **Moagem e serraria perdem dinheiro mesmo no preço base** (-6,3 e -8,3 moedas por lote); no ABFG fazem 0 hora em 60 dias. Para elas procura não basta; pode ser preciso o ajuste de dados (alternativa E da proposta), **não medido com procura**.
+1. **Procura.** Quase ninguém compra: o `FoodStub` alimenta os NPCs de graça e, no ABFG, os NPCs gastaram **164 moedas** nos mercados em 60 dias (hoje: 5.627) e o mercador 273 (hoje: 3.870). A causa da queda não foi investigada (no dia 60 do ABFG havia pão em A e B).
+2. **Margem em duas receitas.** **Moagem e serraria dão prejuízo no preço base** (-6,3 e -8,3 moedas por lote) e no ABFG fazem 0 hora em 60 dias: só produziriam se a escassez subisse o preço (pode chegar a 3x o base) ou, talvez, com o ajuste de dados (alternativa E da proposta). **Não foi medido com procura de farinha e tábua.**
 
 ## 2. Por empresa (hoje = sem regras; ABFG = com as quatro)
 
@@ -49,7 +49,7 @@ Hoje o que para os locais é saída cheia, caixa zerado ou falta de insumo (pada
 
 Conservação (`dinheiro_ok` e `bens_ok`) fecha nas rodadas e a repetição é idêntica (determinismo).
 
-**Com procura** (o jogador comprando metal por 30 dias, [seção 5.2](proposta-cadeias-sustentaveis-02-12.md)): a 3 por dia entrega 90 de 90; a 6, 132 de 180; a 9, 138 de 270 (o caixa do mercado A acaba; nas rodadas com 3 e 6 por dia ele termina com 1 moeda). A cadeia do metal acorda pouco: a fundição trabalha 40 a 54 das 720 horas (6% a 8%). **Só o metal foi testado.**
+**Com procura** (o jogador comprando metal por 30 dias, [seção 5.2](proposta-cadeias-sustentaveis-02-12.md)): a 3 por dia entrega 90 de 90; a 6, 132 de 180; a 9, 138 de 270 (não faltou metal: o limite foi o caixa do mercado A, que acaba; nas rodadas com 3 e 6 por dia ele termina com 1 moeda). A cadeia do metal acorda pouco: a fundição trabalha 40 a 54 das 720 horas (6% a 8%). **Só o metal foi testado.**
 
 ## 4. Implementação em PRs pequenos (nenhum autorizado)
 
@@ -58,18 +58,18 @@ Cada um é uma regra de jogo, com teste próprio, repetição determinística, c
 | PR | Regra | Linhas acrescentadas no experimento | O que muda | Efeito medido (sem jogador) |
 |---|---|---|---|---|
 | E-G | Manutenção só em uso | cerca de 7 | local parado não compra manutenção nem envelhece | **é ela que preserva o capital dos locais**: A+B termina com 105 de 2.800; A+B+G, com 3.238; mas o dinheiro dos NPCs cai 15% a mais |
-| E-F | Posto pago só com o que sobra | cerca de 29 | postos recebem só acima de 20% do caixa do mercado | mercados não zeram (601 / 421 / 600); renda dos postos cai (dinheiro dos NPCs −8% sobre A+B) |
+| E-F | Posto pago só com o que sobra | cerca de 29 | postos recebem só do caixa do mercado acima de 600 moedas (20% do caixa inicial) | mercados não zeram (com A+B+F: 601 / 601 / 601; com ABFG: 601 / 421 / 600); renda dos postos cai (dinheiro dos NPCs −8% sobre A+B) |
 | E-A | Só produz se compensa | cerca de 34 | sem margem, o local espera (não paga salário nem insumo) | para de produzir no prejuízo; **sozinha não preserva o capital** (termina com 10%); precisa de motivo próprio de parada |
 | E-B | Folha só do lote | cerca de 13 | paga só a equipe do lote, em rodízio | menos salário por hora |
 | E-E | Ajuste de dados (3 quantidades de saída) | só dados | dá margem a farinha, tábua e metal | não é necessária para o ABFG preservar capital; **pode ser necessária para moagem e serraria produzirem** (não medido com procura) |
 | E-D | **Procura** (a desenhar) | contrato novo | o que mantém empresas em marcha sem o jogador | **não medido** |
 
-- **Saves:** nenhuma das regras cria estado novo (a parada já é salva; B e F giram pela hora absoluta); saves atuais carregam e, depois de carregar, seguem a regra nova. Carga de um save antigo com os patches **não foi testada**.
+- **Saves:** nenhuma das regras cria estado novo (a parada já é salva; B e F giram pela hora absoluta); saves atuais devem carregar e, depois de carregar, seguem a regra nova. Carga de um save antigo com os patches **não foi testada**.
 - **Hashes de referência:** as regras mudam o resultado de partidas longas; regravar **uma vez** exige a sua autorização escrita (DEC-175).
 - **Ordem recomendada:** **não integrar as regras sem a procura**, para o mundo não ficar "parado e solvente". Primeiro medir fontes de procura em experimento (descartável); só então os PRs.
 
 ## 5. O que eu recomendo e o que depende de você
 
 1. **Próximo experimento (autônomo, sem tocar o `main`):** ABFG **com procura simulada** (um comprador periódico no lugar dos contratos básicos), com e sem o ajuste E, e à parte com o `FoodStub` desligado (o estudo LW-094a mostrou risco de mortes; vale medir de novo com as regras). Medidas: fração das horas em marcha por empresa, maior parada, mortes, caixa dos mercados, compras e dinheiro dos NPCs.
-2. **Critério proposto de "dinâmica e sustentável"** (ajuste o que quiser): sem o jogador, em 60 dias, nenhuma empresa parada por mais de 7 dias seguidos; nenhuma morte; cada mercado com pelo menos 20% do caixa inicial; dinheiro e bens conservados; mesmo resultado na repetição. **O ABFG de hoje não passa** (paradas de até 60 dias; mercado B com 14%).
+2. **Critério proposto de "dinâmica e sustentável"** (ajuste o que quiser): sem o jogador, em 60 dias, nenhuma empresa parada por mais de 7 dias seguidos; nenhuma morte; cada mercado com pelo menos 20% do caixa inicial; dinheiro e bens conservados; mesmo resultado na repetição. **O ABFG medido não passa** (paradas de até 60 dias; mercado B com 14%).
 3. **Decisões suas, depois do experimento:** (a) qual fonte de procura levar ao jogo (contratos básicos opcionais, aprovados como direção e ainda sem contrato técnico; fim do `FoodStub`; consumo de manutenção); (b) aceitar ou não a queda de salários dos NPCs (−59% no fluxo sem procura); (c) autorizar as regras e a regravação dos hashes, quando os números fecharem.

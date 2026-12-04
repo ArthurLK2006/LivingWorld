@@ -58,6 +58,8 @@ for run in RUNS:
     ult10 = d1[-10:]
     print(f'NPC: folha locais={f_loc} postos={f_post} total={f_loc+f_post} | ultimos 10 dias locais={sum(num(r["folha_locais"]) for r in ult10)} postos={sum(num(r["folha_postos"]) for r in ult10)}')
     print(f'     dinheiro_npc fim={last["dinheiro_npc"]} mediana={last["mediana_npc"]} npc<10={last["npc_menos10"]} zero={last["npc_zero"]} mortos={last["mortos"]} vivos={last["vivos"]}')
+    gasto = lambda k: sum(num(r.get(k, 0)) for r in d1)
+    print(f'     compras nos mercados: NPC={gasto("moedas_npc_buy")} mercador={gasto("moedas_mercante_buy")}')
     print(f'     mercados soma ini={d1[0]["soma_mercados"]} fim={last["soma_mercados"]} (saldos {last["saldos_mercados"]}) | soma_locais fim={last["soma_locais"]} conservado={last["conservado"]}')
     mk = load(run + '_mercado')
     lastday = max(num(r['dia']) for r in mk)
