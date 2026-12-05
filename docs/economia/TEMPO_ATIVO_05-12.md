@@ -19,6 +19,8 @@ Pedido de Arthur: medir o tempo de dedicação (fabricação, coleta, preparaç�
 
 Outros níveis de referência: a armadura leve (dificuldade 45) renderia muito mais (26 usos até o 25), mas exige o instrutor, bloqueado. Mestre (60) pela espada: 3.518 usos.
 
+A simulação com jogador de 02/12 concorda: hoje ele fabrica 20 espadas e para por falta de metal.
+
 ## O que isso significa
 1. **Hoje nenhuma das duas profissões com ação no jogo chega a Profissional.** A forja para no metal; a coleta para no dinheiro dos mercados.
 2. A meta de 6 a 10 h ativas já seria atendida pela coleta (cerca de 7 h) **se** houvesse venda; a forja ficaria abaixo (cerca de 2,5 h) **se** houvesse metal e dinheiro.
