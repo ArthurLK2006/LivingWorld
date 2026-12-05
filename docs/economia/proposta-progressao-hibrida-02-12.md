@@ -72,3 +72,17 @@ Para as janelas de Arthur o mundo precisa entregar ao jogador **de 6 a 9 metais 
 - Os testes que leem `skills.json` e `forge_recipes.json` reais (limiares 25 e 60 do `forging`, 3 metais da espada) mudam de forma declarada; **nenhum teste é enfraquecido**.
 - Os valores de referência de partida longa (DEC-175) não mudam: a forja é do jogador e o mundo sem jogador não a usa; confirmar por teste.
 - Medir de novo, no jogo, o ciclo do Aprendiz (perda por espada), o do Profissional e o do Mestre com o desenho aprovado, e a conservação do dinheiro.
+
+## 8. Confirmação na simulação real (04/12/2026): o ritmo hoje depende da economia
+
+Experimento descartável no jogo real, sem janela (semente 1, limiares 20 e 45, metal 2 / 2 / 4, jogador-robô comprando até 6 metais por dia e vendendo o que fabrica). O harness (`exp_progressao.gd.txt`) e os dois CSV de saída (sem cabeçalho; as colunas estão nas chamadas `_csv` do harness) estão em `experimentos/progressao-02-12/simulacao-real-04-12/`. Para repetir: o patch e o `ExpFlags` de `experimentos/venda-balanceamento-02-12/`, `LW_FLAGS=A,B,F,G`, e os dados 20/45 e metal 2/2/4 numa cópia. **Nada foi alterado no jogo.**
+
+| | Economia de hoje | Com as quatro regras (ABFG) | Modelo |
+|---|---|---|---|
+| Chegar a 20 (Profissional) | **não chegou em 120 dias** (nível 16: 31 fabricações) | 58 fabricações, **dia 20** | 58 fabricações, dia 20 |
+| Chegar a 45 (Mestre) | não | **não chegou em 120 dias** (nível 39: mais 76 fabricações) | mais 152 fabricações, dia 71 |
+| Metal obtido por dia (média) | 0,52 (acaba no dia 11) | 2,23 (falta do dia 28 ao 100) | 6 sempre |
+
+- **Antes de consolidar:** a simulação confirma o modelo até Profissional **só com as quatro regras**; com a economia de hoje o metal dos mercados acaba no dia 11. Para Mestre, mesmo com elas, o **caixa dos três mercados se esgota** (dias 12 a 28): as peças não vendem, a mochila enche (limite de peso) e a compra de metal para do dia 28 ao 100; nos dias 118 a 120 os mercados ficam sem metal. No cenário de hoje o robô recebeu 335 moedas de teste. Os valores não devem ser fixados antes de a economia sustentar o suprimento.
+- **O que "10 h" quer dizer:** são **dias de jogo** (30 minutos reais cada) limitados pelo suprimento de 6 metais por dia, não tempo na forja (o tempo gasto fabricando até Profissional é de menos de 1 hora). Se o seu alvo é "horas de jogo", o suprimento é o botão do ritmo; se for "horas fabricando", os números seriam outros. **Diga qual métrica vale.**
+- Não medido: Mestre completo, outras sementes, regras isoladas, deslocamento e tempo de um humano. Testes e apoios fixam a espada em 3 metais (`craft_app_game.gd`, `sale_cycle_game.gd`, `test_workshop_view.gd`, `test_bridge_player_crafting.gd`, `test_bridge_player_items.gd` e contas à mão em `test_craft_interruption.gd`): mudar a receita pede atualizá-los.

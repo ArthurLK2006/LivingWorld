@@ -180,7 +180,7 @@ func _show() -> void:
 		_skill_label.text = _texts.get_text(KEY_SKILL, {"tier": tier_name, "level": _model.skill_level(), "points": _model.skill_points()})
 
 
-## "Mochila: Madeira 6 · Minério 2 · Peso: 30 de 60" (sem bens, "Mochila: vazia · Peso: 0 de 60"): só chaves de texto e o separador.
+## "Mochila: Madeira 6 · Minério 2 · Peso: 30 de 60" (sem bens, "Mochila: sem bens · Peso: 10 de 60": o peso conta também as peças): só chaves de texto e o separador.
 func _pack_text() -> String:
 	var parts: PackedStringArray = []
 	for line: GatherViewModel.PackLine in _model.pack():

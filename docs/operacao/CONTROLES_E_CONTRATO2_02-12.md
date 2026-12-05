@@ -77,7 +77,7 @@ Hoje o clique esquerdo está livre. **Dependência técnica:** as criaturas e os
 
 ## 5. `project.godot` em duas etapas (protegido; só com autorização específica)
 
-1. **Agora, se ele autorizar:** só `inventory_toggle` = I (o diff exato e a análise de conflitos estão em `docs/operacao/EMENDAS_PROTEGIDAS_PROPOSTAS_02-12.md`).
+1. **Feito (autorizado por ele em 02/12/2026 e aplicado no PR #264):** só `inventory_toggle` = I (o diff exato e a análise de conflitos estão em `docs/operacao/EMENDAS_PROTEGIDAS_PROPOSTAS_02-12.md`).
 2. **Com o aceite do mapa e do Contrato 2:** as ações de combate, a mudança da velocidade e a do pulo, num único PR com o diff exato.
 
 ## 6. Pendências finais do Contrato 2 (o que a orientação muda e o que continua aberto)
