@@ -1,6 +1,6 @@
 @tool
 extends EditorScenePostImport
-## Pós-importação das figuras de malha inteira da LWAE (ART-13a; só apresentação), ligada por arquivo em `import_script/path` do `.glb.import`; o GLB não é alterado.
+## Pós-importação das figuras de malha inteira da LWAE (ART-13a; só apresentação e só no editor), ligada por arquivo em `import_script/path` do `.glb.import`; o GLB não é alterado.
 ## ESQUELETO: o `CharacterFigure` exige o `Skeleton3D` como filho DIRETO da raiz, e o arquivo da arte o traz dentro do nó `Armature`. Aqui o esqueleto sobe, com a malha, a `Skin` e os owners (sem eles os nós não são gravados na cena importada), e o `Armature` vazio sai.
 ## COR: a cor de vértice (`COLOR_0`, linear no arquivo) não liga sozinha. A malha é refeita com a cor em sRGB, a convenção do jogo (o `gl_compatibility` usa o sRGB direto; os outros renderizadores convertem de volta), e o material liga `vertex_color_use_as_albedo` e `vertex_color_is_srgb`. Os LODs que o importador gerou e os pesos são mantidos; as figuras da LWAE não têm blend shapes.
 
@@ -14,7 +14,7 @@ func _post_import(scene: Node) -> Object:
 	return scene
 
 
-## Põe o `Skeleton3D` como filho direto da raiz e tira o nó que só o embrulhava. Outro arranjo (sem esqueleto único, ou o embrulho com mais filhos) fica como veio, e o `CharacterFigure` o recusa com o motivo.
+## Põe o `Skeleton3D` como filho direto da raiz e tira o nó que só o embrulhava. Outro arranjo (sem esqueleto único, o embrulho com mais filhos, ou malha com pele fora do esqueleto, cujo caminho até ele quebraria) fica como veio, e o `CharacterFigure` o recusa com o motivo.
 static func _lift_skeleton(root: Node) -> void:
 	var skeletons: Array[Node] = root.find_children("*", "Skeleton3D", true, false)
 	if skeletons.size() != 1:
@@ -23,6 +23,9 @@ static func _lift_skeleton(root: Node) -> void:
 	var holder: Node3D = skeleton.get_parent() as Node3D
 	if holder == null or holder == root or holder.get_parent() != root or holder.get_child_count() != 1:
 		return
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		if (node as MeshInstance3D).skin != null and not skeleton.is_ancestor_of(node):
+			return
 	var owned: Array[Node] = [skeleton]
 	owned.append_array(skeleton.find_children("*", "", true, true))
 	for node: Node in owned:
@@ -51,9 +54,11 @@ static func _use_vertex_colors(root: Node) -> void:
 			continue
 		for surface: int in colored:
 			var material: BaseMaterial3D = instance.get_active_material(surface) as BaseMaterial3D
-			if material != null:
-				material.vertex_color_use_as_albedo = true
-				material.vertex_color_is_srgb = true
+			if material == null:
+				push_warning("lw_post_import: a superfície %d de '%s' tem cor de vértice e não usa BaseMaterial3D; a cor não foi ligada" % [surface, instance.name])
+				continue
+			material.vertex_color_use_as_albedo = true
+			material.vertex_color_is_srgb = true
 		if not converted.has(mesh):
 			converted[mesh] = _in_srgb(mesh)
 		instance.mesh = converted[mesh]

@@ -476,7 +476,8 @@ func test_absent_and_empty_optional_fields_build_the_same_figure() -> void:
 func test_a_figure_without_the_bind_pose_field_gets_the_plain_retarget_with_the_ground_lock() -> void:
 	var with_bind: Dictionary = _write(GOOD_ID)
 	var without: Dictionary = _without_bind(_write("repouso"))
-	var catalog: CharacterCatalog = _catalog([with_bind, without, _without_bind(_write("referencia_ruim", {"meta": {"reference_clip": "xyz", "jog": true}}))])
+	var mirrored: Dictionary = _without_bind(_write("simetria", {"meta": {"symmetric_reference": ["thigh"]}}))
+	var catalog: CharacterCatalog = _catalog([with_bind, without, mirrored, _without_bind(_write("referencia_ruim", {"meta": {"reference_clip": "xyz", "jog": true}}))])
 	var scene: Node = add_child_autofree(_load_scene(without["scene"]))
 	var options: CharacterRetarget.Options = CharacterRetarget.Options.new()
 	options.ground_lock = true
@@ -492,6 +493,8 @@ func test_a_figure_without_the_bind_pose_field_gets_the_plain_retarget_with_the_
 	var figure: CharacterFigure = _figure()
 	assert_null(figure.build(catalog, "referencia_ruim"), "sem o campo, o clipe de referência continua conferido")
 	assert_string_contains(figure.failure, "retarget falhou")
+	assert_null(figure.build(catalog, "simetria"), "a referência simétrica não é ignorada em silêncio")
+	assert_string_contains(figure.failure, "symmetric_reference")
 
 
 ## A figura `row` com o campo `bind_pose` TIRADO dos metadados (diferente do `{}` do caso sem_bind, que é inválido).

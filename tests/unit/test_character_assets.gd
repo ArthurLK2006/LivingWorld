@@ -5,7 +5,7 @@ extends GutTest
 
 const CATALOG: String = "res://data/presentation/character_catalog.json"
 const ASSETS: String = "res://assets/characters/quaternius"
-## As figuras de malha inteira de obra própria (ART-13a); os scripts de importação que moram ao lado delas não são ativos.
+## As figuras de malha inteira de obra própria (ART-13a).
 const OWN_ASSETS: String = "res://assets/characters/lwae"
 const MANIFEST: String = "res://docs/arte/MANIFESTO_LICENCAS.md"
 const MAX_BYTES: int = 20 * 1024 * 1024
@@ -145,7 +145,7 @@ func test_manifest_cites_the_sha256_of_every_versioned_file() -> void:
 	assert_gt(checked, 55, "arquivos versionados conferidos")
 	var own: int = 0
 	for path: String in _files(OWN_ASSETS):
-		if not ["import", "gd", "uid"].has(path.get_extension()):
+		if not path.ends_with(".import"):
 			assert_true(manifest.contains(FileAccess.get_sha256(path)), "o manifesto não cita o SHA-256 de " + path)
 			own += 1
 	assert_gt(own, 0, "arquivos de obra própria conferidos")

@@ -147,7 +147,7 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 
 Arquivos gerados pelo próprio projeto (não são pacote baixado), em `assets/characters/lwae/`.
 
-- **Ferreiro (ART-13a):** modelo gerado por script do projeto sobre o corpo CC0 da Quaternius Universal Base Characters (licença copiada em `assets/characters/quaternius/License_UBC_Standard.txt`, seção 7.1); sem texturas (cor por vértice). A aparência e a publicação no repositório público foram APROVADAS por Arthur em 05/12/2026. A importação ajusta a cena por `assets/characters/lwae/lw_post_import.gd`; os bytes do GLB não são alterados.
+- **Ferreiro (ART-13a):** modelo gerado por script do projeto sobre o corpo CC0 da Quaternius Universal Base Characters (licença copiada em `assets/characters/quaternius/License_UBC_Standard.txt`, seção 7.1); sem texturas (cor por vértice). A aparência e a publicação no repositório público foram APROVADAS por Arthur em 05/12/2026. A importação ajusta a cena por `tools/visual/lwae/lw_post_import.gd`; os bytes do GLB não são alterados.
 
 | Arquivo | Bytes | SHA-256 |
 |---|---|---|

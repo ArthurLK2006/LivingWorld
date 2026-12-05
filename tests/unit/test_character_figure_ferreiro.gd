@@ -1,7 +1,7 @@
 extends GutTest
 ## ART-13a: o ferreiro, a figura de malha inteira de obra própria, montado pelo catálogo REAL do repositório, e o pós-importador das figuras da LWAE. Sem janela.
 
-const PostImport: GDScript = preload("res://assets/characters/lwae/lw_post_import.gd")
+const PostImport: GDScript = preload("res://tools/visual/lwae/lw_post_import.gd")
 const ID: String = "ferreiro"
 const BONES: int = 65
 const CLIPS: Array[String] = ["idle", "walk", "jog"]
@@ -12,6 +12,9 @@ const FLOAT_M: float = 0.02
 const LINEAR_GRAY: float = 0.2
 ## Um passo da cor de 8 bits em que a superfície guarda a cor, com folga.
 const COLOR_TOLERANCE: float = 0.01
+## Prova de que a figura se mexe: quanto a mão desce do T do repouso no idle, e o curso do pé para a frente e para trás no walk e no jog (m).
+const ARM_DROP_M: float = 0.3
+const STRIDE_M: float = 0.2
 
 
 func _build() -> Node3D:
@@ -36,6 +39,7 @@ func test_the_real_catalog_builds_the_ferreiro_with_a_direct_skeleton_and_a_skin
 	var material: BaseMaterial3D = meshes[0].get_active_material(0) as BaseMaterial3D
 	assert_true(material.vertex_color_use_as_albedo, "a cor vem dos vértices")
 	assert_true(material.vertex_color_is_srgb, "a cor dos vértices está em sRGB")
+	assert_gt(ImporterMesh.from_mesh(meshes[0].mesh as ArrayMesh).get_surface_lod_count(0), 0, "o modelo importado mantém nível de detalhe")
 	var player: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	for key: String in CLIPS:
 		assert_true(player.has_animation(key), key)
@@ -66,6 +70,26 @@ func test_the_soles_of_the_ferreiro_stay_on_the_ground() -> void:
 			assert_lt(highest, FLOAT_M, key + ": a sola não flutua")
 
 
+func test_the_ferreiro_moves_the_arms_in_the_idle_and_the_feet_in_the_walk_and_the_jog() -> void:
+	var root: Node3D = _build()
+	var skeleton: Skeleton3D = CharacterSceneLoader.skeleton_of(root)
+	var player: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var hand: int = skeleton.find_bone("hand_r")
+	var foot: int = skeleton.find_bone("foot_l")
+	_pose(skeleton, player.get_animation("idle"), 0.0)
+	assert_lt(skeleton.get_bone_global_pose(hand).origin.y, skeleton.get_bone_global_rest(hand).origin.y - ARM_DROP_M, "no idle os braços descem do T do repouso")
+	for key: String in ["walk", "jog"]:
+		var clip: Animation = player.get_animation(key)
+		var back: float = INF
+		var front: float = -INF
+		for sample: int in SAMPLES:
+			_pose(skeleton, clip, clip.length * sample / SAMPLES)
+			var z: float = skeleton.get_bone_global_pose(foot).origin.z
+			back = minf(back, z)
+			front = maxf(front, z)
+		assert_gt(front - back, STRIDE_M, key + ": o pé avança e recua")
+
+
 ## O caminho do mundo: a área liga um npc_id à figura, a fonte a prepara e empacota, e a cópia entregue sai inteira.
 func test_the_world_figure_source_prepares_and_copies_the_ferreiro() -> void:
 	var text: String = JSON.stringify({"version": 1, "entries": [{"npc_id": 1, "figure": ID}]})
@@ -78,6 +102,9 @@ func test_the_world_figure_source_prepares_and_copies_the_ferreiro() -> void:
 		add_child_autofree(copy)
 		assert_eq((copy.get_node("Skeleton3D") as Skeleton3D).get_bone_count(), BONES)
 		assert_gt(CharacterFigure.locomotion_of(copy).get("walk", 0.0), 0.0, "a cópia leva as velocidades")
+		assert_not_null(CharacterSceneLoader.meshes_of(copy)[0].skin, "a cópia leva a malha com skin")
+		var players: Array[Node] = copy.find_children("*", "AnimationPlayer", true, false)
+		assert_true(players.size() == 1 and (players[0] as AnimationPlayer).has_animation("idle"), "a cópia leva o AnimationPlayer")
 
 
 func test_the_post_import_lifts_the_skeleton_and_turns_on_the_srgb_vertex_color() -> void:
@@ -114,6 +141,21 @@ func test_the_post_import_lifts_the_skeleton_and_turns_on_the_srgb_vertex_color(
 	var material: BaseMaterial3D = instance.get_active_material(0) as BaseMaterial3D
 	assert_true(material.vertex_color_use_as_albedo and material.vertex_color_is_srgb)
 	assert_eq(ImporterMesh.from_mesh(converted).get_surface_lod_count(0), 1, "o LOD do importador é mantido")
+	root.free()
+
+
+## A malha com pele FORA do esqueleto perderia o caminho até ele: o pós-importador não mexe no arranjo.
+func test_the_post_import_leaves_alone_a_skinned_mesh_outside_the_skeleton() -> void:
+	var root: Node3D = Node3D.new()
+	var armature: Node3D = Node3D.new()
+	var skeleton: Skeleton3D = Skeleton3D.new()
+	var outside: MeshInstance3D = MeshInstance3D.new()
+	outside.skin = Skin.new()
+	root.add_child(armature)
+	armature.add_child(skeleton)
+	root.add_child(outside)
+	PostImport.call("_lift_skeleton", root)
+	assert_eq(skeleton.get_parent(), armature, "o esqueleto fica onde estava")
 	root.free()
 
 

@@ -45,7 +45,7 @@ func test_the_real_catalog_has_only_the_published_figure() -> void:
 	for row: Dictionary in loaded.catalog.figures():
 		ids.append(String(row["id"]))
 	assert_eq(ids, PackedStringArray(["ferreiro"]), "só a figura aprovada para publicar")
-	assert_true(loaded.catalog.figure("ice").is_empty())
+	assert_true(loaded.catalog.figure("ice_warrior").is_empty())
 
 
 func test_a_catalog_without_figures_stays_valid() -> void:
