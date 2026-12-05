@@ -12,7 +12,7 @@ Estado: **PLANEJADO (LW-146b, 11/11/2026).** **CONTRATO 2 (versão final de 05/1
 
 ## 1. O que entra e o que não entra (DEC-179 e DEC-182)
 
-- **Entra:** o combate **testado no SP6** (alvo por clique, ataque automático, habilidades com preparo e recuperação, estamina e posição; DEC-117 e DEC-121), o **inimigo que se posiciona e reage** (DEC-121, item 3), o **ferimento simples** ("ferido", recupera com o tempo) e o **arco** (LW-154, munição como item; **[EM ABERTO]** se é uma habilidade à distância por alvo ou um projétil físico, seção 15).
+- **Entra:** o combate **testado no SP6** (alvo por clique, ataque automático, habilidades com preparo e recuperação, estamina e posição; DEC-117 e DEC-121), o **inimigo que se posiciona e reage** (DEC-121, item 3), o **ferimento simples** ("ferido", recupera com o tempo) e o **arco** (LW-154: ataque à distância **por alvo**, sem projétil físico; munição como **itens existentes**; Arthur, 05/12/2026).
 - **Fica para "depois":** bloqueio, ferimento por golpe (sangramento, atordoamento), magias, mais armas e habilidades, chefe, comando de tropas (a **esquiva entra no v0.1**, depois da primeira prova: seção 16.6). O que foi cortado não ganha campo, evento nem código "para depois" (AGENTS 5.2, regra 5).
 - **Decisão técnica (DEC-192, PROPOSTA):** a ponte leva uma **intenção** (atacante, alvo, habilidade), **não** um `HitReport` por contato. A simulação valida e calcula; ela **nunca confia no cliente para o dano**.
 
@@ -134,7 +134,7 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 
 **Estado: versão final para a aprovação de Arthur.** Ele aprovou a **direção** em 05/12/2026 ("Aprovo a direção técnica do Contrato 2, condicionada à correção dos conflitos documentais, à revisão das dependências e à apresentação separada dos parâmetros ainda não definidos"; registro `docs/operacao/DECISOES_ARTHUR_05-12.md`). Este texto cumpre as três condições: conflitos resolvidos (16.2 e 16.3), dependências revistas (16.12) e números sem fonte separados (16.10). **Não vale como código** até o "APROVADO" dele; os arquivos protegidos só mudam pelas emendas de `docs/operacao/EMENDAS_PROTEGIDAS_PROPOSTAS_05-12.md`, cada uma com autorização própria. Rótulos como no início do arquivo. As marcas "RASCUNHO do contrato 2" que restam nos outros arquivos deste PR viram "contrato 2 aprovado" quando ele aprovar.
 
-**Exceção ao portão (Arthur, 05/12/2026):** LW-150, LW-151, LW-153 e LW-153b e, depois da validação da primeira prova, LW-155 a LW-157 podem começar antes de fechar as Fases 3 e 4. Não dispensa contrato, testes, revisão independente, CI nem autorização de arquivo protegido; não libera combate militar, facções, crime, política nem nada fora dessa lista.
+**Exceção ao portão (Arthur, 05/12/2026):** LW-150, LW-151, LW-153 e LW-153b e, depois da validação da primeira prova **e das dependências**, LW-155 a LW-157 podem começar antes de fechar as Fases 3 e 4. Não dispensa contrato, testes, revisão independente, CI nem autorização de arquivo protegido; não libera combate militar, facções, crime, política nem nada fora dessa lista. A **LW-153c** (esquiva) nasce da EP8 e a sua inclusão nesta exceção é proposta na EP13: só vale com a sua autorização.
 
 ### 16.1 Três provas jogáveis
 
@@ -169,12 +169,12 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 | C2-2 e C2-3 fraqueza | o estado **"ferido"** existente, sem estado novo; recupera aos poucos; valores em dados | Arthur, 05/12 |
 | C2-4 interromper | segundo clique no mesmo alvo alterna; clicar no vazio ou Esc solta o alvo; trocar de alvo desliga | direção aprovada, 05/12 |
 | C2-5 controles | habilidades **1 a 4**; velocidade da simulação em **`-` e `=`**; botão direito: toque = ação especial, arrasto = câmera; Espaço: pulo fora de combate, esquiva em combate; rolagem: zoom; I: inventário | Arthur, 05/12 |
-| C2-6 e C2-7 arco | ataque **à distância por alvo** (projétil só visual); munição como bem em quantidade da economia | direção aprovada, 05/12; entra depois das provas |
+| C2-6 e C2-7 arco | ataque **à distância por alvo** (projétil só visual); munição como **itens existentes** (a forma e a linha da flecha em `data/` entram antes da LW-154; hoje não há flecha) | direção aprovada, 05/12; entra depois das provas |
 | C2-8 números novos | machado, arco e armadura média por PR de dados, com aprovação; **não bloqueiam** as provas | Arthur, 05/12 |
 | C2-9 intenções | repasse direto pela ponte (DEC-192) | direção aprovada, 05/12 |
 | C2-10 velocidade do jogo | o relógio do encontro **ignora** a velocidade (tempo real); a pausa congela | técnico (Maestro) |
 | C2-11 drops | **sem drops** no v0.1 | recomendação adotada pelo Maestro (nenhum bem fora de receita); Arthur pode contrariar |
-| C2-12 criaturas | o catálogo compacto de `ecology.md` 15 | Arthur, 05/12 |
+| C2-12 criaturas | o catálogo compacto de `ecology.md` 15; as escolhas de comportamento são **confirmadas antes da LW-155** | Arthur, 05/12 (o catálogo) |
 | C2-13 saque de NPC morto | fora do escopo inicial | Arthur, 05/12 |
 | C2-14 DEC-192 e DEC-199 | direção aprovada (formalizar o status é emenda protegida); a **DEC-247 (HUD) segue PROPOSTA** e é uma decisão à parte | Arthur, 05/12 |
 | C2-15 habilidade que o combate treina | uma `difficulty` em dados, uma chamada por golpe que causa dano; **o alvo de treino não treina** (senão bater no boneco vira progressão sem risco) | técnico (Maestro); Arthur pode contrariar |
@@ -205,7 +205,7 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 - **Comando:** `request_dodge(actor_id)` [PROPOSTA]. Aceito parado, em recuperação ou durante o próprio preparo (cancela o preparo, sem devolver estamina). Recusado sem estamina, em recarga ou derrotado, **sem gastar nada**.
 - **Efeito na simulação:** gasta estamina, abre uma **janela de evasão** (golpe que **resolve** dentro dela não causa dano), entra em recarga e reinicia a espera da regeneração. Alvo, ataque automático e relógio do inimigo não mudam.
 - **Deslocamento:** o resultado devolve distância e duração; **a apresentação** faz o deslocamento curto, respeitando colisões, na direção do movimento (sem direção: para trás). As posições continuam chegando pela ponte, como hoje.
-- **Contra o abuso:** custo maior que a regeneração entre duas esquivas, recarga e janela **menor** que o deslocamento. Com os números propostos, de estamina cheia cabem 4 seguidas; em regime contínuo, **no máximo uma a cada 3,1 s**, contra um ataque automático a cada 1,5 s: não se evita tudo para sempre (teste de invariante). A estamina é a mesma dos golpes: esquivar custa dano.
+- **Contra o abuso:** custo maior que a regeneração entre duas esquivas, recarga e janela **menor** que o deslocamento (200 ms dentro de 250 ms nos números propostos). Com os números propostos, de estamina cheia cabem 4 seguidas; em regime contínuo, **no máximo uma a cada 3,1 s**, contra um ataque automático a cada 1,5 s: não se evita tudo para sempre (teste de invariante). A estamina é a mesma dos golpes: esquivar custa dano.
 - **Medir na prova:** resposta ao comando, consumo, distância, interrupções, interação com os ataques, abuso e leitura visual (o preparo do inimigo precisa ser visível).
 
 ### 16.7 Intenções, ponte, relógio e save
@@ -213,7 +213,7 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 - **Pela ponte, sem regra:** `request_select_target`, `request_set_auto_attack`, `request_use_skill_in_combat(actor_id, skill_id)`, `request_use_special`, `request_dodge`. Resultado em cópia (`AttackResult`), para a apresentação animar o que **aconteceu**.
 - **A simulação lê** a posição e a orientação do jogador de `character.peek_character` (relatadas pela apresentação, como hoje) e as do alvo do dono do alvo; o cliente **nunca** envia dano, distância ou zona.
 - **Relógio do encontro:** `request_advance_encounters(dt_ms)`, passos fixos de 50 ms [HIP], só enquanto há encontro, chamado pelo `SimulationHost` (muda na LW-151). Pausa congela; velocidade não altera.
-- **Save:** encontros e `CombatantState` entram no save em ordem de ID; salvar e carregar no meio do combate devolve o mesmo estado e o mesmo hash. **Sem encontro, o módulo não grava nada**: um jogo novo mantém o `state_hash` e os valores de referência (teste). Se algum valor de referência mudar, a tarefa **para** (DEC-175).
+- **Save:** encontros e `CombatantState` entram no save em ordem de ID; salvar e carregar no meio do combate devolve o mesmo estado e o mesmo hash. **Sem encontro, o módulo não grava nada.** Hoje o `World.serialize` grava uma chave por módulo registrado, mesmo vazia (o `state_hash` mudaria só por registrar o `combat`); por isso a tarefa C-2 inclui uma mudança pequena no núcleo (`core/world`), **parte do que este contrato pede para aprovar**: `SimModule` ganha `omits_empty_state()` (padrão **falso**, então os módulos de hoje não mudam); o `World` deixa fora do save o módulo que responde verdadeiro e devolve `{}`, e a carga entrega `{}` ao módulo omitido. Teste: com o `combat` registrado, o oráculo do `npc` e os outros valores de referência fixos ficam **idênticos**. Os campos novos do `character` (`character.md` E3) também só são gravados quando saem do padrão; se **qualquer** valor de referência mudar, a tarefa **para** e Arthur decide (DEC-175).
 
 ### 16.8 Controles e HUD
 
@@ -237,7 +237,8 @@ Com vida zero, o **jogador** reaparece no último local seguro (C2-1), **mantém
 | vida máxima do jogador | 100 (`dados.md`, nunca jogada) | Prova 1 |
 | armadura do alvo de treino | leve (para o perfurante ter o que furar) | Prova 1 |
 | derrota | reaparece com 25% da vida (abaixo dos 30% do "ferido"); recupera 4 por hora de jogo (`dados.md`); "ferido" = estamina máxima a 75% | Prova 2 |
-| esquiva | custo 25; janela 350 ms; deslocamento 2 m em 250 ms; recarga 1500 ms; "em combate" até 5 s depois do último dano | Prova 3 |
+| esquiva | custo 25; janela 200 ms; deslocamento 2 m em 250 ms; recarga 1500 ms; "em combate" até 5 s depois do último dano | Prova 3 |
+| toque curto do botão direito | soltar em até 250 ms, com até 8 px de movimento (a câmera só orbita depois) | Prova 1 |
 | machado, arco, armadura média | PR de dados próprio | depois |
 
 ### 16.11 Alvo de treino e criaturas
