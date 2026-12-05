@@ -37,6 +37,19 @@ Fazer a refeição provisória gratuita valer só para quem não tem dinheiro (r
 2. **A V3 é a única em que a economia ainda produz e os NPCs ainda compram no dia 60.** Mesmo assim: 10 dos 14 locais parados, metade das refeições de graça, o dinheiro se acumulando nos locais de produção e o caixa dos mercados caindo. **Não é sustentável.**
 3. **Progressão:** o que destrava o metal para o jogador são as regras A+B+F+G, não a H.
 
+## Por onde o dinheiro vaza na V3 (semente 1, sem jogador, 60 dias)
+
+| Fluxo | Moedas |
+|---|---|
+| Mercado → locais de produção (compra a produção) | 24.418 |
+| Locais → NPCs (salário) | 11.414 |
+| Locais → mercado (insumos) | 4.038 |
+| **Sobra que fica nos locais** | **8.966** |
+| Mercado → NPCs (salário dos postos) | 29.896 |
+| NPCs → mercado (comida) | 43.988 |
+
+Os locais vendem mais do que gastam e **não há caminho para o excedente voltar**: eles terminam com 11.766 moedas. Nos últimos 20 dias não compraram insumo nenhum. É o que medir a seguir; qualquer regra para devolver esse dinheiro é decisão sua.
+
 ## Ressalvas
 - Na H, quem paga come em casa sem andar até o mercado.
 - O pão pago alivia 30 de fome; a refeição gratuita, 60. Por isso a V3 conta mais refeições.
