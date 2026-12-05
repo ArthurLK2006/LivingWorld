@@ -104,14 +104,22 @@ func serialize() -> Dictionary:
 	return {KEY_MODULES: modules_data}
 
 
-## Restaura o controle de frequência. Só altera o estado se todo o dado for válido.
+## Restaura o controle de frequência. Só altera o estado se todo o dado for válido. Chamar depois do
+## `World.on_load`: entrada ausente (save anterior ao módulo) só é aceita para módulo que omite estado
+## vazio e está vazio; ela começa no minuto carregado, na grade de `configure_module`.
 func on_load(data: Dictionary) -> Result:
 	var modules_variant: Variant = data.get(KEY_MODULES)
 	if typeof(modules_variant) != TYPE_DICTIONARY:
 		return Result.failure("SCHEDULER_INVALID_SAVE", "Scheduler.on_load: '%s' deve ser um objeto." % KEY_MODULES)
 	var modules_data: Dictionary = modules_variant
 	var restored: Dictionary[String, Dictionary] = {}
+	var now: int = _world.context.clock.total_minutes()
+	var read_count: int = 0
 	for module_name: String in _order:
+		if not modules_data.has(module_name) and _world.is_state_omitted(module_name):
+			var config: Dictionary = _config[module_name]
+			restored[module_name] = {KEY_LAST_RUN: now, KEY_NEXT_DUE: _next_instant_after(now, config["every"], config["offset"])}
+			continue
 		var entry: Variant = modules_data.get(module_name)
 		if typeof(entry) != TYPE_DICTIONARY:
 			return Result.failure("SCHEDULER_INVALID_SAVE", "Scheduler.on_load: dados do módulo '%s' ausentes." % module_name)
@@ -121,7 +129,8 @@ func on_load(data: Dictionary) -> Result:
 		if last_run == null or next_due == null or last_run < 0 or next_due <= last_run:
 			return Result.failure("SCHEDULER_INVALID_SAVE", "Scheduler.on_load: '%s' e '%s' do módulo '%s' devem ser inteiros com 0 <= last_run < next_due." % [KEY_LAST_RUN, KEY_NEXT_DUE, module_name])
 		restored[module_name] = {KEY_LAST_RUN: last_run, KEY_NEXT_DUE: next_due}
-	if modules_data.size() != _order.size():
+		read_count += 1
+	if modules_data.size() != read_count:
 		return Result.failure("SCHEDULER_INVALID_SAVE", "Scheduler.on_load: o save tem módulos que o agendador não conhece.")
 	_state = restored
 	return Result.success()
