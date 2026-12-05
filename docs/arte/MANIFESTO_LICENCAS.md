@@ -147,8 +147,8 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 
 Arquivos gerados pelo próprio projeto (não são pacote baixado), em `assets/characters/lwae/`.
 
-- **Ferreiro (ART-13a):** modelo gerado por script do projeto sobre o corpo CC0 da Quaternius Universal Base Characters (licença copiada em `assets/characters/quaternius/License_UBC_Standard.txt`, seção 7.1); sem texturas (cor por vértice). A aparência e a publicação no repositório público foram APROVADAS por Arthur em 05/12/2026. A importação ajusta a cena por `tools/visual/lwae/lw_post_import.gd`; os bytes do GLB não são alterados.
+- **Ferreiro (ART-13a):** modelo gerado por script do projeto sobre o corpo CC0 da Quaternius Universal Base Characters (licença copiada em `assets/characters/quaternius/License_UBC_Standard.txt`, seção 7.1); sem texturas (cor por vértice). A aparência e a publicação no repositório público foram APROVADAS por Arthur em 05/12/2026, assim como, no mesmo dia, a correção da empunhadura do martelo (cabo dentro do punho; só o martelo mudou). A importação ajusta a cena por `tools/visual/lwae/lw_post_import.gd`; os bytes do GLB não são alterados.
 
 | Arquivo | Bytes | SHA-256 |
 |---|---|---|
-| `ferreiro/personagem_ferreiro.glb` | 1204336 | `66e7a1e2a4291d45fe3b9c738ae4f9a3471291165c89ba6d8decb6635cf38358` |
+| `ferreiro/personagem_ferreiro.glb` | 1204336 | `084dc1c498dba87f8ca5e23d9956bd6a05e31ecca066df1ce0bc9ee05dbdc9ad` |

@@ -18,13 +18,14 @@ PR em rascunho, sem auto-merge · ramo `art-13a-ferreiro-npc` · código `6da708
 - `character_area.json` segue vazio (nenhum NPC muda). Nada em simulação, economia, ponte, saves, profissões ou rotinas.
 
 ## 4. Asset e licença
-Ferreiro aprovado por Arthur em 05/12/2026, bytes idênticos ao congelado (SHA-256 `66e7a1e2…`). Obra própria gerada por script do projeto sobre o corpo CC0 1.0 da Quaternius Universal Base Characters. Engine, receitas e peças-mestras ficam fora do repositório. Custo zero.
+Ferreiro aprovado por Arthur em 05/12/2026. No mesmo dia ele aceitou o visual no jogo e aprovou a correção da empunhadura do martelo: o encaixe antigo deixava o cabo a 71 graus do punho fechado e 2 cm por fora; agora atravessa o punho e o martelo aponta para a frente. Só o martelo mudou (SHA-256 `084dc1c4…`, antes `66e7a1e2…`). Obra própria gerada por script do projeto sobre o corpo CC0 1.0 da Quaternius Universal Base Characters. Engine, receitas e peças-mestras ficam fora do repositório. Custo zero.
 
 ## 5. Testes
 - `tools/check_all` no commit de código `6da708f`: VERDE (435 scripts, 3.421 testes, 3.413 passando, 8 pendentes por falta do ativo do Ice Warrior, que fica fora do Git; 391.785 asserts).
 - Depois, um commit só de testes (`9f4f0c6`): os 7 testes do ferreiro passam, e o da sola reprova com os dados antigos (afundava 0,81 cm). O CI roda a verificação completa na ponta do PR.
 - Revisão independente em duas rodadas, sem bloqueante. Achados corrigidos; um menor da 2ª rodada não pediu ação (sem efeito na cobertura).
 - Revisão arquitetural do Maestro (em `da52b40`): aprova com condições, sem bloqueante. I1 (sem `bind_pose`, uma malha posada montava deformada) corrigido em `8469f6d`: o teste novo reprova sem a correção; os 22 arquivos de teste de figura passam (153 de 153, com o ativo do Ice Warrior presente). O Maestro conferiu a correção e fechou a condição.
+- Com o martelo corrigido: os 31 arquivos de teste de figura passam (261 de 261, com o ativo do Ice Warrior presente) e o martelo não cruza o corpo em 24 quadros de idle, walk e jog. Esta troca não passou por revisor independente.
 - Figura já existente com `bind_pose` (Ice Warrior): montada com o código do `main` e com o do ramo, saída idêntica (3 clipes, 198 trilhas, 11.484 chaves).
 
 ## 6. Desempenho disponível
@@ -36,7 +37,7 @@ Ferreiro aprovado por Arthur em 05/12/2026, bytes idênticos ao congelado (SHA-2
 - GPU não medida (o renderizador não entrega o tempo). Sem limite definido de quantos NPCs podem usar figura completa.
 
 ## 7. Pendências técnicas
-- Aceite visual de Arthur: demonstração feita no jogo, falta a resposta. Para ele julgar: ao correr, o avental levanta e fica rígido à frente; na sombra, os couros escuros perdem detalhe (é a luz do jogo; as cores da malha conferem com as aprovadas).
+- Aceite visual: DADO por Arthur em 05/12 (no jogo). A correção do martelo foi aprovada depois por renderizações com as poses do jogo, não vista na janela. Ele não pediu mudança no avental rígido ao correr nem no escurecimento na sombra.
 - Do jogo, fora deste PR: as casas não têm colisão e os NPCs as atravessam (anotado pelo Maestro).
 - Cor: o importador guarda a cor em 8 bits ainda linear antes do sRGB (mesma ordem da demonstração aprovada); tons escuros diferem até 11/255 da conversão direta.
 - A 4 m/s do jogo o `jog` toca a 0,70x em 1x (deslize calculado de cerca de 10%) e a 1,27x em 2x: Arthur decide ao ver (I2 da revisão).
@@ -46,7 +47,7 @@ Ferreiro aprovado por Arthur em 05/12/2026, bytes idênticos ao congelado (SHA-2
 - **Para o jogador e o equipamento esta figura não serve** (martelo fundido). As próximas fatias precisam de peças por espaço e arma separada, como pede a sua conferência de arte. Do lado do jogo, o `CharacterAssembler` ainda não prende arma à mão (só a figura inteira aceita `BoneAttachment3D`); na prova da engine faltaram ainda trava de sola nas peças, trilhas da capa, corpo por regiões e soquete por estado.
 
 ## 8. Autorizações necessárias (Arthur; para o Maestro registrar em PENDENCIAS)
-1. Aceite visual (demonstração que ele mesmo abre, ou janela autorizada para captura).
+1. Aceite visual: dado (05/12).
 2. Aprovar as mudanças de contrato da seção 3.
 3. Ligar ou não o ferreiro por padrão, e em qual NPC (não existe profissão de ferreiro nos dados).
 4. Merge.
