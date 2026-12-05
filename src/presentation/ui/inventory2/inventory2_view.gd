@@ -1,0 +1,315 @@
+class_name Inventory2View
+extends InventoryView
+## PROTÓTIPO visual V1 do Inventário 2.0 (ligado só por `LW_INVENTORY_V2=1`; o painel do jogo continua sendo a `InventoryView`). Herda dela o comportamento (tecla, Esc, congelar, bloqueio, pausa, `equip` e `unequip` pela ponte e o mesmo `InventoryViewModel`) e troca só o que se vê.
+## Para o `open` herdado servir sem mudar o painel atual, o `_layout` herdado recebe os dois nós que ele usa: as dicas e o Fechar.
+
+const KEY: String = "ui.inventory2.%s"
+## O desenho apagado de um slot que opera e está vazio.
+const EMPTY_SLOT_ICONS: Dictionary[String, String] = {"weapon": "item_sword", "armor": "item_armor_light"}
+const DIM: Color = Color(1.0, 1.0, 1.0, 0.35)
+const ACTION_NEXT: StringName = &"ui_focus_next"
+const ACTION_ACCEPT: StringName = &"ui_accept"
+const CATEGORY_KEYS: Array[String] = ["category.equipment", "category.consumables", "category.resources", "category.mission"]
+const SUBFILTER_KEYS: Array[String] = ["filter.all", "filter.weapons", "filter.armors", "filter.accessories", "filter.others"]
+const ORDER_KEYS: Array[String] = ["sort.name", "sort.weight", "sort.quality", "sort.quantity"]
+
+var _nodes: Inventory2Layout = Inventory2Layout.new()
+var _entries: Array[Inventory2Entries.Entry] = []
+var _category: int = Inventory2Entries.Category.EQUIPMENT
+var _subfilter: int = Inventory2Entries.Subfilter.ALL
+var _order: int = Inventory2Entries.Order.NAME
+var _query: String = ""
+var _as_list: bool = false
+var _selected: String = ""
+
+
+func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node]) -> bool:
+	if bridge == null or texts == null:
+		push_error("Inventory2View.setup: ponte ou textos nulos; esperado os dois.")
+		return false
+	_bridge = bridge
+	_texts = texts
+	_actor_id = actor_id
+	_frozen.assign(frozen)
+	var root: Control = Control.new()
+	root.name = ROOT_NAME
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.theme = Inventory2Theme.build()
+	add_child(root)
+	_nodes.build(root)
+	_layout.hints = _nodes.hints
+	_layout.close_button = _nodes.close_button
+	_write_fixed()
+	_connect_controls()
+	refresh()
+	return true
+
+
+func open() -> void:
+	var was_open: bool = is_open()
+	super()
+	if is_open() and not was_open:
+		_nodes.hints.text = _word("hints", {"toggle_key": _key_of(InputActions.INVENTORY_TOGGLE), "cancel_key": _key_of(ACTION_CANCEL), "next_key": _key_of(ACTION_NEXT), "accept_key": _key_of(ACTION_ACCEPT)})
+
+
+func select_category(category: int) -> void:
+	_category = category
+	_subfilter = Inventory2Entries.Subfilter.ALL
+	_filter_changed()
+
+
+func select_subfilter(subfilter: int) -> void:
+	_subfilter = subfilter
+	_filter_changed()
+
+
+func set_query(query: String) -> void:
+	_query = query
+	_filter_changed()
+
+
+func set_order(order: int) -> void:
+	_order = order
+	_nodes.order.select(order)
+	_filter_changed()
+
+
+func toggle_mode() -> void:
+	_as_list = not _as_list
+	_show()
+
+
+func select(key: String) -> void:
+	_selected = key
+	# O botão de alternância já mudou sozinho no clique: força o redesenho para a marca seguir a seleção.
+	_shown = ""
+	_show()
+
+
+## Slot ocupado: seleciona a peça dele (o cartão oferece Desequipar). Vazio: nada.
+func press_slot(slot: String) -> void:
+	var piece: InventoryViewModel.ItemRow = _model.equipped_in(slot)
+	if piece != null:
+		select(Inventory2Entries.ITEM_KEY % piece.item_id)
+
+
+## O botão do cartão: equipa ou desequipa a peça selecionada.
+func act() -> void:
+	var entry: Inventory2Entries.Entry = Inventory2Entries.find(_entries, _selected)
+	if entry == null or entry.item == null:
+		return
+	if entry.item.is_equipped():
+		unequip(entry.item.equipped_slot)
+	else:
+		equip(entry.item.item_id)
+
+
+## Digitando na busca, a tecla do inventário é letra: não fecha o painel.
+func _input(event: InputEvent) -> void:
+	if is_open() and _nodes.search.is_editing() and event.is_action_pressed(InputActions.INVENTORY_TOGGLE):
+		return
+	super(event)
+
+
+func _show() -> void:
+	_entries = Inventory2Entries.all(_model, _texts)
+	if Inventory2Entries.find(_entries, _selected) == null:
+		_selected = _first_listed()
+	var digest: String = str([_model.signature(), _is_paused, _category, _subfilter, _order, _query, _as_list, _selected])
+	if digest != _shown:
+		_shown = digest
+		_rebuild()
+	_show_footer()
+	_nodes.result.text = _result_text()
+
+
+func _rebuild() -> void:
+	var focus_key: String = _focused_key()
+	_show_filters()
+	_show_entries()
+	_show_slots()
+	_show_detail()
+	if not focus_key.is_empty():
+		var again: Button = _nodes.tiles.get(focus_key) as Button
+		if again != null:
+			again.grab_focus()
+		else:
+			_focus_first()
+
+
+func _focused_key() -> String:
+	if not is_inside_tree():
+		return ""
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	for key: String in _nodes.tiles:
+		if _nodes.tiles[key] == focused:
+			return key
+	return ""
+
+
+## O foco vai à entrada selecionada ou à primeira; sem nenhuma, à aba da categoria.
+func _focus_first() -> void:
+	var tile: Button = _nodes.tiles.get(_selected) as Button
+	if tile == null and not _nodes.tiles.is_empty():
+		tile = _nodes.tiles.values()[0]
+	if tile == null:
+		tile = _nodes.categories[_category]
+	tile.grab_focus()
+
+
+func _listed() -> Array[Inventory2Entries.Entry]:
+	return Inventory2Entries.filtered(_entries, _category, _subfilter, _query, _order)
+
+
+func _first_listed() -> String:
+	var listed: Array[Inventory2Entries.Entry] = _listed()
+	return listed[0].key if not listed.is_empty() else ""
+
+
+func _filter_changed() -> void:
+	if Inventory2Entries.find(_listed(), _selected) == null:
+		_selected = _first_listed()
+	# Clicar de novo na aba ativa desliga o botão de alternância: o redesenho o religa.
+	_shown = ""
+	_show()
+
+
+func _word(suffix: String, values: Dictionary = {}) -> String:
+	return _texts.get_text(KEY % suffix, values)
+
+
+func _write_fixed() -> void:
+	_nodes.title.text = _word("title")
+	_nodes.close_button.text = _word("close")
+	_nodes.tab_equipment.text = _word("tab.equipment")
+	_nodes.tab_appearance.text = _word("tab.appearance")
+	_nodes.tab_appearance.tooltip_text = _word("slot_unavailable")
+	_nodes.preview_note.text = _word("preview.image" if _nodes.preview.load_picture() else "preview.silhouette")
+	for attribute: String in _nodes.attributes:
+		_nodes.attributes[attribute].text = _word("attr." + attribute)
+	_nodes.attributes_note.text = _word("attr.later")
+	for category: int in _nodes.categories:
+		_nodes.categories[category].text = _word(CATEGORY_KEYS[category])
+	for subfilter: int in _nodes.subfilters:
+		_nodes.subfilters[subfilter].text = _word(SUBFILTER_KEYS[subfilter])
+	_nodes.search.placeholder_text = _word("search")
+	for key: String in ORDER_KEYS:
+		_nodes.order.add_item(_word(key))
+	var unavailable: Array[Button] = [_nodes.categories[Inventory2Entries.Category.MISSION], _nodes.subfilters[Inventory2Entries.Subfilter.ACCESSORIES], _nodes.subfilters[Inventory2Entries.Subfilter.OTHERS]]
+	for button: Button in unavailable:
+		button.disabled = true
+		button.tooltip_text = _word("slot_unavailable")
+
+
+func _connect_controls() -> void:
+	_nodes.close_button.pressed.connect(close)
+	_nodes.tab_equipment.pressed.connect(func() -> void: _nodes.tab_equipment.button_pressed = true)
+	for category: int in _nodes.categories:
+		_nodes.categories[category].pressed.connect(select_category.bind(category))
+	for subfilter: int in _nodes.subfilters:
+		_nodes.subfilters[subfilter].pressed.connect(select_subfilter.bind(subfilter))
+	for slot: String in _nodes.slots:
+		_nodes.slots[slot].pressed.connect(press_slot.bind(slot))
+	_nodes.search.text_changed.connect(set_query)
+	_nodes.order.item_selected.connect(set_order)
+	_nodes.mode.pressed.connect(toggle_mode)
+	_nodes.action.pressed.connect(act)
+
+
+func _show_filters() -> void:
+	for category: int in _nodes.categories:
+		_nodes.categories[category].set_pressed_no_signal(category == _category)
+	for subfilter: int in _nodes.subfilters:
+		_nodes.subfilters[subfilter].set_pressed_no_signal(subfilter == _subfilter)
+	_nodes.subfilter_bar.visible = _category == Inventory2Entries.Category.EQUIPMENT
+	_nodes.mode.text = _word("mode.grid" if _as_list else "mode.list")
+
+
+func _show_entries() -> void:
+	_nodes.reset_tiles()
+	_nodes.grid.visible = not _as_list
+	_nodes.list.visible = _as_list
+	var listed: Array[Inventory2Entries.Entry] = _listed()
+	for entry: Inventory2Entries.Entry in listed:
+		var badge: String = _word("quantity", {"quantity": entry.quantity}) if entry.good != null else ""
+		var equipped: bool = entry.item != null and entry.item.is_equipped()
+		var broken: String = _word("broken_mark") if entry.item != null and entry.item.is_broken else ""
+		var button: Button
+		if _as_list:
+			button = _nodes.add_row(entry.key, entry.icon_id, _word("row", {"item": entry.name, "weight": entry.weight}), badge, equipped, broken)
+		else:
+			button = _nodes.add_tile(entry.key, entry.icon_id, entry.name, badge, equipped, broken)
+		button.tooltip_text = entry.name
+		button.set_pressed_no_signal(entry.key == _selected)
+		button.pressed.connect(select.bind(entry.key))
+	_nodes.empty.visible = listed.is_empty()
+	_nodes.empty.text = _word("empty") if _model.is_valid() else _texts.get_text(KEY_UNAVAILABLE)
+
+
+## Só os slots que a ponte lista operam; os demais ficam apagados, com cadeado e sem ação.
+func _show_slots() -> void:
+	var operable: Array[String] = _model.slots()
+	for slot: String in _nodes.slots:
+		var button: Button = _nodes.slots[slot]
+		var icon: Inventory2Icon = _nodes.slot_icons[slot]
+		var slot_name: String = _word("slot." + slot)
+		button.disabled = not operable.has(slot)
+		if button.disabled:
+			button.text = slot_name
+			button.tooltip_text = _word("slot_unavailable")
+			icon.icon_id = Inventory2Icon.LOCK
+			icon.modulate = DIM
+			continue
+		var piece: InventoryViewModel.ItemRow = _model.equipped_in(slot)
+		button.text = _word("slot_value", {"slot": slot_name, "item": _name_of(piece) if piece != null else _word("slot_empty")})
+		button.tooltip_text = ""
+		icon.icon_id = piece.def_id if piece != null else EMPTY_SLOT_ICONS.get(slot, Inventory2Icon.UNKNOWN)
+		icon.modulate = Color.WHITE if piece != null else DIM
+
+
+func _show_detail() -> void:
+	for line: String in _nodes.detail:
+		_nodes.detail[line].visible = false
+	var entry: Inventory2Entries.Entry = Inventory2Entries.find(_entries, _selected)
+	_nodes.detail_icon.visible = entry != null
+	_nodes.action.visible = entry != null and entry.item != null
+	_nodes.action.disabled = true
+	if entry == null:
+		_nodes.detail_name.text = _word("detail.none")
+		return
+	_nodes.detail_icon.icon_id = entry.icon_id
+	_nodes.detail_name.text = entry.name
+	_detail("weight", {"weight": entry.weight})
+	if entry.good != null:
+		_detail("type", {"value": _word("type." + entry.good.category)})
+		_detail("quantity", {"quantity": entry.quantity})
+		return
+	var item: InventoryViewModel.ItemRow = entry.item
+	var state: String = "state.equipped" if item.is_equipped() else "state.backpack"
+	var state_word: String = _word("state.broken") + PART_SEPARATOR + _word(state) if item.is_broken else _word(state)
+	_detail("type", {"value": _word("type." + item.slot)})
+	_detail("state", {"value": state_word})
+	_detail("quality", {"tier": _texts.get_text(KEY_QUALITY_TIER % item.quality_tier), "quality": item.quality})
+	_detail("durability", {"durability": item.durability, "durability_max": item.durability_max})
+	_detail("rarity", {"value": _word("rarity." + item.rarity)})
+	_nodes.action.text = _word("unequip" if item.is_equipped() else "equip")
+	# Peça quebrada não equipa, mas a que já está no slot pode sair.
+	_nodes.action.disabled = _is_paused or (item.is_broken and not item.is_equipped())
+
+
+func _detail(line: String, values: Dictionary) -> void:
+	_nodes.detail[line].text = _word("detail." + line, values)
+	_nodes.detail[line].visible = true
+
+
+func _show_footer() -> void:
+	var is_valid: bool = _model.is_valid()
+	for label: Label in [_nodes.weight, _nodes.capacity, _nodes.coins]:
+		label.visible = is_valid
+	if not is_valid:
+		return
+	var is_over: bool = _model.is_over_capacity()
+	_nodes.weight.text = _word("weight_over" if is_over else "weight", {"weight": _model.total_weight(), "capacity": _model.capacity()})
+	_nodes.weight.theme_type_variation = Inventory2Theme.WARN if is_over else &""
+	_nodes.capacity.text = _word("capacity", {"capacity": _model.capacity()})
+	_nodes.coins.text = _word("coins", {"coins": _model.funds()})

@@ -17,6 +17,8 @@ const MARKET_VIEW_NAME: String = "MarketView"
 const GATHER_VIEW_NAME: String = "GatherView"
 const WORKSHOP_VIEW_NAME: String = "WorkshopView"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
+## Protótipo do Inventário 2.0: só com esta variável de ambiente em "1"; sem ela, o painel de sempre.
+const INVENTORY_V2_ENV: String = "LW_INVENTORY_V2"
 
 ## Viagem visível dos comerciantes (LW-099b2b): com ele ligado a cena cria a reserva e a vista dos corpos das caravanas (`CaravanBodiesView`); DESLIGADO por padrão (nada é criado nem lido) até Arthur ver o resultado na janela.
 @export var caravans_visible: bool = false
@@ -175,7 +177,10 @@ func _setup_workshop_view(bridge: SimBridge) -> void:
 ## A interface da mochila e do equipamento (LW-148b, parte 2): no padrão da oficina, o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então o inventário ABERTO impede abrir o mercado e a oficina. No sentido contrário, o mercado e a oficina ABERTOS bloqueiam o inventário (a tecla do inventário não abre por cima): a oficina pelos sinais dela, o mercado por `_open_market` (a `MarketView` só emite `closed`).
 ## `setup` que falha: a tela é descartada e a cena segue sem ela.
 func _setup_inventory_view(bridge: SimBridge) -> void:
-	_inventory_view = InventoryView.new()
+	if OS.get_environment(INVENTORY_V2_ENV) == "1":
+		_inventory_view = Inventory2View.new()
+	else:
+		_inventory_view = InventoryView.new()
 	_inventory_view.name = INVENTORY_VIEW_NAME
 	add_child(_inventory_view)
 	var frozen: Array[Node] = [_player, _camera]

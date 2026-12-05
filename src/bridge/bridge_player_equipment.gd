@@ -37,13 +37,13 @@ static func overview(character: CharacterModule, economy: EconomyModule, actor_i
 		var unit: EconomyReplies.GoodQuery = economy.peek_good(good_id)
 		if not unit.result.ok:
 			return BridgePlayerEquipmentReplies.InventoryViewReply.new(unit.result)
-		goods.append(BridgePlayerEquipmentReplies.InventoryGoodEntry.new(good_id, quantity, quantity * unit.weight))
+		goods.append(BridgePlayerEquipmentReplies.InventoryGoodEntry.new(good_id, quantity, quantity * unit.weight, unit.category))
 	var items: Array[BridgePlayerEquipmentReplies.InventoryItemEntry] = []
 	for item: ItemView in inventory.items:
 		items.append(BridgePlayerEquipmentReplies.InventoryItemEntry.new(item))
 	var slots: Array[String] = []
 	slots.assign(ItemDefsLoader.SLOTS)
-	return BridgePlayerEquipmentReplies.InventoryViewReply.new(Result.success(), items, goods, slots, inventory.total_weight + owned.weight, owned.capacity)
+	return BridgePlayerEquipmentReplies.InventoryViewReply.new(Result.success(), items, goods, slots, inventory.total_weight + owned.weight, owned.capacity, owned.funds)
 
 
 ## A peça que está no slot (`NO_ID` se o slot está vazio ou é vazio/desconhecido).

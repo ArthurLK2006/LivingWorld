@@ -1,0 +1,90 @@
+class_name Inventory2Theme
+extends RefCounted
+## O estilo do PROTÓTIPO do Inventário 2.0 em um lugar: painéis azul-petróleo (referência de Arthur). Os ícones têm a paleta deles (`Inventory2Icon`).
+
+## Papéis de rótulo e de botão (`theme_type_variation`).
+const TITLE: StringName = &"Inv2Title"
+const SMALL: StringName = &"Inv2Small"
+const MUTED: StringName = &"Inv2Muted"
+const WARN: StringName = &"Inv2Warn"
+const SLOT: StringName = &"Inv2Slot"
+## Cores e medidas [HIP] do protótipo.
+const COLOR_BACK: Color = Color(0.020, 0.055, 0.072, 0.96)
+const COLOR_PANEL: Color = Color(0.050, 0.112, 0.140, 0.97)
+const COLOR_BUTTON: Color = Color(0.070, 0.160, 0.195)
+const COLOR_HOVER: Color = Color(0.095, 0.225, 0.265)
+const COLOR_SELECTED: Color = Color(0.085, 0.320, 0.360)
+const COLOR_DISABLED_FILL: Color = Color(0.055, 0.095, 0.112, 0.70)
+const COLOR_BORDER: Color = Color(0.160, 0.340, 0.390)
+const COLOR_ACCENT: Color = Color(0.380, 0.870, 0.920)
+const COLOR_TEXT: Color = Color(0.900, 0.940, 0.950)
+const COLOR_MUTED: Color = Color(0.560, 0.670, 0.700)
+const COLOR_DISABLED: Color = Color(0.380, 0.465, 0.495)
+const COLOR_WARN: Color = Color(1.000, 0.420, 0.380)
+const FONT_TITLE: int = 22
+const FONT_BODY: int = 14
+const FONT_SMALL: int = 12
+const MARGIN_PX: int = 8
+const SEPARATION_PX: int = 6
+const TIGHT_PX: int = 4
+const RADIUS_PX: int = 5
+const BUTTON_PADDING_PX: int = 5
+## Espaço à esquerda do texto de um slot, onde fica o ícone.
+const SLOT_ICON_SPACE_PX: int = 40
+
+
+static func build() -> Theme:
+	var theme: Theme = Theme.new()
+	theme.default_font_size = FONT_BODY
+	theme.set_stylebox(&"panel", &"PanelContainer", _box(COLOR_PANEL, COLOR_BORDER, 0))
+	for side: String in ["left", "top", "right", "bottom"]:
+		theme.set_constant("margin_" + side, &"MarginContainer", MARGIN_PX)
+	theme.set_constant(&"separation", &"VBoxContainer", TIGHT_PX)
+	theme.set_constant(&"separation", &"HBoxContainer", SEPARATION_PX)
+	for axis: StringName in [&"h_separation", &"v_separation"]:
+		theme.set_constant(axis, &"HFlowContainer", SEPARATION_PX)
+	theme.set_color(&"font_color", &"Label", COLOR_TEXT)
+	_label_role(theme, TITLE, FONT_TITLE, COLOR_TEXT)
+	_label_role(theme, SMALL, FONT_SMALL, COLOR_TEXT)
+	_label_role(theme, MUTED, FONT_SMALL, COLOR_MUTED)
+	_label_role(theme, WARN, FONT_BODY, COLOR_WARN)
+	for type: StringName in [&"Button", &"OptionButton"]:
+		_style_button(theme, type, BUTTON_PADDING_PX)
+	theme.set_type_variation(SLOT, &"Button")
+	_style_button(theme, SLOT, SLOT_ICON_SPACE_PX)
+	theme.set_font_size(&"font_size", SLOT, FONT_SMALL)
+	theme.set_color(&"font_color", &"LineEdit", COLOR_TEXT)
+	theme.set_color(&"font_placeholder_color", &"LineEdit", COLOR_MUTED)
+	theme.set_stylebox(&"normal", &"LineEdit", _box(COLOR_BACK, COLOR_BORDER, BUTTON_PADDING_PX))
+	theme.set_stylebox(&"focus", &"LineEdit", _box(Color.TRANSPARENT, COLOR_ACCENT, BUTTON_PADDING_PX))
+	return theme
+
+
+static func _style_button(theme: Theme, type: StringName, left_px: int) -> void:
+	var fills: Dictionary[StringName, Color] = {&"normal": COLOR_BUTTON, &"hover": COLOR_HOVER, &"pressed": COLOR_SELECTED, &"hover_pressed": COLOR_SELECTED, &"disabled": COLOR_DISABLED_FILL, &"focus": Color.TRANSPARENT}
+	for state: StringName in fills:
+		var border: Color = COLOR_ACCENT if state in [&"pressed", &"hover_pressed", &"focus"] else COLOR_BORDER
+		var box: StyleBoxFlat = _box(fills[state], border, BUTTON_PADDING_PX)
+		box.content_margin_left = left_px
+		if state == &"focus":
+			box.set_border_width_all(2)
+		theme.set_stylebox(state, type, box)
+	theme.set_color(&"font_color", type, COLOR_TEXT)
+	theme.set_color(&"font_pressed_color", type, COLOR_TEXT)
+	theme.set_color(&"font_disabled_color", type, COLOR_DISABLED)
+
+
+static func _box(fill: Color, border: Color, padding: int) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = border
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(RADIUS_PX)
+	box.set_content_margin_all(padding)
+	return box
+
+
+static func _label_role(theme: Theme, role: StringName, font_size: int, color: Color) -> void:
+	theme.set_type_variation(role, &"Label")
+	theme.set_font_size(&"font_size", role, font_size)
+	theme.set_color(&"font_color", role, color)
