@@ -40,7 +40,7 @@ Os números abaixo são os do SP6 e seguem **[HIP]**: vão para `data/` e o mód
 ## 4. Intenção de ataque e resolução (DEC-192)
 
 - **`request_attack(attacker_id, target_id, skill_id) -> AttackResult`:** valida, na ordem da seção 2, e aplica. Atacante e alvo precisam estar **vivos** e **no mesmo encontro**; o pedido do jogador vem pela ponte, que repassa **sem regra** e entrega o `actor_id` (nunca "o jogador" no singular; AGENTS 6).
-- **`AttackResult`** (cópia): `result` (`Result` da `core`), `skill_id`, `damage`, `target_hp` (vida depois do golpe), `target_died`, `position_zone` (frente, lado ou costas), `phase_ends_ms` (quando o atacante fica livre). A apresentação toca animação e efeito pelo que volta.
+- **`AttackResult`** (cópia): `result` (`Result` da `core`), `skill_id`, `damage`, `target_hp` (vida depois do golpe), `target_died`, `position_zone` (frente, lado ou costas), `phase_ends_ms` (quando o atacante fica livre), `attacker_id` (preenchido no que sai do avanço do encontro) e `target_id` (quem apanhou; vale com acerto), para a apresentação saber de quem é cada golpe quando há mais de um lutador (acréscimo da C-2a3). A apresentação toca animação e efeito pelo que volta.
 - **Atômico:** pedido recusado **não muda nada** (estamina, recarga, alvo).
 - **Fila de intenções da ponte (fechado: repasse direto, 16.3 C2-9):** as opções eram repasse direto ou fila. O `bridge.md` (extensão da Fase 5, seção B1) **recomenda o repasse direto**: a tela precisa do resultado na hora, e o passo da simulação (1 minuto de jogo) é lento demais para um golpe rápido. A alternativa (fila com teto) não foi escolhida.
 
