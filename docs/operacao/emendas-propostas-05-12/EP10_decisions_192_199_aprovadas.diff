@@ -23,7 +23,7 @@
  | Campo | Conteúdo |
  |---|---|
 -| **Status** | PROPOSTA (do revisor, 11/11/2026; vale como padrão de trabalho e **não é APROVADA**). |
-+| **Status** | APROVADA por Arthur em 05/12/2026 (chat, direção do Contrato 2: "intenções de combate pela ponte"). Proposta do revisor em 11/11/2026. |
++| **Status** | APROVADA por Arthur em [data da autorização] (chat); direção aprovada em 05/12/2026: "intenções de combate pela ponte". Proposta do revisor em 11/11/2026. |
  | **Contexto** | O roadmap e a arquitetura (TA 15.3) descrevem o combate com `HitReport` por contato; a DEC-117 escolheu alvo e habilidades. |
  | **Decisão** | A ponte leva uma **intenção de ataque** (atacante, alvo, habilidade); a simulação valida alcance, estamina e recarga e calcula o dano. `HitReport` por contato e "áreas de contato" só se Arthur pedir. |
  | **Justificativa** | Recomendação do revisor no pré-voo da Fase 5; Arthur aceitou as recomendações em 11/11/2026 sem reabri-las. |
@@ -32,7 +32,7 @@
  | Campo | Conteúdo |
  |---|---|
 -| **Status** | PROPOSTA (do revisor, 11/11/2026; vale como padrão de trabalho e **não é APROVADA**). |
-+| **Status** | APROVADA por Arthur em 05/12/2026 (chat, direção do Contrato 2: "separação entre decisão do NPC e resolução pelo módulo de combate"). Proposta do revisor em 11/11/2026. |
++| **Status** | APROVADA por Arthur em [data da autorização] (chat); direção aprovada em 05/12/2026: "separação entre decisão do NPC e resolução pelo módulo de combate". Proposta do revisor em 11/11/2026. |
  | **Contexto** | O `npc` não importa `character` nem `combat`; só T2/T3 têm estado no `character`; T1 (guardas, soldados, bandidos) ficaria sem arma. |
  | **Decisão** | O **`npc` decide e publica a intenção**; o **`combat` escuta e resolve**; o **`character` cria o estado de T2/T3 na promoção**; **T1 usa equipamento padrão por ofício**, em dados. |
  | **Justificativa** | Recomendação do revisor no pré-voo da Fase 5; Arthur aceitou as recomendações em 11/11/2026 sem reabri-las. |
