@@ -81,7 +81,7 @@ Cada PR: até 300 linhas mais teste, revisão independente e CI. Prova 2 (criatu
 | **P39** | Saves: aprovar a EP14 revisada e a EP15 (o save anterior carrega com o combate vazio) | aprovar | o combate para na C-2 |
 | **P40** | Autorizar a EP11 (`project.godot`) no ramo isolado da C-4, sem ir ao `main` antes do seu teste | autorizar | sem prova jogável |
 | V1 | Aceite visual do inventário novo | ver a demonstração (abaixo) | o painel atual segue no jogo |
-| **P41** | Ferreiro como NPC (#287): aceite visual, contrato, ligar ou não, merge | ver o ferreiro andando; aprovar o contrato; pedir a correção I1 antes do merge; manter desligado | o ferreiro fica fora do jogo |
+| **P41** | Ferreiro como NPC (#287): aceite visual, contrato, ligar ou não, merge | ver o ferreiro andando; aprovar o contrato; manter desligado | o ferreiro fica fora do jogo |
 | P37, P38 | Números da derrota e da esquiva; comportamento das criaturas | decidir antes das Provas 2 e 3 | não trava a Prova 1 |
 | P5 e outras | Aceites das 10 tarefas | roteiro curto | placar em 98 |
 
@@ -133,7 +133,7 @@ Olhe: tamanho perto do jogador e das portas; frente ao andar; pés (deslize); pa
 | V4 e V5 | novos espaços e cosméticos | peças novas | contrato aprovado por você |
 
 **ART-13a, análise (PR [#287](https://github.com/ArthurLK2006/LivingWorld/pull/287), rascunho, CI verde):**
-- **Revisão arquitetural (05/12): aprovada com condições, sem bloqueio.** Antes do merge: corrigir uma falha (sem `bind_pose`, uma figura em pose torta entraria deformada em vez de cair na cápsula) e o seu aceite do contrato e do visual. Pontos menores no comentário do PR. A 4 m/s o pé desliza cerca de 10% na velocidade 1.
+- **Revisão arquitetural (05/12): aprovada com condições, sem bloqueio.** A falha apontada (sem `bind_pose`, uma figura em pose torta entraria deformada) foi **corrigida pela arte e conferida** (`b9d8540`). Antes do merge falta só o seu aceite do contrato e do visual. Pontos menores no comentário do PR. A 4 m/s o pé desliza cerca de 10% na velocidade 1.
 - **Compatível.** Só apresentação: uma figura, o catálogo, um pequeno ajuste no leitor de figuras e testes. Nenhum arquivo em comum com o combate, os saves ou o inventário; junta limpo com o `main` e com o contrato do combate (#207). Os três rascunhos antigos com que conflita (#152, #173 e #175) já conflitam com o `main`.
 - **Desligado por padrão:** nenhum NPC muda sem um arquivo local em `art_samples/`.
 - **Contrato:** `bind_pose` vira opcional (quem já o tem continua igual) e o catálogo público ganha a figura `ferreiro`. Precisa da sua aprovação.
