@@ -24,16 +24,20 @@ Ferreiro aprovado por Arthur em 05/12/2026, bytes idênticos ao congelado (SHA-2
 - `tools/check_all` no commit de código `6da708f`: VERDE (435 scripts, 3.421 testes, 3.413 passando, 8 pendentes por falta do ativo do Ice Warrior, que fica fora do Git; 391.785 asserts).
 - Depois, um commit só de testes (`9f4f0c6`): os 7 testes do ferreiro passam, e o da sola reprova com os dados antigos (afundava 0,81 cm). O CI roda a verificação completa na ponta do PR.
 - Revisão independente em duas rodadas, sem bloqueante. Achados corrigidos; um menor da 2ª rodada não pediu ação (sem efeito na cobertura).
-- Revisão arquitetural do Maestro (em `da52b40`): aprova com condições, sem bloqueante. I1 (sem `bind_pose`, uma malha posada montava deformada) corrigido em `8469f6d`: o teste novo reprova sem a correção; os 22 arquivos de teste de figura passam (153 de 153, com o ativo do Ice Warrior presente). O Maestro ainda não conferiu a correção.
+- Revisão arquitetural do Maestro (em `da52b40`): aprova com condições, sem bloqueante. I1 (sem `bind_pose`, uma malha posada montava deformada) corrigido em `8469f6d`: o teste novo reprova sem a correção; os 22 arquivos de teste de figura passam (153 de 153, com o ativo do Ice Warrior presente). O Maestro conferiu a correção e fechou a condição.
 - Figura já existente com `bind_pose` (Ice Warrior): montada com o código do `main` e com o do ramo, saída idêntica (3 clipes, 198 trilhas, 11.484 chaves).
 
 ## 6. Desempenho disponível
 - 8.354 triângulos, 1 superfície, 65 ossos, 1,2 MB, sem texturas, com nível de detalhe.
 - Montagem (CPU, sem janela, Apple M3 na bateria, 3 execuções): preparo único de cerca de 24 ms antes do laço do jogo; cópia por NPC de cerca de 0,07 ms.
-- **Tempo de quadro e GPU no jogo: não medidos** (exigem janela). Sem limite definido de quantos NPCs podem usar figura completa.
+- **No jogo, com janela** (05/12, autorizada por Arthur; Apple M3 na bateria, renderizador Mobile, janela 1152×648, sem vsync, simulação parada, ordem sem/com/com/sem, 6 s por fase), mediana do quadro: sem o ferreiro 2,13 e 2,15 ms; com ele num NPC 2,13 e 2,12 ms; com 4 em cena 2,14 ms. A diferença fica dentro do ruído; p95 de cerca de 16,6 ms em todas as fases.
+- Por ferreiro em cena: +16.396 triângulos desenhados (com a sombra). Chamadas de desenho: 498 sem; 496 com ele no NPC (a cápsula são 2 malhas); 505 com 4.
+- Uma execução anterior (06:18, janela grande) não vale como medida: travou em 60 quadros por segundo também sem o ferreiro.
+- GPU não medida (o renderizador não entrega o tempo). Sem limite definido de quantos NPCs podem usar figura completa.
 
 ## 7. Pendências técnicas
-- Aceite visual no jogo (aparência no mundo e martelo em movimento).
+- Aceite visual de Arthur: demonstração feita no jogo, falta a resposta. Para ele julgar: ao correr, o avental levanta e fica rígido à frente; na sombra, os couros escuros perdem detalhe (é a luz do jogo; as cores da malha conferem com as aprovadas).
+- Do jogo, fora deste PR: as casas não têm colisão e os NPCs as atravessam (anotado pelo Maestro).
 - Cor: o importador guarda a cor em 8 bits ainda linear antes do sRGB (mesma ordem da demonstração aprovada); tons escuros diferem até 11/255 da conversão direta.
 - A 4 m/s do jogo o `jog` toca a 0,70x em 1x (deslize calculado de cerca de 10%) e a 1,27x em 2x: Arthur decide ao ver (I2 da revisão).
 - Menores da revisão, não corrigidos: o pós-importador recria a malha sem o `shadow_mesh` e sem a compressão pedidos no `.import` (importa para a guerreira); o portão de SHA só cobre `assets/characters/lwae`; mudar só o pós-importador pode não reimportar o GLB num `.godot` existente (não verificado).
