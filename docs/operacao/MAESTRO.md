@@ -24,6 +24,7 @@ Eficiência: tarefa trivial = o Maestro faz e confere de forma objetiva, sem age
 6. Com CI verde e revisão feita, o merge segue a classe de risco (seção 3; `AGENTS.md` 14.1 e 14.2): o Maestro integra as classes 1 e 2 e a classe 3 que cumpre as seis condições do regime, e o diz no relatório seguinte; classe 4, ou condição não atendida, fica no ramo sem merge e a pergunta vai para as pendências.
 7. No fim de cada etapa, todo branch ativo está publicado e o registro de retomada está atualizado.
 8. Pergunta que depende de Arthur vai para [PENDENCIAS.md](PENDENCIAS.md) (pergunta, tarefas bloqueadas, recomendação) e o Maestro segue nas tarefas independentes, sem esperar; dúvida pequena de implementação o Maestro decide e registra em [REGISTRO_DE_ESCOLHAS.md](REGISTRO_DE_ESCOLHAS.md), sem interromper. As pendências novas entram em "decisões que dependem dele" do relatório (seção 4).
+9. **Telas (lição de 02 a 04/12/2026, pedida por Arthur).** Toda tela nova ou alterada tem um teste na cena real (`res://scenes/main.tscn`) com `tests/unit/support/ui_probe.gd`: visível na árvore, inteira dentro da janela padrão, sem texto cortado nem sobreposição, botões por clique de mouse e o pior caso de conteúdo; texto e `disabled` não provam que a tela aparece (o painel do inventário saiu invisível, e depois maior que a janela, com os testes de texto verdes). A sonda não vê tampa que ignora o mouse nem rótulo solto sobre outro (o cabeçalho dela diz o que não vê). Sem janela não há pixel: cor, contraste e desenho só Arthur (ou uma captura que ele autorize) confere, e o aceite visual é só dele.
 
 ## 3. Classes de risco (orientação operacional aprovada por Arthur em 14/11/2026; não substituem o `AGENTS.md`, não autorizam mexer em arquivo protegido, contrato ou decisão sem a aprovação exigida)
 | Classe | O que é | Revisão |
@@ -37,6 +38,8 @@ Merge pelo Maestro: classes 1 e 2 com as condições da 14.1 (CI verde na base a
 
 ## 4. Relatório a Arthur e contexto
 Resumo curto: concluído; verificações e resultados; pendente; decisões que dependem dele; próxima ação. O relatório completo (AGENTS.md, seção 15) e as evidências ficam no PR. A conversa do Maestro continua e usa a compactação do Claude Code quando o contexto cresce; o que importa vive no GitHub.
+
+**Estado do Living World (pedido de Arthur em 05/12/2026).** A cada marco significativo concluído, atualizar [ESTADO_DO_LIVING_WORLD.md](ESTADO_DO_LIVING_WORLD.md) (o mesmo arquivo) e avisar em poucas linhas. O relatório traz: fase oficial; progresso formal (tarefas, percentual e data da última reconciliação); progresso funcional por sistema (protótipo, implementado, testado, aceito); último commit do `main` e CI; o que ficou jogável desde o anterior; o que falta; bloqueios reais; próximo marco jogável e tarefas; decisões dele, com recomendação e consequências, num pacote só. Sem percentual de jogo pronto ou de acabamento visual sem critério definido. Não perguntar de novo o que já foi respondido.
 
 ## 5. Custo
 Custo zero além da assinatura: GitHub Free com runner padrão (repositório público), sem créditos extras, API paga, nuvem ou assinaturas. Qualquer risco de cobrança é avisado antes, com estimativa. No limite gratuito, parar ou adaptar o fluxo.

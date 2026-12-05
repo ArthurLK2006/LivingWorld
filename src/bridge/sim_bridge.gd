@@ -365,6 +365,30 @@ func peek_player_items(actor_id: int) -> BridgePlayerItemsReplies.PlayerItemsRep
 	return BridgePlayerItems.view(character, actor_id)
 
 
+## LW-148b: o jogador EQUIPA a peça `item_id` (`BridgePlayerEquipmentReplies.EquipReply`: o `Result` do `character` SEM tradução, o slot e a peça que estava nele). A ponte só repassa; a regra (peça do ator, slot da definição, peça quebrada, troca) é do `character`.
+func request_equip(actor_id: int, item_id: int) -> BridgePlayerEquipmentReplies.EquipReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerEquipmentReplies.EquipReply.new(_missing_character("request_equip"))
+	return BridgePlayerEquipment.equip(character, actor_id, item_id)
+
+
+## LW-148b: o jogador DESEQUIPA o slot `slot` (a peça volta à mochila; a mesma `EquipReply`). Repasse fino, como `request_equip`.
+func request_unequip(actor_id: int, slot: String) -> BridgePlayerEquipmentReplies.EquipReply:
+	var character: CharacterModule = _character()
+	if character == null:
+		return BridgePlayerEquipmentReplies.EquipReply.new(_missing_character("request_unequip"))
+	return BridgePlayerEquipment.unequip(character, actor_id, slot)
+
+
+## LW-148b: a tela de inventário (SÓ LEITURA; `BridgePlayerEquipmentReplies.InventoryViewReply`, em cópia): peças, bens, lista de slots, peso total e capacidade. Precisa do `character` e da economia (os bens são dela), como `peek_recipes`.
+func peek_inventory_view(actor_id: int) -> BridgePlayerEquipmentReplies.InventoryViewReply:
+	var gap: Result = _craft_gap("peek_inventory_view")
+	if not gap.ok:
+		return BridgePlayerEquipmentReplies.InventoryViewReply.new(gap)
+	return BridgePlayerEquipment.overview(_character(), _economy(), actor_id)
+
+
 ## LW-107b: o quadro de contratos de entrega do jogador no mercado `market_id` (SÓ LEITURA, sem exigir alcance; `BridgePlayerContractsReplies.ContractBoardReply`, com `now` lido do relógio na mesma consulta). A ponte só delega: a regra e o contrato são da `economy` e a lista, de `BridgePlayerContracts`.
 func peek_contract_board(actor_id: int, market_id: int) -> BridgePlayerContractsReplies.ContractBoardReply:
 	var gap: Result = _craft_gap("peek_contract_board")

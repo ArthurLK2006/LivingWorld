@@ -34,10 +34,12 @@ const INSPECTOR_TRACE: StringName = &"inspector_trace"
 ## desenvolvimento (`DevQuickSave`). Atalhos provisórios até a interface definitiva da LW-176.
 const QUICK_SAVE: StringName = &"quick_save"
 const QUICK_LOAD: StringName = &"quick_load"
+## Tela de mochila e equipamento (LW-148b; DEC-200; autorizado por Arthur em 02/12/2026): I abre e fecha. Quem a trata é a própria tela (PR do inventário).
+const INVENTORY_TOGGLE: StringName = &"inventory_toggle"
 
 const ALL: Array[StringName] = [
 	MOVE_FORWARD, MOVE_BACK, MOVE_LEFT, MOVE_RIGHT, RUN, JUMP, INTERACT, PAUSE,
 	LOOK_LEFT, LOOK_RIGHT, LOOK_UP, LOOK_DOWN, SPEED_NORMAL, SPEED_DOUBLE, CAMERA_ORBIT, ZOOM_IN, ZOOM_OUT,
 	INSPECTOR_TOGGLE, INSPECTOR_TOGGLE_ALT, INSPECTOR_NEXT, INSPECTOR_PREVIOUS, INSPECTOR_TRACE,
-	QUICK_SAVE, QUICK_LOAD,
+	QUICK_SAVE, QUICK_LOAD, INVENTORY_TOGGLE,
 ]

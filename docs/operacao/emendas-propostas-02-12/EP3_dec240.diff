@@ -1,0 +1,5 @@
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -3561 +3561 @@
+-| **Consequências** | As tarefas propostas LW-148a, LW-156a, LW-156c, LW-156d e LW-156e deixam de ser necessárias e saem das propostas (roadmap); a LW-175 deixa de pedir a escolha do modo; o autosave segue pelo salvamento robusto (LW-176). O que acontece com o dinheiro e com a vida ao reaparecer entra no contrato 2. O GDD 6.6 é atualizado na LW-189. A DEC-181 fica preservada, com nota. |
++| **Consequências** | As tarefas propostas LW-148a, LW-156a, LW-156c, LW-156d e LW-156e deixam de ser necessárias e saem das propostas (roadmap); a LW-175 deixa de pedir a escolha do modo; o autosave segue pelo salvamento robusto (LW-176). **Confirmado por Arthur em 02/12/2026: dinheiro, equipamentos e materiais permanecem com o jogador na derrota, sem exceção.** O que acontece com a vida e com a duração da fraqueza ao reaparecer entra no contrato 2. O GDD 6.6 é atualizado na LW-189. A DEC-181 fica preservada, com nota. |

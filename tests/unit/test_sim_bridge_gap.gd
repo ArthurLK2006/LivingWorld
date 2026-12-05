@@ -128,3 +128,36 @@ func test_with_character_and_economy_but_no_interaction_only_the_interaction_com
 	host.interaction = null
 	var calls: Dictionary[String, Callable] = _calls(SimBridge.new(host, null))
 	_expect_all(calls, NEEDS_INTERACTION, SimBridge.CODE_NO_INTERACTION, MSG_NO_INTERACTION, "sem interação")
+
+
+## LW-148b: os 3 comandos do inventário seguem o MESMO padrão de falha limpa (código e mensagem inteira, com o nome do comando). `request_equip` e `request_unequip` só precisam do personagem; `peek_inventory_view` também da economia (os bens são dela). A tabela do preâmbulo acima NÃO muda.
+func _inventory_calls(bridge: SimBridge) -> Dictionary[String, Callable]:
+	var calls: Dictionary[String, Callable] = {}
+	calls["request_equip"] = func() -> Variant: return bridge.request_equip(1, 2)
+	calls["request_unequip"] = func() -> Variant: return bridge.request_unequip(1, "weapon")
+	calls["peek_inventory_view"] = func() -> Variant: return bridge.peek_inventory_view(1)
+	return calls
+
+
+func test_the_inventory_commands_without_a_game_fail_with_no_game_and_their_own_name() -> void:
+	var calls: Dictionary[String, Callable] = _inventory_calls(SimBridge.new(_host(false), null))
+	assert_eq(calls.size(), 3)
+	_expect_all(calls, _names(calls), SimBridge.CODE_NO_GAME, MSG_NO_GAME, "sem jogo")
+
+
+func test_the_inventory_commands_with_a_game_but_no_character_fail_with_no_character() -> void:
+	var calls: Dictionary[String, Callable] = _inventory_calls(SimBridge.new(_host(true), null))
+	_expect_all(calls, _names(calls), SimBridge.CODE_NO_CHARACTER, MSG_NO_CHARACTER, "sem personagem")
+
+
+## Sem a economia só a LEITURA recusa (os bens vêm dela); equipar e desequipar não a usam, e a recusa que volta é a do `character`, como veio.
+func test_the_inventory_view_alone_needs_the_economy_while_equip_and_unequip_pass_through() -> void:
+	var host: SimulationHostNode = _host(true)
+	host.character = CharacterModule.new(null)
+	var calls: Dictionary[String, Callable] = _inventory_calls(SimBridge.new(host, null))
+	_expect_all(calls, ["peek_inventory_view"] as Array[String], SimBridge.CODE_NO_ECONOMY, MSG_NO_ECONOMY, "sem economia")
+	var direct: Dictionary[String, Result] = {"request_equip": host.character.request_equip(1, 2), "request_unequip": host.character.request_unequip(1, "weapon")}
+	for command: String in direct:
+		var refused: Result = _result_of(calls[command].call())
+		assert_false(refused.ok, command)
+		assert_eq([refused.code, refused.message], [direct[command].code, direct[command].message], "%s: a recusa é a do `character`, sem tradução." % command)

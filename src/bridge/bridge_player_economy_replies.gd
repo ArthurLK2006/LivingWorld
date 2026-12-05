@@ -18,11 +18,14 @@ class PlayerEconomyReply:
 	var weight: int = 0
 	var capacity: int = 0
 	var goods: Array[Dictionary] = []
+	## Bens (`weight`) mais PEÇAS: o que o limite de carga conta e o que as telas do mercado e da coleta mostram.
+	var carried_weight: int = 0
 
-	func _init(reply_result: Result, owner_funds: int = 0, carried_weight: int = 0, weight_capacity: int = 0, owned_goods: Array[Dictionary] = []) -> void:
+	func _init(reply_result: Result, owner_funds: int = 0, goods_weight: int = 0, weight_capacity: int = 0, owned_goods: Array[Dictionary] = [], item_weight: int = 0) -> void:
 		result = reply_result
 		funds = owner_funds
-		weight = carried_weight
+		weight = goods_weight
+		carried_weight = goods_weight + item_weight
 		capacity = weight_capacity
 		goods = owned_goods
 

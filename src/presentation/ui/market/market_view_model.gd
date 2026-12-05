@@ -55,7 +55,7 @@ func refresh(bridge: SimBridge, actor_id: int, market_id: int) -> bool:
 	_rows.sort_custom(_row_before)
 	_market_id = market.market_id
 	_funds = player.funds
-	_weight = player.weight
+	_weight = player.carried_weight
 	_capacity = player.capacity
 	_is_valid = true
 	return true

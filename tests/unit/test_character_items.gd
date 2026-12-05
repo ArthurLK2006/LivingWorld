@@ -313,6 +313,30 @@ func test_the_rarity_in_the_inventory_comes_from_the_definition() -> void:
 		assert_eq([query.items[0].rarity, query.items[1].rarity], [ItemDef.RARITY_COMMON, ItemDef.RARITY_RARE], "A raridade é da definição de cada item, não uma constante.")
 
 
+## LW-148b: o nome (chave), o slot da DEFINIÇÃO e o teto da durabilidade vêm da definição, para a peça equipada, a que está fora do slot e a de definição desconhecida (vazio e 0, sem cair).
+func test_the_inventory_carries_the_definition_name_slot_and_durability_max_equipped_or_not() -> void:
+	var actor: int = _spawn()
+	var sword: int = _create(actor, SWORD, 60)
+	var armor: int = _create(actor, LIGHT, 60)
+	assert_true(_module.request_equip(actor, sword).ok)
+	_module._characters[actor].items[900] = ItemInstance.new(900, "item_wand", 60, 5, 4)
+	var query: CharacterInventoryQuery = _module.peek_inventory(actor)
+	assert_true(query.result.ok, query.result.message)
+	var by_id: Dictionary[int, ItemView] = {}
+	for view: ItemView in query.items:
+		by_id[view.item_id] = view
+	assert_eq(by_id.size(), 3)
+	if by_id.size() == 3:
+		var sword_def: ItemDef = _def(SWORD)
+		var armor_def: ItemDef = _def(LIGHT)
+		var equipped: ItemView = by_id[sword]
+		assert_eq([equipped.name_key, equipped.slot, equipped.durability_max, equipped.equipped_slot], [sword_def.name_key, sword_def.slot, sword_def.durability_max, ItemDef.SLOT_WEAPON], "Equipada: os três campos são os da definição; `equipped_slot` é onde ela está.")
+		var idle: ItemView = by_id[armor]
+		assert_eq([idle.name_key, idle.slot, idle.durability_max, idle.equipped_slot], [armor_def.name_key, armor_def.slot, armor_def.durability_max, ""], "Fora do slot: o slot da definição continua valendo e `equipped_slot` fica vazio.")
+		var unknown: ItemView = by_id[900]
+		assert_eq([unknown.name_key, unknown.slot, unknown.durability_max], ["", "", 0], "Definição desconhecida: texto vazio e 0.")
+
+
 func test_a_module_without_a_usable_item_catalog_refuses_item_calls_and_still_serves_the_rest() -> void:
 	var broken: ItemDefsLoader.LoadResult = ItemDefsLoader.LoadResult.new(Result.failure(ItemDefsLoader.CODE_INVALID, "dados quebrados"), [] as Array[ItemDef], [] as Array[ItemDef.QualityTier])
 	for catalog: ItemDefsLoader.LoadResult in [null, broken]:

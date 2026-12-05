@@ -1,0 +1,64 @@
+diff --git aa/src/sim/economy/exp_flags.gd bb/src/sim/economy/exp_flags.gd
+index e69de29..fc53908 100644
+--- aa/src/sim/economy/exp_flags.gd
++++ bb/src/sim/economy/exp_flags.gd
+@@ -0,0 +1,21 @@
++class_name ExpFlags
++extends RefCounted
++## EXPERIMENTO E4b (02/12/2026), SÓ no worktree descartável `exp-e4b`: NUNCA vai para o `main`. Interruptores das alternativas de sustentabilidade das cadeias produtivas. `LW_FLAGS` é uma lista separada por vírgula (ex.: "A,B,F");
++## sem a variável (ou sem a flag) o comportamento é o do `main`, igual byte a byte. A = só produz se a margem esperada da hora é >= 0 (`ProductionBook._pays_off`); B = folha só da equipe do lote, em rodízio (`ProductionBook._payroll_plan`);
++## D = rodízio dos locais (JÁ existe no `main`: LW-094b, regra R, `SupplyRules.rotated_order` com a hora absoluta; esta flag não muda nada); E = só dados (cópia do `data/` do worktree); F = postos de serviço pagos só com o caixa do mercado acima de uma reserva.
++
++## Flag F: a reserva do caixa de cada mercado (20% do caixa inicial de 3000 do tipo `market`, `owner_kinds.json`).
++const F_RESERVE: int = 600
++
++static var _flags: Dictionary[String, bool] = {}
++static var _loaded: bool = false
++## Só para o harness medir (nada do jogo lê): quantas horas a flag A segurou, por local de produção, um lote que o mercado compraria.
++static var a_blocked: Dictionary[int, int] = {}
++
++
++static func has(flag: String) -> bool:
++	if not _loaded:
++		_loaded = true
++		for part: String in OS.get_environment("LW_FLAGS").split(",", false):
++			_flags[part.strip_edges()] = true
++	return _flags.has(flag)
+diff --git aa/src/sim/economy/production/production_book.gd bb/src/sim/economy/production/production_book.gd
+index 80a0b53..82b936d 100644
+--- aa/src/sim/economy/production/production_book.gd
++++ bb/src/sim/economy/production/production_book.gd
+@@ -149,6 +149,9 @@ func hour_step(hour: int = 0) -> Array[SimEvent]:
+ func end_of_day() -> void:
+ 	for site_id: int in site_ids():
+ 		var state: Dictionary = _sites[site_id]
++		# E4b flag G (EXTRA): local parado no fim do dia não envelhece (o prazo da manutenção não avança e a eficiência não muda).
++		if ExpFlags.has("G") and bool(state[KEY_STOPPED]):
++			continue
+ 		var unpaid_due: bool = false
+ 		var upkeep: Dictionary = state[KEY_UPKEEP]
+ 		for rule: UpkeepRule in _recipes[state[KEY_RECIPE]].upkeep:
+@@ -238,6 +241,9 @@ func _buy_what_is_missing(site_id: int, state: Dictionary, recipe: RecipeDef, ba
+ 		_buy(site_id, market_id, good_id, recipe.inputs[good_id] * batches - _goods.quantity_of(site_id, good_id))
+ 	var upkeep: Dictionary = state[KEY_UPKEEP]
+ 	for rule: UpkeepRule in recipe.upkeep:
++		# E4b flag G (EXTRA): a manutenção só é comprada por quem tem lotes a fazer (em operação); parado não gasta.
++		if ExpFlags.has("G") and batches < 1:
++			break
+ 		if int(upkeep[rule.good_id]) >= rule.period_days:
+ 			_buy(site_id, market_id, rule.good_id, rule.quantity - _goods.quantity_of(site_id, rule.good_id))
+ 
+@@ -272,6 +278,13 @@ func _payroll_plan(site_id: int, state: Dictionary, recipe: RecipeDef, hour: int
+ 	var teams: int = _batches_by_workers(state, recipe)
+ 	var workers: Array[int] = []
+ 	workers.assign(state[KEY_WORKERS])
++	# E4b flag B: folha só da equipe do lote (`workers_per_batch` x lotes que rodam), em rodízio pela hora absoluta entre os atribuídos; as equipes inteiras que não cabem no caixa saem uma a uma (como na folha parcial).
++	if ExpFlags.has("B"):
++		for paid_teams: int in range(mini(teams, _batches_possible(site_id, recipe)), 0, -1):
++			var team: Array[int] = SupplyRules.rotated_team(workers, hour, paid_teams * recipe.workers_per_batch)
++			if _payer == null or _payer.can_pay(site_id, recipe.wage_per_hour, team):
++				return [paid_teams, team]
++		return [0, [] as Array[int]]
+ 	if _payer == null or _payer.can_pay(site_id, recipe.wage_per_hour, workers):
+ 		return [teams, workers]
+ 	for paid_teams: int in range(mini(teams, _batches_possible(site_id, recipe)), 0, -1):

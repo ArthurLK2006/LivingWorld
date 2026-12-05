@@ -159,7 +159,7 @@ func _start_gathering() -> void:
 ## A linha da mochila que a tela deve mostrar, com `items` já escritos e o peso lido da ponte.
 func _expected_pack(items: String) -> String:
 	var player: BridgePlayerEconomyReplies.PlayerEconomyReply = _bridge.peek_player_economy(_actor_id)
-	return "Mochila: %s · Peso: %d de %d" % [items, player.weight, player.capacity]
+	return "Mochila: %s · Peso: %d de %d" % [items, player.carried_weight, player.capacity]
 
 
 ## Enche a mochila até nem uma madeira caber (minério e depois pão, de um em um, até a economia recusar).
@@ -329,7 +329,7 @@ func test_the_key_near_the_wood_without_a_tool_is_refused_with_its_text() -> voi
 	assert_false(_bridge.peek_gather(_actor_id).active)
 	assert_false(_bar().visible, "Recusada: nenhuma barra.")
 	assert_true(_gather.visible, "A mochila segue à vista.")
-	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("vazia").replace("Mochila: vazia", "Mochila: vazia"), "Sem bens: 'vazia' e o peso.")
+	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("sem bens"), "Sem bens: a frase diz isso (o peso ainda conta as peças) e o peso.")
 	_assert_no_missing_text()
 
 

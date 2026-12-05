@@ -6,8 +6,8 @@ Preparado em 30/11/2026 sobre o `main` 034a871 (CI verde nesse commit e no 0b3b9
 
 | Grupo | Tarefa | Proposta |
 |---|---|---|
-| A. Concluída e verificada | LW-100 fluxo agregado (`TradeFlow`) | **aceitar** |
-| A. Concluída e verificada | LW-147 habilidades por uso | **aceitar** |
+| A. Integrada e verificada (aguarda o seu aceite) | LW-100 fluxo agregado (`TradeFlow`) | **aceitar** |
+| A. Integrada e verificada (aguarda o seu aceite) | LW-147 habilidades por uso | **aceitar** |
 | B. Parcial | LW-148 itens e inventário do personagem | **não aceitar a tarefa inteira agora** (falta 1 de 6 critérios) |
 | C. Decisão sua | LW-101 SP7, equivalência de comércio | **não aceitar agora** (o fechamento é a sua decisão P9) |
 
