@@ -68,6 +68,15 @@ func request_skill(attacker: CombatantState, target: TrainingTargetState, skill_
 	return _request(attacker, target, _catalog.skills[skill_id], distance_cm, clock.now_ms)
 
 
+## Cancela o golpe em andamento sem devolver estamina (a arma trocou no meio dele): livre, sem fila e sem alvo travado.
+func cancel_strike(attacker: CombatantState) -> void:
+	attacker.phase = CombatantState.Phase.IDLE
+	attacker.phase_ends_ms = 0
+	attacker.skill_id = NO_SKILL
+	attacker.buffered_skill_id = NO_SKILL
+	attacker.strike_target_id = IdGenerator.NO_ID
+
+
 ## O golpe é o da arma equipada; arma sem especial recusa sem gastar.
 func request_special(attacker: CombatantState, target: TrainingTargetState, distance_cm: int, clock: CombatClock) -> AttackResult:
 	var special_id: String = _catalog.weapons[attacker.weapon_id].special_skill_id
