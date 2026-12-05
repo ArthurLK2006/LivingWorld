@@ -6,6 +6,9 @@ const ID: String = "ferreiro"
 const BONES: int = 65
 ## Os triângulos do modelo aprovado, medidos na malha importada.
 const TRIANGLES: int = 8354
+## A altura do ferreiro aprovado, em m, com a folga da conferência.
+const HEIGHT_M: float = 1.828
+const HEIGHT_TOLERANCE_M: float = 0.02
 const CLIPS: Array[String] = ["idle", "walk", "jog"]
 const SAMPLES: int = 40
 ## A sola (o vértice mais baixo da malha dos pés) contra o chão: quanto pode afundar e quanto pode flutuar, em m. O afundamento admitido separa os 22 pontos de sola (cerca de 0,3 cm no walk) do conjunto antigo, que afundava 0,8 cm.
@@ -37,6 +40,7 @@ func test_the_real_catalog_builds_the_ferreiro_with_a_direct_skeleton_and_a_skin
 	var meshes: Array[MeshInstance3D] = CharacterSceneLoader.meshes_of(root)
 	assert_eq(meshes.size(), 1, "uma malha (o martelo é parte dela)")
 	assert_not_null(meshes[0].skin, "malha com skin")
+	assert_almost_eq(meshes[0].mesh.get_aabb().end.y * root.scale.y, HEIGHT_M, HEIGHT_TOLERANCE_M, "a figura monta na altura aprovada")
 	assert_eq(meshes[0].mesh.get_surface_count(), 1)
 	assert_eq((meshes[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size(), TRIANGLES * 3, "os triângulos do modelo aprovado")
 	var material: BaseMaterial3D = meshes[0].get_active_material(0) as BaseMaterial3D

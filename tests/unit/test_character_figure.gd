@@ -497,6 +497,22 @@ func test_a_figure_without_the_bind_pose_field_gets_the_plain_retarget_with_the_
 	assert_string_contains(figure.failure, "symmetric_reference")
 
 
+func test_without_the_bind_pose_field_a_mesh_bound_away_from_the_rest_is_refused() -> void:
+	var posed: Dictionary = _without_bind(_write("posada", SHORT_TURNED))
+	# A chave escrita errada é ignorada pelo leitor: vale o mesmo que o campo ausente.
+	var typo: Dictionary = _write("chave_errada", SHORT_TURNED)
+	var meta: Dictionary = JSON.parse_string(_texts[typo["meta"]])
+	meta["bind_pos"] = meta["bind_pose"]
+	meta.erase("bind_pose")
+	_texts[typo["meta"]] = JSON.stringify(meta)
+	var catalog: CharacterCatalog = _catalog([posed, typo, _write(GOOD_ID, SHORT_TURNED)])
+	for id: String in ["posada", "chave_errada"]:
+		var figure: CharacterFigure = _figure()
+		assert_null(figure.build(catalog, id), id + ": montaria deformada")
+		assert_string_contains(figure.failure, "repouso")
+	assert_not_null(_built(catalog, GOOD_ID), "com o campo, a mesma malha posada continua montando")
+
+
 ## A figura `row` com o campo `bind_pose` TIRADO dos metadados (diferente do `{}` do caso sem_bind, que é inválido).
 func _without_bind(row: Dictionary) -> Dictionary:
 	var meta: Dictionary = JSON.parse_string(_texts[row["meta"]])
