@@ -1,0 +1,63 @@
+# Entrega ART-13a: ferreiro como figura de NPC (frente artística → Maestro)
+
+05/12/2026. **Não integrar** antes da revisão do Maestro e das aprovações de Arthur. O Maestro é o coordenador central da integração.
+
+## 1. PR e commit
+PR em rascunho, sem auto-merge · ramo `art-13a-ferreiro-npc` · código `6da708f` · testes `9f4f0c6`.
+
+## 2. Arquivos alterados
+- Ativo: `assets/characters/lwae/ferreiro/personagem_ferreiro.glb` e `.import`.
+- Código: `src/presentation/world_view/characters/character_figure.gd`; novo `tools/visual/lwae/lw_post_import.gd` (só editor).
+- Dados de apresentação: `data/presentation/character_catalog.json` (tabela `figures`), novo `data/presentation/figures/ferreiro.json`.
+- Testes: `test_character_figure_ferreiro.gd` (novo), `test_character_figure.gd`, `test_character_assets.gd`, `test_character_catalog_figures.gd`.
+- Docs: `docs/modules/presentation.md`, `docs/arte/MANIFESTO_LICENCAS.md` (seção 8) e este arquivo.
+
+## 3. Contratos afetados (precisam de aprovação)
+- Meta da figura inteira: `bind_pose` passa a ser OPCIONAL (ausente = retarget normal); `symmetric_reference` sem `bind_pose` é recusada.
+- Catálogo público: passa a ter a figura `ferreiro` (um teste exige exatamente ela; o Ice Warrior continua fora).
+- `character_area.json` segue vazio (nenhum NPC muda). Nada em simulação, economia, ponte, saves, profissões ou rotinas.
+
+## 4. Asset e licença
+Ferreiro aprovado por Arthur em 05/12/2026, bytes idênticos ao congelado (SHA-256 `66e7a1e2…`). Obra própria gerada por script do projeto sobre o corpo CC0 1.0 da Quaternius Universal Base Characters. Engine, receitas e peças-mestras ficam fora do repositório. Custo zero.
+
+## 5. Testes
+- `tools/check_all` no commit de código `6da708f`: VERDE (435 scripts, 3.421 testes, 3.413 passando, 8 pendentes por falta do ativo do Ice Warrior, que fica fora do Git; 391.785 asserts).
+- Depois, um commit só de testes (`9f4f0c6`): os 7 testes do ferreiro passam, e o da sola reprova com os dados antigos (afundava 0,81 cm). O CI roda a verificação completa na ponta do PR.
+- Revisão independente em duas rodadas, sem bloqueante. Achados corrigidos; um menor da 2ª rodada não pediu ação (sem efeito na cobertura).
+
+## 6. Desempenho disponível
+- 8.354 triângulos, 1 superfície, 65 ossos, 1,2 MB, sem texturas, com nível de detalhe.
+- Montagem (CPU, sem janela, Apple M3 na bateria, 3 execuções): preparo único de cerca de 24 ms antes do laço do jogo; cópia por NPC de cerca de 0,07 ms.
+- **Tempo de quadro e GPU no jogo: não medidos** (exigem janela). Sem limite definido de quantos NPCs podem usar figura completa.
+
+## 7. Pendências técnicas
+- Aceite visual no jogo (aparência no mundo e martelo em movimento).
+- Cor: o importador guarda a cor em 8 bits ainda linear antes do sRGB (mesma ordem da demonstração aprovada); tons escuros diferem até 11/255 da conversão direta.
+- A 4 m/s do jogo o `jog` toca a 0,7x (deslize calculado de cerca de 10%).
+- Sem clipe de martelar: o ferreiro só fica parado, anda e corre.
+- Muitos NPCs: níveis de detalhe, faixas de visibilidade e custo de animação a investigar e medir no jogo (a simulação continua independente do desenho).
+- **Para o jogador e o equipamento esta figura não serve** (martelo fundido). As próximas fatias precisam de peças por espaço e arma separada, como pede a sua conferência de arte. Do lado do jogo, o `CharacterAssembler` ainda não prende arma à mão (só a figura inteira aceita `BoneAttachment3D`); na prova da engine faltaram ainda trava de sola nas peças, trilhas da capa, corpo por regiões e soquete por estado.
+
+## 8. Autorizações necessárias (Arthur; para o Maestro registrar em PENDENCIAS)
+1. Aceite visual (demonstração que ele mesmo abre, ou janela autorizada para captura).
+2. Aprovar as mudanças de contrato da seção 3.
+3. Ligar ou não o ferreiro por padrão, e em qual NPC (não existe profissão de ferreiro nos dados).
+4. Merge.
+
+## 9. Possíveis conflitos
+- `docs/modules/presentation.md` também muda nos rascunhos #207, #152 e na pilha LW-099 (#173 a #188); a combinação com o #207 foi conferida sem conflito.
+- `character_figure.gd` também muda no ramo local antigo `art-6d-espada-casaco` (15/11, não publicado).
+- Nenhum arquivo em comum com o combate (#285), os saves (#284) nem o Inventário 2.0 (#280).
+
+## Ordem das próximas entregas (preferência de Arthur, 05/12; a conciliar com a sua tabela; não antecipa funcionalidade)
+1. Ferreiro como primeiro NPC artístico experimental (esta entrega).
+2. Guerreira aprovada na prévia 3D do Inventário 2.0.
+3. Jogador representado por um personagem real, em caráter experimental.
+4. Armas e equipamentos visíveis, ligados ao inventário existente.
+5. Integração visual com o primeiro sistema de combate.
+6. Mais variedade de NPCs nos povoados.
+7. Criaturas, ferramentas, profissões e demais assets conforme o roadmap.
+8. Magias e efeitos avançados, quando as funcionalidades forem autorizadas.
+
+## Divisão de responsabilidades (Arthur, 05/12)
+Arte: modelos, Asset Engine, aparência, geometria, rig e materiais. Maestro: que assets o jogo precisa, sistemas e contratos, integração ao inventário e ao combate. Arthur: aparência, arquivos protegidos e merges. Sem arquiteturas concorrentes: reutilizar montador, animação, inventário e equipamentos existentes.
