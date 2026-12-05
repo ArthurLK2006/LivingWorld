@@ -154,6 +154,7 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 | 2 | as teclas Q, R e F do SP6 viram **1 a 4**; ataque automático ganha o marcador ligado/desligado (16.4); os números do SP6 não mudam |
 | 3 e 4 | relógio e intenções fechados em 16.7 |
 | 5 | `CombatantState` ganha `auto_attack_on` e, na Prova 3, as duas marcas de tempo da esquiva; "ferido" na derrota: 16.9 |
+| 5 (da implementação da C-2a) | `CombatantState` guarda também o golpe em andamento (`skill_id`), o alvo travado desse golpe (`strike_target_id`) e o pedido na fila (`buffered_skill_id`); `combat_params.json` ganha `unarmed_weapon_id` e `no_armor_id`; código de erro novo `COMBAT_UNKNOWN_SKILL` (habilidade inexistente, ou a especial pedida pela barra) |
 | 6 | o evento de intenção do NPC e da criatura é `AttackIntended` (`events.md`); o jogador entra pela ponte, não por evento |
 | 7 | `CombatantDied` do jogador = derrota, não morte; desgaste de equipamento só a partir da LW-156 |
 | 8 e 9 | fora (LW-158 e teste de tropas) |
