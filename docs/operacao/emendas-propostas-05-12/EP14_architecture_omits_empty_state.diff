@@ -1,0 +1,36 @@
+--- a/docs/TECHNICAL_ARCHITECTURE.md
++++ b/docs/TECHNICAL_ARCHITECTURE.md
+@@ -476,6 +476,7 @@
+ | `on_load(data) -> Result` | Carregar | Restaurar estado de dados salvos; devolve erro (sem alterar o estado) se o dado for inválido |
+ | `tick(elapsed_minutes: int)` | A cada passo de simulação, conforme frequência do módulo | Avançar a lógica do módulo; recebe os minutos simulados decorridos desde o último tick do módulo |
+ | `serialize() -> Dictionary` | Salvar | Devolver o estado em formato salvável |
++| `omits_empty_state() -> bool` | Salvar | **Padrão falso.** Quando verdadeiro e `serialize()` devolve `{}`, o módulo não entra no bloco do mundo; na carga ele recebe `{}` |
+ | `validate() -> Array[String]` | Depois de carregar e em testes | Listar inconsistências |
+ | `debug_summary() -> Dictionary` | Painel de depuração | Resumo legível do estado |
+ | `teardown()` | Encerrar o mundo | Soltar referências, cancelar assinaturas |
+@@ -492,6 +493,7 @@
+ func on_load(_data: Dictionary) -> Result: return Result.success()
+ func tick(_elapsed_minutes: int) -> void: pass
+ func serialize() -> Dictionary: return {}
++func omits_empty_state() -> bool: return false
+ func validate() -> Array[String]: return []
+ func debug_summary() -> Dictionary: return {}
+ func teardown() -> void: pass
+@@ -500,6 +502,8 @@
+ **[Revisão v0.3.1 — aprovada por Arthur em 01/11/2026]** `on_load` devolve `Result` (AGENTS 13.1.2: função que pode falhar devolve `Result`) e `tick` recebe minutos inteiros (`elapsed_minutes`) em vez de decimal, coerente com a simulação em inteiros (21.5) e com o passo fixo de 1 minuto (6.4).
+ 
+ **[Revisão Godot v0.2]** No esquema acima, parâmetros sem uso levam prefixo `_` (senão o Godot emite o aviso `UNUSED_PARAMETER`) e o parâmetro da semente se chama `world_seed`, porque `seed` é uma função embutida do Godot (aviso `SHADOWED_GLOBAL_IDENTIFIER`). Ambos violariam a regra "código sem avisos" do `AGENTS.md`. Coleções tipadas **aninhadas** (`Array[Array[int]]`, `Dictionary[int, Array[int]]`) **não existem** na linguagem; use `Array`/`Dictionary` simples na fronteira com JSON e valide em `validate()`. `Dictionary[K, V]` tipado exige Godot 4.4 ou mais.
++
++**[Revisão — aprovada por Arthur em [data da autorização]]** `omits_empty_state()` deixa um módulo novo e ainda sem estado fora do bloco do mundo no save, para que registrá-lo não mude a impressão digital (`state_hash`) de um mundo que não o usa. O agendador continua gravando uma entrada por módulo registrado: um save de antes do registro é recusado com mensagem (DEC-186).
+ 
+ ## 4.7 Encerramento
+ 
+@@ -1487,7 +1491,7 @@
+  │    ├─ world: {...}
+  │    ├─ npc: {...}
+  │    ├─ economy: {...}
+- │    ├─ (um bloco por módulo, produzido por serialize())
++ │    ├─ (um bloco por módulo, produzido por serialize(); com omits_empty_state(), o módulo vazio não aparece)
+  └─ checksum: SHA-256 do conteúdo canônico (JSON com chaves ordenadas, antes de comprimir)
+ ```
+ 
