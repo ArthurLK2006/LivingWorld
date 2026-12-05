@@ -58,7 +58,7 @@ Combate, ferimento e derrota; criaturas; instrutor; crime; 8 eventos; casa do jo
 2. **Economia:** o dinheiro sai dos mercados e não volta. Na regra atual ele acaba com os NPCs; com as regras testadas, parte se acumula nos locais de produção. Hoje a fundição do povoado C só produz no primeiro dia.
 3. **Progressão:** metal e dinheiro não permitem chegar a Profissional (anexo B).
 4. **Instrutor:** a aula exige nível que ninguém alcança hoje; segue bloqueado, como você mandou.
-5. **Visual:** o jogador é uma cápsula; as artes aprovadas estão fora do jogo. As casas não têm colisão (moradores e você atravessam as paredes: achado da frente de arte).
+5. **Visual:** o jogador é uma cápsula; as artes aprovadas estão fora do jogo. As casas não têm colisão: só o terreno tem (achado da frente de arte, conferido no código), então moradores e você atravessam paredes.
 6. **Placar:** só anda com aceites seus (não trava o trabalho).
 
 ## 10. Próximo marco jogável: Prova 1 do combate
@@ -164,6 +164,8 @@ Olhe: tamanho perto do jogador e das portas; frente ao andar; pés (deslize); pa
 ## Anexo A. Economia: para onde vai o dinheiro
 Sem jogador, hoje (semente 1): os caixas dos mercados vão de 8.145 (dia 1) a **3** (dia 60); no dia 60, **99,7%** do dinheiro está com os NPCs, que param de comprar e comem a comida provisória gratuita. As quatro regras propostas estabilizam o caixa, mas não a produção nem as compras; **não** estão integradas.
 **Concluído** ([EXPERIMENTO_COMIDA_05-12](../economia/EXPERIMENTO_COMIDA_05-12.md), 49 execuções, fora do `main`): comida grátis só para quem não pode pagar, **sozinha**, mantém dinheiro nos mercados mas a produção continua parada e a comida à venda acaba. **Com as quatro regras**, é a única variante que ainda produz no dia 60 (18 lotes por dia, contra 0 hoje), mas 10 dos 14 locais ficam parados, metade das refeições segue de graça, 55% do dinheiro se acumula nos locais de produção e o caixa dos mercados continua caindo. A causa medida: os locais recebem 24,4 mil moedas do mercado pela produção e devolvem 15,5 mil (salários e insumos); ficam com 9 mil sem caminho de volta. Não recomendo integrar.
+
+**Por que 10 de 14 locais param** ([diagnóstico](../economia/DIAGNOSTICO_LOCAIS_PARADOS_05-12.md)): só a comida tem consumidor de verdade; nos locais parados, o que se faz em uma hora vale menos que o salário da hora. Próximo experimento: dar um comprador (os moradores, com o dinheiro que já têm) aos bens que não são comida.
 
 ## Anexo B. Progressão: tempo ativo até Profissional (nível 25)
 Cálculo com a regra real de habilidade e os dados do jogo ([TEMPO_ATIVO_05-12](../economia/TEMPO_ATIVO_05-12.md)); não é um jogador-robô caminhando; o tempo de negociar é hipótese.
