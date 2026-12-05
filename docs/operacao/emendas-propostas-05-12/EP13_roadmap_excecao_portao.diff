@@ -1,0 +1,11 @@
+--- a/docs/DEVELOPMENT_ROADMAP.md
++++ b/docs/DEVELOPMENT_ROADMAP.md
+@@ -1140,6 +1140,8 @@
+ 
+ **Atualização da LW-146a (11/11/2026).** As decisões de Arthur sobre a fase estão em `docs/DECISIONS.md` (DEC-179 a DEC-201). As tarefas abaixo foram corrigidas onde o `docs/decisions/0014-pre-voo-da-fase-5.md` apontou divergência. As **tarefas novas propostas** estão na subseção "Tarefas novas propostas da Fase 5", no fim de 5.D; **não entram no total de 192 nem no placar** até Arthur aprovar. A LW-146 foi dividida em LW-146a a LW-146f.
+ 
++**Exceção ao portão para o combate (Arthur, 05/12/2026).** A LW-150, a LW-151, a LW-153 e a LW-153b e, depois da validação da primeira prova jogável, a LW-155 a LW-157 podem começar antes de fechar as Fases 3 e 4. A exceção não dispensa contrato, testes, revisão independente, CI nem autorização de arquivo protegido; não conclui as Fases 3 e 4 e não libera combate militar, facções, crime, política nem outra tarefa.
++
+ ### Bloco A — Escopo, personagem e combate
+ 
+ | ID | Tipo | Tarefa | Depende de | Aceite verificável |
