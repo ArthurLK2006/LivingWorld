@@ -36,7 +36,7 @@ LW-095, 098, 100, 101, 107, 108, 117, 118, 147, 149. Pacote único com recomenda
 LW-094 (sustentabilidade), 099 (caravana visível), 146 (falta o Contrato 2), 148 (falta o instrutor), 160 (coleta: partes feitas), 176 (mochila e venda: partes feitas). Fora da conta das 192, no `main` e sem aceite: LW-148b, 148c, 160b a 160e.
 
 ## 5. `main` e CI
-`main` em `9e149c4` (#278, linha da LW-153b), com `check_all` em execução na hora da escrita; último verde confirmado: `cc92fab` (#258). Em fila após o CI: #281 (proposta EP14) e #282 (pacote de validação). Rascunhos que **não** se integram sem você: #207, #257, #272, #280.
+`main` em `9e149c4` (#278, linha da LW-153b), `check_all` **verde**. Em fila após o CI: #281 (proposta EP14) e #282 (pacote de validação). Rascunhos que **não** se integram sem você: #207, #257, #272, #280.
 
 ## 6. Efetivamente jogável hoje (janela)
 Andar e correr pelos 3 povoados, câmera; NPCs com rotinas (cápsulas); mercado (comprar e vender bens); coletar madeira e minério; fabricar na oficina (**só a espada**: as armaduras estão travadas pelo instrutor); mochila e equipamento (I); vender peça; limite de peso; F5 e F9 (de desenvolvimento); painel econômico (Shift+Tab). O quadro de encomendas fica **vazio** no jogo real (postador desligado; a cópia de validação liga só localmente).
