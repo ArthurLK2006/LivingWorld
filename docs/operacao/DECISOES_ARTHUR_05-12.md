@@ -60,3 +60,14 @@ Três frentes (gameplay, prioridade; economia e progressão; inventário e visua
 - Atualizar o planejamento integrado no `ESTADO_DO_LIVING_WORLD.md`, respeitando dependências e autorizações; seguir com economia, inventário e demais tarefas sem interromper o desenvolvimento.
 - Sem merge e sem arquivos protegidos sem autorização; custo zero.
 
+## Quinta mensagem (05/12/2026, à noite): P39, P40 e três frentes
+- **P39 aprovada:** "APROVO a solução proposta para preservar a compatibilidade dos salvamentos antigos, conforme a EP14 revisada, EP15 e o protótipo #284. Valide a solução com o módulo real de combate antes da integração definitiva."
+- **P40 autorizada:** "AUTORIZO as alterações específicas dos controles no project.godot, conforme a EP11 apresentada, exclusivamente no ramo experimental. Quero testar a jogabilidade antes da integração definitiva."
+- **Três frentes ao mesmo tempo:** jogabilidade (primeira prova de combate; depois inimigos, derrota e esquiva); economia (circulação de dinheiro e materiais, sustentabilidade, progressão); arte (ferreiro, personagens aprovados, inventário 3D, equipamentos visíveis).
+- **Objetivo imediato:** "abrir o Living World, controlar um personagem bonito, andar pelo povoado, interagir com NPCs, coletar materiais, fabricar uma espada, equipá-la, combater um inimigo, comercializar produtos e salvar meu progresso."
+- **Organização:** o Maestro coordena; o que depender dele vem em linguagem simples (problema, opções, recomendação, impacto no jogo), agrupado; roteiro de teste objetivo; menos relatório repetido; não registrar aprovação por ele; sem merge que dependa dele; custo zero.
+- **Ferreiro:** "Ainda não concedo o aceite visual nem autorizo o merge do PR #287." Rascunho e desligado. Decide depois, em separado: aceite artístico; aceite do `bind_pose` opcional; correção do deslizamento e da animação; em qual NPC ligar; integração. O NPC de aparência fixa **não** prova o equipamento modular; a prévia 3D usa personagens com equipamentos separáveis.
+- **Inventário:** #280 isolado até o aceite visual; preparar a etapa da guerreira modular e da arma separada com a arte, sem integrar a arte só para preencher a prévia. A arte avança na guerreira e na espada **só no escopo artístico já autorizado**.
+- **Economia:** descobrir por que 10 de 14 locais não produzem; intervenções pequenas, simulações comparáveis, sem criar recurso nem dinheiro; tudo experimental.
+- **Progresso formal** segue 98 de 192 até novos aceites válidos. Atualizar o ESTADO nos marcos: o que entrou no `main`, o que ficou jogável, o que espera o aceite dele, o que impede a v0.1, o próximo marco jogável e as decisões importantes.
+
