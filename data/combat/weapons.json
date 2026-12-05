@@ -1,0 +1,4 @@
+[
+	{"id": "weapon_sword", "name_key": "weapon.weapon_sword.name", "range_cm": 250, "damage_pct": 100, "skill_id": "melee", "wear_per_hit": 1, "special_skill_id": "sword_power_strike"},
+	{"id": "weapon_fists", "name_key": "weapon.weapon_fists.name", "range_cm": 150, "damage_pct": 50, "skill_id": "melee", "wear_per_hit": 1, "special_skill_id": ""}
+]
