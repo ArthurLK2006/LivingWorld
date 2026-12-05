@@ -1,6 +1,6 @@
 # Emendas em arquivos protegidos, 05/12/2026 (combate)
 
-**Estado: PROPOSTA, exceto a EP6 (autorizada).** Nenhuma outra foi aplicada. Os diffs exatos estão em `emendas-propostas-05-12/`, gerados contra o `main` `0569ac7`. Aplicam-se nesta ordem (EP6, EP7, EP8, EP13 no roadmap; EP9, EP10, EP12 em `DECISIONS.md`; EP11 no `project.godot`), testados em sequência com `git apply`. Se Arthur autorizar só parte, o Maestro gera de novo o diff daquela parte. Ao aplicar emendas em `DECISIONS.md`, a versão do documento sobe para 0.25 e o registro de alterações ganha a linha.
+**Estado: PROPOSTA, exceto a EP6 (autorizada).** Nenhuma outra foi aplicada. Os diffs exatos estão em `emendas-propostas-05-12/`, gerados contra o `main` `cc92fab` (revisados em 05/12 depois da revisão independente). Aplicam-se nesta ordem (EP6, EP7, EP8, EP13 no roadmap; EP9, EP10, EP12 em `DECISIONS.md`; EP11 no `project.godot`), testados em sequência com `git apply`. Se Arthur autorizar só parte, o Maestro gera de novo o diff daquela parte. Ao aplicar emendas em `DECISIONS.md`, a versão do documento sobe para 0.25 e o registro de alterações ganha a linha.
 
 | EP | Arquivo | O que faz | Precisa para |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | **EP10** | decisões | DEC-192 e DEC-199 passam de PROPOSTA a APROVADA (a direção que ele aprovou) | LW-151 e LW-155 |
 | **EP11** | `project.godot` | `-` e `=` na velocidade; `combat_skill_1` a `4` (teclas 1 a 4); `combat_select` (botão esquerdo) | LW-153 |
 | **EP12** | decisões | DEC-247 (HUD) passa a APROVADA com o conteúdo do Contrato 2 | LW-153b |
-| **EP13** | roadmap | registra a exceção ao portão que ele autorizou | rastreabilidade |
+| **EP13** | roadmap | registra a exceção ao portão que ele autorizou, com a condição "validação da primeira prova **e das dependências**"; **inclui a LW-153c (esquiva)**, o que é uma extensão da lista dele e depende desta autorização | rastreabilidade |
 
 ## EP7: por que a dependência é documental
 
@@ -34,3 +34,5 @@ LW-150 depende no roadmap de LW-146, 147 e 148. A 148 está parcial só pelo **i
 A cena de teste descartável `tests/soak/sp6/` registra o próprio clique esquerdo; ela não faz parte do jogo nem do CI de jogo.
 
 **Testes que mudam junto (na LW-153, sem enfraquecer nada):** `tests/unit/test_input_actions.gd` (25 ações viram 30; velocidade em `-` e `=`; as quatro habilidades; `combat_select` no botão esquerdo) e `src/app/input_actions.gd` (constantes novas). As garantias ficam: tecla física, uma tecla ou um botão por ação, nenhuma tecla escrita no código (`tools/check_input_keys`).
+
+Nas EP10 e EP12, a data no campo Status fica como `[data da autorização]` e é preenchida quando Arthur autorizar.
