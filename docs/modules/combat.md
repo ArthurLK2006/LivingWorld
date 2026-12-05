@@ -132,6 +132,25 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 
 ## 16. Contrato 2: combate básico, controles, HUD, derrota única e criaturas
 
+### 16.0 Versão para decisão (05/12/2026)
+
+**Direção reafirmada por Arthur em 05/12 (não precisa decidir de novo):** combate em tempo real; o 1º clique seleciona e o 2º inicia o ataque automático, interrompível; habilidades ativas manuais nas teclas 1 a 4; botão direito é ação especial; sem bloqueio básico universal obrigatório; armas, equipamentos, criaturas e ferimentos coerentes; derrota sem perda de dinheiro, equipamentos e materiais. **A esquiva na v0.1 segue a confirmar.** Nada aqui aprova número nem autoriza implementar.
+
+**Escolhas que faltam** (itens E1 e E2 de `docs/operacao/ESTADO_DO_LIVING_WORLD.md`; os pontos C2 estão na 16.3):
+
+| Escolha | Pontos | Recomendação |
+|---|---|---|
+| E1a Esquiva na v0.1 | C2-17, P20, 16.11 | Expansão C |
+| E1b Fraqueza ao reaparecer | C2-2, C2-3, P27 | reaparecer "ferido", sem estado novo |
+| E1c Ação especial e gesto do botão direito | C2-16 | uma por arma, sem número ainda; toque = especial, arrastar = câmera |
+| E1d Teclas da velocidade | C2-5 | `-` e `=` |
+| E1e Bloco técnico | C2-1, 4, 6, 7 e 9 a 15 | aprovar em bloco; números (C2-8, munição) por PR de dados |
+| E2 Portão de fase | P32 | exceção para LW-150, 151, 153 e 153b; depois 155 a 157 |
+
+**Divergências identificadas:** (1) a DEC-240 diz fraqueza "leve" e a orientação de 02/12 falava em "moderada" (E1b decide); (2) a DEC-242 põe a esquiva na Expansão C e a lista de controles de 02/12 citava Espaço = esquiva (E1a); (3) 1 e 2 são hoje as teclas de velocidade e a direção pede 1 a 4 para habilidades (E1d); (4) a regra de portão do roadmap impede a Fase 5 antes de fechar as Fases 3 e 4 (E2).
+
+**Caminho até a primeira prova jogável (depois de E1 e E2):** LW-150 (regras sem tela), LW-151 (intenção pela ponte), LW-153 (ataque do jogador contra um alvo de treino, com o diff do `project.godot` mostrado antes) e LW-153b (HUD). A segunda prova junta a criatura que reage (LW-155 e 157) e o ferimento e a derrota (LW-156).
+
 ### 16.1 Origem, estado e escopo
 
 **RASCUNHO do contrato 2 (29/11/2026; aguarda a aprovação de Arthur).** **Revisto em 04/12/2026** para a direção já aprovada: o segundo clique no alvo liga o ataque automático; as habilidades são manuais (teclas 1 a 4); **não há bloqueio básico universal obrigatório**; o botão direito é a **ação especial** (conteúdo: C2-16); a **esquiva** segue aberta (C2-17, P20); a derrota mantém dinheiro, equipamentos e recursos; o inventário (tecla I) já está implementado. Números continuam sem aprovação. Origem: decisões 05, 08, 17, 18 e 21 do dossiê de 28/11/2026; D2 e D4 de Arthur; DEC-240 (derrota única, **substitui a DEC-181**), DEC-242 (combate híbrido básico; bloqueio, esquiva e combate avançado na Expansão C), DEC-246 (adaptador do `app`; sem exceção à regra 4.17), DEC-175; registro `docs/decisions/0018-integracao-das-38-decisoes.md` (seções 2, 6.2 e 7, verificação 1). Arquivos: esta seção (regras), `ecology.md` 15 (criaturas), `presentation.md` P8a (controles e HUD), `character.md` E3 e E12 (derrota), `economy.md` 18.2 (o monte sai), `dados.md` 1.1 e `events.md`. Rótulos como no início deste arquivo; nomes de API, evento, teste e dado são **[PROPOSTA]**; números só **[HIP]** quando a fonte (SP6, `dados.md`) já os dá. **Onde as seções 1 a 15 citam os dois modos da DEC-181, o monte no chão, `bound` ou o bloqueio e a esquiva no v0.1, vale a DEC-240 ou a DEC-242 (APROVADAS).**
