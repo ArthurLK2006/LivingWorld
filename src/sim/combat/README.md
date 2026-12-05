@@ -1,14 +1,14 @@
 # combat
 
-**Estado (LW-150, tarefas C-1 e C-2a1): dados, validação e estado do combate em memória.** Não há módulo registrado no `World`, save no jogo, evento nem tela; as regras vêm na C-2a2 e o módulo com save na C-2b. Contrato: `docs/modules/combat.md`; o contrato 2 (seção 16) ainda é rascunho, sem o "APROVADO" de Arthur.
+**Estado (LW-150, tarefas C-1 e C-2a): dados, validação e regras puras com estado em memória.** Não há módulo registrado no `World`, save no jogo, evento nem tela (tarefa C-2b em diante). Contrato: `docs/modules/combat.md`; o contrato 2 (seção 16) ainda é rascunho, sem o "APROVADO" de Arthur.
 
-- **Responsabilidade (hoje):** definições do combate (`CombatDefs`, `CombatCatalog`), carga e validação (`CombatDefsLoader`) e o estado de quem luta, do alvo de treino e do relógio do encontro.
-- **Entradas:** `data/combat/*.json`; as referências dos itens do jogo (`CombatDefsLoader.ItemRefs`: id do item e `combat_def_id`) e os ids de habilidade, montados por quem chama `load_dir` (o combate não conhece as classes do `character`).
-- **Saídas:** `CombatDefsLoader.LoadResult`, ou o erro `COMBAT_DATA_INVALID` com arquivo, item e campo.
+- **Responsabilidade (hoje):** definições do combate (`CombatDefs`, `CombatCatalog`), carga e validação (`CombatDefsLoader`) e as regras (`CombatRules`): dano, estamina, recusas, preparo e recuperação com fila, ataque automático, especial pela arma, alcance e alvo de treino.
+- **Entradas:** `data/combat/*.json`; as referências dos itens do jogo (`CombatDefsLoader.ItemRefs`: id do item e `combat_def_id`) e os ids de habilidade, montados por quem chama `load_dir` (o combate não conhece as classes do `character`); nas regras, distância (cm), ângulo (0 = de frente, 180 = pelas costas), ids de arma e armadura e o `dt` em ms.
+- **Saídas:** `CombatDefsLoader.LoadResult`, ou o erro `COMBAT_DATA_INVALID` com arquivo, item e campo; `CombatRules.AttackResult` e `Result` com os códigos `COMBAT_NO_TARGET`, `COMBAT_NO_STAMINA`, `COMBAT_OUT_OF_RANGE`, `COMBAT_BUSY`, `COMBAT_NO_SPECIAL` e `COMBAT_UNKNOWN_SKILL`.
 - **Dados que controla:** `CombatantState`, `TrainingTargetState` e `CombatClock`, em memória, com `to_dict`/`from_dict` (quem os grava no save é a C-2b).
 - **Eventos:** não publica nem ouve nenhum.
 - **Dependências:** `core` e `data`. Os testes montam as referências a partir dos itens do `character`.
-- **Testes:** `tests/unit/test_combat_defs.gd` e `tests/unit/test_combat_state.gd`.
+- **Testes:** `tests/unit/test_combat_defs.gd`, `tests/unit/test_combat_state.gd` e `tests/unit/test_combat_rules.gd` (inclui a igualdade com o SP6).
 
 ## Números: todos são HIPÓTESE DE TESTE [HIP]
 
