@@ -30,7 +30,7 @@
 
 **Provado no protótipo** (8 testes novos e 16 scripts de save e hash existentes, 99 de 99): um save real, com o jogador e 2 dias, carrega no jogo com o módulo novo e o mesmo hash; os dois jogos seguem iguais por 1540 minutos; com estado, a ida e volta preserva tudo; são recusados módulo comum ausente, módulo desconhecido, estado do módulo novo sem a entrada no agendador, dado inválido e arquivo adulterado ou truncado; carregar não altera o disco e, depois de um save novo, o original fica intacto em `.bak1`.
 
-**Limites.** O módulo do teste é um substituto: o encontro de verdade é testado na C-2 e na C-3; o save depois da derrota, só com a LW-156. O arquivo original sai da rotação depois de mais 3 saves (como qualquer save hoje). Se um dia o agendador ganhar orçamento de tempo, o módulo vazio também gastaria unidades (hoje não há orçamento).
+**Limites.** O módulo do teste é um substituto: o encontro de verdade é testado na C-2 e na C-3; o save depois da derrota, só com a LW-156. O arquivo original sai da rotação depois de mais 3 saves (como qualquer save hoje). Se um dia o agendador ganhar orçamento de tempo, o módulo vazio também gastaria unidades (hoje não há orçamento). Um arquivo que perdesse só o bloco do mundo do módulo com estado, mantendo a entrada do agendador, seria lido como módulo vazio (tem o formato de um save legítimo); corrupção acidental é barrada antes pela soma de verificação do arquivo. Revisão independente do protótipo: aprovado, sem bloqueio nem ponto importante.
 
 **Se aprovar:** a mudança entra com a C-2, junto das notas em `docs/modules/world.md`, `economy.md` e `character.md`. **Se não aprovar:** a alternativa B ou C é decisão sua; a C-2 fica fora do `main`.
 
