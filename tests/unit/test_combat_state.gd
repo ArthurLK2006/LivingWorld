@@ -70,6 +70,54 @@ func test_states_survive_the_trip_through_json() -> void:
 	assert_eq(_dicts(target), _dicts(source))
 
 
+## Um combatente salvo com todos os campos fora do valor em branco, mais as mudanças do caso.
+func _saved_combatant(changes: Dictionary) -> Dictionary:
+	var data: Dictionary = {
+		"combatant_id": 9, "weapon_id": "weapon_fists", "armor_id": "armor_light", "target_id": 8, "auto_attack_on": true, "stamina_milli": 61000, "stamina_regen_at_ms": 2100,
+		"auto_next_ms": 3000, "phase": CombatantState.Phase.IDLE, "phase_ends_ms": 0, "skill_id": "", "strike_target_id": IdGenerator.NO_ID, "buffered_skill_id": "",
+	}
+	data.merge(changes, true)
+	return data
+
+
+func _preparing() -> Dictionary:
+	return _saved_combatant({"phase": CombatantState.Phase.PREPARING, "phase_ends_ms": 1700, "skill_id": "heavy_strike", "strike_target_id": 8})
+
+
+func _recovering() -> Dictionary:
+	return _saved_combatant({"phase": CombatantState.Phase.RECOVERING, "phase_ends_ms": 2500, "skill_id": "quick_strike", "buffered_skill_id": "heavy_strike"})
+
+
+## Lê num estado EM BRANCO: um campo esquecido na cópia fica no valor em branco e aparece.
+func test_every_field_is_copied_into_a_blank_state() -> void:
+	var sword_special: Dictionary = _preparing()
+	sword_special.merge({"weapon_id": "weapon_sword", "skill_id": "sword_power_strike"}, true)
+	for data: Dictionary in [_saved_combatant({}), _preparing(), _recovering(), sword_special]:
+		var me: CombatantState = CombatantState.new()
+		assert_true(me.from_dict(JSON.parse_string(JSON.stringify(data)), catalog).ok, str(data))
+		assert_eq(me.to_dict(), data)
+	var fallen: Dictionary = {"target_id": 8, "def_id": TARGET_DEF, "hp": 0, "respawn_at_ms": 4500}
+	var foe: TrainingTargetState = TrainingTargetState.new()
+	assert_true(foe.from_dict(JSON.parse_string(JSON.stringify(fallen)), catalog).ok)
+	assert_eq(foe.to_dict(), fallen)
+
+
+func test_combatant_states_the_rules_never_produce_are_refused() -> void:
+	# [estado válido de partida, campo, valor que o estraga]
+	var cases: Array[Array] = [
+		[_preparing(), "skill_id", "no_such_strike"], [_recovering(), "skill_id", "no_such_strike"], [_recovering(), "buffered_skill_id", "no_such_strike"],
+		[_saved_combatant({}), "phase_ends_ms", 5], [_preparing(), "phase_ends_ms", 0], [_recovering(), "phase_ends_ms", 0],
+		[_preparing(), "skill_id", "sword_power_strike"], [_recovering(), "skill_id", "sword_power_strike"], [_recovering(), "buffered_skill_id", "sword_power_strike"],
+	]
+	for case: Array in cases:
+		var data: Dictionary = case[0]
+		data[case[1]] = case[2]
+		var me: CombatantState = CombatantState.new()
+		var before: Dictionary = me.to_dict()
+		assert_eq(me.from_dict(data, catalog).code, "COMBAT_DATA_INVALID", str(case))
+		assert_eq(me.to_dict(), before, str(case))
+
+
 func test_invalid_saved_state_is_refused_and_changes_nothing() -> void:
 	var source: Array = _filled()
 	var target: Array = _fresh()

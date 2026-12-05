@@ -93,11 +93,14 @@ static func _problem_with(data: Dictionary, catalog: CombatCatalog) -> String:
 	if not catalog.armors.has(data["armor_id"]):
 		return "armor_id"
 	var active: String = data["skill_id"]
-	if (current == Phase.IDLE) != active.is_empty() or (not active.is_empty() and not catalog.skills.has(active)):
+	if (current == Phase.IDLE) != active.is_empty() or (not active.is_empty() and not catalog.can_use(data["weapon_id"], active)):
 		return "skill_id"
 	var queued: String = data["buffered_skill_id"]
-	if not queued.is_empty() and (current != Phase.RECOVERING or not catalog.skills.has(queued)):
+	if not queued.is_empty() and (current != Phase.RECOVERING or not catalog.can_use(data["weapon_id"], queued)):
 		return "buffered_skill_id"
+	# Livre, as regras zeram o fim da fase; em golpe, ele é sempre maior que 0 (preparo e recuperação têm ao menos 1 ms).
+	if (current == Phase.IDLE) != (int(data["phase_ends_ms"]) == 0):
+		return "phase_ends_ms"
 	if (current == Phase.PREPARING) != (int(data["strike_target_id"]) != IdGenerator.NO_ID):
 		return "strike_target_id"
 	if typeof(data["auto_attack_on"]) != TYPE_BOOL or (data["auto_attack_on"] and int(data["target_id"]) == IdGenerator.NO_ID):

@@ -4,11 +4,12 @@
 
 - **Responsabilidade (hoje):** definições do combate (`CombatDefs`, `CombatCatalog`), carga e validação (`CombatDefsLoader`) e as regras (`CombatRules`): dano, estamina, recusas, preparo e recuperação com fila, ataque automático, especial pela arma, alcance e alvo de treino.
 - **Entradas:** `data/combat/*.json`; as referências dos itens do jogo (`CombatDefsLoader.ItemRefs`: id do item e `combat_def_id`) e os ids de habilidade, montados por quem chama `load_dir` (o combate não conhece as classes do `character`); nas regras, distância (cm), ângulo (0 = de frente, 180 = pelas costas), ids de arma e armadura e o `dt` em ms.
+- **Avanço do tempo:** `CombatRules.advance(clock, dt_ms, fighters, targets)`, uma chamada por avanço do encontro inteiro: o relógio anda uma vez, haja quantos lutadores houver. `fighters` (`CombatRules.Fighter`: combatente, distância e ângulo até o alvo do `engaged_target_id()`) agem na ordem da lista; `targets` são todos os alvos, e o caído volta na hora marcada mesmo sem ninguém mirando. Cada resultado traz `attacker_id` e, nos acertos, `target_id`.
 - **Saídas:** `CombatDefsLoader.LoadResult`, ou o erro `COMBAT_DATA_INVALID` com arquivo, item e campo; `CombatRules.AttackResult` e `Result` com os códigos `COMBAT_NO_TARGET`, `COMBAT_NO_STAMINA`, `COMBAT_OUT_OF_RANGE`, `COMBAT_BUSY`, `COMBAT_NO_SPECIAL` e `COMBAT_UNKNOWN_SKILL`.
 - **Dados que controla:** `CombatantState`, `TrainingTargetState` e `CombatClock`, em memória, com `to_dict`/`from_dict` (quem os grava no save é a C-2b).
 - **Eventos:** não publica nem ouve nenhum.
 - **Dependências:** `core` e `data`. Os testes montam as referências a partir dos itens do `character`.
-- **Testes:** `tests/unit/test_combat_defs.gd`, `tests/unit/test_combat_state.gd` e `tests/unit/test_combat_rules.gd` (inclui a igualdade com o SP6).
+- **Testes:** `tests/unit/test_combat_defs.gd`, `tests/unit/test_combat_state.gd`, `tests/unit/test_combat_rules.gd` (inclui a igualdade com o SP6) e `tests/unit/test_combat_flow.gd` (vários lutadores e alvos no tempo).
 
 ## Números: todos são HIPÓTESE DE TESTE [HIP]
 

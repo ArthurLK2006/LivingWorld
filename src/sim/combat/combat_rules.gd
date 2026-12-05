@@ -63,7 +63,7 @@ func set_auto_attack(attacker: CombatantState, target: TrainingTargetState, is_o
 
 
 func request_skill(attacker: CombatantState, target: TrainingTargetState, skill_id: String, distance_cm: int, clock: CombatClock) -> AttackResult:
-	if not _catalog.skills.has(skill_id) or _is_special(skill_id):
+	if not _catalog.skills.has(skill_id) or _catalog.is_special(skill_id):
 		return _refused(skill_id, CODE_UNKNOWN_SKILL, "golpe '%s' inexistente ou exclusivo da ação especial" % skill_id)
 	return _request(attacker, target, _catalog.skills[skill_id], distance_cm, clock.now_ms)
 
@@ -76,35 +76,56 @@ func request_special(attacker: CombatantState, target: TrainingTargetState, dist
 	return _request(attacker, target, _catalog.skills[special_id], distance_cm, clock.now_ms)
 
 
-## Avança o relógio e devolve o que aconteceu: acertos, erros (dano 0) e golpes da fila que não puderam começar (recusa). `target`, `distance_cm` e `angle_deg` são os do alvo `attacker.engaged_target_id()`; sem ele, `target` é null.
-func advance(clock: CombatClock, dt_ms: int, attacker: CombatantState, target: TrainingTargetState, distance_cm: int, angle_deg: int) -> Array[AttackResult]:
+## Avança o relógio do encontro UMA vez, haja quantos lutadores e alvos houver, e devolve em ordem o que aconteceu: acertos, erros (dano 0) e golpes da fila que não puderam começar (recusa). `fighters` são todos os que lutam, na ordem em que agem em cada milissegundo (o módulo passa em ordem de ID); `targets` são TODOS os alvos, mirados ou não, para o caído voltar na hora marcada. O alvo de cada lutador é o do `engaged_target_id()` no começo da chamada: se ele mudar no meio (golpe terminado com a seleção trocada), o novo só vale na chamada seguinte, com a distância e o ângulo dele.
+func advance(clock: CombatClock, dt_ms: int, fighters: Array[Fighter], targets: Array[TrainingTargetState]) -> Array[AttackResult]:
 	var happened: Array[AttackResult] = []
+	var aimed: Array[TrainingTargetState] = []
+	for fighter: Fighter in fighters:
+		aimed.append(_find_target(targets, fighter.combatant.engaged_target_id()))
 	var step_ms: int = _catalog.params.encounter_step_ms
 	clock.carry_ms += maxi(dt_ms, 0)
 	while clock.carry_ms >= step_ms:
 		clock.carry_ms -= step_ms
 		for _tick: int in step_ms:
 			clock.now_ms += 1
-			_tick_clocks(attacker, target, clock.now_ms)
-			# Longe demais para o encontro continuar: o ataque automático desliga. Fora do alcance da arma ele só espera.
-			if distance_cm > _catalog.params.disengage_distance_cm:
-				attacker.auto_attack_on = false
-			_advance_phase(attacker, target, distance_cm, angle_deg, clock.now_ms, happened)
-			_try_auto_attack(attacker, target, distance_cm, angle_deg, clock.now_ms, happened)
+			_respawn_due(targets, clock.now_ms)
+			for index: int in fighters.size():
+				_advance_fighter(fighters[index], aimed[index], targets, clock.now_ms, happened)
 	return happened
 
 
-## O alvo caído volta na hora marcada (enquanto não volta, ninguém o mantém selecionado) e a estamina regenera.
-func _tick_clocks(attacker: CombatantState, target: TrainingTargetState, now_ms: int) -> void:
-	if target != null and not target.is_alive():
-		if now_ms >= target.respawn_at_ms:
+## O alvo caído volta na hora marcada.
+func _respawn_due(targets: Array[TrainingTargetState], now_ms: int) -> void:
+	for target: TrainingTargetState in targets:
+		if not target.is_alive() and now_ms >= target.respawn_at_ms:
 			target.hp = _catalog.training_targets[target.def_id].max_hp
 			target.respawn_at_ms = 0
-		elif attacker.target_id == target.target_id:
-			clear_target(attacker)
+
+
+## Um milissegundo de um lutador: o alvo caído sai da seleção (mesmo sem ser o mirado), a estamina regenera, a fase anda e o ataque automático tenta.
+func _advance_fighter(fighter: Fighter, target: TrainingTargetState, targets: Array[TrainingTargetState], now_ms: int, happened: Array[AttackResult]) -> void:
+	var attacker: CombatantState = fighter.combatant
+	var selected: TrainingTargetState = _find_target(targets, attacker.target_id)
+	if selected != null and not selected.is_alive():
+		clear_target(attacker)
 	if now_ms > attacker.stamina_regen_at_ms:
 		# Pontos por segundo é o mesmo número que milésimos por milissegundo.
 		attacker.stamina_milli = mini(attacker.stamina_milli + _catalog.params.stamina_regen_per_s, _catalog.params.stamina_max * CombatantState.MILLI_PER_POINT)
+	# Longe demais para o encontro continuar: o ataque automático desliga. Fora do alcance da arma ele só espera.
+	if fighter.distance_cm > _catalog.params.disengage_distance_cm:
+		attacker.auto_attack_on = false
+	var first_new: int = happened.size()
+	_advance_phase(attacker, target, fighter.distance_cm, fighter.angle_deg, now_ms, happened)
+	_try_auto_attack(attacker, target, fighter.distance_cm, fighter.angle_deg, now_ms, happened)
+	for index: int in range(first_new, happened.size()):
+		happened[index].attacker_id = attacker.combatant_id
+
+
+func _find_target(targets: Array[TrainingTargetState], target_id: int) -> TrainingTargetState:
+	for target: TrainingTargetState in targets:
+		if target.target_id == target_id:
+			return target
+	return null
 
 
 ## Ocupado vem antes das outras recusas, como no SP6 (apertar durante o golpe não dá mensagem). No fim da recuperação o golpe entra na fila (o mais novo substitui) e só é conferido quando começa.
@@ -192,6 +213,7 @@ func _hit(attacker: CombatantState, target: TrainingTargetState, skill_id: Strin
 	var outcome: AttackResult = AttackResult.new(Result.success(), skill_id)
 	outcome.damage = resolve_hit(base_damage, _catalog.weapons[attacker.weapon_id], _catalog.armors[def.armor_id], zone, armor_pierce_pct)
 	outcome.position_zone = zone.id
+	outcome.target_id = target.target_id
 	target.hp = maxi(target.hp - outcome.damage, 0)
 	outcome.target_hp = target.hp
 	outcome.target_died = not target.is_alive()
@@ -211,24 +233,33 @@ func _is_engaged(attacker: CombatantState, target: TrainingTargetState) -> bool:
 	return target != null and attacker.target_id == target.target_id and target.is_alive()
 
 
-func _is_special(skill_id: String) -> bool:
-	for weapon_id: String in _catalog.weapons:
-		if _catalog.weapons[weapon_id].special_skill_id == skill_id:
-			return true
-	return false
-
-
 func _refused(skill_id: String, code: String, message: String) -> AttackResult:
 	return AttackResult.new(Result.failure(code, message), skill_id)
 
 
-## O resultado de uma intenção ou de um golpe (contrato do `combat`, seção 4), para quem chama mostrar o que aconteceu. `target_hp`, `target_died` e `position_zone` só valem com `damage` maior que 0.
+## Quem entra no `advance`: o combatente, com a distância e o ângulo até o alvo do `engaged_target_id()` dele (sem alvo, tanto faz).
+class Fighter:
+	extends RefCounted
+
+	var combatant: CombatantState
+	var distance_cm: int
+	var angle_deg: int
+
+	func _init(state: CombatantState, to_target_cm: int, from_front_deg: int) -> void:
+		combatant = state
+		distance_cm = to_target_cm
+		angle_deg = from_front_deg
+
+
+## O resultado de uma intenção ou de um golpe (contrato do `combat`, seção 4), para quem chama mostrar o que aconteceu. `attacker_id` vem preenchido no que sai do `advance`; `target_id`, `target_hp`, `target_died` e `position_zone` só valem com `damage` maior que 0.
 class AttackResult:
 	extends RefCounted
 
 	var result: Result
 	var skill_id: String
 	var damage: int = 0
+	var attacker_id: int = IdGenerator.NO_ID
+	var target_id: int = IdGenerator.NO_ID
 	var target_hp: int = 0
 	var target_died: bool = false
 	var position_zone: String = ""

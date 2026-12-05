@@ -42,10 +42,14 @@ class Rig:
 	func special() -> CombatRules.AttackResult:
 		return rules.request_special(me, foe, distance_cm, clock)
 
+	## Avança como o módulo vai chamar: o lutador com a geometria atual e a lista de todos os alvos.
+	func advance(ms: int) -> Array[CombatRules.AttackResult]:
+		return rules.advance(clock, ms, [CombatRules.Fighter.new(me, distance_cm, angle_deg)], [foe])
+
 	## Avança e devolve os danos do que aconteceu (0 = errou ou não começou).
 	func run(ms: int) -> Array[int]:
 		var damages: Array[int] = []
-		for outcome: CombatRules.AttackResult in rules.advance(clock, ms, me, foe, distance_cm, angle_deg):
+		for outcome: CombatRules.AttackResult in advance(ms):
 			damages.append(outcome.damage)
 		return damages
 
@@ -111,7 +115,7 @@ func _first_difference_from_sp6(armor: int, start_stamina: int, slice_ms: int, s
 			elif asked.result.ok and rig.me.phase == CombatantState.Phase.RECOVERING:
 				seen["queued"] = true
 		sp6.step(slice_ms)
-		for outcome: CombatRules.AttackResult in rig.rules.advance(rig.clock, slice_ms, rig.me, rig.foe, rig.distance_cm, rig.angle_deg):
+		for outcome: CombatRules.AttackResult in rig.advance(slice_ms):
 			if not outcome.result.ok:
 				ours.append(outcome.result.code)
 				continue
@@ -270,7 +274,7 @@ func test_fallen_training_target_stays_down_then_comes_back() -> void:
 	rig.foe.hp = 3
 	rig.select()
 	rig.auto()
-	var outcomes: Array[CombatRules.AttackResult] = rig.rules.advance(rig.clock, 50, rig.me, rig.foe, NEAR_CM, 0)
+	var outcomes: Array[CombatRules.AttackResult] = rig.advance(50)
 	assert_eq([outcomes.size(), outcomes[0].target_died, outcomes[0].target_hp], [1, true, 0])
 	assert_eq([rig.me.target_id, rig.me.auto_attack_on, rig.foe.respawn_at_ms], [0, false, 3001])
 	assert_eq(rig.select().code, CombatRules.CODE_NO_TARGET)
