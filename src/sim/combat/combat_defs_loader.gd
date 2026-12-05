@@ -55,12 +55,12 @@ static func _schema(table: String, positive_ints: Array[String], texts: Array[St
 	return schema
 
 
-static func load_dir(base_dir: String, items: Array[ItemDef], skill_ids: Array[String]) -> LoadResult:
+static func load_dir(base_dir: String, items: ItemRefs, skill_ids: Array[String]) -> LoadResult:
 	return _finish(DataLoader.load_all(base_dir, build_schemas()), items, skill_ids)
 
 
 ## Mesmo caminho a partir de tabelas já em memória (id da tabela -> registros), sem tocar em disco: para testar dado inválido. Tabela que falta vira "arquivo não encontrado", como na leitura do disco.
-static func from_tables(tables: Dictionary[String, Array], base_dir: String, items: Array[ItemDef], skill_ids: Array[String]) -> LoadResult:
+static func from_tables(tables: Dictionary[String, Array], base_dir: String, items: ItemRefs, skill_ids: Array[String]) -> LoadResult:
 	var schemas: Array[DataSchema] = build_schemas()
 	var bundle: DataBundle = DataBundle.new()
 	for schema: DataSchema in schemas:
@@ -74,7 +74,7 @@ static func from_tables(tables: Dictionary[String, Array], base_dir: String, ite
 	return _finish(bundle, items, skill_ids)
 
 
-static func _finish(bundle: DataBundle, items: Array[ItemDef], skill_ids: Array[String]) -> LoadResult:
+static func _finish(bundle: DataBundle, items: ItemRefs, skill_ids: Array[String]) -> LoadResult:
 	for table: String in TABLES:
 		if bundle.tables.has(table) and bundle.tables[table].is_empty():
 			bundle.add_issue(bundle.file_paths[table], "", "", "esperada ao menos uma linha, encontradas 0")
@@ -159,13 +159,19 @@ static func _check_zones(bundle: DataBundle) -> void:
 		previous = angle
 
 
-## Toda arma e armadura de `items.json` aponta uma linha do combate do mesmo tipo. O erro cita o arquivo do ITEM.
-static func _check_items(bundle: DataBundle, items: Array[ItemDef]) -> void:
-	var file_path: String = ItemDefsLoader.DEFAULT_DIR.path_join(ItemDefsLoader.ITEMS_FILE)
-	for def: ItemDef in items:
-		var table: String = WEAPONS_TABLE if def.slot == ItemDef.SLOT_WEAPON else ARMORS_TABLE
-		if bundle.tables.has(table) and not _ids(bundle, table).has(def.combat_def_id):
-			bundle.add_issue(file_path, def.id, "combat_def_id", "referência a id inexistente '%s' na tabela '%s'" % [def.combat_def_id, table])
+## Toda arma e armadura dos itens do jogo aponta uma linha do combate do mesmo tipo. O erro cita o arquivo do ITEM.
+static func _check_items(bundle: DataBundle, items: ItemRefs) -> void:
+	_check_item_refs(bundle, items.file_path, items.weapons, WEAPONS_TABLE)
+	_check_item_refs(bundle, items.file_path, items.armors, ARMORS_TABLE)
+
+
+static func _check_item_refs(bundle: DataBundle, file_path: String, refs: Dictionary[String, String], table: String) -> void:
+	if not bundle.tables.has(table):
+		return
+	var known: Array[String] = _ids(bundle, table)
+	for item_id: String in refs:
+		if not known.has(refs[item_id]):
+			bundle.add_issue(file_path, item_id, "combat_def_id", "referência a id inexistente '%s' na tabela '%s'" % [refs[item_id], table])
 
 
 static func _ids(bundle: DataBundle, table: String) -> Array[String]:
@@ -173,6 +179,20 @@ static func _ids(bundle: DataBundle, table: String) -> Array[String]:
 	for record: Dictionary in bundle.tables.get(table, []):
 		ids.append(str(record.get("id", "")))
 	return ids
+
+
+## As referências dos itens do jogo a conferir contra os dados do combate. Quem chama (que enxerga os dois módulos) monta: o combate não conhece as classes de item (AGENTS 5.1).
+class ItemRefs:
+	extends RefCounted
+
+	## Arquivo dos itens, citado no erro.
+	var file_path: String
+	## id do item -> `combat_def_id`, separado pelo espaço que o item ocupa.
+	var weapons: Dictionary[String, String] = {}
+	var armors: Dictionary[String, String] = {}
+
+	func _init(source_file: String = "") -> void:
+		file_path = source_file
 
 
 ## Resultado do carregamento: o conteúdo (na ordem dos arquivos) só vale se `result.ok`.

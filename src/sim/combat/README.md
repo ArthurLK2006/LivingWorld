@@ -3,11 +3,11 @@
 **Estado (LW-150, tarefa C-1): só dados e validação.** Não há módulo registrado no `World`, estado, save, evento nem tela (tarefa C-2 em diante). Contrato: `docs/modules/combat.md`; o contrato 2 (seção 16) ainda é rascunho, sem o "APROVADO" de Arthur.
 
 - **Responsabilidade (hoje):** definições do combate (`CombatDefs`), carga e validação (`CombatDefsLoader`).
-- **Entradas:** `data/combat/*.json`; do `character`, os itens (`ItemDef`) e os ids de habilidade, entregues por quem chama `load_dir`.
+- **Entradas:** `data/combat/*.json`; as referências dos itens do jogo (`CombatDefsLoader.ItemRefs`: id do item e `combat_def_id`) e os ids de habilidade, montados por quem chama `load_dir` (o combate não conhece as classes do `character`).
 - **Saídas:** `CombatDefsLoader.LoadResult`, ou o erro `COMBAT_DATA_INVALID` com arquivo, item e campo.
 - **Dados que controla:** nenhum estado; só o conteúdo de `data/combat/`.
 - **Eventos:** não publica nem ouve nenhum.
-- **Dependências:** `core`, `data` e `character` (`ItemDef`; `ItemDefsLoader` só para o caminho de `items.json`).
+- **Dependências:** `core` e `data`. Os testes montam as referências a partir dos itens do `character`.
 - **Testes:** `tests/unit/test_combat_defs.gd`.
 
 ## Números: todos são HIPÓTESE DE TESTE [HIP]

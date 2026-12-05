@@ -47,7 +47,16 @@ func _tables() -> Dictionary[String, Array]:
 	return tables
 
 
-func _load(tables: Dictionary[String, Array], items: Array[ItemDef] = ItemDefsLoader.load_dir().items) -> CombatDefsLoader.LoadResult:
+## O que quem chama faz: tira dos itens do jogo só as referências que o combate confere.
+func _item_refs(defs: Array[ItemDef] = ItemDefsLoader.load_dir().items) -> CombatDefsLoader.ItemRefs:
+	var refs: CombatDefsLoader.ItemRefs = CombatDefsLoader.ItemRefs.new(ItemDefsLoader.DEFAULT_DIR.path_join(ItemDefsLoader.ITEMS_FILE))
+	for def: ItemDef in defs:
+		var side: Dictionary[String, String] = refs.weapons if def.slot == ItemDef.SLOT_WEAPON else refs.armors
+		side[def.id] = def.combat_def_id
+	return refs
+
+
+func _load(tables: Dictionary[String, Array], items: CombatDefsLoader.ItemRefs = _item_refs()) -> CombatDefsLoader.LoadResult:
 	return CombatDefsLoader.from_tables(tables, DIR, items, _skill_ids())
 
 
@@ -66,7 +75,7 @@ func _expect_invalid(loaded: CombatDefsLoader.LoadResult, file: String, item: St
 
 
 func test_real_data_loads_with_the_numbers_of_the_contract() -> void:
-	var loaded: CombatDefsLoader.LoadResult = CombatDefsLoader.load_dir(DIR, ItemDefsLoader.load_dir().items, _skill_ids())
+	var loaded: CombatDefsLoader.LoadResult = CombatDefsLoader.load_dir(DIR, _item_refs(), _skill_ids())
 	assert_true(loaded.result.ok, loaded.result.message)
 	if not loaded.result.ok:
 		return
@@ -141,7 +150,7 @@ func test_bad_structure_is_refused() -> void:
 	var two_zones: Dictionary[String, Array] = _tables()
 	two_zones["position_zones"].remove_at(1)
 	_expect_invalid(_load(two_zones), "position_zones.json")
-	_expect_invalid(CombatDefsLoader.load_dir("res://data/no_such_folder", [], []), "combat_params.json")
+	_expect_invalid(CombatDefsLoader.load_dir("res://data/no_such_folder", CombatDefsLoader.ItemRefs.new(), []), "combat_params.json")
 
 
 func test_items_of_the_character_must_point_to_a_row_of_the_same_kind() -> void:
@@ -153,7 +162,7 @@ func test_items_of_the_character_must_point_to_a_row_of_the_same_kind() -> void:
 	_expect_invalid(_load(no_heavy), "items.json", "item_armor_heavy", "combat_def_id")
 	var wrong_kind: ItemDef = ItemDef.new({"id": "item_wrong", "name_key": "item.item_wrong.name", "slot": "armor", "combat_def_id": "weapon_sword", "weight": 1, "base_value": 1, "durability_max": 1, "rarity": "common"})
 	var items: Array[ItemDef] = [wrong_kind]
-	_expect_invalid(_load(_tables(), items), "items.json", "item_wrong", "combat_def_id")
+	_expect_invalid(_load(_tables(), _item_refs(items)), "items.json", "item_wrong", "combat_def_id")
 
 
 ## Outra arma com outra especial entra só por dado (contrato 2, ação especial).
