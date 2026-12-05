@@ -1,8 +1,9 @@
 extends GutTest
-## Protótipo de compatibilidade de save: um módulo novo que omite estado vazio (o lugar do futuro `combat`) não invalida o save feito antes dele. O mundo é o do JOGO (dados reais de `data/` e
+## Protótipo de compatibilidade de save: um módulo novo que omite estado vazio (como o `combat` foi) não invalida o save feito antes dele. O mundo é o do JOGO (dados reais de `data/` e
 ## `GameModules.register`, sem configuração no agendador, como o `SimulationHostNode`); o módulo de mentira é registrado SÓ aqui, depois dos reais. O `save_version` não muda.
+## O nome de mentira era "combat" até o módulo real existir (C-2b); a prova com o real é o `test_save_compat_combat`.
 
-const NEW_MODULE: String = "combat"
+const NEW_MODULE: String = "future_module"
 const GAME_VERSION: String = "0.0.1-test"
 const DAYS_BEFORE_SAVE: int = 2
 const MINUTES_AFTER_LOAD: int = SimClock.MINUTES_PER_DAY + 100
