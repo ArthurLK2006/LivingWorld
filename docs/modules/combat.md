@@ -234,6 +234,7 @@ Com vida zero, o **jogador** reaparece no último local seguro (C2-1), **mantém
 | Número | Proposta | Preciso na |
 |---|---|---|
 | especial da espada | preparo 900 ms, recuperação 1100 ms, dano 40, estamina 40, perfura 0 | Prova 1 |
+| dificuldade de uso por golpe (`skill_use_difficulty`, C2-15) | 10 em todos os golpes que causam dano (nunca jogado; só pesa quando o combate treinar habilidade) | Prova 2 |
 | vida máxima do jogador | 100 (`dados.md`, nunca jogada) | Prova 1 |
 | armadura do alvo de treino | leve (para o perfurante ter o que furar) | Prova 1 |
 | derrota | reaparece com 25% da vida (abaixo dos 30% do "ferido"); recupera 4 por hora de jogo (`dados.md`); "ferido" = estamina máxima a 75% | Prova 2 |
