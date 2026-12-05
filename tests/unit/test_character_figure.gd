@@ -473,6 +473,35 @@ func test_absent_and_empty_optional_fields_build_the_same_figure() -> void:
 		assert_true(_same_clip(_player_of(plain).get_animation(key), _player_of(empty).get_animation(key)), key + ": campos vazios, as mesmas trilhas dos campos ausentes")
 
 
+func test_a_figure_without_the_bind_pose_field_gets_the_plain_retarget_with_the_ground_lock() -> void:
+	var with_bind: Dictionary = _write(GOOD_ID)
+	var without: Dictionary = _without_bind(_write("repouso"))
+	var catalog: CharacterCatalog = _catalog([with_bind, without, _without_bind(_write("referencia_ruim", {"meta": {"reference_clip": "xyz", "jog": true}}))])
+	var scene: Node = add_child_autofree(_load_scene(without["scene"]))
+	var options: CharacterRetarget.Options = CharacterRetarget.Options.new()
+	options.ground_lock = true
+	var clips: Dictionary = {}
+	for key: String in CLIPS:
+		clips[key] = catalog.animations()[key]
+	var plain: AnimationLibrary = CharacterRetarget.library_for(CharacterSceneLoader.skeleton_of(scene), clips, options)
+	var built: Node3D = _built(catalog, "repouso")
+	var rebased: Node3D = _built(catalog, GOOD_ID)
+	for key: String in CLIPS:
+		assert_true(_same_clip(_player_of(built).get_animation(key), plain.get_animation(key)), key + ": sem o campo, as trilhas do retarget normal")
+		assert_false(_same_clip(_player_of(built).get_animation(key), _player_of(rebased).get_animation(key)), key + ": com o campo, a pose de referência muda as trilhas")
+	var figure: CharacterFigure = _figure()
+	assert_null(figure.build(catalog, "referencia_ruim"), "sem o campo, o clipe de referência continua conferido")
+	assert_string_contains(figure.failure, "retarget falhou")
+
+
+## A figura `row` com o campo `bind_pose` TIRADO dos metadados (diferente do `{}` do caso sem_bind, que é inválido).
+func _without_bind(row: Dictionary) -> Dictionary:
+	var meta: Dictionary = JSON.parse_string(_texts[row["meta"]])
+	meta.erase("bind_pose")
+	_texts[row["meta"]] = JSON.stringify(meta)
+	return row
+
+
 func test_the_damping_field_holds_the_damped_bone_at_its_bind_orientation_in_the_walk() -> void:
 	var catalog: CharacterCatalog = _catalog([_write(ID, SHORT_TURNED), _write("amortecida", SHORT_TURNED.merged({"meta": {"damping": {DAMPED_BONE: 0.0}}}))])
 	assert_gt(_swing(_built(catalog, ID), DAMPED_BONE), MIN_SWING, "sem o campo o osso gira no walk")

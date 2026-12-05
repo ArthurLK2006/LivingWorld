@@ -51,6 +51,9 @@
 		{"id": "brow_regular", "gender": "male", "scene": "res://assets/characters/quaternius/hair/Eyebrows_Regular.glb"},
 		{"id": "brow_female", "gender": "female", "scene": "res://assets/characters/quaternius/hair/Eyebrows_Female.glb"}
 	],
+	"figures": [
+		{"id": "ferreiro", "scene": "res://assets/characters/lwae/ferreiro/personagem_ferreiro.glb", "meta": "res://data/presentation/figures/ferreiro.json"}
+	],
 	"animations": {
 		"idle": {"path": "res://assets/characters/quaternius/animations/UAL1_Standard_Subset.glb", "name": "Idle"},
 		"walk": {"path": "res://assets/characters/quaternius/animations/UAL1_Standard_Subset.glb", "name": "Walk"},
