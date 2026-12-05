@@ -2,10 +2,10 @@ extends GutTest
 ## LW-044: mapa de entradas. Todas as ações existem no InputMap com as teclas de E1 (por tecla física), nenhuma tecla vale para
 ## duas ações, e a pausa do GameApp é tratada pela AÇÃO, sem tecla fixa. Sem janela.
 
-const ACTION_COUNT: int = 25
+const ACTION_COUNT: int = 30
 const GAME_APP_SOURCE: String = "res://src/app/game_app.gd"
 const UNSPECIFIED: KeyLocation = KEY_LOCATION_UNSPECIFIED
-## Teclas padrão da decisão E1 de Arthur (DEC-116): ação -> [tecla física, localização].
+## Teclas padrão da decisão E1 de Arthur (DEC-116), com a velocidade em - e = e o combate em 1 a 4 (EP11, 05/12/2026): ação -> [tecla física, localização].
 const EXPECTED_KEYS: Dictionary[StringName, Array] = {
 	InputActions.MOVE_FORWARD: [KEY_W, KEY_LOCATION_UNSPECIFIED],
 	InputActions.MOVE_BACK: [KEY_S, KEY_LOCATION_UNSPECIFIED],
@@ -19,8 +19,8 @@ const EXPECTED_KEYS: Dictionary[StringName, Array] = {
 	InputActions.LOOK_RIGHT: [KEY_RIGHT, KEY_LOCATION_UNSPECIFIED],
 	InputActions.LOOK_UP: [KEY_UP, KEY_LOCATION_UNSPECIFIED],
 	InputActions.LOOK_DOWN: [KEY_DOWN, KEY_LOCATION_UNSPECIFIED],
-	InputActions.SPEED_NORMAL: [KEY_1, KEY_LOCATION_UNSPECIFIED],
-	InputActions.SPEED_DOUBLE: [KEY_2, KEY_LOCATION_UNSPECIFIED],
+	InputActions.SPEED_NORMAL: [KEY_MINUS, KEY_LOCATION_UNSPECIFIED],
+	InputActions.SPEED_DOUBLE: [KEY_EQUAL, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INSPECTOR_TOGGLE: [KEY_F3, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INSPECTOR_TOGGLE_ALT: [KEY_TAB, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INSPECTOR_NEXT: [KEY_N, KEY_LOCATION_UNSPECIFIED],
@@ -29,12 +29,17 @@ const EXPECTED_KEYS: Dictionary[StringName, Array] = {
 	InputActions.QUICK_SAVE: [KEY_F5, KEY_LOCATION_UNSPECIFIED],
 	InputActions.QUICK_LOAD: [KEY_F9, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INVENTORY_TOGGLE: [KEY_I, KEY_LOCATION_UNSPECIFIED],
+	InputActions.COMBAT_SKILL_1: [KEY_1, KEY_LOCATION_UNSPECIFIED],
+	InputActions.COMBAT_SKILL_2: [KEY_2, KEY_LOCATION_UNSPECIFIED],
+	InputActions.COMBAT_SKILL_3: [KEY_3, KEY_LOCATION_UNSPECIFIED],
+	InputActions.COMBAT_SKILL_4: [KEY_4, KEY_LOCATION_UNSPECIFIED],
 }
 ## Botões de mouse da decisão D3 do lote 3: ação -> botão (botão direito arrastado gira a câmera, a roda dá zoom).
 const MOUSE_BUTTONS: Dictionary[StringName, MouseButton] = {
 	InputActions.CAMERA_ORBIT: MOUSE_BUTTON_RIGHT,
 	InputActions.ZOOM_IN: MOUSE_BUTTON_WHEEL_UP,
 	InputActions.ZOOM_OUT: MOUSE_BUTTON_WHEEL_DOWN,
+	InputActions.COMBAT_SELECT: MOUSE_BUTTON_LEFT,
 }
 ## Palavras que não podem aparecer no código do GameApp (tecla escrita direto).
 const FORBIDDEN_WORDS: Array[String] = ["PAUSE_KEY", "InputEventKey", "keycode", "KEY_SPACE", "is_key_pressed"]
@@ -75,7 +80,8 @@ func _key_events(action: StringName) -> Array[InputEventKey]:
 func test_all_actions_exist_with_snake_case_names_and_no_extra_game_action() -> void:
 	assert_eq(InputActions.ALL.size(), ACTION_COUNT)
 	var seen: Dictionary[StringName, bool] = {}
-	var name_pattern: RegEx = RegEx.create_from_string("^[a-z]+(_[a-z]+)*$")
+	# Só um número no FIM é aceito (combat_skill_1 a combat_skill_4, EP11); o resto da regra não muda.
+	var name_pattern: RegEx = RegEx.create_from_string("^[a-z]+(_[a-z]+)*(_[0-9]+)?$")
 	for action: StringName in InputActions.ALL:
 		assert_true(InputMap.has_action(action), "A ação '%s' não existe no InputMap." % action)
 		assert_not_null(name_pattern.search(String(action)), "Nome fora de snake_case: %s" % action)
