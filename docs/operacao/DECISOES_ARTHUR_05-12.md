@@ -38,3 +38,18 @@ Experimentos autorizados em ambiente isolado; **não integrar A+B+F+G**. Hipóte
 
 ## Organização
 Três frentes (gameplay, prioridade; economia e progressão; inventário e visual), agentes e worktrees quando ajudar. Relatório **ESTADO DO LIVING WORLD** a cada marco com 11 itens e quatro trilhas separadas (formal, funcional, visual, validação do jogador), destacando o que está pronto mas visualmente provisório. Poucas mensagens. Sequência esperada: Contrato 2 revisado; primeira prova de combate; em paralelo, Inventário V1 e experimentos; depois criatura, derrota e esquiva.
+
+---
+
+# Terceira mensagem de 05/12 (resposta à P36): aprovação condicionada
+
+- **Aprovado como direção de produto:** combate híbrido em tempo real; 1º clique seleciona, 2º inicia o ataque automático, interrompível; habilidades 1 a 4; especial por arma no botão direito, arrasto orbita a câmera; esquiva na v0.1 depois da primeira prova; derrota leve ("Ferido"), sem perda de bens, dinheiro ou proficiência; exceção limitada ao portão. O conteúdo técnico do Contrato 2 **orienta** a execução. **Não** autoriza integrar indiscriminadamente arquivos protegidos, parâmetros provisórios ou mudanças de persistência.
+- **Saves antigos:** "Não autorizo ainda a regra de recusar todos os saves anteriores ao combate como comportamento definitivo." Investigar: por que o agendador exige a entrada; separar compatibilidade de save e hashes de referência; avaliar migração determinística (estado vazio do combate, sem tocar no resto); comparar migração na leitura, versionamento e alternativas simples; provar que save antigo válido carrega; recusar corrompido ou inválido; preservar o arquivo original; testar save/load em encontro, depois da derrota e sem combate. Se inviável, trazer a evidência. **EP14 e C-2 não são integradas** enquanto isso estiver aberto.
+- **Implementação autorizada, isolada:** C-1 (dados e validação), C-2 (em ramo isolado), C-3, C-4 (só com os portões e as emendas protegidas correspondentes autorizadas), C-5 (HUD com a DEC-247 e dados reais), C-6 (prova jogável). Não integrar uma cadeia de PRs antes de saber se a experiência funciona na janela. Nada que torne saves antigos incompatíveis entra sem aceite específico.
+- **Emendas EP7 a EP13:** direção alinhada; a aplicação segue os portões e as permissões dos arquivos protegidos ("Não interprete esta mensagem como autorização irrestrita de edição"). Diffs exatos, revisão independente, CI verde, justificativa. Hashes de referência só pelo procedimento da DEC-175.
+- **Números:** os da Prova 1 (vida inicial, especial da espada, armadura do alvo, toque × arrasto) valem como **hipóteses em testes isolados**; derrota e esquiva seguem experimentais até as suas provas. Nada está balanceado.
+- **Inventário 2.0:** #280 segue rascunho; preparar demonstração para o aceite visual; imagem estática não é a prévia 3D (V2); novos espaços seguem só visuais.
+- **Economia e progressão:** continuar o experimento; não integrar A+B+F+G sem sustentabilidade demonstrada; medição de progressão só vale com caminhada e atividade reproduzidas no jogo; separar ativo, deslocamento, espera e falta de material; não mudar limiares.
+- **Validação:** preservar a cópia; roteiro de ~20 minutos simples; nenhuma aprovação registrada em nome dele.
+- **Operação:** prioridade é a primeira prova jogável de combate; sem auditorias repetidas nem agentes duplicados; perto do limite, preservar contexto e próximos comandos; sem cobrança extra. Próxima entrega: relatório de 10 itens, só com decisões realmente novas.
+
