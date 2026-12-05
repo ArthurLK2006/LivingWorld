@@ -39,6 +39,8 @@ Merge pelo Maestro: classes 1 e 2 com as condições da 14.1 (CI verde na base a
 ## 4. Relatório a Arthur e contexto
 Resumo curto: concluído; verificações e resultados; pendente; decisões que dependem dele; próxima ação. O relatório completo (AGENTS.md, seção 15) e as evidências ficam no PR. A conversa do Maestro continua e usa a compactação do Claude Code quando o contexto cresce; o que importa vive no GitHub.
 
+**Estado do Living World (pedido de Arthur em 05/12/2026).** A cada marco significativo concluído, atualizar [ESTADO_DO_LIVING_WORLD.md](ESTADO_DO_LIVING_WORLD.md) (o mesmo arquivo) e avisar em poucas linhas. O relatório traz: fase oficial; progresso formal (tarefas, percentual e data da última reconciliação); progresso funcional por sistema (protótipo, implementado, testado, aceito); último commit do `main` e CI; o que ficou jogável desde o anterior; o que falta; bloqueios reais; próximo marco jogável e tarefas; decisões dele, com recomendação e consequências, num pacote só. Sem percentual de jogo pronto ou de acabamento visual sem critério definido. Não perguntar de novo o que já foi respondido.
+
 ## 5. Custo
 Custo zero além da assinatura: GitHub Free com runner padrão (repositório público), sem créditos extras, API paga, nuvem ou assinaturas. Qualquer risco de cobrança é avisado antes, com estimativa. No limite gratuito, parar ou adaptar o fluxo.
 
