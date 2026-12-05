@@ -1,3 +1,3 @@
 [
-	{"id": "combat_params", "auto_attack_damage": 6, "auto_attack_interval_ms": 1500, "auto_attack_stamina": 4, "stamina_max": 100, "stamina_regen_per_s": 12, "stamina_regen_delay_ms": 1000, "range_tolerance_cm": 50, "input_buffer_ms": 200, "encounter_step_ms": 50, "disengage_distance_cm": 4000, "skill_use_difficulty": 10, "character_max_hp": 100}
+	{"id": "combat_params", "auto_attack_damage": 6, "auto_attack_interval_ms": 1500, "auto_attack_stamina": 4, "stamina_max": 100, "stamina_regen_per_s": 12, "stamina_regen_delay_ms": 1000, "range_tolerance_cm": 50, "input_buffer_ms": 200, "encounter_step_ms": 50, "disengage_distance_cm": 4000, "skill_use_difficulty": 10, "character_max_hp": 100, "unarmed_weapon_id": "weapon_fists", "no_armor_id": "armor_none"}
 ]

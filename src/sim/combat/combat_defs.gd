@@ -22,6 +22,9 @@ class Params:
 	var skill_use_difficulty: int
 	## Vida máxima de quem tem `character`; o dono definitivo é o `character/body` (LW-156).
 	var character_max_hp: int
+	## A "arma" e a "armadura" de quem não tem nada equipado.
+	var unarmed_weapon_id: String
+	var no_armor_id: String
 
 	func _init(record: Dictionary) -> void:
 		auto_attack_damage = record["auto_attack_damage"]
@@ -36,6 +39,8 @@ class Params:
 		disengage_distance_cm = record["disengage_distance_cm"]
 		skill_use_difficulty = record["skill_use_difficulty"]
 		character_max_hp = record["character_max_hp"]
+		unarmed_weapon_id = record["unarmed_weapon_id"]
+		no_armor_id = record["no_armor_id"]
 
 
 ## Um golpe (as habilidades de combate e a ação especial de uma arma); o ataque automático não tem linha.

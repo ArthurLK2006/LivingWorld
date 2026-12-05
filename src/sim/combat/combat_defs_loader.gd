@@ -1,7 +1,7 @@
 class_name CombatDefsLoader
 extends RefCounted
 ## Lê e valida data/combat/ pelo módulo `data` (LW-150, tarefa C-1; contrato 2 do `combat`; docs/fase-5/dados.md, seção 1). Números e status no README desta pasta. O que o esquema não vê é conferido aqui: uma linha de parâmetros, tabelas não vazias, `name_key` e prefixo do id, as três zonas em ordem até 180 graus, a ação especial apontando um golpe existente e as referências que saem do módulo. Estas entram por parâmetro (como no `StartingKitLoader`): `items` (o `combat_def_id` de cada item existe em `weapons.json` ou `armors.json`, conforme o slot) e `skill_ids` (`weapons.skill_id`). Falha com `COMBAT_DATA_INVALID`, arquivo, item e campo.
-## Nunca executa nada do arquivo. INERTE até a tarefa C-2 (módulo, estado e save).
+## Nunca executa nada do arquivo. INERTE até a tarefa C-2b (módulo e save).
 
 const DEFAULT_DIR: String = "res://data/combat"
 const CODE_INVALID: String = "COMBAT_DATA_INVALID"
@@ -29,6 +29,8 @@ const MAX_NUMBER: int = 1000000
 
 static func build_schemas() -> Array[DataSchema]:
 	var params: DataSchema = _schema(PARAMS_TABLE, PARAM_FIELDS, [])
+	params.add_field("unarmed_weapon_id", DataSchema.FieldType.STRING).set_ref(WEAPONS_TABLE)
+	params.add_field("no_armor_id", DataSchema.FieldType.STRING).set_ref(ARMORS_TABLE)
 	var skills: DataSchema = _schema(SKILLS_TABLE, ["prepare_ms", "recover_ms", "damage", "stamina_cost"], ["name_key"])
 	skills.add_field("armor_pierce_pct", DataSchema.FieldType.INT).set_range(0, MAX_PCT)
 	var weapons: DataSchema = _schema(WEAPONS_TABLE, ["range_cm", "damage_pct", "wear_per_hit"], ["name_key", "skill_id", "special_skill_id"])

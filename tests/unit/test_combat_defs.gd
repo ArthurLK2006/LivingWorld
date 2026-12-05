@@ -7,6 +7,8 @@ const BAD_VALUES: Array[Array] = [
 	["combat_params", 0, "id", "params"],
 	["combat_params", 0, "stamina_max", 0],
 	["combat_params", 0, "character_max_hp", 10.5],
+	["combat_params", 0, "unarmed_weapon_id", "weapon_missing"],
+	["combat_params", 0, "no_armor_id", "armor_missing"],
 	["combat_skills", 3, "damage", 0],
 	["combat_skills", 1, "prepare_ms", "200"],
 	["combat_skills", 2, "armor_pierce_pct", 101],
@@ -84,6 +86,7 @@ func test_real_data_loads_with_the_numbers_of_the_contract() -> void:
 	assert_eq([p.stamina_max, p.stamina_regen_per_s, p.stamina_regen_delay_ms], [100, 12, 1000])
 	assert_eq([p.range_tolerance_cm, p.input_buffer_ms, p.encounter_step_ms, p.disengage_distance_cm], [50, 200, 50, 4000])
 	assert_eq([p.skill_use_difficulty, p.character_max_hp], [10, 100])
+	assert_eq([p.unarmed_weapon_id, p.no_armor_id], ["weapon_fists", "armor_none"])
 	var rows: Array = []
 	for s: CombatDefs.Skill in loaded.skills:
 		rows.append([s.id, s.prepare_ms, s.recover_ms, s.damage, s.stamina_cost, s.armor_pierce_pct])
