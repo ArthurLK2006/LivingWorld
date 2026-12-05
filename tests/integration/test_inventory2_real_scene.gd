@@ -192,6 +192,7 @@ func test_layout_fits_the_three_resolutions_in_the_worst_case() -> void:
 			for pass_number: int in 2:
 				await _settle()
 				_assert_clean_layout("%s categoria %d modo %d" % [size, category, pass_number])
+				_assert_names_inside_tiles("%s categoria %d modo %d" % [size, category, pass_number])
 				view.toggle_mode()
 		view.select_category(Inventory2Entries.Category.EQUIPMENT)
 		view.select("item_%d" % _first(SWORD))
@@ -304,6 +305,17 @@ func _assert_clean_layout(label: String) -> void:
 	assert_eq(cut.size(), 0, "%s, texto cortado: %s" % [label, "; ".join(cut)])
 	var over: Array[String] = UiProbe.overlaps(controls)
 	assert_eq(over.size(), 0, "%s, sobreposição: %s" % [label, "; ".join(over)])
+
+
+## O nome de cada quadro da grade fica DENTRO do quadro e aparece inteiro (defeito visto na captura de 05/12/2026).
+func _assert_names_inside_tiles(label: String) -> void:
+	for tile: Node in _inventory.find_children("Inv2Entry_*", "Button", true, false):
+		var name_label: Label = tile.get_node_or_null("Inv2Name") as Label
+		if name_label == null or not name_label.is_visible_in_tree():
+			continue
+		var inside: Rect2 = UiProbe.screen_rect(tile as Control).grow(0.5)
+		assert_true(inside.encloses(UiProbe.screen_rect(name_label)), "%s: o nome \"%s\" sai do quadro: %s em %s." % [label, name_label.text, UiProbe.screen_rect(name_label), inside])
+		assert_eq(name_label.get_visible_line_count(), name_label.get_line_count(), "%s: o nome \"%s\" aparece cortado." % [label, name_label.text])
 
 
 func _create(def_id: String) -> int:

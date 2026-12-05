@@ -15,7 +15,7 @@ const LEFT_SLOT_WIDTH_PX: float = 146.0
 const RIGHT_SLOT_WIDTH_PX: float = 122.0
 const SLOT_ICON_PX: float = 30.0
 const CARD_WIDTH_PX: float = 200.0
-const TILE_SIZE: Vector2 = Vector2(100.0, 94.0)
+const TILE_SIZE: Vector2 = Vector2(100.0, 104.0)
 const TILE_ICON_PX: float = 46.0
 const ROW_HEIGHT_PX: float = 34.0
 const BADGE_PX: float = 16.0
@@ -89,6 +89,9 @@ func add_tile(key: String, icon_id: String, caption: String, badge: String, equi
 	var icon: Inventory2Icon = _icon(tile, "Inv2Icon", icon_id, TILE_ICON_PX)
 	icon.position = Vector2((TILE_SIZE.x - TILE_ICON_PX) * 0.5, INSET_PX * 2.0)
 	var name_label: Label = _wrapped(tile, "Inv2Name", Inventory2Theme.SMALL)
+	# Sem `clip_text`, o rótulo com quebra mede a altura na largura zero e cai para fora do quadro.
+	name_label.clip_text = true
+	name_label.max_lines_visible = 2
 	name_label.text = caption
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

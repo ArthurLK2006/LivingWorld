@@ -9,7 +9,7 @@ const MUTED: StringName = &"Inv2Muted"
 const WARN: StringName = &"Inv2Warn"
 const SLOT: StringName = &"Inv2Slot"
 ## Cores e medidas [HIP] do protótipo.
-const COLOR_BACK: Color = Color(0.020, 0.055, 0.072, 0.96)
+const COLOR_BACK: Color = Color(0.020, 0.055, 0.072, 1.0)
 const COLOR_PANEL: Color = Color(0.050, 0.112, 0.140, 0.97)
 const COLOR_BUTTON: Color = Color(0.070, 0.160, 0.195)
 const COLOR_HOVER: Color = Color(0.095, 0.225, 0.265)
