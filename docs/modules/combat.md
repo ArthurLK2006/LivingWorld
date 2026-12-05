@@ -169,7 +169,7 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 | C2-1 local seguro | o último local seguro **visitado** (povoado, casa, ponto de descanso marcados em dados do `world`; começa no local de partida) | leitura literal de "retorna ao último local seguro" (Arthur, 05/12); detalhe técnico do Maestro |
 | C2-2 e C2-3 fraqueza | o estado **"ferido"** existente, sem estado novo; recupera aos poucos; valores em dados | Arthur, 05/12 |
 | C2-4 interromper | segundo clique no mesmo alvo alterna; clicar no vazio ou Esc solta o alvo; trocar de alvo desliga | direção aprovada, 05/12 |
-| C2-5 controles | habilidades **1 a 4**; velocidade da simulação em **`-` e `=`**; botão direito: toque = ação especial, arrasto = câmera; Espaço: pulo fora de combate, esquiva em combate; rolagem: zoom; I: inventário | Arthur, 05/12 |
+| C2-5 controles | habilidades **1 a 4**; velocidade da simulação em **`-` e `=`**; botão direito: **só a câmera** (arrasto); nenhum clique ou arrasto dele ativa golpe; ação especial sem tecla por enquanto; Espaço: pulo fora de combate, esquiva em combate; rolagem: zoom; I: inventário | Arthur, 05/12 (revista no mesmo dia: 6ª mensagem) |
 | C2-6 e C2-7 arco | ataque **à distância por alvo** (projétil só visual); munição como **itens existentes** (a forma e a linha da flecha em `data/` entram antes da LW-154; hoje não há flecha) | direção aprovada, 05/12; entra depois das provas |
 | C2-8 números novos | machado, arco e armadura média por PR de dados, com aprovação; **não bloqueiam** as provas | Arthur, 05/12 |
 | C2-9 intenções | repasse direto pela ponte (DEC-192) | direção aprovada, 05/12 |
@@ -179,7 +179,7 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 | C2-13 saque de NPC morto | fora do escopo inicial | Arthur, 05/12 |
 | C2-14 DEC-192 e DEC-199 | direção aprovada (formalizar o status é emenda protegida); a **DEC-247 (HUD) segue PROPOSTA** e é uma decisão à parte | Arthur, 05/12 |
 | C2-15 habilidade que o combate treina | uma `difficulty` em dados, uma chamada por golpe que causa dano; **o alvo de treino não treina** (senão bater no boneco vira progressão sem risco) | técnico (Maestro); Arthur pode contrariar |
-| C2-16 ação especial | **uma por categoria de arma**, começando pelo menor conjunto que prove o mecanismo (16.5) | Arthur, 05/12 |
+| C2-16 ação especial | **uma por categoria de arma**, começando pelo menor conjunto que prove o mecanismo (16.5) **Sem tecla nem botão por enquanto** (Arthur, 05/12): existe na simulação e pode entrar depois entre as habilidades 1 a 4. | Arthur, 05/12 |
 | C2-17 e P20 esquiva | **no v0.1**, depois da Prova 1 (16.6) | Arthur, 05/12 |
 
 **Divergências resolvidas:** a fraqueza é a "leve" da DEC-240 e usa o "ferido" (a menção a "moderada" cai); a esquiva sai da Expansão C (emenda da DEC-242, EP9); as teclas 1 e 2 deixam de ser velocidade; o HUD de combate é a **DEC-247** (a DEC-200 vale só para o inventário); a DEC-182 ganha a nota correspondente.
@@ -198,7 +198,7 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 - **Dado:** `weapons.json` ganha a coluna `special_skill_id` (referência a `combat_skills.json`; **vazio = sem ação especial**). A especial é um golpe como os outros (preparo, recuperação, estamina, dano, perfuração), com a mesma ordem de recusas; arma sem especial recusa com `COMBAT_NO_SPECIAL`, sem gastar nada.
 - **Comando:** `request_use_special(actor_id)`. **A simulação** escolhe o golpe pela arma equipada; o cliente nunca informa qual golpe nem o dano.
 - **Primeira prova:** a espada tem uma especial (um golpe forte que custa mais estamina; números em 16.10); os punhos não têm. Um teste com uma segunda arma **só nos dados de teste** prova que outra especial funciona sem mudar código.
-- **Entrada:** toque curto do botão direito = especial; segurar e arrastar = orbitar a câmera (16.8).
+- **Entrada:** **nenhuma por enquanto** (Arthur, 05/12): o botão direito é só da câmera. A especial fica na simulação (`request_use_special`) e pode entrar depois entre as habilidades 1 a 4 (16.8).
 
 ### 16.6 Esquiva (Prova 3; LW-153c)
 
@@ -218,8 +218,8 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 
 ### 16.8 Controles e HUD
 
-- `presentation.md` P8a. **Toque × arrasto no botão direito** (parâmetros técnicos da apresentação, em dados): é toque se soltar em até **250 ms** com o ponteiro movido até **8 px**; passou disso é arrasto, e a câmera só começa a orbitar depois de ultrapassar os 8 px. **Arrastar nunca dispara a especial; tocar nunca gira a câmera.**
-- `project.godot` (protegido): `speed_normal` e `speed_double` passam para `-` e `=`; entram `combat_skill_1` a `combat_skill_4` (teclas 1 a 4) e `combat_select` (botão esquerdo). O botão direito continua a ação `camera_orbit` (o toque é a especial) e o Espaço continua `jump` (em combate, esquiva): **um botão, uma ação**, como o teste exige. Diff em EP11.
+- `presentation.md` P8a. **Botão direito:** só a câmera, como hoje (sem limiar de toque); nenhum clique curto, longo ou arrasto dele ataca ou ativa habilidade (Arthur, 05/12).
+- `project.godot` (protegido): `speed_normal` e `speed_double` passam para `-` e `=`; entram `combat_skill_1` a `combat_skill_4` (teclas 1 a 4) e `combat_select` (botão esquerdo). O botão direito continua a ação `camera_orbit` (só a câmera) e o Espaço continua `jump` (em combate, esquiva): **um botão, uma ação**, como o teste exige. Diff em EP11.
 - **HUD (DEC-247, PROPOSTA):** vida, estamina, "ferido", nome e vida do alvo, recarga de cada habilidade e da especial, marcador do ataque automático, indicador "em combate" e aviso de derrota; tudo por `ViewModel` e chave de texto.
 
 ### 16.9 Ferimento e derrota (Prova 2; LW-156)
@@ -240,7 +240,6 @@ Com vida zero, o **jogador** reaparece no último local seguro (C2-1), **mantém
 | armadura do alvo de treino | leve (para o perfurante ter o que furar) | Prova 1 |
 | derrota | reaparece com 25% da vida (abaixo dos 30% do "ferido"); recupera 4 por hora de jogo (`dados.md`); "ferido" = estamina máxima a 75% | Prova 2 |
 | esquiva | custo 25; janela 200 ms; deslocamento 2 m em 250 ms; recarga 1500 ms; "em combate" até 5 s depois do último dano | Prova 3 |
-| toque curto do botão direito | soltar em até 250 ms, com até 8 px de movimento (a câmera só orbita depois) | Prova 1 |
 | machado, arco, armadura média | PR de dados próprio | depois |
 
 ### 16.11 Alvo de treino e criaturas
@@ -268,7 +267,7 @@ Com vida zero, o **jogador** reaparece no último local seguro (C2-1), **mantém
 1. **C-1 dados** (LW-150): `data/combat/` (parâmetros, golpes com a especial, armas, armaduras, zonas, alvo de treino), carregadores e validação com arquivo, item e campo.
 2. **C-2 regras** (LW-150): módulo `combat` (`CombatantState`, `resolve_hit`, estamina, recusas, especial, relógio do encontro) sem tela, com os casos do SP6 como prova de igualdade; save e `validate`; a mudança no núcleo de 16.7 (EP14 e EP15, P39) com o teste de que o save anterior carrega; registro no jogo com a guarda de hash.
 3. **C-3 ponte** (LW-151): intenções, respostas, `SimulationHost` avançando o encontro, alvo de treino no mundo, pausa e salvar/carregar no meio do golpe.
-4. **C-4 jogador** (LW-153): `project.godot` (EP11), clique, alternar, 1 a 4, especial por toque, câmera por arrasto, figura e animação provisórias.
+4. **C-4 jogador** (LW-153): `project.godot` (EP11), clique, alternar, 1 a 4, botão direito só câmera (a especial fica sem entrada), figura e animação provisórias.
 5. **C-5 HUD** (LW-153b, depois da DEC-247).
 6. **C-6 roteiro** da Prova 1 para Arthur jogar.
 
@@ -278,12 +277,12 @@ Prova 2 (LW-155, 157, 156) e Prova 3 (LW-153c) ganham o plano de PRs depois do a
 
 Todos em `--headless`. **LW-150:** mesmo golpe, mesmo resultado; armadura pela tabela; média entre leve e pesada (quando existir); estamina esgotada impede; dano mínimo 1; recusa não gasta; especial pela arma equipada; arma sem especial recusa; toda arma e armadura de `items.json` aponta para uma linha do combate. **LW-151:** intenção válida gera resultado; fora de alcance recusa; o cliente não envia dano nem escolhe a especial; relógio parado na pausa; salvar e carregar no meio do preparo; jogo sem combate mantém o hash. **LW-153:** selecionar não ataca; o segundo clique liga e o próximo desliga; fora do alcance suspende e retoma; Esc, vazio, troca e queda desligam; 1 a 3 acertam os golpes certos e 4 não faz nada; **arrastar nunca dispara a especial e tocar nunca gira a câmera** (nos limites de 250 ms e 8 px); as teclas novas não colidem. **LW-153b:** o `ViewModel` reflete cada campo; nenhum texto literal. **Alvo de treino:** não treina, não desgasta, volta no tempo. **LW-155:** covarde foge e valente luta; ferido tende a fugir; ninguém leva golpe pelas costas parado; sem apresentação. **LW-156:** morte uma vez; derrota: reaparece no local seguro com a vida dos dados; **dinheiro, bens, instâncias e proficiência idênticos**; nada no chão; `PlayerDefeated` uma vez por derrota; save fraco volta igual; T2 não reaparece. **LW-153c:** golpe no limite da janela (dentro e fora); recusas não gastam; derrotado não esquiva; **esquivando sem parar, a estamina acaba** (invariante); mesmo resultado ao repetir.
 
-**Mutantes** (cada um reprova um teste): derrota que tira item, dinheiro ou proficiência; evento de derrota ou morte em dobro; selecionar liga o ataque; desligar não interrompe; fora do alcance desliga; recusa que gasta; cliente escolhe a especial ou o dano; arrasto que dispara a especial; esquiva sem custo, sem recarga ou com janela infinita; alvo de treino que treina.
+**Mutantes** (cada um reprova um teste): derrota que tira item, dinheiro ou proficiência; evento de derrota ou morte em dobro; selecionar liga o ataque; desligar não interrompe; fora do alcance desliga; recusa que gasta; cliente escolhe a especial ou o dano; botão direito que dispara golpe ou habilidade; esquiva sem custo, sem recarga ou com janela infinita; alvo de treino que treina.
 
-**Integração:** (1) do clique à queda do alvo, com habilidade e especial; (2) derrota pela criatura e reaparecimento com ida e volta de save; (3) criatura e NPC sem janela.
+**Integração:** (1) do clique à queda do alvo, com habilidade (a especial só pela simulação); (2) derrota pela criatura e reaparecimento com ida e volta de save; (3) criatura e NPC sem janela.
 
 **Guarda DEC-175:** nenhuma tarefa daqui mexe em produção, preços, folha, mercados ou rotina econômica dos NPCs.
 
 ### 16.14 Aceite, riscos e custo
 
-**Aceite por tarefa:** testes de 16.13 daquela tarefa, `check_all` verde, revisão independente e, nas provas 1, 2 e 3, **Arthur jogando** (teste automático não substitui). **Riscos:** (1) o botão direito acumula câmera e especial: o limite toque × arrasto precisa de ajuste no teste dele; (2) o corpo do jogador é da apresentação: relato antigo de posição contra o reaparecimento (teste da derrota cobre); (3) o save ganha o combate: com a P39 aprovada, o save de antes da C-2 carrega com o combate vazio; sem ela, a C-2 não vai ao `main`; os campos novos do `character` (LW-156) não pedem recusa, porque ausente vale o padrão certo (`character.md` E3); (4) sem a DEC-247 a Prova 1 fica sem tela de vida e estamina. **Custo:** zero; nenhum serviço, API, asset nem dependência nova.
+**Aceite por tarefa:** testes de 16.13 daquela tarefa, `check_all` verde, revisão independente e, nas provas 1, 2 e 3, **Arthur jogando** (teste automático não substitui). **Riscos:** (1) a ação especial fica sem entrada até se decidir onde ela entra (entre 1 a 4); (2) o corpo do jogador é da apresentação: relato antigo de posição contra o reaparecimento (teste da derrota cobre); (3) o save ganha o combate: com a P39 aprovada, o save de antes da C-2 carrega com o combate vazio; sem ela, a C-2 não vai ao `main`; os campos novos do `character` (LW-156) não pedem recusa, porque ausente vale o padrão certo (`character.md` E3); (4) sem a DEC-247 a Prova 1 fica sem tela de vida e estamina. **Custo:** zero; nenhum serviço, API, asset nem dependência nova.
