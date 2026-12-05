@@ -53,3 +53,10 @@ Três frentes (gameplay, prioridade; economia e progressão; inventário e visua
 - **Validação:** preservar a cópia; roteiro de ~20 minutos simples; nenhuma aprovação registrada em nome dele.
 - **Operação:** prioridade é a primeira prova jogável de combate; sem auditorias repetidas nem agentes duplicados; perto do limite, preservar contexto e próximos comandos; sem cobrança extra. Próxima entrega: relatório de 10 itens, só com decisões realmente novas.
 
+## Quarta mensagem (05/12/2026): integração das frentes de arte e jogo
+- O Maestro passa a **coordenar a integração** da arte (Asset Engine) com o jogo; a arte segue responsável por produzir os assets.
+- ART-13a (ferreiro como NPC, ramo isolado, desligada por padrão): analisar a compatibilidade quando o PR existir. **Merge não autorizado.**
+- Estabelecer um fluxo permanente; as próximas entregas acompanham o Inventário 2.0, a prévia 3D, a representação do jogador, os equipamentos e o combate.
+- Atualizar o planejamento integrado no `ESTADO_DO_LIVING_WORLD.md`, respeitando dependências e autorizações; seguir com economia, inventário e demais tarefas sem interromper o desenvolvimento.
+- Sem merge e sem arquivos protegidos sem autorização; custo zero.
+
