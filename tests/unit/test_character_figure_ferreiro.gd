@@ -4,10 +4,12 @@ extends GutTest
 const PostImport: GDScript = preload("res://tools/visual/lwae/lw_post_import.gd")
 const ID: String = "ferreiro"
 const BONES: int = 65
+## Os triângulos do modelo aprovado, medidos na malha importada.
+const TRIANGLES: int = 8354
 const CLIPS: Array[String] = ["idle", "walk", "jog"]
 const SAMPLES: int = 40
-## A sola (o vértice mais baixo da malha dos pés) contra o chão: quanto pode afundar e quanto pode flutuar, em m.
-const SINK_M: float = 0.01
+## A sola (o vértice mais baixo da malha dos pés) contra o chão: quanto pode afundar e quanto pode flutuar, em m. O afundamento admitido separa os 22 pontos de sola (cerca de 0,3 cm no walk) do conjunto antigo, que afundava 0,8 cm.
+const SINK_M: float = 0.005
 const FLOAT_M: float = 0.02
 const LINEAR_GRAY: float = 0.2
 ## Um passo da cor de 8 bits em que a superfície guarda a cor, com folga.
@@ -36,6 +38,7 @@ func test_the_real_catalog_builds_the_ferreiro_with_a_direct_skeleton_and_a_skin
 	assert_eq(meshes.size(), 1, "uma malha (o martelo é parte dela)")
 	assert_not_null(meshes[0].skin, "malha com skin")
 	assert_eq(meshes[0].mesh.get_surface_count(), 1)
+	assert_eq((meshes[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size(), TRIANGLES * 3, "os triângulos do modelo aprovado")
 	var material: BaseMaterial3D = meshes[0].get_active_material(0) as BaseMaterial3D
 	assert_true(material.vertex_color_use_as_albedo, "a cor vem dos vértices")
 	assert_true(material.vertex_color_is_srgb, "a cor dos vértices está em sRGB")
@@ -60,8 +63,7 @@ func test_the_soles_of_the_ferreiro_stay_on_the_ground() -> void:
 		var lowest: float = INF
 		var highest: float = -INF
 		for sample: int in SAMPLES:
-			var clip: Animation = player.get_animation(key)
-			_pose(skeleton, clip, clip.length * sample / SAMPLES)
+			_pose(skeleton, player, key, player.get_animation(key).length * sample / SAMPLES)
 			var sole: float = _lowest(skeleton, mesh.skin, arrays, feet)
 			lowest = minf(lowest, sole)
 			highest = maxf(highest, sole)
@@ -76,14 +78,13 @@ func test_the_ferreiro_moves_the_arms_in_the_idle_and_the_feet_in_the_walk_and_t
 	var player: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	var hand: int = skeleton.find_bone("hand_r")
 	var foot: int = skeleton.find_bone("foot_l")
-	_pose(skeleton, player.get_animation("idle"), 0.0)
+	_pose(skeleton, player, "idle", 0.0)
 	assert_lt(skeleton.get_bone_global_pose(hand).origin.y, skeleton.get_bone_global_rest(hand).origin.y - ARM_DROP_M, "no idle os braços descem do T do repouso")
 	for key: String in ["walk", "jog"]:
-		var clip: Animation = player.get_animation(key)
 		var back: float = INF
 		var front: float = -INF
 		for sample: int in SAMPLES:
-			_pose(skeleton, clip, clip.length * sample / SAMPLES)
+			_pose(skeleton, player, key, player.get_animation(key).length * sample / SAMPLES)
 			var z: float = skeleton.get_bone_global_pose(foot).origin.z
 			back = minf(back, z)
 			front = maxf(front, z)
@@ -113,14 +114,8 @@ func test_the_post_import_lifts_the_skeleton_and_turns_on_the_srgb_vertex_color(
 	var skeleton: Skeleton3D = Skeleton3D.new()
 	skeleton.name = "Skeleton3D"
 	var instance: MeshInstance3D = MeshInstance3D.new()
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP, Vector3.BACK])
 	var gray: Color = Color(LINEAR_GRAY, LINEAR_GRAY, LINEAR_GRAY)
-	arrays[Mesh.ARRAY_COLOR] = PackedColorArray([gray, gray, gray, gray])
-	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
-	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {1.0: PackedInt32Array([0, 1, 2])})
+	var mesh: ArrayMesh = _colored_quad(gray)
 	mesh.surface_set_material(0, StandardMaterial3D.new())
 	instance.mesh = mesh
 	root.add_child(armature)
@@ -144,6 +139,17 @@ func test_the_post_import_lifts_the_skeleton_and_turns_on_the_srgb_vertex_color(
 	root.free()
 
 
+## Superfície com cor de vértice e sem `BaseMaterial3D`: o pós-importador avisa, não fica calado.
+func test_the_post_import_warns_when_a_colored_surface_has_no_material() -> void:
+	var root: Node3D = Node3D.new()
+	var instance: MeshInstance3D = MeshInstance3D.new()
+	instance.mesh = _colored_quad(Color(LINEAR_GRAY, LINEAR_GRAY, LINEAR_GRAY))
+	root.add_child(instance)
+	PostImport.call("_use_vertex_colors", root)
+	assert_push_warning("tem cor de vértice e não usa BaseMaterial3D")
+	root.free()
+
+
 ## A malha com pele FORA do esqueleto perderia o caminho até ele: o pós-importador não mexe no arranjo.
 func test_the_post_import_leaves_alone_a_skinned_mesh_outside_the_skeleton() -> void:
 	var root: Node3D = Node3D.new()
@@ -159,14 +165,23 @@ func test_the_post_import_leaves_alone_a_skinned_mesh_outside_the_skeleton() -> 
 	root.free()
 
 
-func _pose(skeleton: Skeleton3D, clip: Animation, time: float) -> void:
+## Um quadrado de quatro vértices coloridos, com um nível de detalhe.
+func _colored_quad(color: Color) -> ArrayMesh:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP, Vector3.BACK])
+	arrays[Mesh.ARRAY_COLOR] = PackedColorArray([color, color, color, color])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var mesh: ArrayMesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {1.0: PackedInt32Array([0, 1, 2])})
+	return mesh
+
+
+## A pose de `key` no instante `time`, tocada pelo AnimationPlayer da própria figura: as trilhas resolvem pelo NodePath, como no jogo.
+func _pose(skeleton: Skeleton3D, player: AnimationPlayer, key: String, time: float) -> void:
 	skeleton.reset_bone_poses()
-	for track: int in clip.get_track_count():
-		var bone: int = skeleton.find_bone(clip.track_get_path(track).get_concatenated_subnames())
-		if bone >= 0 and clip.track_get_type(track) == Animation.TYPE_ROTATION_3D:
-			skeleton.set_bone_pose_rotation(bone, clip.rotation_track_interpolate(track, time))
-		elif bone >= 0 and clip.track_get_type(track) == Animation.TYPE_POSITION_3D:
-			skeleton.set_bone_pose_position(bone, clip.position_track_interpolate(track, time))
+	player.play(key)
+	player.seek(time, true)
 	skeleton.force_update_all_bone_transforms()
 
 
