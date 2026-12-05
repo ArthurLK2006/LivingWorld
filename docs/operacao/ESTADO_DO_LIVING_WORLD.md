@@ -4,11 +4,11 @@ Relatório único e contínuo (pedido de Arthur): atualizado a cada marco, neste
 **Nada aqui registra aceite, e o `ROADMAP_STATUS.md` não foi alterado.**
 
 ## Em poucas linhas
-- **Combate:** você aprovou a direção do Contrato 2 com condições. A implementação começou **isolada**: dados (C-1, [#285](https://github.com/ArthurLK2006/LivingWorld/pull/285)), estado ([#288](https://github.com/ArthurLK2006/LivingWorld/pull/288)) e regras ([#289](https://github.com/ArthurLK2006/LivingWorld/pull/289)), todos em rascunho. As regras dão o mesmo resultado que a luta que você jogou no teste inicial (SP6). Nada vai ao `main` antes de funcionar na janela.
+- **Combate:** você aprovou a direção do Contrato 2 com condições. A implementação começou **isolada**: dados (C-1, [#285](https://github.com/ArthurLK2006/LivingWorld/pull/285)), estado ([#288](https://github.com/ArthurLK2006/LivingWorld/pull/288)) e regras ([#289](https://github.com/ArthurLK2006/LivingWorld/pull/289)), todos em rascunho. As regras dão o mesmo resultado que a luta que você jogou no teste inicial (SP6). A revisão independente achou duas falhas (o alvo caído não voltava; testes fracos), corrigidas em [#291](https://github.com/ArthurLK2006/LivingWorld/pull/291), também rascunho. Nada vai ao `main` antes de funcionar na janela.
 - **Saves antigos:** há solução provada em protótipo ([#284](https://github.com/ArthurLK2006/LivingWorld/pull/284)): o save anterior carrega, sem mudar hash nem arquivo. Falta a sua decisão **P39**.
 - **Inventário 2.0 V1** ([#280](https://github.com/ArthurLK2006/LivingWorld/pull/280), rascunho): demonstração pronta para o seu aceite visual (anexo C).
 - **Economia:** experimento da comida concluído. Só a combinação das quatro regras com a comida grátis restrita mantém produção e compras no dia 60, e **ainda não se sustenta** (anexo A). **Progressão:** hoje nenhuma profissão chega a Profissional (anexo B).
-- **Arte:** o ferreiro como NPC ([#287](https://github.com/ArthurLK2006/LivingWorld/pull/287), rascunho, desligado) é compatível com o jogo; falta a sua decisão **P41**.
+- **Arte:** o ferreiro como NPC ([#287](https://github.com/ArthurLK2006/LivingWorld/pull/287), rascunho, desligado) passou na revisão arquitetural **com condições** (abaixo); faltam o seu aceite visual e a decisão **P41**.
 
 ## 1. Fase atual
 **Fase 3, Economia, em andamento.** Fases 0, 1 e 2 fechadas. O jogo é um **protótipo inicial**: há um mundo simulado e um ciclo de coleta, fabricação e venda; não há combate; os personagens na tela são cápsulas.
@@ -46,9 +46,9 @@ Andar e correr pelos 3 povoados, câmera; NPCs com rotinas (cápsulas); mercado 
 
 ## 7. Mudanças desde o relatório anterior
 - A fronteira de módulo apontada na revisão da C-1 foi corrigida (#285).
-- C-2a pronta em dois rascunhos: estado (#288) e regras (#289); revisão independente em curso.
+- C-2a revisada (aprovada com condições) e corrigida: estado (#288), regras (#289), correções (#291).
 - Experimento da comida concluído ([resultado](../economia/EXPERIMENTO_COMIDA_05-12.md)).
-- ART-13a (ferreiro) analisada; plano arte e jogo atualizado abaixo.
+- ART-13a (ferreiro) revisada por revisor independente; pedido da prévia 3D à arte ([documento](PEDIDO_ARTE_PREVIA_3D.md)).
 
 ## 8. Sistemas relevantes que faltam (v0.1)
 Combate, ferimento e derrota; criaturas; instrutor; crime; 8 eventos; casa do jogador; facções, política e militar (Fase 4); mapa e câmera contínua; menus; salvamento completo; otimização; executável. **Fora do v0.1** (depois): magia, chefe, comando de tropas, bloqueio avançado, clima, outras propriedades.
@@ -67,7 +67,7 @@ Você seleciona um alvo de treino, liga o ataque automático, usa habilidades 1 
 | PR | Conteúdo | Tarefa | Situação |
 |---|---|---|---|
 | C-1 | dados de combate e validação | LW-150 | rascunho #285 (achado da revisão corrigido) |
-| C-2 | regras sem tela, estamina, especial (C-2a); módulo, save e registro (C-2b) | LW-150 | C-2a em rascunho (#288 e #289); C-2b depois |
+| C-2 | regras sem tela, estamina, especial (C-2a); módulo, save e registro (C-2b) | LW-150 | C-2a em rascunho (#288, #289, #291); C-2b depois |
 | C-3 | intenções pela ponte, alvo de treino no mundo, pausa e save no meio do golpe | LW-151 | depois da C-2 |
 | C-4 | controles (EP11), clique, habilidades, especial, figura provisória | LW-153 | precisa da P40 |
 | C-5 | vida, estamina e alvo na tela | LW-153b | depois da C-4 |
@@ -81,7 +81,7 @@ Cada PR: até 300 linhas mais teste, revisão independente e CI. Prova 2 (criatu
 | **P39** | Saves: aprovar a EP14 revisada e a EP15 (o save anterior carrega com o combate vazio) | aprovar | o combate para na C-2 |
 | **P40** | Autorizar a EP11 (`project.godot`) no ramo isolado da C-4, sem ir ao `main` antes do seu teste | autorizar | sem prova jogável |
 | V1 | Aceite visual do inventário novo | ver a demonstração (abaixo) | o painel atual segue no jogo |
-| **P41** | Ferreiro como NPC (#287): aceite visual, contrato, ligar ou não, merge | aprovar o contrato e manter desligado até o aceite | o ferreiro fica fora do jogo |
+| **P41** | Ferreiro como NPC (#287): aceite visual, contrato, ligar ou não, merge | ver o ferreiro andando; aprovar o contrato; pedir a correção I1 antes do merge; manter desligado | o ferreiro fica fora do jogo |
 | P37, P38 | Números da derrota e da esquiva; comportamento das criaturas | decidir antes das Provas 2 e 3 | não trava a Prova 1 |
 | P5 e outras | Aceites das 10 tarefas | roteiro curto | placar em 98 |
 
@@ -90,6 +90,14 @@ Para ver o inventário novo, já com a mochila cheia (aperte **I**; não use F5 
 ```bash
 "/Applications/Godot 2.app/Contents/MacOS/Godot" --path /Users/arthurlk/LivingWorld/.worktrees/inventario-2-v1 -s res://demo_local/demo_inventario.gd
 ```
+
+Para ver o ferreiro (três parados no lugar, um andando como NPC; **1** e **2** mudam a velocidade, **P** pausa, setas e mouse giram; não use F5):
+
+```bash
+"/Applications/Godot 2.app/Contents/MacOS/Godot" --path /Users/arthurlk/LivingWorld/.worktrees/validar-ferreiro -s res://demo_local/demo_ferreiro.gd
+```
+
+Olhe: tamanho perto do jogador e das portas; frente ao andar; pés (deslize); passagem de andar para parado; martelo e mão; tons escuros e sombra.
 
 ## Planejamento integrado: Asset Engine e jogo [PROPOSTA]
 
@@ -125,7 +133,8 @@ Para ver o inventário novo, já com a mochila cheia (aperte **I**; não use F5 
 | V4 e V5 | novos espaços e cosméticos | peças novas | contrato aprovado por você |
 
 **ART-13a, análise (PR [#287](https://github.com/ArthurLK2006/LivingWorld/pull/287), rascunho, CI verde):**
-- **Compatível.** Só apresentação (14 arquivos): uma figura, o catálogo, um pequeno ajuste no leitor de figuras e testes. Nenhum arquivo em comum com o combate, os saves ou o inventário; junta limpo com o `main` e com o contrato do combate (#207). Os três rascunhos antigos com que conflita (#152, #173 e #175) já conflitam com o `main`.
+- **Revisão arquitetural (05/12): aprovada com condições, sem bloqueio.** Antes do merge: corrigir uma falha (sem `bind_pose`, uma figura em pose torta entraria deformada em vez de cair na cápsula) e o seu aceite do contrato e do visual. Pontos menores no comentário do PR. A 4 m/s o pé desliza cerca de 10% na velocidade 1.
+- **Compatível.** Só apresentação: uma figura, o catálogo, um pequeno ajuste no leitor de figuras e testes. Nenhum arquivo em comum com o combate, os saves ou o inventário; junta limpo com o `main` e com o contrato do combate (#207). Os três rascunhos antigos com que conflita (#152, #173 e #175) já conflitam com o `main`.
 - **Desligado por padrão:** nenhum NPC muda sem um arquivo local em `art_samples/`.
 - **Contrato:** `bind_pose` vira opcional (quem já o tem continua igual) e o catálogo público ganha a figura `ferreiro`. Precisa da sua aprovação.
 - **Medidas:** 8.354 triângulos, 65 ossos, 1,2 MB, sem texturas; preparo de cerca de 24 ms uma vez e 0,07 ms por NPC (sem janela). **Quadro e placa de vídeo no jogo: não medidos.**
