@@ -3,7 +3,7 @@
 05/12/2026. **Não integrar** antes da revisão do Maestro e das aprovações de Arthur. O Maestro é o coordenador central da integração.
 
 ## 1. PR e commit
-PR em rascunho, sem auto-merge · ramo `art-13a-ferreiro-npc` · código `6da708f` · testes `9f4f0c6`.
+PR em rascunho, sem auto-merge · ramo `art-13a-ferreiro-npc` · código `6da708f` · testes `9f4f0c6` · correção da revisão do Maestro `8469f6d`.
 
 ## 2. Arquivos alterados
 - Ativo: `assets/characters/lwae/ferreiro/personagem_ferreiro.glb` e `.import`.
@@ -13,7 +13,7 @@ PR em rascunho, sem auto-merge · ramo `art-13a-ferreiro-npc` · código `6da708
 - Docs: `docs/modules/presentation.md`, `docs/arte/MANIFESTO_LICENCAS.md` (seção 8) e este arquivo.
 
 ## 3. Contratos afetados (precisam de aprovação)
-- Meta da figura inteira: `bind_pose` passa a ser OPCIONAL (ausente = retarget normal); `symmetric_reference` sem `bind_pose` é recusada.
+- Meta da figura inteira: `bind_pose` passa a ser OPCIONAL (ausente = retarget normal, e o `build` exige a malha ligada na pose de repouso); `symmetric_reference` sem `bind_pose` é recusada.
 - Catálogo público: passa a ter a figura `ferreiro` (um teste exige exatamente ela; o Ice Warrior continua fora).
 - `character_area.json` segue vazio (nenhum NPC muda). Nada em simulação, economia, ponte, saves, profissões ou rotinas.
 
@@ -24,6 +24,8 @@ Ferreiro aprovado por Arthur em 05/12/2026, bytes idênticos ao congelado (SHA-2
 - `tools/check_all` no commit de código `6da708f`: VERDE (435 scripts, 3.421 testes, 3.413 passando, 8 pendentes por falta do ativo do Ice Warrior, que fica fora do Git; 391.785 asserts).
 - Depois, um commit só de testes (`9f4f0c6`): os 7 testes do ferreiro passam, e o da sola reprova com os dados antigos (afundava 0,81 cm). O CI roda a verificação completa na ponta do PR.
 - Revisão independente em duas rodadas, sem bloqueante. Achados corrigidos; um menor da 2ª rodada não pediu ação (sem efeito na cobertura).
+- Revisão arquitetural do Maestro (em `da52b40`): aprova com condições, sem bloqueante. I1 (sem `bind_pose`, uma malha posada montava deformada) corrigido em `8469f6d`: o teste novo reprova sem a correção; os 22 arquivos de teste de figura passam (153 de 153, com o ativo do Ice Warrior presente). O Maestro ainda não conferiu a correção.
+- Figura já existente com `bind_pose` (Ice Warrior): montada com o código do `main` e com o do ramo, saída idêntica (3 clipes, 198 trilhas, 11.484 chaves).
 
 ## 6. Desempenho disponível
 - 8.354 triângulos, 1 superfície, 65 ossos, 1,2 MB, sem texturas, com nível de detalhe.
@@ -33,7 +35,8 @@ Ferreiro aprovado por Arthur em 05/12/2026, bytes idênticos ao congelado (SHA-2
 ## 7. Pendências técnicas
 - Aceite visual no jogo (aparência no mundo e martelo em movimento).
 - Cor: o importador guarda a cor em 8 bits ainda linear antes do sRGB (mesma ordem da demonstração aprovada); tons escuros diferem até 11/255 da conversão direta.
-- A 4 m/s do jogo o `jog` toca a 0,7x (deslize calculado de cerca de 10%).
+- A 4 m/s do jogo o `jog` toca a 0,70x em 1x (deslize calculado de cerca de 10%) e a 1,27x em 2x: Arthur decide ao ver (I2 da revisão).
+- Menores da revisão, não corrigidos: o pós-importador recria a malha sem o `shadow_mesh` e sem a compressão pedidos no `.import` (importa para a guerreira); o portão de SHA só cobre `assets/characters/lwae`; mudar só o pós-importador pode não reimportar o GLB num `.godot` existente (não verificado).
 - Sem clipe de martelar: o ferreiro só fica parado, anda e corre.
 - Muitos NPCs: níveis de detalhe, faixas de visibilidade e custo de animação a investigar e medir no jogo (a simulação continua independente do desenho).
 - **Para o jogador e o equipamento esta figura não serve** (martelo fundido). As próximas fatias precisam de peças por espaço e arma separada, como pede a sua conferência de arte. Do lado do jogo, o `CharacterAssembler` ainda não prende arma à mão (só a figura inteira aceita `BoneAttachment3D`); na prova da engine faltaram ainda trava de sola nas peças, trilhas da capa, corpo por regiões e soquete por estado.
