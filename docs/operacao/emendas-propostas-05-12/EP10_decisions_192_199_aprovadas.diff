@@ -1,0 +1,38 @@
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -268,7 +268,7 @@
+ | DEC-190 | "Item ligado" é um campo `bound` nos dados do item | PROPOSTA |
+ | DEC-195 | Dono do crime e lista de atos em `laws.json` | PROPOSTA |
+ | DEC-197 | Eventos dinâmicos: cada tipo declara em dados os comandos que usa | PROPOSTA |
+-| DEC-199 | T2/T3, T1 e combate: o `npc` decide, o `combat` resolve | PROPOSTA |
++| DEC-199 | T2/T3, T1 e combate: o `npc` decide, o `combat` resolve | APROVADA |
+ | DEC-208 | Reputação: um número por entidade, em 5 faixas nomeadas | APROVADA |
+ | DEC-221 | Eventos da Fase 4: adotar os seis que a arquitetura lista e o roadmap omite; limiar da crônica em dados | PROPOSTA |
+ | DEC-232 | O campo `severity` do evento é insumo das regras de severidade da crônica | APROVADA |
+@@ -303,7 +303,7 @@
+ | DEC-171 | LW-088a: regra nova no `check_architecture` (o `npc` cita só `economy/api`; a `economy` não cita o `npc`) | APROVADA |
+ | DEC-186 | Save: não congelar no protótipo | APROVADA |
+ | DEC-187 | Teste descartável de comando de tropas (spike novo) | APROVADA |
+-| DEC-192 | Ponte de combate: intenção de ataque no lugar de `HitReport` por contato | PROPOSTA |
++| DEC-192 | Ponte de combate: intenção de ataque no lugar de `HitReport` por contato | APROVADA |
+ | DEC-193 | Fronteira entre equipamento e economia | APROVADA (com ajuste de 28/11/2026: todas as receitas do jogador; reparo na Expansão D) |
+ | DEC-194 | `combat` e `military`: um sentido só e orçamento em dados | PROPOSTA |
+ | DEC-196 | Ponte: consultas em lote e foco do LOD continua o jogador | PROPOSTA |
+@@ -2883,7 +2883,7 @@
+ 
+ | Campo | Conteúdo |
+ |---|---|
+-| **Status** | PROPOSTA (do revisor, 11/11/2026; vale como padrão de trabalho e **não é APROVADA**). |
++| **Status** | APROVADA por Arthur em 05/12/2026 (chat, direção do Contrato 2: "intenções de combate pela ponte"). Proposta do revisor em 11/11/2026. |
+ | **Contexto** | O roadmap e a arquitetura (TA 15.3) descrevem o combate com `HitReport` por contato; a DEC-117 escolheu alvo e habilidades. |
+ | **Decisão** | A ponte leva uma **intenção de ataque** (atacante, alvo, habilidade); a simulação valida alcance, estamina e recarga e calcula o dano. `HitReport` por contato e "áreas de contato" só se Arthur pedir. |
+ | **Justificativa** | Recomendação do revisor no pré-voo da Fase 5; Arthur aceitou as recomendações em 11/11/2026 sem reabri-las. |
+@@ -2981,7 +2981,7 @@
+ 
+ | Campo | Conteúdo |
+ |---|---|
+-| **Status** | PROPOSTA (do revisor, 11/11/2026; vale como padrão de trabalho e **não é APROVADA**). |
++| **Status** | APROVADA por Arthur em 05/12/2026 (chat, direção do Contrato 2: "separação entre decisão do NPC e resolução pelo módulo de combate"). Proposta do revisor em 11/11/2026. |
+ | **Contexto** | O `npc` não importa `character` nem `combat`; só T2/T3 têm estado no `character`; T1 (guardas, soldados, bandidos) ficaria sem arma. |
+ | **Decisão** | O **`npc` decide e publica a intenção**; o **`combat` escuta e resolve**; o **`character` cria o estado de T2/T3 na promoção**; **T1 usa equipamento padrão por ofício**, em dados. |
+ | **Justificativa** | Recomendação do revisor no pré-voo da Fase 5; Arthur aceitou as recomendações em 11/11/2026 sem reabri-las. |

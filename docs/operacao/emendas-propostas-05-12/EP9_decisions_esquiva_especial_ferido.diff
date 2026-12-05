@@ -1,0 +1,52 @@
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -346,7 +346,7 @@
+ | DEC-239 | Compra circular nas encomendas do postador (LW-107c3, pendência B): mantém o comportamento atual (S4); S1 fica como alternativa futura | APROVADA |
+ | DEC-240 | Derrota do jogador: modo único sem perda de bens (substitui os dois modos da DEC-181) | APROVADA |
+ | DEC-241 | A casa do jogador: funcional desde o início, sem compra (emenda à DEC-179) | APROVADA |
+-| DEC-242 | Combate do v0.1: híbrido básico; bloqueio, esquiva e combate avançado na Expansão C (emenda à DEC-182) | APROVADA |
++| DEC-242 | Combate do v0.1: híbrido básico com esquiva e ação especial; bloqueio e combate avançado na Expansão C (emenda à DEC-182) | APROVADA |
+ | DEC-243 | O ofício do jogador no v0.1: coletar, fabricar e vender dentro da trajetória do mercador | APROVADA |
+ | DEC-244 | Origens exclusivamente narrativas e ficha de atributos neutra | APROVADA |
+ | DEC-245 | As 38 decisões de 28/11/2026 como visão; Expansões A a D preservadas; o ciclo jogável como critério do v0.1 | APROVADA |
+@@ -2747,7 +2747,7 @@
+ | **Contexto** | A DEC-121 aprovou o laço do SP6 só como ponto de partida e deixou bloqueio, esquiva e ferimento por golpe para depois (Q5 do pré-voo). |
+ | **Decisão** | O combate do protótipo é o testado no SP6 (alvo por clique, ataque automático, habilidades com preparo e recuperação, estamina e posição; DEC-117 e DEC-121), mais um **inimigo que se posiciona e reage** (DEC-121, item 3) e **ferimento simples**: um estado "ferido" que se recupera com o tempo. **Ficam para depois:** bloqueio e esquiva, ferimento por golpe (sangramento, atordoamento), magias, mais armas e habilidades. Os valores seguem [HIP], em dados. |
+ | **Justificativa** | Escolha de Arthur, igual à recomendação do pré-voo: fica o que ele jogou e aprovou. |
+-| **Consequências** | A DEC-066 (sistema definitivo) segue PENDENTE e a DEC-067 segue PROPOSTA. LW-150, LW-151, LW-153, LW-155 e LW-156 são corrigidas no roadmap. Um novo playtest de Arthur é necessário depois da LW-155 antes de pensar em bloqueio ou esquiva. **Nota de 28/11/2026 (DEC-242):** o v0.1 mantém o combate híbrido básico; bloqueio, esquiva, combos, aparadas e escudo são a Expansão C, depois do novo playtest que esta decisão já exigia. |
++| **Consequências** | A DEC-066 (sistema definitivo) segue PENDENTE e a DEC-067 segue PROPOSTA. LW-150, LW-151, LW-153, LW-155 e LW-156 são corrigidas no roadmap. Um novo playtest de Arthur é necessário depois da LW-155 antes de pensar em bloqueio ou esquiva. **Nota de 28/11/2026 (DEC-242):** o v0.1 mantém o combate híbrido básico; bloqueio, esquiva, combos, aparadas e escudo são a Expansão C, depois do novo playtest que esta decisão já exigia. **Nota de 05/12/2026 (DEC-242 emendada):** a esquiva entra no v0.1 por decisão de Arthur; o bloqueio continua depois. |
+ | **Data / versão** | mensagens de Arthur de 11/11/2026 (painel de escolhas do chat) · `docs/decisions/0014-pre-voo-da-fase-5.md` (seção 6) · registrada em 11/11/2026 (LW-146a) |
+ | **Relações** | DEC-066, DEC-067, DEC-117, DEC-121 |
+ 
+@@ -3559,7 +3559,7 @@
+ | **Contexto** | A DEC-181 (APROVADA em 11/11/2026) fez o jogador escolher, ao começar, entre renascer perto (itens soltos no chão por um tempo) e voltar ao último autosave. A decisão 21 do dossiê de 28/11/2026 propõe um modo único sem perda. |
+ | **Decisão** | Com vida zero, o jogador reaparece no **último local seguro**, **mantém equipamentos, dinheiro e recursos** e sofre só uma **fraqueza temporária leve**. Sem cadáver recuperável, sem item solto no chão por perda e sem escolha de modo. **Substitui** os dois modos da DEC-181; a DEC-065 passa a refletir esta regra. |
+ | **Justificativa** | Escolha de Arthur: simplifica a Fase 5 e preserva o ciclo jogável. Prisão, dívida e morte permanente com sucessor seguem fora do protótipo. |
+-| **Consequências** | As tarefas propostas LW-148a, LW-156a, LW-156c, LW-156d e LW-156e deixam de ser necessárias e saem das propostas (roadmap); a LW-175 deixa de pedir a escolha do modo; o autosave segue pelo salvamento robusto (LW-176). **Confirmado por Arthur em 02/12/2026: dinheiro, equipamentos e materiais permanecem com o jogador na derrota, sem exceção.** O que acontece com a vida e com a duração da fraqueza ao reaparecer entra no contrato 2. O GDD 6.6 é atualizado na LW-189. A DEC-181 fica preservada, com nota. |
++| **Consequências** | As tarefas propostas LW-148a, LW-156a, LW-156c, LW-156d e LW-156e deixam de ser necessárias e saem das propostas (roadmap); a LW-175 deixa de pedir a escolha do modo; o autosave segue pelo salvamento robusto (LW-176). **Confirmado por Arthur em 02/12/2026: dinheiro, equipamentos e materiais permanecem com o jogador na derrota, sem exceção.** O que acontece com a vida e com a duração da fraqueza ao reaparecer entra no contrato 2. O GDD 6.6 é atualizado na LW-189. A DEC-181 fica preservada, com nota. **Nota de 05/12/2026:** Arthur decidiu que a fraqueza temporária é o estado "ferido" já existente, sem estado novo, sem perda de proficiência, dívida, prisão ou penalidade econômica; valores em dados. |
+ | **Data / versão** | Decisão de Arthur de 28/11/2026 (chat) · `docs/decisions/0018-integracao-das-38-decisoes.md` · registrada em 28/11/2026 |
+ | **Relações** | DEC-065, DEC-181, DEC-188, DEC-189, DEC-190, DEC-191 |
+ 
+@@ -3579,15 +3579,15 @@
+ 
+ ---
+ 
+-### DEC-242 — Combate do v0.1: híbrido básico; bloqueio, esquiva e combate avançado na Expansão C (emenda à DEC-182)
+-
+-| Campo | Conteúdo |
+-|---|---|
+-| **Status** | APROVADA por Arthur em 28/11/2026 (chat: "D4 — Opção A: manter o combate híbrido básico no v0.1; bloqueio, esquiva e combate avançado ficam para expansão"). |
++### DEC-242 — Combate do v0.1: híbrido básico com esquiva e ação especial; bloqueio e combate avançado na Expansão C (emenda à DEC-182)
++
++| Campo | Conteúdo |
++|---|---|
++| **Status** | APROVADA por Arthur em 28/11/2026 (chat: "D4 — Opção A: manter o combate híbrido básico no v0.1; bloqueio, esquiva e combate avançado ficam para expansão"). **Emendada por Arthur em 05/12/2026** (chat: "a esquiva fará parte da versão 0.1"; "cada categoria de arma poderá possuir sua própria ação especial"; "habilidades ativas nas teclas 1 a 4. A velocidade da simulação deverá ser transferida para `-` e `=`"). |
+ | **Contexto** | A DEC-182 fixou o combate do SP6 com inimigo que reage e ferimento simples, e deixou bloqueio e esquiva para depois de um novo playtest. As decisões 05, 17 e 18 do dossiê pedem bloqueio, esquiva e controles definidos. |
+-| **Decisão** | O v0.1 mantém o **combate híbrido básico**: o primeiro clique seleciona o alvo; o segundo clique ou um comando inicia o ataque automático, que pode ser interrompido; habilidades nas teclas 1 a 4; estamina, posição e ferimento simples; zoom por rolagem. **Bloqueio, esquiva, combos, aparadas e escudo** ficam como **Expansão C**, depois do novo playtest de Arthur que a DEC-182 já exige. Espaço e botão direito ficam reservados. |
++| **Decisão** | O v0.1 mantém o **combate híbrido básico**: o primeiro clique seleciona o alvo; o segundo clique ou um comando inicia o ataque automático, que pode ser interrompido; habilidades nas teclas 1 a 4; estamina, posição e ferimento simples; zoom por rolagem. **Esquiva** no v0.1, implementada depois da primeira prova de ataque: o Espaço esquiva em combate e pula fora dele, com custo de estamina e sem permitir escapar indefinidamente. **Botão direito:** toque curto = ação especial da arma equipada (uma por categoria de arma); segurar e arrastar = orbitar a câmera. A velocidade da simulação usa `-` e `=`. **Bloqueio, combos, aparadas e escudo** ficam como **Expansão C**, depois do novo playtest de Arthur que a DEC-182 já exige. |
+ | **Justificativa** | Mantém o que Arthur jogou no SP6 e adia o que exige estados e animações novos. |
+-| **Consequências** | A LW-153 ganha o início e a interrupção do ataque automático por comando e as teclas 1 a 4. O contrato 2 (combate) detalha. Hoje o Espaço é "pular" no `project.godot`. |
++| **Consequências** | A LW-153 ganha o início e a interrupção do ataque automático por comando e as teclas 1 a 4. O contrato 2 (combate) detalha. Hoje o Espaço é "pular" no `project.godot`. **Emenda de 05/12/2026:** a esquiva vira a LW-153c; a LW-153 ganha a ação especial; as teclas 1 a 4 saem da velocidade, que passa para `-` e `=`; os números ficam em dados, aprovados à parte. |
+ | **Data / versão** | Decisão de Arthur de 28/11/2026 (chat) · `docs/decisions/0018-integracao-das-38-decisoes.md` · registrada em 28/11/2026 |
+ | **Relações** | DEC-117, DEC-121, DEC-182, DEC-245 |
+ 
