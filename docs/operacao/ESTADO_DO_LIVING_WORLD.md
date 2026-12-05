@@ -1,13 +1,14 @@
 # ESTADO DO LIVING WORLD — 05/12/2026
 
-Relatório único e contínuo (pedido de Arthur): atualizado a cada marco, neste arquivo. Esta atualização incorpora a sua terceira mensagem de 05/12 ([decisões](DECISOES_ARTHUR_05-12.md)).
+Relatório único e contínuo (pedido de Arthur): atualizado a cada marco, neste arquivo. Esta atualização incorpora a sua terceira e quarta mensagens de 05/12 ([decisões](DECISOES_ARTHUR_05-12.md)).
 **Nada aqui registra aceite, e o `ROADMAP_STATUS.md` não foi alterado.**
 
 ## Em poucas linhas
-- **Combate:** você aprovou a direção do Contrato 2 com condições. A implementação começou **isolada**: dados (C-1, [#285](https://github.com/ArthurLK2006/LivingWorld/pull/285)) e regras (C-2). Nada vai ao `main` antes de funcionar na janela.
+- **Combate:** você aprovou a direção do Contrato 2 com condições. A implementação começou **isolada**: dados (C-1, [#285](https://github.com/ArthurLK2006/LivingWorld/pull/285)), estado ([#288](https://github.com/ArthurLK2006/LivingWorld/pull/288)) e regras ([#289](https://github.com/ArthurLK2006/LivingWorld/pull/289)), todos em rascunho. As regras dão o mesmo resultado que a luta que você jogou no teste inicial (SP6). Nada vai ao `main` antes de funcionar na janela.
 - **Saves antigos:** há solução provada em protótipo ([#284](https://github.com/ArthurLK2006/LivingWorld/pull/284)): o save anterior carrega, sem mudar hash nem arquivo. Falta a sua decisão **P39**.
 - **Inventário 2.0 V1** ([#280](https://github.com/ArthurLK2006/LivingWorld/pull/280), rascunho): demonstração pronta para o seu aceite visual (anexo C).
-- **Economia:** experimento da comida em andamento. **Progressão:** hoje nenhuma profissão chega a Profissional (anexo B).
+- **Economia:** experimento da comida concluído. Só a combinação das quatro regras com a comida grátis restrita mantém produção e compras no dia 60, e **ainda não se sustenta** (anexo A). **Progressão:** hoje nenhuma profissão chega a Profissional (anexo B).
+- **Arte:** o ferreiro como NPC ([#287](https://github.com/ArthurLK2006/LivingWorld/pull/287), rascunho, desligado) é compatível com o jogo; falta a sua decisão **P41**.
 
 ## 1. Fase atual
 **Fase 3, Economia, em andamento.** Fases 0, 1 e 2 fechadas. O jogo é um **protótipo inicial**: há um mundo simulado e um ciclo de coleta, fabricação e venda; não há combate; os personagens na tela são cápsulas.
@@ -36,7 +37,7 @@ LW-095, 098, 100, 101, 107, 108, 117, 118, 147, 149. Pacote único com recomenda
 LW-094 (sustentabilidade), 099 (caravana visível), 146 (falta o Contrato 2), 148 (falta o instrutor), 160 (coleta: partes feitas), 176 (mochila e venda: partes feitas). Fora da conta das 192, no `main` e sem aceite: LW-148b, 148c, 160b a 160e.
 
 ## 5. `main` e CI
-`main` com os PRs [#281](https://github.com/ArthurLK2006/LivingWorld/pull/281) a [#283](https://github.com/ArthurLK2006/LivingWorld/pull/283) integrados (só documentos), `check_all` **verde**. Rascunhos que **não** se integram sem você: [#207](https://github.com/ArthurLK2006/LivingWorld/pull/207) (contrato), [#284](https://github.com/ArthurLK2006/LivingWorld/pull/284) e [#285](https://github.com/ArthurLK2006/LivingWorld/pull/285) (combate), #257, #272 e [#280](https://github.com/ArthurLK2006/LivingWorld/pull/280).
+`main` em `ac6364d`, com os PRs [#281](https://github.com/ArthurLK2006/LivingWorld/pull/281) a [#283](https://github.com/ArthurLK2006/LivingWorld/pull/283) e [#286](https://github.com/ArthurLK2006/LivingWorld/pull/286) integrados (só documentos), `check_all` **verde**. Rascunhos que **não** se integram sem você: [#207](https://github.com/ArthurLK2006/LivingWorld/pull/207) (contrato), #284, #285, #288 e #289 (combate), #287 (arte), #257, #272 e [#280](https://github.com/ArthurLK2006/LivingWorld/pull/280).
 
 ## 6. Efetivamente jogável hoje (janela)
 Andar e correr pelos 3 povoados, câmera; NPCs com rotinas (cápsulas); mercado (comprar e vender bens); coletar madeira e minério; fabricar na oficina (**só a espada**: as armaduras estão travadas pelo instrutor); mochila e equipamento (I); vender peça; limite de peso; F5 e F9 (de desenvolvimento); painel econômico (Shift+Tab). O quadro de encomendas fica **vazio** no jogo real (postador desligado; a cópia de validação liga só localmente).
@@ -44,17 +45,17 @@ Andar e correr pelos 3 povoados, câmera; NPCs com rotinas (cápsulas); mercado 
 **Critérios do protótipo v0.1** (roadmap 5.F): mundo funciona sem o jogador: **não** (os caixas dos mercados secam em cerca de 10 dias); sistemas em cascata: **não** (sem política e militar); três trajetórias: **não**; câmera contínua: **não medida**.
 
 ## 7. Mudanças desde o relatório anterior
-- A sua terceira mensagem registrada; EP14 revisada, EP15 nova (decisão DEC-248 proposta) e o portão de cada emenda ([EMENDAS](EMENDAS_PROTEGIDAS_PROPOSTAS_05-12.md)). Nada protegido foi editado.
-- Compatibilidade dos saves investigada e provada em protótipo (#284).
-- C-1 pronta em rascunho (#285); C-2 (regras puras) em implementação.
-- Demonstração do inventário V1 e [roteiro curto de validação](ROTEIRO_CURTO_05-12.md).
+- A fronteira de módulo apontada na revisão da C-1 foi corrigida (#285).
+- C-2a pronta em dois rascunhos: estado (#288) e regras (#289); revisão independente em curso.
+- Experimento da comida concluído ([resultado](../economia/EXPERIMENTO_COMIDA_05-12.md)).
+- ART-13a (ferreiro) analisada; plano arte e jogo atualizado abaixo.
 
 ## 8. Sistemas relevantes que faltam (v0.1)
 Combate, ferimento e derrota; criaturas; instrutor; crime; 8 eventos; casa do jogador; facções, política e militar (Fase 4); mapa e câmera contínua; menus; salvamento completo; otimização; executável. **Fora do v0.1** (depois): magia, chefe, comando de tropas, bloqueio avançado, clima, outras propriedades.
 
 ## 9. Bloqueios reais
 1. **Combate:** integrar da C-2 em diante depende da **P39** (saves); a C-4 depende da **P40** (teclas no `project.godot`).
-2. **Economia:** o dinheiro vai para os NPCs e não volta; a fundição do povoado C só produz no primeiro dia, mesmo com o jogador comprando o metal.
+2. **Economia:** o dinheiro sai dos mercados e não volta. Na regra atual ele acaba com os NPCs; com as regras testadas, parte se acumula nos locais de produção. Hoje a fundição do povoado C só produz no primeiro dia.
 3. **Progressão:** metal e dinheiro não permitem chegar a Profissional (anexo B).
 4. **Instrutor:** a aula exige nível que ninguém alcança hoje; segue bloqueado, como você mandou.
 5. **Visual:** o jogador é uma cápsula; as artes aprovadas estão fora do jogo.
@@ -65,8 +66,8 @@ Você seleciona um alvo de treino, liga o ataque automático, usa habilidades 1 
 
 | PR | Conteúdo | Tarefa | Situação |
 |---|---|---|---|
-| C-1 | dados de combate e validação | LW-150 | rascunho #285 |
-| C-2 | regras sem tela, estamina, especial (C-2a); módulo, save e registro (C-2b) | LW-150 | C-2a em implementação; C-2b depois |
+| C-1 | dados de combate e validação | LW-150 | rascunho #285 (achado da revisão corrigido) |
+| C-2 | regras sem tela, estamina, especial (C-2a); módulo, save e registro (C-2b) | LW-150 | C-2a em rascunho (#288 e #289); C-2b depois |
 | C-3 | intenções pela ponte, alvo de treino no mundo, pausa e save no meio do golpe | LW-151 | depois da C-2 |
 | C-4 | controles (EP11), clique, habilidades, especial, figura provisória | LW-153 | precisa da P40 |
 | C-5 | vida, estamina e alvo na tela | LW-153b | depois da C-4 |
@@ -80,6 +81,7 @@ Cada PR: até 300 linhas mais teste, revisão independente e CI. Prova 2 (criatu
 | **P39** | Saves: aprovar a EP14 revisada e a EP15 (o save anterior carrega com o combate vazio) | aprovar | o combate para na C-2 |
 | **P40** | Autorizar a EP11 (`project.godot`) no ramo isolado da C-4, sem ir ao `main` antes do seu teste | autorizar | sem prova jogável |
 | V1 | Aceite visual do inventário novo | ver a demonstração (abaixo) | o painel atual segue no jogo |
+| **P41** | Ferreiro como NPC (#287): aceite visual, contrato, ligar ou não, merge | aprovar o contrato e manter desligado até o aceite | o ferreiro fica fora do jogo |
 | P37, P38 | Números da derrota e da esquiva; comportamento das criaturas | decidir antes das Provas 2 e 3 | não trava a Prova 1 |
 | P5 e outras | Aceites das 10 tarefas | roteiro curto | placar em 98 |
 
@@ -113,7 +115,7 @@ Para ver o inventário novo, já com a mochila cheia (aperte **I**; não use F5 
 
 | Marco | O jogo faz | A arte entrega | Antes precisa |
 |---|---|---|---|
-| ART-13a (agora) | confere o PR | ferreiro como NPC | PR, revisão, seu aceite visual e merge autorizado |
+| ART-13a (agora) | compatibilidade conferida | ferreiro como NPC (#287) | P41 |
 | Prova 1 do combate | figura provisória basta | nada obrigatório | C-2 a C-6, P39 e P40 |
 | Inventário V2: prévia 3D (local) | prévia com o mesmo montador do mundo, sem estado próprio | guerreira aprovada em peças | aceite do V1 |
 | Jogador visível (sai a cápsula) | liga o montador ao corpo do jogador, só apresentação | guerreira e depois mago em peças | V2 e aceite visual |
@@ -122,7 +124,13 @@ Para ver o inventário novo, já com a mochila cheia (aperte **I**; não use F5 
 | Prova 2 | criatura e derrota | uma criatura animada | LW-155 a LW-157 |
 | V4 e V5 | novos espaços e cosméticos | peças novas | contrato aprovado por você |
 
-**ART-13a, análise preliminar** (ramo `art-13a-ferreiro-npc`, commit `c155d5f`; ainda sem PR e com mudanças não commitadas): compatível até aqui. Só mexe em apresentação, dados de apresentação, testes e manifesto; 65 ossos, uma superfície com cor por vértice, GLB de 1,2 MB; desligada por padrão (`data/presentation/character_area.json` vazio). Não toca os arquivos do combate nem do inventário. A conferir no PR: a mudança de lugar do pós-importador para `tools/visual/` (ainda não commitada), os triângulos e a verificação completa.
+**ART-13a, análise (PR [#287](https://github.com/ArthurLK2006/LivingWorld/pull/287), rascunho, CI verde):**
+- **Compatível.** Só apresentação (14 arquivos): uma figura, o catálogo, um pequeno ajuste no leitor de figuras e testes. Nenhum arquivo em comum com o combate, os saves ou o inventário; junta limpo com o `main` e com o contrato do combate (#207). Os três rascunhos antigos com que conflita (#152, #173 e #175) já conflitam com o `main`.
+- **Desligado por padrão:** nenhum NPC muda sem um arquivo local em `art_samples/`.
+- **Contrato:** `bind_pose` vira opcional (quem já o tem continua igual) e o catálogo público ganha a figura `ferreiro`. Precisa da sua aprovação.
+- **Medidas:** 8.354 triângulos, 65 ossos, 1,2 MB, sem texturas; preparo de cerca de 24 ms uma vez e 0,07 ms por NPC (sem janela). **Quadro e placa de vídeo no jogo: não medidos.**
+- **Não serve de base para jogador ou equipamento** (martelo fundido ao corpo). A próxima fatia (guerreira em peças na prévia do inventário) pede arma presa à mão no montador, que ainda não existe: combinada com a arte para depois do aceite do V1. A arte pode preparar as peças desde já.
+- **Atenção:** o repositório é público e o ramo do PR já publica o arquivo do modelo.
 
 **Ponto a alinhar com a arte:** para o jogador, o inventário e o combate, as próximas entregas precisam ser **modulares**. O ferreiro em malha única é bom para NPC, mas não serve de base para o equipamento aparecer.
 
@@ -141,14 +149,14 @@ Para ver o inventário novo, já com a mochila cheia (aperte **I**; não use F5 
 | Mochila e equipamento | parcial | jogável | atual: provisório; V1 novo em rascunho | não |
 | Salvar e carregar | parcial | F5/F9 de desenvolvimento | sem menu | não |
 | Economia que se sustenta | parcial | **não** | — | não |
-| Combate | contrato aprovado na direção | **não** (dados e regras em ramos isolados) | — | não |
+| Combate | contrato aprovado na direção | **não** (dados, estado e regras em rascunhos) | — | não |
 | Instrutor, crime, eventos, casa | não iniciado | **não** | — | — |
 | Facções, política, militar | contratos | **não** | — | — |
-| Personagens e arte | fora do roadmap formal | 1ª integração (ferreiro NPC) em ramo isolado | aprovados fora do repositório | parcial |
+| Personagens e arte | fora do roadmap formal | 1ª integração (ferreiro NPC) em rascunho, desligada | aprovados fora do jogo | parcial |
 
 ## Anexo A. Economia: para onde vai o dinheiro
 Sem jogador, hoje (semente 1): os caixas dos mercados vão de 8.145 (dia 1) a **3** (dia 60); no dia 60, **99,7%** do dinheiro está com os NPCs, que param de comprar e comem a comida provisória gratuita. As quatro regras propostas estabilizam o caixa, mas não a produção nem as compras; **não** estão integradas.
-**Em andamento:** comida gratuita só para quem não pode pagar, comparada com hoje, com as quatro regras e com ambas; com e sem jogador, 3 sementes, com e sem choque; medidas de produção, consumo, circulação, solvência, materiais, sobrevivência, recuperação, conservação e determinismo. Experimento descartável, fora do `main`.
+**Concluído** ([EXPERIMENTO_COMIDA_05-12](../economia/EXPERIMENTO_COMIDA_05-12.md), 49 execuções, fora do `main`): comida grátis só para quem não pode pagar, **sozinha**, mantém dinheiro nos mercados mas a produção continua parada e a comida à venda acaba. **Com as quatro regras**, é a única variante que ainda produz no dia 60 (18 lotes por dia, contra 0 hoje), mas 10 dos 14 locais ficam parados, metade das refeições segue de graça, 55% do dinheiro se acumula nos locais de produção e o caixa dos mercados continua caindo. Não recomendo integrar.
 
 ## Anexo B. Progressão: tempo ativo até Profissional (nível 25)
 Cálculo com a regra real de habilidade e os dados do jogo ([TEMPO_ATIVO_05-12](../economia/TEMPO_ATIVO_05-12.md)); não é um jogador-robô caminhando; o tempo de negociar é hipótese.
