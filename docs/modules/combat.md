@@ -1,8 +1,8 @@
 # Contrato — combat
 
-Estado: **PLANEJADO (LW-146b, 11/11/2026).** **RASCUNHO do contrato 2 (29/11/2026; aguarda a aprovação de Arthur): a seção 16 (no fim) emenda este contrato com a derrota única (DEC-240), o combate básico do v0.1 (DEC-242), os controles, o HUD e as criaturas; onde as seções 1 a 15 citam os dois modos da DEC-181, o monte no chão, `bound` ou o bloqueio e a esquiva no v0.1, vale a DEC-240 ou a DEC-242 (APROVADAS).** Nenhuma classe, dado, evento ou comando deste arquivo existe no código; é desenho para as LW-150 a LW-158 e para a LW-155a (o teste de tropas). Fontes: arquitetura 14 e 15; GDD 16; roadmap 5.D (LW-150 a LW-158 e a subseção "Tarefas novas propostas da Fase 5"); relatório do SP6 (`docs/decisions/0008-spike-sp6-combate.md`). Rótulos: **decisão** (APROVADA em `DECISIONS.md`, com o número da DEC), **[PROPOSTA]** (DEC PROPOSTA ou desenho deste contrato, ainda não aprovado), **[HIP]** (número de trabalho, não é requisito: vai para `data/`), **[EM ABERTO]** (ninguém decidiu) e **[FUT]**. Os **nomes** de comandos, consultas, eventos e códigos de erro são **[PROPOSTA]**. Os eventos novos **não** estão catalogados: entram em `docs/events.md` na LW-146f. Nomes de armas, habilidades e criaturas são genéricos e provisórios (DEC-100).
+Estado: **PLANEJADO (LW-146b, 11/11/2026).** **CONTRATO 2 (versão final de 05/12/2026; aguarda o "APROVADO" de Arthur): a seção 16 (no fim) emenda este contrato; onde as seções 1 a 15 divergirem dela, vale a seção 16.** Nenhuma classe, dado, evento ou comando deste arquivo existe no código; é desenho para as LW-150 a LW-158 e para a LW-155a (o teste de tropas). Fontes: arquitetura 14 e 15; GDD 16; roadmap 5.D (LW-150 a LW-158 e a subseção "Tarefas novas propostas da Fase 5"); relatório do SP6 (`docs/decisions/0008-spike-sp6-combate.md`). Rótulos: **decisão** (APROVADA em `DECISIONS.md`, com o número da DEC), **[PROPOSTA]** (DEC PROPOSTA ou desenho deste contrato, ainda não aprovado), **[HIP]** (número de trabalho, não é requisito: vai para `data/`), **[EM ABERTO]** (ninguém decidiu) e **[FUT]**. Os **nomes** de comandos, consultas, eventos e códigos de erro são **[PROPOSTA]**. Os eventos novos **não** estão catalogados: entram em `docs/events.md` na LW-146f. Nomes de armas, habilidades e criaturas são genéricos e provisórios (DEC-100).
 
-- **Responsabilidade:** as **regras do combate** da Fase 5: validar e resolver a **intenção de ataque** (alvo, habilidade, alcance, estamina, preparo e recuperação), calcular o dano pela fórmula do SP6, manter o **estado de encontro** de cada combatente, publicar ferimento e morte, pedir o desgaste do equipamento e dar corpos até o **orçamento de combatentes com corpo**. **Não** faz: decidir o que o NPC quer (é do `npc`, seção 6), guardar a vida e o "ferido" de quem tem `character` (é do `character`, seção 5), física, áreas de contato, animação, crime (DEC-195), política, economia, **bloqueio, esquiva, ferimento por golpe, magia, chefe e comando de tropas** (fora do protótipo, DEC-179 e DEC-182).
+- **Responsabilidade:** as **regras do combate** da Fase 5: validar e resolver a **intenção de ataque** (alvo, habilidade, alcance, estamina, preparo e recuperação), calcular o dano pela fórmula do SP6, manter o **estado de encontro** de cada combatente, publicar ferimento e morte, pedir o desgaste do equipamento e dar corpos até o **orçamento de combatentes com corpo**. **Não** faz: decidir o que o NPC quer (é do `npc`, seção 6), guardar a vida e o "ferido" de quem tem `character` (é do `character`, seção 5), física, áreas de contato, animação, crime (DEC-195), política, economia, **bloqueio, ferimento por golpe, magia, chefe e comando de tropas** (fora do protótipo, DEC-179 e DEC-182; a **esquiva entra no v0.1**, seção 16.6).
 - **Entradas:** a intenção de ataque do jogador (pela ponte); a intenção de ataque do NPC e da criatura (por evento, DEC-199); pedidos de encontro do `military` (DEC-194); o avanço do tempo do encontro (seção 3); definições em `data/` (habilidades, armas, armaduras, parâmetros).
 - **Saídas:** o resultado de cada intenção (`AttackResult`, uma cópia); consultas `peek_*`; os eventos `CombatantWounded`, `CombatantDied` e `CombatEnded` (catálogo na LW-146f); pedidos ao `character` (desgaste de item, vida).
 - **Dependências permitidas:** `core`, `data`, `world` (posição e local), `character/api` (vida, equipamento e durabilidade), `npc/api` (consultas) e `ecology/api` (o tipo da criatura, para o equipamento padrão). `combat` é **camada 4**; as camadas 3 e abaixo são permitidas, só pela `api`. **Não importa** `economy`, `military`, `factions`, `politics` nem `events`. **Quem importa o `combat`:** a ponte e o `military` (pede encontro). **`npc` e `ecology` (camada 3) não o importam**: publicam a intenção de ataque **por evento** (DEC-199); uma camada 3 não importa uma camada 4. O módulo `entities` não existe (DEC-141): os IDs vêm de `ctx.ids`.
@@ -13,7 +13,7 @@ Estado: **PLANEJADO (LW-146b, 11/11/2026).** **RASCUNHO do contrato 2 (29/11/202
 ## 1. O que entra e o que não entra (DEC-179 e DEC-182)
 
 - **Entra:** o combate **testado no SP6** (alvo por clique, ataque automático, habilidades com preparo e recuperação, estamina e posição; DEC-117 e DEC-121), o **inimigo que se posiciona e reage** (DEC-121, item 3), o **ferimento simples** ("ferido", recupera com o tempo) e o **arco** (LW-154, munição como item; **[EM ABERTO]** se é uma habilidade à distância por alvo ou um projétil físico, seção 15).
-- **Fica para "depois":** bloqueio e esquiva, ferimento por golpe (sangramento, atordoamento), magias, mais armas e habilidades, chefe, comando de tropas. O que foi cortado não ganha campo, evento nem código "para depois" (AGENTS 5.2, regra 5).
+- **Fica para "depois":** bloqueio, ferimento por golpe (sangramento, atordoamento), magias, mais armas e habilidades, chefe, comando de tropas (a **esquiva entra no v0.1**, depois da primeira prova: seção 16.6). O que foi cortado não ganha campo, evento nem código "para depois" (AGENTS 5.2, regra 5).
 - **Decisão técnica (DEC-192, PROPOSTA):** a ponte leva uma **intenção** (atacante, alvo, habilidade), **não** um `HitReport` por contato. A simulação valida e calcula; ela **nunca confia no cliente para o dano**.
 
 ## 2. O laço do SP6 como regra
@@ -42,14 +42,14 @@ Os números abaixo são os do SP6 e seguem **[HIP]**: vão para `data/` e o mód
 - **`request_attack(attacker_id, target_id, skill_id) -> AttackResult`:** valida, na ordem da seção 2, e aplica. Atacante e alvo precisam estar **vivos** e **no mesmo encontro**; o pedido do jogador vem pela ponte, que repassa **sem regra** e entrega o `actor_id` (nunca "o jogador" no singular; AGENTS 6).
 - **`AttackResult`** (cópia): `result` (`Result` da `core`), `skill_id`, `damage`, `target_hp` (vida depois do golpe), `target_died`, `position_zone` (frente, lado ou costas), `phase_ends_ms` (quando o atacante fica livre). A apresentação toca animação e efeito pelo que volta.
 - **Atômico:** pedido recusado **não muda nada** (estamina, recarga, alvo).
-- **Fila de intenções da ponte [EM ABERTO]:** repasse direto ou fila. O `bridge.md` (extensão da Fase 5, seção B1) **recomenda o repasse direto**: a tela precisa do resultado na hora, e o passo da simulação (1 minuto de jogo) é lento demais para um golpe rápido. A alternativa é uma fila com teto **[HIP]**, consumida a cada passo do combate. A escolha é de Arthur, antes da LW-151.
+- **Fila de intenções da ponte (fechado: repasse direto, 16.3 C2-9):** as opções eram repasse direto ou fila. O `bridge.md` (extensão da Fase 5, seção B1) **recomenda o repasse direto**: a tela precisa do resultado na hora, e o passo da simulação (1 minuto de jogo) é lento demais para um golpe rápido. A alternativa (fila com teto) não foi escolhida.
 
 ## 5. Estado, vida e ferimento simples
 
 - **`CombatantState`** (um por combatente em combate; dono: `combat`): `combatant_id`, `target_id`, `stamina`, `stamina_regen_at_ms`, fase (`idle`, `preparing`, `recovering`), `phase_ends_ms`, `auto_next_ms`, `weapon_id` e `armor_id` (por ID, não o objeto) e, **só para quem não tem `character`** (T1 e criaturas), `hp`.
 - **`Encounter`** (dono: `combat`): `encounter_id` (de `ctx.ids`), participantes por lado, início, e quem está **com corpo** (seção 8).
 - **Quem guarda a vida [PROPOSTA técnica]:** **um dono por entidade.** Para **jogador, T2 e T3** a vida e o estado **"ferido"** são do `character/body` (`BodyState`; contrato na LW-146c); o `combat` os **lê** por consulta e **pede** a mudança por `request_apply_damage(actor_id, amount, cause_id)`. Para **T1 e criaturas** (sem `character`), a vida é do `CombatantState` e o "ferido" não persiste além do encontro. A arquitetura (15.2 e 15.4) pôs vida nos dois lugares; esta regra tira a duplicação.
-- **Ferimento simples (DEC-182):** abaixo de um **limiar de vida [HIP]**, em dados, o combatente fica **"ferido"**; a **recuperação por tempo** é do `character/body` (minutos de simulação). Efeito do "ferido" no combate (por exemplo, menos estamina máxima): **[EM ABERTO]**, valor de jogo que ninguém decidiu; entra como **[HIP]** quando Arthur disser qual.
+- **Ferimento simples (DEC-182):** abaixo de um **limiar de vida [HIP]**, em dados, o combatente fica **"ferido"**; a **recuperação por tempo** é do `character/body` (minutos de simulação). Efeito do "ferido" no combate: menos estamina máxima, com o número em 16.10 (proposta, ainda não aprovada).
 
 ## 6. Inimigo que reage; NPCs e criaturas (DEC-121, item 3; DEC-199)
 
@@ -62,7 +62,7 @@ Os números abaixo são os do SP6 e seguem **[HIP]**: vão para `data/` e o mód
 ## 7. Ferimento, morte e durabilidade
 
 - **`CombatantWounded`:** publicado quando um golpe causa dano (carga: `attacker_id`, `target_id`, `damage`, `place_id`, `skill_id`). **É a partir dele (e do `CombatantDied`) que a `politics` decide se houve crime** (DEC-195): um **adaptador da `politics`** o ouve e produz o `ActReported` (`politics.md` seção 4; decisão de 11/11/2026, LW-146g); o `combat` **só informa o fato** e **não** publica `ActReported` nem `CrimeCommitted`.
-- **`CombatantDied`:** **uma única vez** por combatente (teste obrigatório). O `character` decide o que acontece com o jogador (**RASCUNHO do contrato 2:** a **derrota única** da DEC-240, executada em `request_apply_damage`, seção 16.7; os dois modos da DEC-181 **saíram**); a `ecology` trata a criatura; o `military` baixa a `Force` (seção 8).
+- **`CombatantDied`:** **uma única vez** por combatente (teste obrigatório). O `character` decide o que acontece com o jogador (a **derrota única** da DEC-240, executada em `request_apply_damage`, seção 16.9; os dois modos da DEC-181 **saíram**); a `ecology` trata a criatura; o `military` baixa a `Force` (seção 8).
 - **Morte de NPC: um caminho só (decisão de 11/11/2026, LW-146g; PROPOSTA técnica).** Ao publicar o `CombatantDied` de um **NPC**, o `combat` pede ao `npc` **`request_apply_casualty(npc_id, "combat")`** (`npc.md` 16.8; o motivo `combat` é o da morte em combate corpóreo, `battle` é o da baixa abstrata do `military`). **O `npc` não ouve o `CombatantDied` por nome** e o `military` **não** chama `request_apply_casualty` para o que o `combat` resolveu. Como o `combat` age no seu passo, e não dentro do tratamento de um evento, ele passa o `id` do `CombatantDied` como **`cause_id` opcional** do pedido (extensão pedida a `npc.md` 16.8, como a do `request_set_route_state`, DEC-229), para a cadeia "Por quê?" ligar o `NpcDied` à morte em combate. Criatura e jogador não passam por aqui (são da `ecology` e do `character`).
 - **`CombatEnded`:** o encontro acaba quando um lado não tem mais ninguém em condições de lutar, ou quando todos se afastam além de uma distância **[HIP]**.
 - **Durabilidade:** o `combat` **pede** o desgaste (`request_wear_item(actor_id, item_id, amount)` no `character`); a durabilidade e o `ItemBroken` são do `character`. Item quebrado deixa de valer; **reparo** fica para "depois" (DEC-193).
@@ -127,154 +127,160 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 ## 15. Extensões pendentes e pontos em aberto
 
 - **Extensões de outros módulos (LW-146f):** `npc` (cadência de decisão em combate; evento de intenção; memória de testemunha); `economy` (itens no chão, motivo de destruição do metal); `docs/events.md` (os três eventos acima e os de intenção). Este contrato **não** edita esses arquivos.
-- **Em aberto:** o **arco** (a LW-154 diz "projétil na apresentação, pedido ao acertar", mas as DEC-117 e DEC-182 só falam de alvo e habilidades: ou o arco é uma habilidade à distância por alvo, ou o projétil físico volta a ser contato, o que contraria a DEC-192); relógio do encontro (seção 3); efeito do "ferido" no combate (seção 5); batalha em blocos e tolerância (seção 8); ordens e tamanho do grupo do SP9 (seção 9).
-- **Fora (depois):** bloqueio e esquiva, ferimento por golpe, magia, chefe, comando de tropas, reparo de equipamento (DEC-179, DEC-182 e DEC-193).
+- **Em aberto:** (o arco é habilidade à distância por alvo, o relógio e o efeito do "ferido" estão na seção 16); batalha em blocos e tolerância (seção 8); ordens e tamanho do grupo do SP9 (seção 9).
+- **Fora (depois):** bloqueio, ferimento por golpe, magia, chefe, comando de tropas, reparo de equipamento (DEC-179, DEC-182 e DEC-193).
 
-## 16. Contrato 2: combate básico, controles, HUD, derrota única e criaturas
+## 16. Contrato 2: combate básico, esquiva, controles, HUD, derrota e criaturas (versão final de 05/12/2026)
 
-### 16.0 Versão para decisão (05/12/2026)
+**Estado: versão final para a aprovação de Arthur.** Ele aprovou a **direção** em 05/12/2026 ("Aprovo a direção técnica do Contrato 2, condicionada à correção dos conflitos documentais, à revisão das dependências e à apresentação separada dos parâmetros ainda não definidos"; registro `docs/operacao/DECISOES_ARTHUR_05-12.md`). Este texto cumpre as três condições: conflitos resolvidos (16.2 e 16.3), dependências revistas (16.12) e números sem fonte separados (16.10). **Não vale como código** até o "APROVADO" dele; os arquivos protegidos só mudam pelas emendas de `docs/operacao/EMENDAS_PROTEGIDAS_PROPOSTAS_05-12.md`, cada uma com autorização própria. Rótulos como no início do arquivo. As marcas "RASCUNHO do contrato 2" que restam nos outros arquivos deste PR viram "contrato 2 aprovado" quando ele aprovar.
 
-**Direção reafirmada por Arthur em 05/12 (não precisa decidir de novo):** combate em tempo real; o 1º clique seleciona e o 2º inicia o ataque automático, interrompível; habilidades ativas manuais nas teclas 1 a 4; botão direito é ação especial; sem bloqueio básico universal obrigatório; armas, equipamentos, criaturas e ferimentos coerentes; derrota sem perda de dinheiro, equipamentos e materiais. **A esquiva na v0.1 segue a confirmar.** Nada aqui aprova número nem autoriza implementar.
+**Exceção ao portão (Arthur, 05/12/2026):** LW-150, LW-151, LW-153 e LW-153b e, depois da validação da primeira prova, LW-155 a LW-157 podem começar antes de fechar as Fases 3 e 4. Não dispensa contrato, testes, revisão independente, CI nem autorização de arquivo protegido; não libera combate militar, facções, crime, política nem nada fora dessa lista.
 
-**Escolhas que faltam** (itens E1 e E2 de `docs/operacao/ESTADO_DO_LIVING_WORLD.md`; os pontos C2 estão na 16.3):
+### 16.1 Três provas jogáveis
 
-| Escolha | Pontos | Recomendação |
+| Prova | O que se joga | Tarefas |
 |---|---|---|
-| E1a Esquiva na v0.1 | C2-17, P20, 16.11 | Expansão C |
-| E1b Fraqueza ao reaparecer | C2-2, C2-3, P27 | reaparecer "ferido", sem estado novo |
-| E1c Ação especial e gesto do botão direito | C2-16 | uma por arma, sem número ainda; toque = especial, arrastar = câmera |
-| E1d Teclas da velocidade | C2-5 | `-` e `=` |
-| E1e Bloco técnico | C2-1, 4, 6, 7 e 9 a 15 | aprovar em bloco; números (C2-8, munição) por PR de dados |
-| E2 Portão de fase | P32 | exceção para LW-150, 151, 153 e 153b; depois 155 a 157 |
+| **1. Combate básico** | jogador contra um **alvo de treino**: selecionar, ligar e interromper o ataque automático, alcance, estamina, habilidades 1 a 4, ação especial da arma, vida, estamina e alvo na tela, arma equipada, pausa e salvar/carregar | LW-150, LW-151, LW-153, LW-153b |
+| **2. Inimigo que reage** | criatura ou NPC hostil que percebe, aproxima-se, posiciona-se, ataca, é ferido, o confronto acaba; derrota e retorno ao local seguro sem perder bens | LW-155, LW-156, LW-157 |
+| **3. Esquiva** | esquivar com o Espaço em combate: resposta, custo, distância, interrupções, abuso, leitura visual | **LW-153c** [PROPOSTA: tarefa nova, fora da contagem de 192] |
 
-**Divergências identificadas:** (1) a DEC-240 diz fraqueza "leve" e a orientação de 02/12 falava em "moderada" (E1b decide); (2) a DEC-242 põe a esquiva na Expansão C e a lista de controles de 02/12 citava Espaço = esquiva (E1a); (3) 1 e 2 são hoje as teclas de velocidade e a direção pede 1 a 4 para habilidades (E1d); (4) a regra de portão do roadmap impede a Fase 5 antes de fechar as Fases 3 e 4 (E2).
-
-**Caminho até a primeira prova jogável (depois de E1 e E2):** LW-150 (regras sem tela), LW-151 (intenção pela ponte), LW-153 (ataque do jogador contra um alvo de treino, com o diff do `project.godot` mostrado antes) e LW-153b (HUD). A segunda prova junta a criatura que reage (LW-155 e 157) e o ferimento e a derrota (LW-156).
-
-### 16.1 Origem, estado e escopo
-
-**RASCUNHO do contrato 2 (29/11/2026; aguarda a aprovação de Arthur).** **Revisto em 04/12/2026** para a direção já aprovada: o segundo clique no alvo liga o ataque automático; as habilidades são manuais (teclas 1 a 4); **não há bloqueio básico universal obrigatório**; o botão direito é a **ação especial** (conteúdo: C2-16); a **esquiva** segue aberta (C2-17, P20); a derrota mantém dinheiro, equipamentos e recursos; o inventário (tecla I) já está implementado. Números continuam sem aprovação. Origem: decisões 05, 08, 17, 18 e 21 do dossiê de 28/11/2026; D2 e D4 de Arthur; DEC-240 (derrota única, **substitui a DEC-181**), DEC-242 (combate híbrido básico; bloqueio, esquiva e combate avançado na Expansão C), DEC-246 (adaptador do `app`; sem exceção à regra 4.17), DEC-175; registro `docs/decisions/0018-integracao-das-38-decisoes.md` (seções 2, 6.2 e 7, verificação 1). Arquivos: esta seção (regras), `ecology.md` 15 (criaturas), `presentation.md` P8a (controles e HUD), `character.md` E3 e E12 (derrota), `economy.md` 18.2 (o monte sai), `dados.md` 1.1 e `events.md`. Rótulos como no início deste arquivo; nomes de API, evento, teste e dado são **[PROPOSTA]**; números só **[HIP]** quando a fonte (SP6, `dados.md`) já os dá. **Onde as seções 1 a 15 citam os dois modos da DEC-181, o monte no chão, `bound` ou o bloqueio e a esquiva no v0.1, vale a DEC-240 ou a DEC-242 (APROVADAS).**
-
-**RASCUNHO do contrato 2.** Tarefas e o que cada uma entrega (dependências do roadmap entre parênteses):
-
-| Tarefa | Entrega | Depende de |
-|---|---|---|
-| LW-150 | `combat/rules`: `CombatantState`, `resolve_hit` determinístico, estamina, tabelas de dados; catálogo do v0.1: espada, machado e arco; armadura nenhuma, leve, **média** e pesada; sem apresentação | LW-146, 147, 148 |
-| LW-151 | ponte de combate: intenção de ataque (DEC-192), resultado de volta, a simulação nunca confia no cliente para o dano | LW-150, 036, 045 |
-| LW-153 | jogador: alvo por clique, **ataque automático com início e interrupção** (16.5), habilidades nas teclas 1 a 4, estamina, posição, animações provisórias | LW-151, 152, 046, 044 |
-| LW-153b | HUD de combate (`presentation.md` P8a; DEC-200 **PROPOSTA**) | LW-153, 051 |
-| LW-154 | arco: **bloqueada por C2-6 e C2-7**; o resto do contrato não depende dela | LW-153 |
-| LW-155 | combate dos NPCs: o `npc` decide e publica `AttackIntended`, o `combat` resolve (DEC-199 **PROPOSTA**); inimigo se posiciona e reage; T1 com equipamento padrão por ofício | LW-152, 063 |
-| LW-156 | ferimento simples, `CombatantDied` uma vez, desgaste, **derrota única** (16.7; a parte da derrota espera C2-1 a C2-3) | LW-150, 148, 153, 155 |
-| LW-157 | criaturas (`ecology.md` 15) | LW-155, 118 (estado conferido em `ROADMAP_STATUS.md` ao iniciar) |
-
-**RASCUNHO do contrato 2. Saem** (DEC-240; o roadmap já as retirou em 28/11/2026): LW-148a, 156a, 156c, 156d e 156e (item no chão, monte, ponto de renascimento, modo de morte, memória de quem pegou). **Fora de escopo:** Expansão C (bloqueio, esquiva, combos, aparadas, besta, arremesso, escudo, reações; Espaço e botão direito ficam reservados, C2-5), magia (Expansão A), criaturas fantásticas e chefes (Expansão D), mais categorias de armas, reparo (Expansão D), LW-158 (`military` e `combat`) e LW-164 e 165 (crime e justiça), ambas da Fase 4; teste de tropas (seção 9); prisão, dívida, morte permanente e sucessor; LW-156b (saque de NPC morto, EXTENSÃO, C2-13). **Dependências:** contrato 1 aprovado (`character`: instâncias, `request_wear_item`, `request_use_skill`); `npc` (`request_think_in_combat`, `request_apply_casualty` com `cause_id`, `AttackIntended`; `npc.md` 15); `world` (extensão: local seguro, C2-1; **não escrita aqui**); `bridge` (B1 e B4); `app` (aviso de derrota). **Nada do contrato 2 depende da conclusão da Fase 4.**
+**Fora do v0.1 e deste contrato:** bloqueio, aparadas, combos e escudo (Expansão C); magia (A); chefes e criaturas fantásticas (D); mais categorias de armas e reparo (D); comando de tropas e `military` (LW-158); crime e justiça (LW-164 e 165); saque de NPC morto (LW-156b); prisão, dívida, morte permanente e sucessor. **O alvo de treino e a primeira prova usam as figuras provisórias** (cápsulas): a apresentação visual **não** é definitiva.
 
 ### 16.2 O que muda nas seções 1 a 15
 
-**RASCUNHO do contrato 2.** Em ordem de seção:
-
 | Seção | Muda |
 |---|---|
-| Responsabilidade e 1 | "fora do protótipo" de bloqueio e esquiva passa a "Expansão C" (DEC-242); magia = Expansão A; chefe = Expansão D |
-| 2 | as teclas do SP6 (Q, R e F) viram **teclas 1 a 4** (DEC-242); o ataque automático ganha o **marcador ligado ou desligado** (16.5); os números do SP6 **não mudam** |
-| 3 e 4 | relógio do encontro e fila: C2-9 e C2-10; `AttackResult` de golpe que derrota o jogador traz `target_hp` = 0 (a vida do golpe, não a do reaparecimento) |
-| 5 | `CombatantState` ganha `auto_attack_on` (0 ou 1); `request_apply_damage` devolve `defeated` (16.7); efeito de "ferido": C2-2 |
-| 6 | o evento de intenção chama-se `AttackIntended` (`events.md`); criaturas: `ecology.md` 15 |
-| 7 | `CombatantDied` do jogador = derrota única, **não** morte; morte de NPC, `CombatEnded` e durabilidade não mudam |
-| 8 e 9 | **fora** (LW-158 e SP9) |
-| 11 | o `character` **deixa de ouvir** `CombatantDied` (a derrota nasce em `request_apply_damage`); ouvem `ecology`, `military`, adaptador do crime e `events` |
-| 12 | `request_select_target` **não liga** o ataque automático; entra `request_set_auto_attack` (16.5) |
-| 14 | os testes da LW-153 e da LW-156 passam a ser os de 16.9 |
+| Responsabilidade e 1 | a **esquiva entra no v0.1** (Arthur, 05/12/2026; emenda da DEC-242); bloqueio continua na Expansão C |
+| 2 | as teclas Q, R e F do SP6 viram **1 a 4**; ataque automático ganha o marcador ligado/desligado (16.4); os números do SP6 não mudam |
+| 3 e 4 | relógio e intenções fechados em 16.7 |
+| 5 | `CombatantState` ganha `auto_attack_on` e, na Prova 3, as duas marcas de tempo da esquiva; "ferido" na derrota: 16.9 |
+| 6 | o evento de intenção do NPC e da criatura é `AttackIntended` (`events.md`); o jogador entra pela ponte, não por evento |
+| 7 | `CombatantDied` do jogador = derrota, não morte; desgaste de equipamento só a partir da LW-156 |
+| 8 e 9 | fora (LW-158 e teste de tropas) |
+| 11 | o `character` deixa de ouvir `CombatantDied` (a derrota nasce em `request_apply_damage`) |
+| 12 | `request_select_target` não liga o ataque automático; entram `request_set_auto_attack`, `request_use_skill_in_combat`, `request_use_special` e, na Prova 3, `request_dodge` |
+| 14 | os testes da LW-150 em diante são os de 16.13 |
 
-### 16.3 Pontos em aberto, opções e recomendação
+### 16.3 Pontos fechados
 
-**RASCUNHO do contrato 2.** Nenhum é inventado: cada um espera Arthur. Os **[EM ABERTO]** que só bloqueiam uma tarefa estão na coluna da direita.
+| Ponto | Decisão | Origem |
+|---|---|---|
+| C2-1 local seguro | o último local seguro **visitado** (povoado, casa, ponto de descanso marcados em dados do `world`; começa no local de partida) | leitura literal de "retorna ao último local seguro" (Arthur, 05/12); detalhe técnico do Maestro |
+| C2-2 e C2-3 fraqueza | o estado **"ferido"** existente, sem estado novo; recupera aos poucos; valores em dados | Arthur, 05/12 |
+| C2-4 interromper | segundo clique no mesmo alvo alterna; clicar no vazio ou Esc solta o alvo; trocar de alvo desliga | direção aprovada, 05/12 |
+| C2-5 controles | habilidades **1 a 4**; velocidade da simulação em **`-` e `=`**; botão direito: toque = ação especial, arrasto = câmera; Espaço: pulo fora de combate, esquiva em combate; rolagem: zoom; I: inventário | Arthur, 05/12 |
+| C2-6 e C2-7 arco | ataque **à distância por alvo** (projétil só visual); munição como bem em quantidade da economia | direção aprovada, 05/12; entra depois das provas |
+| C2-8 números novos | machado, arco e armadura média por PR de dados, com aprovação; **não bloqueiam** as provas | Arthur, 05/12 |
+| C2-9 intenções | repasse direto pela ponte (DEC-192) | direção aprovada, 05/12 |
+| C2-10 velocidade do jogo | o relógio do encontro **ignora** a velocidade (tempo real); a pausa congela | técnico (Maestro) |
+| C2-11 drops | **sem drops** no v0.1 | recomendação adotada pelo Maestro (nenhum bem fora de receita); Arthur pode contrariar |
+| C2-12 criaturas | o catálogo compacto de `ecology.md` 15 | Arthur, 05/12 |
+| C2-13 saque de NPC morto | fora do escopo inicial | Arthur, 05/12 |
+| C2-14 DEC-192 e DEC-199 | direção aprovada (formalizar o status é emenda protegida); a **DEC-247 (HUD) segue PROPOSTA** e é uma decisão à parte | Arthur, 05/12 |
+| C2-15 habilidade que o combate treina | uma `difficulty` em dados, uma chamada por golpe que causa dano; **o alvo de treino não treina** (senão bater no boneco vira progressão sem risco) | técnico (Maestro); Arthur pode contrariar |
+| C2-16 ação especial | **uma por categoria de arma**, começando pelo menor conjunto que prove o mecanismo (16.5) | Arthur, 05/12 |
+| C2-17 e P20 esquiva | **no v0.1**, depois da Prova 1 (16.6) | Arthur, 05/12 |
 
-| Ponto | Opções | Recomendação | Bloqueia |
-|---|---|---|---|
-| **C2-1** "último local seguro" (DEC-240 não diz o que é) | (a) o último local seguro **visitado** (`last_safe_place_id` no `character`, atualizado dentro de um raio [HIP, dados] de local marcado como seguro no `world`; começa no local de partida da origem); (b) o local seguro **mais próximo** do ponto da derrota; (c) sempre a **casa** (DEC-241) | **(a)**, leitura literal; "seguro" = povoado, casa e ponto de descanso, marcados em dados do `world` | LW-156 (derrota) |
-| **C2-2** "fraqueza temporária leve": o que é e o efeito | (a) reaparecer **"ferido"** (vida abaixo de `wounded_below_permille`, 300 [HIP]), recuperando por tempo (`recover_hp_per_hour`, 4 [HIP]; DEC-182), **sem estado novo**; (b) **estado novo** de fraqueza com duração e efeito próprios em dados; (c) as duas. **Efeito** de "ferido" no combate (seção 5): menos estamina máxima (o único exemplo já escrito), menos dano, ou nenhum no v0.1 | **(a)**, o menor acréscimo (reaproveita o mecanismo aprovado); efeito: menos estamina máxima, **valor de Arthur** (sem número em fonte) | LW-156 |
-| **C2-3** vida ao reaparecer e duração | (a) abaixo do limiar de "ferido" (a duração sai de (limiar menos vida) ÷ `recover_hp_per_hour`, sem número novo); (b) metade da vida; (c) cheia (a fraqueza vira só o estado novo de C2-2 b, com duração em horas de jogo) | **(a)**, junto de C2-2 (a); o número é de Arthur | LW-156 |
-| **C2-4** interromper o ataque automático | (a) o **mesmo comando** (e o segundo clique no mesmo alvo) **alterna**; clicar no vazio ou soltar o alvo por tecla desliga (como no SP6); **trocar de alvo desliga**; (b) um comando próprio para interromper; (c) trocar de alvo mantém ligado | **(a)** | LW-153 |
-| **C2-5** controles | (i) as **teclas 1 e 2 são hoje `speed_normal` e `speed_double`** (`project.godot`): conflito com "habilidades nas teclas 1 a 4": (a) mover a velocidade para outras teclas (escolha de Arthur), (b) 1 a 4 = habilidades **com alvo** e velocidade **sem alvo**, (c) habilidades em outras teclas (contraria a DEC-242); (ii) o **botão direito é hoje `camera_orbit`** (`button_index` 2): (a) segue orbitando a câmera e **nenhuma ação de combate o usa**, a Expansão C resolve com o remapeamento da LW-175, (b) mover a órbita já (outra entrada); (iii) **Espaço** segue "pular"; (iv) **tecla do comando** de ataque automático e **tecla de soltar o alvo** (Esc no SP6); (v) ordem 1 a 3 = pesado, rápido, perfurante (ordem do roadmap, [HIP]) e **tecla 4** (vazia reservada ou disparo do arco) | (i) **(a)**, a DEC-242 vale; (ii) **(a)**; (iv) a tecla livre que Arthur escolher ao jogar a LW-153 (conferida por `tools/check_input_keys`); (v) 4 **vazia e reservada** | LW-153 |
-| **C2-6** arco: forma | (a) habilidade **à distância por alvo** (mesma intenção, alcance em `weapons.json`; projétil só visual); (b) projétil físico com pedido ao acertar (texto atual do roadmap; contraria a DEC-192 PROPOSTA) | **(a)** | LW-154 |
-| **C2-7** arco: munição | (a) **bem em quantidade** da economia (consumo por motivo de destruição novo; origem por receita, contrato 4); (b) instância no `character` (não empilha); (c) arco **sem** munição no v0.1 (muda o critério "sem munição não dispara") | **(a)** | LW-154 |
-| **C2-8** números do machado, do arco e da armadura média (nenhuma fonte dá) | (a) o implementador da LW-150 propõe num PR de dados e Arthur aprova (valem **[HIP]** até o playtest); (b) Arthur dita antes | **(a)**; regra de teste **sem número**: média **maior que a leve (25) e menor que a pesada (50)** | LW-150 (só essas linhas) |
-| **C2-9** fila de intenções da ponte | (a) **repasse direto** (`bridge.md` B1); (b) fila com teto [HIP] consumida a cada passo | **(a)** | LW-151 |
-| **C2-10** velocidade do jogo (2x) e relógio do encontro | (a) o relógio do encontro **ignora** a velocidade (tempo real, pausa congela); (b) acompanha a velocidade; (c) ao abrir encontro a velocidade volta a 1x | **(a)** (decisão técnica da LW-151; a de jogo é de Arthur) | LW-151 |
-| **C2-11** drops de criatura (a regra "todo bem nasce de uma receita" pede exceção formal só se houver) | (a) **sem drops** no v0.1 (`ecology.md` seção 1 já deixa troféu e saque de criatura para "depois"); (b) exceção "fonte natural" (contrato 3) estendida às criaturas; (c) receita de extração própria | **(a)** | LW-157 |
-| **C2-12** criaturas: quem é alvo, repovoar, vida entre encontros, orçamento, criatura contra NPC fora do foco, mapa de perigo | as recomendações já escritas em `ecology.md` seções 2, 3, 6 e 7 | aprovar **em bloco** (`ecology.md` 15) | LW-157 |
-| **C2-13** saque de NPC morto (LW-156b, EXTENSÃO; saque é roubo, DEC-183; direto à mochila, DEC-240; a DEC-146 mantém fechado o inventário do morto) | (a) **fora** do contrato 2, contrato próprio depois; (b) só instâncias (`request_transfer_item(..., loot)`) | **(a)** | LW-156b |
-| **C2-14** decisões **PROPOSTA** que o contrato usa: DEC-192 (intenção de ataque), DEC-199 (o `npc` decide, o `combat` resolve) e DEC-200 (HUD); a DEC-194 só vale na LW-158 (fora) | aprovar junto com o contrato, ou reabrir | aprovar a 192, a 199 e a 200 com o contrato | LW-151, 153b, 155 |
-| **C2-15** `difficulty` de `request_use_skill` chamado pelo `combat` (nenhuma fonte dá) e quando chamar | (a) uma constante em `combat_params.json`, uma chamada por golpe **que causa dano**; (b) por arma; (c) por alvo | **(a)** (no v0.1 corpo a corpo e arco só **registram**, `character.md` E6) | LW-150 e 153 |
-| **C2-16** a "ação especial" do botão direito (aprovado: o botão direito é a ação especial; falta o conteúdo) | (a) uma por arma (por exemplo, golpe forte que custa mais estamina), **sem número** até o playtest; (b) uma só para todas as armas; (c) botão sem ação no v0.1 | **(a)** | LW-153 |
-| **C2-17** a esquiva entra no v0.1? (P20) | (a) v0.1: emenda à DEC-242 (EP4) e Espaço = esquiva com alvo hostil selecionado ou logo depois de dar ou levar dano, pulo fora disso (`CONTROLES_E_CONTRATO2_02-12.md` 3.2 A; mecânica na 16.11); (b) Expansão C, como hoje (nenhum controle muda) | **decisão de Arthur** | LW-153 (controles) |
+**Divergências resolvidas:** a fraqueza é a "leve" da DEC-240 e usa o "ferido" (a menção a "moderada" cai); a esquiva sai da Expansão C (emenda da DEC-242, EP9); as teclas 1 e 2 deixam de ser velocidade; o HUD de combate é a **DEC-247** (a DEC-200 vale só para o inventário); a DEC-182 ganha a nota correspondente.
 
-**RASCUNHO do contrato 2. Fechado por decisão aprovada, sem opção:** o **dinheiro, os equipamentos e os recursos ficam** na derrota (DEC-240); **não há** item no chão, monte, `bound`, "itens de missão", escolha de modo, nem carga de autosave por derrota. *(Nota: a seção "Consequências" da DEC-240 diz que o dinheiro entra no contrato 2, mas a "Decisão" já diz que ele fica; este rascunho segue a "Decisão".)*
+### 16.4 Alvo, ataque automático e habilidades
 
-### 16.4 Dados, comandos, consultas, eventos e erros
+- **R1.** O primeiro clique esquerdo num alvo vivo **seleciona** (`request_select_target`); não ataca.
+- **R2.** O segundo clique no alvo selecionado **liga** o ataque automático (`request_set_auto_attack`). Sem alvo vivo: `COMBAT_NO_TARGET`.
+- **R3.** Desligam: novo clique no mesmo alvo; clique no vazio ou Esc (soltam o alvo; o Esc só quando nenhum painel está aberto); trocar de alvo; alvo caído ou fora do encontro; derrota do atacante; fim do encontro.
+- **R4.** **Suspendem sem desligar** (como no SP6): fora do alcance, preparo ou recuperação de habilidade, intervalo não cumprido, estamina insuficiente. Voltando as condições, o golpe volta sozinho.
+- **R5.** Habilidades 1 a 4 (1 golpe pesado, 2 rápido, 3 perfurante [HIP, ordem do roadmap]; a **4 vazia e reservada**), com preparo, recuperação e o *buffer* de 200 ms do SP6.
+- **R6.** Ordem das recusas: sem alvo; sem estamina; longe demais; ocupado. **Recusa não gasta nada.** Pausa congela o relógio; sem sorteio.
 
-**RASCUNHO do contrato 2.** **Dados** (`dados.md` 1.1; nenhum arquivo é criado aqui): novas linhas `weapon_axe`, `weapon_bow` (se C2-6 e C2-7 fecharem) e `armor_medium`, com números por C2-8; `combat_skills.json` não muda; `combat_params.json` ganha só o que C2-15 e C2-2 pedirem. **Comandos:** `request_set_auto_attack(actor_id, enabled)` (liga ou desliga o marcador; sem alvo vivo no encontro: `COMBAT_NO_TARGET`); `request_select_target` (**não** liga o marcador); `request_apply_damage(actor_id, amount, cause_id) -> DamageResult` no `character`, com `hp_after_hit`, `wounded` e `defeated`. **Consultas:** `peek_combatant` ganha `auto_attack_on`; o HUD lê `peek_combatant` e `peek_body` por `ViewModel` (a UI nunca lê a simulação). **Eventos:** já catalogados e **sem mudança de carga**: `AttackIntended`, `CombatantWounded`, `CombatantDied`, `CombatEnded`, `ItemBroken`; **muda** `PlayerDefeated` (sem `mode`, com o local de reaparecimento); **saem** `ItemDropped` e `ItemTaken`; `PlayerRespawned` **não** é criado. **Erros:** os `COMBAT_*` da seção 12 bastam; `CHARACTER_MODE_INVALID` sai; local seguro ausente nos dados é **dado inválido ao iniciar** (AGENTS 13.1.7).
+### 16.5 Ação especial da arma
 
-### 16.5 Ataque automático: início e interrupção (verificação 1 do registro)
+- **Dado:** `weapons.json` ganha a coluna `special_skill_id` (referência a `combat_skills.json`; **vazio = sem ação especial**). A especial é um golpe como os outros (preparo, recuperação, estamina, dano, perfuração), com a mesma ordem de recusas; arma sem especial recusa com `COMBAT_NO_SPECIAL`, sem gastar nada.
+- **Comando:** `request_use_special(actor_id)`. **A simulação** escolhe o golpe pela arma equipada; o cliente nunca informa qual golpe nem o dano.
+- **Primeira prova:** a espada tem uma especial (um golpe forte que custa mais estamina; números em 16.10); os punhos não têm. Um teste com uma segunda arma **só nos dados de teste** prova que outra especial funciona sem mudar código.
+- **Entrada:** toque curto do botão direito = especial; segurar e arrastar = orbitar a câmera (16.8).
 
-**RASCUNHO do contrato 2.** No SP6 o ataque automático **começa ao selecionar o alvo** e para ao soltá-lo (Esc ou clique no vazio), ao sair do alcance, durante preparo e recuperação e sem estamina; **não há segundo clique nem comando** (registro 0018, seção 7). A DEC-242 muda: **o primeiro clique seleciona; o segundo clique ou um comando inicia o ataque automático, que pode ser interrompido.** Regras [PROPOSTA]:
-- **R1.** Selecionar o alvo **não** liga o marcador (`auto_attack_on` = 0).
-- **R2.** Ligar: segundo clique no alvo selecionado ou o comando (tecla: C2-5). Recusado sem alvo vivo (`COMBAT_NO_TARGET`).
-- **R3.** Desligar: o mesmo comando ou clique (C2-4), soltar o alvo, trocar de alvo, alvo morto ou fora do encontro, derrota do atacante, fim do encontro.
-- **R4.** **Suspensão sem desligar** (como no SP6): fora do alcance, preparo ou recuperação de habilidade, intervalo não cumprido e estamina insuficiente só **impedem o disparo**; o marcador continua e o disparo volta sozinho quando as condições voltam. Os números do SP6 (intervalo 1500 ms, dano 6, estamina 4) **não mudam**.
-- **R5.** Pausa congela o relógio; recusa **não gasta nada**; sem sorteio.
+### 16.6 Esquiva (Prova 3; LW-153c)
 
-### 16.6 Controles e HUD
+- **Quando:** "em combate" = o jogador tem um **encontro ativo** (ou levou ou deu dano há poucos segundos, número em 16.10). A tela mostra o indicador de combate. Fora dele o Espaço **pula**; em combate o Espaço **esquiva** (sem pulo).
+- **Comando:** `request_dodge(actor_id)` [PROPOSTA]. Aceito parado, em recuperação ou durante o próprio preparo (cancela o preparo, sem devolver estamina). Recusado sem estamina, em recarga ou derrotado, **sem gastar nada**.
+- **Efeito na simulação:** gasta estamina, abre uma **janela de evasão** (golpe que **resolve** dentro dela não causa dano), entra em recarga e reinicia a espera da regeneração. Alvo, ataque automático e relógio do inimigo não mudam.
+- **Deslocamento:** o resultado devolve distância e duração; **a apresentação** faz o deslocamento curto, respeitando colisões, na direção do movimento (sem direção: para trás). As posições continuam chegando pela ponte, como hoje.
+- **Contra o abuso:** custo maior que a regeneração entre duas esquivas, recarga e janela **menor** que o deslocamento. Com os números propostos, de estamina cheia cabem 4 seguidas; em regime contínuo, **no máximo uma a cada 3,1 s**, contra um ataque automático a cada 1,5 s: não se evita tudo para sempre (teste de invariante). A estamina é a mesma dos golpes: esquivar custa dano.
+- **Medir na prova:** resposta ao comando, consumo, distância, interrupções, interação com os ataques, abuso e leitura visual (o preparo do inimigo precisa ser visível).
 
-**RASCUNHO do contrato 2.** Controles, HUD e texto: `presentation.md` P8a (a simulação **não conhece teclas**). Mexer em `project.godot` (ações novas, C2-5) é **arquivo protegido**: só na LW-153, com **autorização específica de Arthur**.
+### 16.7 Intenções, ponte, relógio e save
 
-### 16.7 Derrota única (DEC-240; LW-156)
+- **Pela ponte, sem regra:** `request_select_target`, `request_set_auto_attack`, `request_use_skill_in_combat(actor_id, skill_id)`, `request_use_special`, `request_dodge`. Resultado em cópia (`AttackResult`), para a apresentação animar o que **aconteceu**.
+- **A simulação lê** a posição e a orientação do jogador de `character.peek_character` (relatadas pela apresentação, como hoje) e as do alvo do dono do alvo; o cliente **nunca** envia dano, distância ou zona.
+- **Relógio do encontro:** `request_advance_encounters(dt_ms)`, passos fixos de 50 ms [HIP], só enquanto há encontro, chamado pelo `SimulationHost` (muda na LW-151). Pausa congela; velocidade não altera.
+- **Save:** encontros e `CombatantState` entram no save em ordem de ID; salvar e carregar no meio do combate devolve o mesmo estado e o mesmo hash. **Sem encontro, o módulo não grava nada**: um jogo novo mantém o `state_hash` e os valores de referência (teste). Se algum valor de referência mudar, a tarefa **para** (DEC-175).
 
-**RASCUNHO do contrato 2.** **Regra aprovada:** com vida zero, o jogador **reaparece no último local seguro** (C2-1), **mantém equipamentos, dinheiro e recursos** e sofre só uma **fraqueza temporária leve** (C2-2 e C2-3). Sem cadáver, sem item solto, sem escolha de modo. **Como [PROPOSTA técnica]:**
-1. **Quem executa:** o `character`, **dentro** de `request_apply_damage`, quando a vida de um personagem **jogador** (criado por `request_spawn`; campo `is_player`) chega a zero. Não depende de ouvir `CombatantDied` por nome (DEC-246): um só ponto de transição, o que garante a derrota **uma vez**.
-2. **Sequência (um passo):** o `combat` calcula o golpe (seção 4) e chama `request_apply_damage`; o `character` abate a vida e, se zerou e é jogador, **na mesma chamada** aplica vida e fraqueza de reaparecimento, grava a posição do local seguro, publica `PlayerDefeated` **uma vez** e devolve `defeated`; o `combat` publica `CombatantDied` **uma vez** e tira o ator do encontro (o **ator não é removido**). A apresentação move o corpo ao receber o aviso e só então volta a relatar posição.
-3. **T2 e T3** (têm `character`): vida zero é **morte**, como hoje (seção 7: `request_apply_casualty(npc_id, "combat", cause_id)`); **sem** reaparecimento. T1 e criatura: vida do `CombatantState`.
-4. **Nada se perde:** a derrota **não** chama a economia nem `request_transfer_item`; instâncias, dinheiro e bens em quantidade são **idênticos** antes e depois. O autosave segue o salvamento robusto (LW-176), **sem** carga forçada.
+### 16.8 Controles e HUD
 
-### 16.8 Criaturas e arco
+- `presentation.md` P8a. **Toque × arrasto no botão direito** (parâmetros técnicos da apresentação, em dados): é toque se soltar em até **250 ms** com o ponteiro movido até **8 px**; passou disso é arrasto, e a câmera só começa a orbitar depois de ultrapassar os 8 px. **Arrastar nunca dispara a especial; tocar nunca gira a câmera.**
+- `project.godot` (protegido): `speed_normal` e `speed_double` passam para `-` e `=`; entram `combat_skill_1` a `combat_skill_4` (teclas 1 a 4) e `combat_select` (botão esquerdo). O botão direito continua a ação `camera_orbit` (o toque é a especial) e o Espaço continua `jump` (em combate, esquiva): **um botão, uma ação**, como o teste exige. Diff em EP11.
+- **HUD (DEC-247, PROPOSTA):** vida, estamina, "ferido", nome e vida do alvo, recarga de cada habilidade e da especial, marcador do ataque automático, indicador "em combate" e aviso de derrota; tudo por `ViewModel` e chave de texto.
 
-**RASCUNHO do contrato 2.** Criaturas: `ecology.md` seção 15 (mesma intenção `AttackIntended` do `npc`; sem drops, C2-11). Arco: regras de combate iguais às da espada (mesma fórmula; alcance e dano em `weapons.json`); **sem linha de dado até C2-6 e C2-7**.
+### 16.9 Ferimento e derrota (Prova 2; LW-156)
 
-### 16.9 Testes, mutantes, integração e guarda (DEC-175)
+Com vida zero, o **jogador** reaparece no último local seguro (C2-1), **mantém dinheiro, equipamentos e materiais**, **não perde proficiência**, não ganha dívida, prisão nem penalidade econômica, e volta **"ferido"**, recuperando aos poucos. Quem executa é o `character`, dentro de `request_apply_damage` (uma vez por derrota; `PlayerDefeated`; `character.md` E3). Vida de reaparecimento, recuperação e efeito do "ferido" são **dados** (16.10) e testados. T2 e T3 com vida zero **morrem** (seção 7); T1 e criatura usam a vida do `CombatantState`.
 
-**RASCUNHO do contrato 2.** Cada teste roda em `--headless`, sem janela. **Unitários:** **LW-150**: mesmo golpe e mesma semente, mesmo resultado; armadura reduz pela tabela; **média entre a leve e a pesada**; estamina esgotada impede a ação; dano mínimo 1; recusa não gasta nada; toda arma e armadura de `items.json` aponta para uma linha de `weapons.json` ou `armors.json`. **LW-151**: intenção válida gera resultado; fora de alcance é recusada; **dano vindo do cliente é recusado**; ordem das recusas; fila só se C2-9 (b). **LW-153 (verificação 1)**: (a) selecionar o alvo no alcance **não ataca**, mesmo depois do intervalo; (b) ligar (comando e segundo clique) gera o primeiro ataque e o seguinte só após o intervalo; (c) desligar interrompe, mesmo cumpridas as condições; (d) fora do alcance suspende e **retoma sem novo comando**; (e) soltar o alvo, trocar de alvo e alvo morto desligam; (f) sem estamina não ataca nem gasta; (g) durante preparo e recuperação não ataca; (h) pausa congela. **LW-153b**: o `ViewModel` reflete vida, estamina, "ferido", alvo, recarga e o marcador; sem texto literal. **LW-155**: covarde foge e valente luta; ferido tende a fugir; ninguém leva golpe pelas costas parado; **sem apresentação**. **LW-156**: morte **uma vez**; "ferido" e recuperação por tempo; item quebrado deixa de valer; **derrota única**: (d1) vida zero do jogador reaparece no local seguro de C2-1 com a vida e a fraqueza de C2-2 e C2-3; (d2) **dinheiro, bens e instâncias idênticos antes e depois**; (d3) **nenhum** item no chão e **nenhum** monte; (d4) `PlayerDefeated` **uma vez** por derrota, e duas derrotas seguidas dão dois; (d5) ida e volta de save com o jogador fraco devolve o mesmo estado e o mesmo hash; (d6) derrota de T2 ou T3 é morte, sem reaparecer; (d7) local seguro ausente nos dados reprova a validação.
+### 16.10 Números
 
-**RASCUNHO do contrato 2. Mutantes** (cada um deve reprovar um teste):
+**Com fonte (jogados no SP6, [HIP]), usados como estão:** ataque automático 1500 ms, dano 6, estamina 4; pesado 700/900 ms, 30, 30; rápido 200/400 ms, 10, 12; perfurante 400/600 ms, 16, 20, ignora 50% da armadura; estamina 100, 12 por segundo depois de 1000 ms; alcance 250 cm, tolerância 50; frente 100%, lado 125%, costas 150%; armadura nenhuma 0, leve 25, pesada 50; alvo de treino com 200 de vida, de volta em 3000 ms, a uns 8 m do nascimento.
 
-| Mutante | Teste que o reprova |
-|---|---|
-| derrota que tira ou solta item, dinheiro ou bem | d2 e d3 |
-| derrota que não devolve vida, posição ou fraqueza | d1 |
-| `PlayerDefeated` ou `CombatantDied` duas vezes (golpe no caído) | d4 e "morte uma vez" |
-| selecionar o alvo liga o ataque automático (como no SP6) | (a) |
-| desligar não interrompe | (c) |
-| fora do alcance desliga o marcador (ou dispara) | (d) |
-| recusa que gasta estamina | "recusa não gasta nada" |
-| armadura média fora do intervalo entre a leve e a pesada | média entre a leve e a pesada |
-| simulação aceita dano do cliente | dano vindo do cliente |
-| T2 ou T3 reaparece como o jogador | d6 |
+**Sem fonte: valores de trabalho propostos, que Arthur aprova (como [HIP]) ou troca**
 
-**Integração** (`--headless`): (1) do clique à vitória: selecionar, ligar, usar a habilidade 1, o alvo cai, `CombatEnded`; (2) a derrota pela criatura (predador) e o reaparecimento, com ida e volta de save; (3) a criatura e o NPC sem janela. **Guarda DEC-175:** nenhuma tarefa deste contrato toca produção, preços, folha, mercados ou NPCs da economia; os valores de referência do mundo **sem jogador** não mudam. Registrar `combat` e `ecology` em `GameModules.register` muda o conteúdo do save do jogo (e o hash, se algum valor de referência incluir o conjunto de módulos): **a regravação só com autorização específica de Arthur**, na tarefa de código, com valor antigo, novo e causa; **nunca** neste contrato.
+| Número | Proposta | Preciso na |
+|---|---|---|
+| especial da espada | preparo 900 ms, recuperação 1100 ms, dano 40, estamina 40, perfura 0 | Prova 1 |
+| vida máxima do jogador | 100 (`dados.md`, nunca jogada) | Prova 1 |
+| armadura do alvo de treino | leve (para o perfurante ter o que furar) | Prova 1 |
+| derrota | reaparece com 25% da vida (abaixo dos 30% do "ferido"); recupera 4 por hora de jogo (`dados.md`); "ferido" = estamina máxima a 75% | Prova 2 |
+| esquiva | custo 25; janela 350 ms; deslocamento 2 m em 250 ms; recarga 1500 ms; "em combate" até 5 s depois do último dano | Prova 3 |
+| machado, arco, armadura média | PR de dados próprio | depois |
 
-### 16.10 Critérios de aceite, riscos e custo
+### 16.11 Alvo de treino e criaturas
 
-**RASCUNHO do contrato 2.** **Aceite (objetivo), por tarefa:** os testes de 16.9 daquela tarefa passam em `--headless`; `check_all` verde (rodado pelo Maestro); revisão independente; guarda sem mudança de valor de referência; "APROVADO" de Arthur (classe 3). Os [EM ABERTO] de uma tarefa precisam estar respondidos **antes** dela começar. **Riscos:** (1) `project.godot` é protegido e as teclas 1 e 2 e o botão direito já têm dono (C2-5); (2) o corpo do jogador é da apresentação: corrida entre o relato antigo de posição e o reaparecimento (o teste d1 cobre); (3) o formato de save do `character` ganha `is_player` e, conforme C2-1 e C2-2, `last_safe_place_id` ou um estado de fraqueza; save antigo é **rejeitado** (DEC-186); (4) DEC-192, 199 e 200 são PROPOSTA (C2-14); (5) LW-153 e LW-156 podem passar de 300 linhas: dividir ao abrir a tarefa; (6) `npc.md` 15.5 e 15.6, `app.md` A4, `bridge.md` e `world.md` ainda falam do modo de morte ou do item no chão: ficam desatualizados até o PR do contrato aprovado. **Custo:** zero; nenhum serviço, API, asset nem dependência; este rascunho é só documento (nenhum Godot rodado).
+- **Alvo de treino** (`data/combat/training_targets.json`: id, posição, frente, vida, armadura, tempo de volta): não é NPC nem criatura: **não reage, não é crime, não solta nada, não treina habilidade, não desgasta equipamento**. Ao cair, o encontro acaba e ele volta depois de 3 s; é preciso clicar de novo (como no SP6).
+- **Criaturas:** `ecology.md` 15 (mesmas regras, sem drops). **Arco:** mesma fórmula, alcance em `weapons.json`; sem linha de dado antes de C2-8.
 
-### 16.11 Esquiva: proposta técnica (depende da P20 e da C2-17; nada aprovado)
+### 16.12 Tarefas, dependências e plano de PRs
 
-**Se a esquiva entrar no v0.1**, o desenho mais simples e testável é uma **janela de evasão**, sem deslocamento na simulação:
+**Dependências técnicas conferidas no `main` (05/12/2026):**
 
-- **Comando** `request_dodge(actor_id)` [PROPOSTA], aceito parado, em recuperação ou durante o **próprio** preparo (cancela o preparo, sem devolver estamina [HIP]); recusado sem estamina, em recarga ou derrotado, **sem gastar nada** (a ordem de recusas da seção 4).
-- **Efeito:** gasta estamina (20 [HIP]), abre uma janela `evading_until_ms` (400 ms [HIP]) em que um golpe que **resolve** contra o ator não causa dano, e entra em recarga (1500 ms [HIP]). Ataque automático, alvo e relógio do inimigo não mudam.
-- **Determinismo e save:** sem sorte; tudo pelo relógio do encontro (ms), como preparo e recuperação; dois campos novos em `CombatantState` (a janela e a recarga), salvos como os demais.
-- **Limite do desenho:** só faz sentido contra golpe com **preparo visível** (o golpe pesado tem 700 ms); o ataque automático, sem preparo, não dá para ler. A animação provisória (DEC-117) precisa mostrar o preparo do inimigo.
-- **Testes:** golpe resolvendo no limite exato da janela (dentro e fora), recusa por estamina e por recarga sem gastar, derrotado não esquiva, mesmo resultado na repetição.
-- **Alternativa B** (deslocamento real de cerca de 2 m, saindo do alcance): depende da movimentação e das colisões; mais trabalho e mais risco, sem ganho para o primeiro teste. **Alternativa C:** fica na Expansão C (como a DEC-242 hoje); nenhum controle muda.
-- **Controle** (só se entrar): ver `docs/operacao/CONTROLES_E_CONTRATO2_02-12.md` 3.2 (Espaço esquiva com alvo hostil ou logo depois de dano; pulo fora disso), que pede indicador de combate na tela e a emenda EP4 à DEC-242.
+| Tarefa | Depende no roadmap | Situação real |
+|---|---|---|
+| LW-150 | LW-146, 147, 148 | **146:** falta só este contrato. **147:** integrada, sem aceite (o aceite pendente não trava, AGENTS 14.2). **148:** parcial; o que o combate usa (itens, instâncias, equipar, durabilidade, peso) está no `main`; falta o **instrutor**, que o combate **não usa**. Dependência documental: emenda **EP7** |
+| LW-151 | LW-150, 036, 045 | 036 e 045 concluídas |
+| LW-153 | LW-151, 152, 046, 044 | 152, 046 e 044 concluídas |
+| LW-153b | LW-153, 051 | 051 concluída; **precisa da DEC-247** |
+| LW-155 | LW-152, 063 (e, na prática, 150 e 151) | concluídas |
+| LW-156 | LW-150, 148, 153, 155 | como acima |
+| LW-157 | LW-155, 118 | 118 integrada, sem aceite |
+| LW-153c | LW-153b, 155 [PROPOSTA] | a esquiva só se mede contra quem ataca |
+
+**PRs da primeira prova** (cada um até 300 linhas de código mais teste, revisão independente e CI; classe 3):
+
+1. **C-1 dados** (LW-150): `data/combat/` (parâmetros, golpes com a especial, armas, armaduras, zonas, alvo de treino), carregadores e validação com arquivo, item e campo.
+2. **C-2 regras** (LW-150): módulo `combat` (`CombatantState`, `resolve_hit`, estamina, recusas, especial, relógio do encontro) sem tela, com os casos do SP6 como prova de igualdade; save e `validate`; registro no jogo com a guarda de hash.
+3. **C-3 ponte** (LW-151): intenções, respostas, `SimulationHost` avançando o encontro, alvo de treino no mundo, pausa e salvar/carregar no meio do golpe.
+4. **C-4 jogador** (LW-153): `project.godot` (EP11), clique, alternar, 1 a 4, especial por toque, câmera por arrasto, figura e animação provisórias.
+5. **C-5 HUD** (LW-153b, depois da DEC-247).
+6. **C-6 roteiro** da Prova 1 para Arthur jogar.
+
+Prova 2 (LW-155, 157, 156) e Prova 3 (LW-153c) ganham o plano de PRs depois do aceite da anterior.
+
+### 16.13 Testes, mutantes e guarda
+
+Todos em `--headless`. **LW-150:** mesmo golpe, mesmo resultado; armadura pela tabela; média entre leve e pesada (quando existir); estamina esgotada impede; dano mínimo 1; recusa não gasta; especial pela arma equipada; arma sem especial recusa; toda arma e armadura de `items.json` aponta para uma linha do combate. **LW-151:** intenção válida gera resultado; fora de alcance recusa; o cliente não envia dano nem escolhe a especial; relógio parado na pausa; salvar e carregar no meio do preparo; jogo sem combate mantém o hash. **LW-153:** selecionar não ataca; o segundo clique liga e o próximo desliga; fora do alcance suspende e retoma; Esc, vazio, troca e queda desligam; 1 a 3 acertam os golpes certos e 4 não faz nada; **arrastar nunca dispara a especial e tocar nunca gira a câmera** (nos limites de 250 ms e 8 px); as teclas novas não colidem. **LW-153b:** o `ViewModel` reflete cada campo; nenhum texto literal. **Alvo de treino:** não treina, não desgasta, volta no tempo. **LW-155:** covarde foge e valente luta; ferido tende a fugir; ninguém leva golpe pelas costas parado; sem apresentação. **LW-156:** morte uma vez; derrota: reaparece no local seguro com a vida dos dados; **dinheiro, bens, instâncias e proficiência idênticos**; nada no chão; `PlayerDefeated` uma vez por derrota; save fraco volta igual; T2 não reaparece. **LW-153c:** golpe no limite da janela (dentro e fora); recusas não gastam; derrotado não esquiva; **esquivando sem parar, a estamina acaba** (invariante); mesmo resultado ao repetir.
+
+**Mutantes** (cada um reprova um teste): derrota que tira item, dinheiro ou proficiência; evento de derrota ou morte em dobro; selecionar liga o ataque; desligar não interrompe; fora do alcance desliga; recusa que gasta; cliente escolhe a especial ou o dano; arrasto que dispara a especial; esquiva sem custo, sem recarga ou com janela infinita; alvo de treino que treina.
+
+**Integração:** (1) do clique à queda do alvo, com habilidade e especial; (2) derrota pela criatura e reaparecimento com ida e volta de save; (3) criatura e NPC sem janela.
+
+**Guarda DEC-175:** nenhuma tarefa daqui mexe em produção, preços, folha, mercados ou rotina econômica dos NPCs.
+
+### 16.14 Aceite, riscos e custo
+
+**Aceite por tarefa:** testes de 16.13 daquela tarefa, `check_all` verde, revisão independente e, nas provas 1, 2 e 3, **Arthur jogando** (teste automático não substitui). **Riscos:** (1) o botão direito acumula câmera e especial: o limite toque × arrasto precisa de ajuste no teste dele; (2) o corpo do jogador é da apresentação: relato antigo de posição contra o reaparecimento (teste da derrota cobre); (3) o save ganha o combate e, na LW-156, o corpo do personagem: save antigo é recusado com mensagem (DEC-186); (4) sem a DEC-247 a Prova 1 fica sem tela de vida e estamina. **Custo:** zero; nenhum serviço, API, asset nem dependência nova.
