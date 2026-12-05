@@ -1,6 +1,6 @@
 # Emendas em arquivos protegidos, 05/12/2026 (combate)
 
-**Estado: PROPOSTA, exceto a EP6, autorizada e já aplicada no `main` (PR #278).** Nenhuma outra foi aplicada. Os diffs exatos estão em `emendas-propostas-05-12/`, gerados contra o `main` `9e149c4` (revisados em 05/12 depois das duas revisões independentes). Aplicam-se nesta ordem (EP7, EP8, EP13 no roadmap; EP9, EP10, EP12 em `DECISIONS.md`; EP11 no `project.godot`; EP14 em `TECHNICAL_ARCHITECTURE.md`; EP15 em `DECISIONS.md` e no roadmap), testados em sequência com `git apply`. Se Arthur autorizar só parte, o Maestro gera de novo o diff daquela parte. A 3ª mensagem de 05/12 aprovou a direção da EP7 à EP13 sem liberar a edição: cada uma é pedida no portão da última coluna. Ao aplicar emendas em `DECISIONS.md`, a versão do documento sobe para 0.25 e o registro de alterações ganha a linha.
+**Estado:** a EP6 está no `main` (PR #278). Em 05/12 Arthur aprovou a **EP14 e a EP15** (aplicadas no ramo do combate, integração só depois da validação) e a **EP11** só no ramo experimental (PR #292), e decidiu que o **botão direito é só da câmera**: EP8 e EP9 foram ajustadas a isso. As demais seguem PROPOSTA. Os diffs exatos estão em `emendas-propostas-05-12/`, gerados contra o `main` `9e149c4` (revisados em 05/12 depois das duas revisões independentes). Aplicam-se nesta ordem (EP7, EP8, EP13 no roadmap; EP9, EP10, EP12 em `DECISIONS.md`; EP11 no `project.godot`; EP14 em `TECHNICAL_ARCHITECTURE.md`; EP15 em `DECISIONS.md` e no roadmap), testados em sequência com `git apply`. Se Arthur autorizar só parte, o Maestro gera de novo o diff daquela parte. A 3ª mensagem de 05/12 aprovou a direção da EP7 à EP13 sem liberar a edição: cada uma é pedida no portão da última coluna. Ao aplicar emendas em `DECISIONS.md`, a versão do documento sobe para 0.25 e o registro de alterações ganha a linha.
 
 | EP | Arquivo | O que faz | Precisa para | Quando pedir a autorização |
 |---|---|---|---|---|
@@ -48,7 +48,7 @@ LW-150 depende no roadmap de LW-146, 147 e 148. A 148 está parcial só pelo **i
 | 1 e 2 | velocidade | habilidades 1 e 2 | resolvido pela mudança acima |
 | 3 e 4 | livres | habilidades 3 e 4 | nenhum |
 | botão esquerdo | sem ação no mundo (só nos painéis) | selecionar e ligar o ataque (`combat_select`) | o painel consome o clique antes (o mundo trata só o que sobrar) |
-| botão direito | `camera_orbit` | o mesmo; toque curto = especial | nenhuma ação nova no mesmo botão; a câmera passa a orbitar só depois de 8 px |
+| botão direito | `camera_orbit` | **o mesmo, só a câmera** (Arthur, 05/12, 6ª mensagem): nenhum clique curto, longo ou arrasto ataca ou ativa habilidade; a especial fica sem tecla | nenhum |
 | Espaço | `jump` | o mesmo; em combate, esquiva (Prova 3) | nenhuma ação nova na mesma tecla |
 | Esc | fecha painéis | também solta o alvo se não houver painel | o painel tem prioridade |
 

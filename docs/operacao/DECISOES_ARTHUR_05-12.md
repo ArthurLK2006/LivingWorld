@@ -71,3 +71,11 @@ Três frentes (gameplay, prioridade; economia e progressão; inventário e visua
 - **Economia:** descobrir por que 10 de 14 locais não produzem; intervenções pequenas, simulações comparáveis, sem criar recurso nem dinheiro; tudo experimental.
 - **Progresso formal** segue 98 de 192 até novos aceites válidos. Atualizar o ESTADO nos marcos: o que entrou no `main`, o que ficou jogável, o que espera o aceite dele, o que impede a v0.1, o próximo marco jogável e as decisões importantes.
 
+## Sexta mensagem (05/12/2026, noite): controles aprovados com uma mudança
+- **P40 aprovada com mudança:** "REMOVA a habilidade especial do botão direito do mouse. O botão direito deverá servir exclusivamente para controlar a câmera. Nenhum clique curto, longo ou arrasto com o botão direito deverá provocar ataques ou ativar habilidades."
+- Controles: WASD anda; Shift corre; 1 a 4 habilidades; Espaço pula fora de combate (esquiva em combate quando existir); botão esquerdo: 1º clique seleciona, 2º liga o ataque automático; botão direito arrastado gira a câmera; roda dá zoom; E interage; I mochila; Esc cancela ou fecha; P pausa; `-` e `=` velocidade.
+- **Especial sem tecla por enquanto** ("Podemos avaliar posteriormente sua inclusão entre as habilidades 1 a 4"); o código reutilizável fica.
+- Atualizar contratos, EP11, testes e documentos, respeitando os protegidos; implementação experimental dos controles **só no ramo isolado**; ele quer testar antes da integração.
+- **P39 aprovada** de novo, com a validação pelo módulo real e a demonstração final: save antigo carrega com o combate vazio, preserva o estado e recusa arquivo corrompido.
+- **Aplicado:** contrato do `combat` (#207), EP8, EP9 e a análise da EP11 sem o especial no botão direito; teste novo no #292 que trava o botão direito só na câmera; combate real (#293 a #295) com a prova do save.
+
