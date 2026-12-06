@@ -4,7 +4,7 @@ extends RefCounted
 ## Não traz dano, distância nem zona (a tela não decide nada disso) nem texto de interface: só chaves (`name_key`). A montagem é `build`, função PURA: não escreve no estado, não pede ID e não anda o relógio.
 
 var result: Result
-## O relógio do encontro (`CombatClock.now_ms`): os instantes `*_ms` desta resposta são dele.
+## O relógio do encontro (`CombatClock.now_ms`): os instantes `*_ms` desta resposta são dele e só valem NESTA resposta: o relógio volta a 0 quando o bloco do combate esvazia (sem encontro e sem alvo caído), então a tela não guarda um `*_ms` de uma leitura para a outra.
 var now_ms: int = 0
 var weapon_id: String = ""
 var weapon_name_key: String = ""
@@ -38,10 +38,10 @@ func _init(query_result: Result) -> void:
 	result = query_result
 
 
-## `fighter` é o combatente do ator ou, se ele ainda não tem registro, um recém-criado (o módulo não o guarda). Só lê `catalog`, `state` e `fighter`.
-static func build(catalog: CombatCatalog, state: CombatWorldState, fighter: CombatantState) -> CombatHudQuery:
+## `fighter` é o combatente do ator ou, se ele ainda não tem registro, um recém-criado (o módulo não o guarda). `worn_weapon_id` é a arma equipada AGORA, a que o próximo golpe usaria: vale ela, e não a do registro, que na pausa pode ficar uma troca atrás. Só lê `catalog`, `state` e `fighter`.
+static func build(catalog: CombatCatalog, state: CombatWorldState, fighter: CombatantState, worn_weapon_id: String) -> CombatHudQuery:
 	var query: CombatHudQuery = CombatHudQuery.new(Result.success())
-	var weapon: CombatDefs.Weapon = catalog.weapons[fighter.weapon_id]
+	var weapon: CombatDefs.Weapon = catalog.weapons[worn_weapon_id]
 	query.now_ms = state.clock.now_ms
 	query.weapon_id = weapon.id
 	query.weapon_name_key = weapon.name_key
@@ -53,7 +53,7 @@ static func build(catalog: CombatCatalog, state: CombatWorldState, fighter: Comb
 	query.strike_skill_id = fighter.skill_id
 	query.auto_attack_on = fighter.auto_attack_on
 	query.auto_next_ms = fighter.auto_next_ms
-	query.disengage_distance_m = catalog.params.disengage_distance_cm / CombatModule.CM_PER_M
+	query.disengage_distance_m = catalog.params.disengage_distance_cm / CombatDefs.CM_PER_M
 	query._read_selected(catalog, state.targets.get(fighter.target_id))
 	for skill: CombatDefs.Skill in catalog.skills.values():
 		if not catalog.is_special(skill.id):
@@ -117,8 +117,8 @@ class TargetRow:
 
 	func _init(def: CombatDefs.TrainingTarget, live: TrainingTargetState) -> void:
 		def_id = def.id
-		x_m = def.x_cm / CombatModule.CM_PER_M
-		z_m = def.z_cm / CombatModule.CM_PER_M
+		x_m = def.x_cm / CombatDefs.CM_PER_M
+		z_m = def.z_cm / CombatDefs.CM_PER_M
 		facing_deg = def.facing_deg
 		hp_max = def.max_hp
 		hp = def.max_hp if live == null else live.hp

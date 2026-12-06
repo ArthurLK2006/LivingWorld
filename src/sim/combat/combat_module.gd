@@ -4,7 +4,7 @@ extends SimModule
 
 const CODE_NOT_READY: String = "COMBAT_NOT_READY"
 const CODE_NO_ID: String = "COMBAT_NO_ID"
-const CM_PER_M: float = 100.0
+const CM_PER_M: float = CombatDefs.CM_PER_M
 
 var _catalog: CombatCatalog
 ## Id do item do `character` -> id de arma ou armadura do combate.
@@ -35,15 +35,16 @@ func has_state() -> bool:
 	return not _state.is_empty()
 
 
-## LW-151 C-3b: o combate para a tela (HUD e boneco de treino), SÓ LEITURA e em CÓPIAS (`CombatHudQuery`): não muda o bloco do save, não pede ID e não anda o relógio, e vale com o jogo pausado. Quem ainda não tem combatente aparece descansado, livre e sem alvo, com a arma equipada. Ator desconhecido: o código do `character`.
+## LW-151 C-3b: o combate para a tela (HUD e boneco de treino), SÓ LEITURA e em CÓPIAS (`CombatHudQuery`): não muda o bloco do save, não pede ID e não anda o relógio, e vale com o jogo pausado. A arma é sempre a equipada AGORA (a do próximo golpe: o módulo sincroniza o equipamento antes de cada intenção e de cada avanço, e na pausa o registro pode ficar uma troca atrás). Quem ainda não tem combatente aparece descansado, livre e sem alvo. Ator desconhecido: o código do `character`.
 func peek_hud(actor_id: int) -> CombatHudQuery:
 	var access: Result = _access("peek_hud", actor_id)
 	if not access.ok:
 		return CombatHudQuery.new(access)
+	var worn_weapon: String = _worn(actor_id)[0]
 	var fighter: CombatantState = _state.combatants.get(actor_id)
 	if fighter == null:
-		fighter = CombatantState.create(actor_id, _worn(actor_id)[0], "", _catalog.params)
-	return CombatHudQuery.build(_catalog, _state, fighter)
+		fighter = CombatantState.create(actor_id, worn_weapon, "", _catalog.params)
+	return CombatHudQuery.build(_catalog, _state, fighter, worn_weapon)
 
 
 ## R1: selecionar não ataca; trocar de alvo desliga o automático. O alvo de treino nasce aqui, na primeira interação (é quando ganha ID).

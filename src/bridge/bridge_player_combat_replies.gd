@@ -51,7 +51,7 @@ class HudTarget:
 		respawn_at_ms = back_at_ms
 
 
-## `peek_combat_hud`: o combate do ator para a tela, SÓ LEITURA e em cópia (sem `text_key`: é consulta, não comando). Só vale se `result.ok` (ator desconhecido: o código do `character`; os outros campos ficam nos valores iniciais e as listas vazias). `now_ms` e os `*_ms` são do relógio do encontro;
+## `peek_combat_hud`: o combate do ator para a tela, SÓ LEITURA e em cópia (sem `text_key`: é consulta, não comando). Só vale se `result.ok` (ator desconhecido: o código do `character`; os outros campos ficam nos valores iniciais e as listas vazias). `now_ms` e os `*_ms` são do relógio do encontro e só valem nesta resposta (o relógio volta a 0 quando o bloco do combate esvazia: a tela não guarda um `*_ms` entre leituras);
 ## `stamina` e `stamina_max` em pontos inteiros; `phase` é um dos `PHASE_*` e `strike_skill_id` o golpe em curso (vazio = livre); `special_skill_id` vazio = a arma não tem especial; os `target_*` valem com `has_target`; `disengage_distance_m` é a distância (metros) além da qual o encontro acaba, e a tela não oferece selecionar um alvo mais longe; `skills` são as habilidades regulares na ordem dos dados e `targets` todos os alvos de treino, por `def_id`.
 class CombatHudReply:
 	extends RefCounted

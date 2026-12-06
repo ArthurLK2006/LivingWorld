@@ -2,6 +2,9 @@ class_name CombatDefs
 extends RefCounted
 ## Definições de conteúdo do combate (LW-150, tarefa C-1; contrato 2 do `combat`; docs/fase-5/dados.md, seção 1), SÓ LEITURA depois de montadas: o `CombatDefsLoader` valida e cria, e cada `_init` recebe a linha já conferida. Todo número vem de `data/combat/` [HIP] e é inteiro (AGENTS 4.11). Unidades no nome: `_ms`, `_cm`, `_deg` e `_pct` (porcentagem inteira, como no SP6).
 
+## Centímetros por metro: os dados do combate estão em centímetros; a ponte e a tela falam em metros.
+const CM_PER_M: float = 100.0
+
 
 class Params:
 	extends RefCounted
