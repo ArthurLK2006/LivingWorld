@@ -476,6 +476,7 @@ Todo módulo da simulação implementa as mesmas operações, o que permite ao `
 | `on_load(data) -> Result` | Carregar | Restaurar estado de dados salvos; devolve erro (sem alterar o estado) se o dado for inválido |
 | `tick(elapsed_minutes: int)` | A cada passo de simulação, conforme frequência do módulo | Avançar a lógica do módulo; recebe os minutos simulados decorridos desde o último tick do módulo |
 | `serialize() -> Dictionary` | Salvar | Devolver o estado em formato salvável |
+| `omits_empty_state() -> bool` | Salvar | **Padrão falso.** Módulo de estado inicial vazio: vazio (`serialize()` = `{}`), não entra no save, e um save sem o bloco dele é aceito (ele recebe `{}`) |
 | `validate() -> Array[String]` | Depois de carregar e em testes | Listar inconsistências |
 | `debug_summary() -> Dictionary` | Painel de depuração | Resumo legível do estado |
 | `teardown()` | Encerrar o mundo | Soltar referências, cancelar assinaturas |
@@ -492,6 +493,7 @@ func on_new_game(_world_seed: int) -> void: pass
 func on_load(_data: Dictionary) -> Result: return Result.success()
 func tick(_elapsed_minutes: int) -> void: pass
 func serialize() -> Dictionary: return {}
+func omits_empty_state() -> bool: return false
 func validate() -> Array[String]: return []
 func debug_summary() -> Dictionary: return {}
 func teardown() -> void: pass
@@ -500,6 +502,8 @@ func teardown() -> void: pass
 **[Revisão v0.3.1 — aprovada por Arthur em 01/11/2026]** `on_load` devolve `Result` (AGENTS 13.1.2: função que pode falhar devolve `Result`) e `tick` recebe minutos inteiros (`elapsed_minutes`) em vez de decimal, coerente com a simulação em inteiros (21.5) e com o passo fixo de 1 minuto (6.4).
 
 **[Revisão Godot v0.2]** No esquema acima, parâmetros sem uso levam prefixo `_` (senão o Godot emite o aviso `UNUSED_PARAMETER`) e o parâmetro da semente se chama `world_seed`, porque `seed` é uma função embutida do Godot (aviso `SHADOWED_GLOBAL_IDENTIFIER`). Ambos violariam a regra "código sem avisos" do `AGENTS.md`. Coleções tipadas **aninhadas** (`Array[Array[int]]`, `Dictionary[int, Array[int]]`) **não existem** na linguagem; use `Array`/`Dictionary` simples na fronteira com JSON e valide em `validate()`. `Dictionary[K, V]` tipado exige Godot 4.4 ou mais.
+
+**[Revisão — aprovada por Arthur em 05/12/2026]** `omits_empty_state()` serve a um módulo acrescentado depois, cujo estado inicial é vazio. Enquanto vazio ele não entra no bloco do mundo (o `state_hash` não muda só por ele existir), e um save feito antes dele continua carregando: o agendador preenche a entrada que falta com `last_run` = minuto salvo e `next_due` = próximo instante pela periodicidade do módulo. Continuam recusados com mensagem: módulo comum ausente, módulo desconhecido, estado do módulo novo sem a entrada dele, dado inválido e arquivo corrompido. Carregar não grava no arquivo, e o `save_version` não muda (DEC-248).
 
 ## 4.7 Encerramento
 
@@ -1487,7 +1491,7 @@ save_slot_N.lwsave   (arquivo único, comprimido)
  │    ├─ world: {...}
  │    ├─ npc: {...}
  │    ├─ economy: {...}
- │    ├─ (um bloco por módulo, produzido por serialize())
+ │    ├─ (um bloco por módulo, produzido por serialize(); com omits_empty_state(), o módulo vazio não aparece)
  └─ checksum: SHA-256 do conteúdo canônico (JSON com chaves ordenadas, antes de comprimir)
 ```
 

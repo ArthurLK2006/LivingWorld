@@ -15,8 +15,11 @@ extends RefCounted
 ## LW-160d2: a coleta do jogador (`request_start_gather`, `request_finish_gather`, `request_cancel_gather`, `peek_gather` e `peek_gather_nodes`; a lógica fica em `BridgePlayerGathering`, o alcance é regra do `world` e só se delega aqui) e o relato de posição, que cancela a coleta ao sair do alcance.
 ## LW-148 T5b2: a fabricação do jogador (`peek_recipes`, `peek_craft`, `request_start_craft`, `request_finish_craft` e `request_cancel_craft`; a lógica fica em `BridgePlayerCrafting`, o alcance da oficina é regra do `world` e só se delega aqui) e o relato de posição, que também cancela a sessão ao sair do alcance da oficina.
 ## LW-148c C5-T4: a venda de equipamento do jogador (`request_sell_item` e `peek_sale_offers`; a lógica fica em `BridgePlayerSales`, o alcance do mercado é regra do `world` e só se delega aqui) e o `_craft_gap`, o preâmbulo "sem jogo ou módulos" que as chamadas de coleta, comércio, contratos, fabricação e venda dividem.
+## LW-151 C-3a: as cinco intenções de combate do jogador (`request_select_target`, `request_clear_target`, `request_set_auto_attack`, `request_use_skill_in_combat` e `request_use_special`; o repasse fica em `BridgePlayerCombat`, que confere que há jogo e o módulo `combat` (`BRIDGE_NO_GAME`, `BRIDGE_NO_COMBAT`); a regra é do módulo). Quem faz o encontro andar é o `SimulationHost`, não a ponte.
 
 const CODE_NO_GAME: String = "BRIDGE_NO_GAME"
+## A mensagem de `CODE_NO_GAME` (`%s` = a chamada da ponte); o repasse do combate (`BridgePlayerCombat.gap`) a usa também.
+const MSG_NO_GAME: String = "SimBridge.%s: sem jogo iniciado no SimulationHost; esperado um host com start_new_game já chamado."
 const CODE_NO_TERRAIN: String = "BRIDGE_NO_TERRAIN"
 const CODE_NULL_INTENT: String = "BRIDGE_NULL_INTENT"
 const CODE_INVALID_ACTOR: String = "BRIDGE_INVALID_ACTOR"
@@ -30,6 +33,8 @@ const CODE_NO_NPC: String = "BRIDGE_NO_NPC"
 const CODE_INVALID_OUTCOME: String = "BRIDGE_INVALID_OUTCOME"
 ## Há jogo iniciado, mas ele não tem o módulo da economia (começou sem terreno): as consultas `peek_economy_*` (LW-108b), as chamadas do jogador na economia (LW-105) e `peek_market_in_reach` (LW-106b) falham com este código.
 const CODE_NO_ECONOMY: String = "BRIDGE_NO_ECONOMY"
+## Há jogo iniciado, mas ele não tem o módulo `combat` (começou sem terreno ou sem os catálogos do personagem): as intenções de combate do jogador (LW-151) falham com este código.
+const CODE_NO_COMBAT: String = "BRIDGE_NO_COMBAT"
 
 var _host: SimulationHostNode
 var _terrain: TerrainData
@@ -437,6 +442,31 @@ func peek_sale_offers(actor_id: int, market_id: int) -> BridgePlayerSalesReplies
 	return BridgePlayerSales.offers(_character(), _economy(), actor_id, market_id)
 
 
+## LW-151 C-3a: SELECIONA o alvo de treino `target_def_id` para o ator (R1: selecionar não ataca). Só repasse (`BridgePlayerCombat`, que confere antes que há jogo e `combat`: `BRIDGE_NO_GAME` e `BRIDGE_NO_COMBAT`): a regra, o alcance e a posição (GUARDADA no `character`) são do módulo; o `Result` volta como veio, e a recusa não gasta nada.
+func request_select_target(actor_id: int, target_def_id: String) -> Result:
+	return BridgePlayerCombat.select_target(_host, actor_id, target_def_id)
+
+
+## LW-151 C-3a: SOLTA o alvo do ator (clique no vazio ou Esc; o golpe já iniciado segue). Só repasse, como `request_select_target`.
+func request_clear_target(actor_id: int) -> Result:
+	return BridgePlayerCombat.clear_target(_host, actor_id)
+
+
+## LW-151 C-3a: LIGA ou desliga o ataque automático do ator (ligar exige o alvo selecionado e de pé). Só repasse.
+func request_set_auto_attack(actor_id: int, enabled: bool) -> Result:
+	return BridgePlayerCombat.set_auto_attack(_host, actor_id, enabled)
+
+
+## LW-151 C-3a: PEDE a habilidade `skill_id` no alvo selecionado. O `Result` é o do pedido (o golpe cai quando o host faz o encontro andar); dano, vida do alvo e relógio são da leitura da C-3b. Só repasse.
+func request_use_skill_in_combat(actor_id: int, skill_id: String) -> Result:
+	return BridgePlayerCombat.use_skill(_host, actor_id, skill_id)
+
+
+## LW-151 C-3a: PEDE a ação especial da arma equipada do ator (a simulação escolhe o golpe; punhos recusam sem gastar). Só repasse.
+func request_use_special(actor_id: int) -> Result:
+	return BridgePlayerCombat.use_special(_host, actor_id)
+
+
 ## Intenções de NPC em S0 que a apresentação ainda não cumpriu (LW-070), em CÓPIAS, em ordem crescente de NPC, com o destino em metros e a
 ## altura do terreno. A ponte só repassa: quem decide o que é uma intenção é o `npc`. Sem terreno: BRIDGE_NO_TERRAIN; sem `npc`: BRIDGE_NO_NPC.
 func peek_pending_npc_intents() -> BridgeReplies.NpcIntentsReply:
@@ -602,7 +632,7 @@ func _craft_gap(caller: String, with_interaction: bool = false) -> Result:
 
 
 func _missing_game(caller: String) -> Result:
-	return Result.failure(CODE_NO_GAME, "SimBridge.%s: sem jogo iniciado no SimulationHost; esperado um host com start_new_game já chamado." % caller)
+	return Result.failure(CODE_NO_GAME, MSG_NO_GAME % caller)
 
 
 func _missing_terrain(caller: String) -> Result:
