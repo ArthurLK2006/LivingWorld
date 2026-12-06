@@ -81,4 +81,5 @@ Três frentes (gameplay, prioridade; economia e progressão; inventário e visua
 
 ## Resposta de 06/12/2026: aceite visual do ferreiro
 - À pergunta do Maestro ("A arte registrou que você aceitou o visual do ferreiro. Confirma?") ele respondeu **"Sim, aceitei"**.
-- Vale **só o aceite visual** (ART-13a, #287). Seguem sem decisão e sem autorização: o contrato (`bind_pose` opcional), em qual NPC ligar, ligar por padrão e o merge. O placar formal (98 de 192) não muda: o ferreiro não é tarefa do roadmap.
+- Vale **só o aceite visual** (ART-13a, #287), dado ao Maestro. Seguem sem decisão registrada: o contrato (`bind_pose` opcional), em qual NPC ligar e ligar por padrão. O placar formal (98 de 192) não muda: o ferreiro não é tarefa do roadmap.
+- **Merge do #287 (informado pela frente de arte, sem passar pelo Maestro):** juntado ao `main` às 10:14 de 06/12 (`7a9e504`), com o "Sim, pode juntar" que, segundo a frente de arte, você deu no chat dela. O Maestro não recebeu essa ordem e registra só o fato. Entraram juntas as duas mudanças de contrato (`bind_pose` opcional; figura `ferreiro` no catálogo público); a figura segue **desligada** (`character_area.json` vazio no `main`). Fica para você confirmar o contrato e escolher o NPC.
