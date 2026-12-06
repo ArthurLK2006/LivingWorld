@@ -4,7 +4,6 @@ extends RefCounted
 
 const LEFT_SLOTS: Array[String] = ["head", "shoulders", "cape", "armor", "hands", "belt", "legs", "boots"]
 const RIGHT_SLOTS: Array[String] = ["weapon", "accessory_1", "accessory_2", "cosmetic", "extra"]
-const DETAIL_LINES: Array[String] = ["type", "state", "quality", "durability", "quantity", "weight", "rarity"]
 const ATTRIBUTES: Array[String] = ["health", "defense", "attack", "movement"]
 ## Medidas [HIP] (px), pensadas para a janela de 1088 x 596 que a tela de 1152 x 648 recebe (`Inventory2Window`). A prévia fica com o que sobra dos slots.
 const EQUIPMENT_RATIO: float = 0.44
@@ -14,7 +13,6 @@ const SLOT_HEIGHT_PX: float = 44.0
 const LEFT_SLOT_WIDTH_PX: float = 146.0
 const RIGHT_SLOT_WIDTH_PX: float = 122.0
 const SLOT_ICON_PX: float = 30.0
-const CARD_WIDTH_PX: float = 200.0
 const TILE_SIZE: Vector2 = Vector2(100.0, 108.0)
 const TILE_ICON_PX: float = 46.0
 const ROW_HEIGHT_PX: float = 34.0
@@ -22,7 +20,6 @@ const BADGE_PX: float = 16.0
 const INSET_PX: float = 4.0
 ## A folga (px) entre a borda do quadro e o que fica dentro dele: o ícone em cima, o losango e o ícone da aba.
 const PAD_PX: float = 6.0
-const DETAIL_ICON_PX: float = 56.0
 const CLOSE_BUTTON_PX: float = 30.0
 const CLOSE_ICON_PX: float = 14.0
 const TAB_ICON_PX: float = 20.0
@@ -61,10 +58,7 @@ var mode: Button
 var grid: HFlowContainer
 var list: VBoxContainer
 var empty: Label
-var detail_icon: Inventory2Icon
-var detail_name: Label
-var detail: Dictionary[String, Label] = {}
-var action: Button
+var card: Inventory2Card
 var footer: PanelContainer
 var weight: Label
 var over_note: Label
@@ -265,18 +259,7 @@ func _build_footer(column: Node) -> void:
 
 
 func _build_card(content: Node) -> void:
-	var card: PanelContainer = _add(content, PanelContainer.new(), "Inv2Card") as PanelContainer
-	card.custom_minimum_size = Vector2(CARD_WIDTH_PX, 0.0)
-	var column: Node = _add(_add(card, MarginContainer.new(), "Inv2CardMargin"), VBoxContainer.new(), "Inv2CardColumn")
-	detail_icon = _icon(column, "Inv2DetailIcon", Inventory2Icon.UNKNOWN, DETAIL_ICON_PX)
-	detail_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	detail_name = _wrapped(column, "Inv2DetailName", &"")
-	detail_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for line: String in DETAIL_LINES:
-		detail[line] = _wrapped(column, "Inv2Detail_" + line, Inventory2Theme.SMALL)
-	var spacer: Control = _add(column, Control.new(), "Inv2CardSpacer") as Control
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	action = _add(column, Button.new(), "Inv2Action") as Button
+	card = _add(content, Inventory2Card.new(), "Inv2Card") as Inventory2Card
 
 
 func _slot_column(parent: Node, node_name: String, names: Array[String], width: float) -> void:

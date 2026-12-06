@@ -224,7 +224,7 @@ func _connect_controls() -> void:
 	_nodes.search.text_changed.connect(set_query)
 	_nodes.order.item_selected.connect(set_order)
 	_nodes.mode.pressed.connect(toggle_mode)
-	_nodes.action.pressed.connect(act)
+	_nodes.card.action.pressed.connect(act)
 
 
 func _show_filters() -> void:
@@ -277,39 +277,34 @@ func _show_slots() -> void:
 		icon.modulate = Color.WHITE if piece != null else DIM
 
 
+## O cartão da entrada escolhida: ícone e nome; da peça, o estado, a raridade e o botão; e as linhas chave/valor do que ela tem.
 func _show_detail() -> void:
-	for line: String in _nodes.detail:
-		_nodes.detail[line].visible = false
+	var card: Inventory2Card = _nodes.card
 	var entry: Inventory2Entries.Entry = Inventory2Entries.find(_entries, _selected)
-	_nodes.detail_icon.visible = entry != null
-	_nodes.action.visible = entry != null and entry.item != null
-	_nodes.action.disabled = true
 	if entry == null:
-		_nodes.detail_name.text = _word("detail.none")
+		card.show_nothing(_word("detail.none"))
 		return
-	_nodes.detail_icon.icon_id = entry.icon_id
-	_nodes.detail_name.text = entry.name
-	_detail("weight", {"weight": entry.weight})
+	card.show_entry(entry.icon_id, entry.name)
 	if entry.good != null:
-		_detail("type", {"value": _word("type." + entry.good.category)})
-		_detail("quantity", {"quantity": entry.quantity})
+		_field("type", _word("type." + entry.good.category))
+		_field("quantity", str(entry.quantity))
+		_field("weight", str(entry.weight))
 		return
 	var item: InventoryViewModel.ItemRow = entry.item
-	var state: String = "state.equipped" if item.is_equipped() else "state.backpack"
-	var state_word: String = _word("state.broken") + PART_SEPARATOR + _word(state) if item.is_broken else _word(state)
-	_detail("type", {"value": _word("type." + item.slot)})
-	_detail("state", {"value": state_word})
-	_detail("quality", {"tier": _texts.get_text(KEY_QUALITY_TIER % item.quality_tier), "quality": item.quality})
-	_detail("durability", {"durability": item.durability, "durability_max": item.durability_max})
-	_detail("rarity", {"value": _word("rarity." + item.rarity)})
-	_nodes.action.text = _word("unequip" if item.is_equipped() else "equip")
+	var place: String = "equipped" if item.is_equipped() else "backpack"
+	card.show_state(_word(("state.broken_" if item.is_broken else "state.") + place), item.is_broken)
+	card.show_rarity(_word("rarity." + item.rarity), item.rarity)
+	_field("type", _word("type." + item.slot))
+	_field("quality", _word("value.quality", {"tier": _texts.get_text(KEY_QUALITY_TIER % item.quality_tier), "quality": item.quality}))
+	_field("durability", _word("value.durability", {"durability": item.durability, "durability_max": item.durability_max}))
+	_field("weight", str(entry.weight))
 	# Peça quebrada não equipa, mas a que já está no slot pode sair.
-	_nodes.action.disabled = _is_paused or (item.is_broken and not item.is_equipped())
+	var can_act: bool = not _is_paused and not (item.is_broken and not item.is_equipped())
+	card.show_action(_word("unequip" if item.is_equipped() else "equip"), can_act)
 
 
-func _detail(line: String, values: Dictionary) -> void:
-	_nodes.detail[line].text = _word("detail." + line, values)
-	_nodes.detail[line].visible = true
+func _field(field: String, value: String) -> void:
+	_nodes.card.set_field(field, _word("field." + field), value)
 
 
 ## O rodapé: o peso com a barra (a marca é o limite) e, acima dele, o texto em vermelho com o aviso; a capacidade e as moedas.

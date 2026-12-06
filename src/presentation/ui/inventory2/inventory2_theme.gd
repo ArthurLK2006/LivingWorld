@@ -14,6 +14,12 @@ const TAB_ICON: StringName = &"Inv2TabIcon"
 const INSET: StringName = &"Inv2Inset"
 const GOLD: StringName = &"Inv2Gold"
 const WARN_SMALL: StringName = &"Inv2WarnSmall"
+## O cartão do item: o nome em destaque, o texto de estado na cor de destaque, o nome de uma linha chave/valor (apagado), a pílula da raridade e o botão principal.
+const HEADING: StringName = &"Inv2Heading"
+const ACCENT_TEXT: StringName = &"Inv2AccentText"
+const KEY: StringName = &"Inv2Key"
+const PILL: StringName = &"Inv2Pill"
+const PRIMARY: StringName = &"Inv2Primary"
 ## Cores e medidas [HIP] do protótipo.
 const COLOR_BACK: Color = Color(0.020, 0.055, 0.072, 1.0)
 ## O véu sobre o mundo (o mundo continua visível) e a janela por cima dele, com sombra.
@@ -24,6 +30,8 @@ const COLOR_PANEL: Color = Color(0.050, 0.112, 0.140, 0.97)
 const COLOR_BUTTON: Color = Color(0.070, 0.160, 0.195)
 const COLOR_HOVER: Color = Color(0.095, 0.225, 0.265)
 const COLOR_SELECTED: Color = Color(0.085, 0.320, 0.360)
+## O botão principal com o mouse em cima: um pouco mais claro que o selecionado.
+const COLOR_PRIMARY_HOVER: Color = Color(0.110, 0.400, 0.450)
 const COLOR_DISABLED_FILL: Color = Color(0.055, 0.095, 0.112, 0.70)
 const COLOR_BORDER: Color = Color(0.160, 0.340, 0.390)
 const COLOR_ACCENT: Color = Color(0.380, 0.870, 0.920)
@@ -39,6 +47,7 @@ const COLOR_RARITY_COMMON: Color = Color(0.624, 0.706, 0.737)
 const COLOR_RARITY_RARE: Color = Color(0.380, 0.640, 1.000)
 const RARITY_COLORS: Dictionary[String, Color] = {"common": COLOR_RARITY_COMMON, "rare": COLOR_RARITY_RARE}
 const FONT_TITLE: int = 22
+const FONT_HEADING: int = 18
 const FONT_BODY: int = 14
 const FONT_SMALL: int = 12
 const MARGIN_PX: int = 8
@@ -58,6 +67,10 @@ const SELECTED_BORDER_PX: int = 2
 ## Espaço à esquerda do texto de um slot e de uma aba com ícone, onde fica o ícone.
 const SLOT_ICON_SPACE_PX: int = 40
 const TAB_ICON_SPACE_PX: int = 28
+## A pílula da raridade: o corte do canto e a folga do texto (px).
+const PILL_RADIUS_PX: int = 8
+const PILL_PADDING_X_PX: int = 8
+const PILL_PADDING_Y_PX: int = 1
 
 
 static func build() -> Theme:
@@ -79,8 +92,13 @@ static func build() -> Theme:
 	_label_role(theme, WARN, FONT_BODY, COLOR_WARN)
 	_label_role(theme, WARN_SMALL, FONT_SMALL, COLOR_WARN)
 	_label_role(theme, GOLD, FONT_BODY, COLOR_GOLD)
+	_label_role(theme, HEADING, FONT_HEADING, COLOR_TEXT)
+	_label_role(theme, ACCENT_TEXT, FONT_BODY, COLOR_ACCENT)
+	_label_role(theme, KEY, FONT_BODY, COLOR_MUTED)
 	theme.set_type_variation(INSET, &"PanelContainer")
 	theme.set_stylebox(&"panel", INSET, _box(COLOR_BACK, COLOR_BORDER, MARGIN_PX, PANEL_RADIUS_PX))
+	theme.set_type_variation(PILL, &"PanelContainer")
+	theme.set_stylebox(&"panel", PILL, _pill_box())
 	for type: StringName in [&"Button", &"OptionButton"]:
 		_style_button(theme, type, BUTTON_PADDING_PX)
 	theme.set_type_variation(SLOT, &"Button")
@@ -88,6 +106,8 @@ static func build() -> Theme:
 	theme.set_font_size(&"font_size", SLOT, FONT_SMALL)
 	theme.set_type_variation(TAB_ICON, &"Button")
 	_style_button(theme, TAB_ICON, TAB_ICON_SPACE_PX)
+	theme.set_type_variation(PRIMARY, &"Button")
+	_style_primary(theme)
 	theme.set_color(&"font_color", &"LineEdit", COLOR_TEXT)
 	theme.set_color(&"font_placeholder_color", &"LineEdit", COLOR_MUTED)
 	theme.set_stylebox(&"normal", &"LineEdit", _box(COLOR_BACK, COLOR_BORDER, BUTTON_PADDING_PX))
@@ -112,6 +132,30 @@ static func _style_button(theme: Theme, type: StringName, left_px: int) -> void:
 	theme.set_color(&"font_color", type, COLOR_TEXT)
 	theme.set_color(&"font_pressed_color", type, COLOR_TEXT)
 	theme.set_color(&"font_disabled_color", type, COLOR_DISABLED)
+
+
+## O botão principal (Equipar, Desequipar): cheio na cor da seleção e com a borda de destaque; com o foco a borda é a do texto, para o foco se ver mesmo num botão que já é de destaque; desativado fica apagado.
+static func _style_primary(theme: Theme) -> void:
+	var fills: Dictionary[StringName, Color] = {&"normal": COLOR_SELECTED, &"hover": COLOR_PRIMARY_HOVER, &"pressed": COLOR_SELECTED, &"hover_pressed": COLOR_PRIMARY_HOVER, &"disabled": COLOR_DISABLED_FILL, &"focus": Color.TRANSPARENT}
+	for state: StringName in fills:
+		var border: Color = COLOR_BORDER if state == &"disabled" else (COLOR_TEXT if state == &"focus" else COLOR_ACCENT)
+		var box: StyleBoxFlat = _box(fills[state], border, BUTTON_PADDING_PX)
+		if state != &"disabled":
+			box.set_border_width_all(SELECTED_BORDER_PX)
+		theme.set_stylebox(state, PRIMARY, box)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		theme.set_color(color_name, PRIMARY, COLOR_TEXT)
+	theme.set_color(&"font_disabled_color", PRIMARY, COLOR_DISABLED)
+
+
+## A pílula: moldura fina e apagada, canto cortado e pouca folga em volta do texto.
+static func _pill_box() -> StyleBoxFlat:
+	var box: StyleBoxFlat = _box(COLOR_BACK, COLOR_MUTED, 0, PILL_RADIUS_PX)
+	box.content_margin_left = PILL_PADDING_X_PX
+	box.content_margin_right = PILL_PADDING_X_PX
+	box.content_margin_top = PILL_PADDING_Y_PX
+	box.content_margin_bottom = PILL_PADDING_Y_PX
+	return box
 
 
 static func _box(fill: Color, border: Color, padding: int, radius: int = RADIUS_PX) -> StyleBoxFlat:

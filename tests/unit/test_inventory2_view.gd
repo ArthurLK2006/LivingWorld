@@ -1,5 +1,5 @@
 extends GutTest
-## O rodapé do Inventário 2.0 (`Inventory2View`) com uma ponte de teste que força a capacidade: a simulação real recusa passar do limite (criar item além dele falha), então o estado acima do limite só se alcança assim.
+## O rodapé e o cartão do Inventário 2.0 (`Inventory2View`) com uma ponte de teste que força a capacidade: a simulação real recusa passar do limite (criar item além dele falha), então o estado acima do limite só se alcança assim. O cartão da peça quebrada e o do jogo pausado também se conferem aqui.
 ## A tela vai dentro de um `SubViewport` do tamanho pedido, para conferir o pior caso na janela mínima. Sem janela de verdade: cor e desenho não são conferidos.
 
 const WORLD_DIR: String = "res://data/world"
@@ -132,6 +132,43 @@ func test_the_footer_above_the_limit_fits_the_smallest_window_without_cuts_or_ov
 		_bridge.forced_capacity = -1
 
 
+func test_a_broken_piece_in_the_backpack_shows_the_broken_state_in_warning_and_cannot_be_equipped() -> void:
+	var sword: int = _first_item(SWORD)
+	_break(sword, SWORD)
+	var view: Inventory2View = await _open_in(SIZES[1])
+	view.select(Inventory2Entries.ITEM_KEY % sword)
+	await _settle()
+	var state: Label = _node(view, "Inv2DetailState") as Label
+	assert_eq([state.text, state.theme_type_variation], [_texts.get_text("ui.inventory2.state.broken_backpack"), Inventory2Theme.WARN], "Quebrada na mochila: o estado em vermelho.")
+	var action: Button = _node(view, "Inv2Action") as Button
+	assert_eq([action.visible, action.disabled, action.text], [true, true, _texts.get_text("ui.inventory2.equip")], "O botão fica, desativado: peça quebrada não equipa.")
+
+
+func test_a_broken_piece_in_its_slot_can_still_be_taken_out() -> void:
+	var sword: int = _first_item(SWORD)
+	var view: Inventory2View = await _open_in(SIZES[1])
+	view.equip(sword)
+	await _settle()
+	_break(sword, SWORD)
+	view.refresh()
+	view.select(Inventory2Entries.ITEM_KEY % sword)
+	await _settle()
+	var state: Label = _node(view, "Inv2DetailState") as Label
+	assert_eq([state.text, state.theme_type_variation], [_texts.get_text("ui.inventory2.state.broken_equipped"), Inventory2Theme.WARN], "Quebrada no slot: o estado em vermelho.")
+	var action: Button = _node(view, "Inv2Action") as Button
+	assert_eq([action.disabled, action.text], [false, _texts.get_text("ui.inventory2.unequip")], "A que já está no slot pode sair.")
+
+
+func test_paused_the_button_stays_but_is_disabled() -> void:
+	var sword: int = _first_item(SWORD)
+	assert_true(_bridge.request_pause(true).ok)
+	var view: Inventory2View = await _open_in(SIZES[1])
+	view.select(Inventory2Entries.ITEM_KEY % sword)
+	await _settle()
+	var action: Button = _node(view, "Inv2Action") as Button
+	assert_eq([action.visible, action.disabled, action.text], [true, true, _texts.get_text("ui.inventory2.equip")], "Pausado: o botão fica, desativado.")
+
+
 ## A tela aberta num `SubViewport` do tamanho pedido (ele some no fim do teste ou quando o teste o libera).
 func _open_in(size: Vector2i) -> Inventory2View:
 	var port: SubViewport = SubViewport.new()
@@ -144,6 +181,23 @@ func _open_in(size: Vector2i) -> Inventory2View:
 	view.open()
 	await _settle()
 	return view
+
+
+func _first_item(def_id: String) -> int:
+	for item: ItemView in _host.character.peek_inventory(_actor_id).items:
+		if item.def_id == def_id:
+			return item.item_id
+	assert_true(false, "O jogador tem %s." % def_id)
+	return 0
+
+
+## Gasta a peça até quebrar (durabilidade zero).
+func _break(item_id: int, def_id: String) -> void:
+	for def: ItemDef in _character_setup.items.items:
+		if def.id == def_id:
+			assert_true(_host.character.request_wear_item(_actor_id, item_id, def.durability_max).result.ok, "A peça quebrada de apoio.")
+			return
+	assert_true(false, "A definição '%s' deveria constar nos dados." % def_id)
 
 
 func _settle() -> void:
