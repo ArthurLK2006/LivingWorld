@@ -18,6 +18,7 @@ const GATHER_VIEW_NAME: String = "GatherView"
 const WORKSHOP_VIEW_NAME: String = "WorkshopView"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
 const DUMMY_VIEW_NAME: String = "TrainingDummyView"
+const COMBAT_CONTROLLER_NAME: String = "CombatController"
 
 ## Viagem visível dos comerciantes (LW-099b2b): com ele ligado a cena cria a reserva e a vista dos corpos das caravanas (`CaravanBodiesView`); DESLIGADO por padrão (nada é criado nem lido) até Arthur ver o resultado na janela.
 @export var caravans_visible: bool = false
@@ -49,6 +50,8 @@ var _workshop_view: WorkshopView
 var _inventory_view: InventoryView
 ## O boneco de treino provisório (LW-151 C-4a), criado em código como as telas: só existe se o jogador nasceu e a leitura do combate responde; fica nulo se o `setup` falha.
 var _dummy_view: TrainingDummyView
+## O controlador do combate do jogador (LW-151 C-4b), criado em código como as telas: só existe se o boneco existe; o clique esquerdo, as teclas 1 a 4 e o Esc passam por ele, e fica bloqueado com o mercado, a oficina ou a mochila abertos.
+var _combat_controller: CombatController
 ## O painel de depuração de NPC (LW-082g): só existe em build de desenvolvimento (nulo fora dele).
 var _npc_inspector: NpcInspectorPanel
 ## O painel de depuração da economia (LW-108d): só existe em build de desenvolvimento (nulo fora dele).
@@ -91,6 +94,7 @@ func _ready() -> void:
 		_setup_workshop_view(bridge)
 		_setup_inventory_view(bridge)
 		_setup_dummy_view(bridge)
+		_setup_combat_controller(bridge)
 	_setup_npc_bodies(bridge)
 	_interaction_view.set_npc_bodies(_bodies_view)
 	_setup_caravans(bridge)
@@ -144,6 +148,8 @@ func _open_market(market_id: int) -> void:
 	_interaction_view.set_blocked(true)
 	if _inventory_view != null:
 		_inventory_view.set_blocked(true)
+	if _combat_controller != null:
+		_combat_controller.set_blocked(true)
 	_market_view.open(market_id)
 
 
@@ -205,6 +211,30 @@ func _setup_dummy_view(bridge: SimBridge) -> void:
 		dummies.queue_free()
 		return
 	_dummy_view = dummies
+
+
+## O controlador do combate do jogador (LW-151 C-4b): clique esquerdo, teclas 1 a 4 e Esc; só lê e pede pela ponte. A entrada fica bloqueada enquanto o mercado, a oficina ou a mochila estão abertos (os mesmos sinais que bloqueiam a `InteractionView`; o mercado só emite `closed`, e o bloqueio dele vem de `_open_market`).
+## Sem boneco, ou com `setup` que falha: o boneco e o controlador são descartados e a cena segue sem combate.
+func _setup_combat_controller(bridge: SimBridge) -> void:
+	if _dummy_view == null:
+		return
+	_combat_controller = CombatController.new()
+	_combat_controller.name = COMBAT_CONTROLLER_NAME
+	add_child(_combat_controller)
+	if not _combat_controller.setup(bridge, _player.get_actor_id(), _player, _dummy_view):
+		_combat_controller.queue_free()
+		_combat_controller = null
+		_dummy_view.queue_free()
+		_dummy_view = null
+		return
+	if _market_view != null:
+		_market_view.closed.connect(_combat_controller.set_blocked.bind(false))
+	if _workshop_view != null:
+		_workshop_view.opened.connect(_combat_controller.set_blocked.bind(true))
+		_workshop_view.closed.connect(_combat_controller.set_blocked.bind(false))
+	if _inventory_view != null:
+		_inventory_view.opened.connect(_combat_controller.set_blocked.bind(true))
+		_inventory_view.closed.connect(_combat_controller.set_blocked.bind(false))
 
 
 ## Os corpos dos NPCs (LW-072f). A `NpcBodiesView` liga o interruptor de corpos da simulação ao ser ligada à ponte e o motorista é ligado logo em seguida, neste
