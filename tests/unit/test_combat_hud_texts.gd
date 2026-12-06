@@ -1,9 +1,10 @@
 extends GutTest
-## LW-151, tarefa C-5: os TEXTOS da tela do combate. Toda chave nova existe no data/text/pt_br.json REAL; cada `name_key` das habilidades e das armas de data/combat tem texto; cada alvo de treino tem o nome que o modelo monta (`combat_target.<id>.name`); cada código de recusa do combate tem o aviso (a chave é o código em minúsculas) e o genérico existe; e as chaves que a tela lê (`CombatHudView.KEY_*`) existem.
+## LW-151, tarefa C-5: os TEXTOS da tela do combate. Toda chave nova existe no data/text/pt_br.json REAL; cada `name_key` das habilidades, das armas e das armaduras de data/combat tem texto; cada alvo de treino tem o nome que o modelo monta (`combat_target.<id>.name`); cada código de recusa do combate tem o aviso (a chave é o código em minúsculas) e o genérico existe; e as chaves que a tela lê (`CombatHudView.KEY_*`) existem.
 
 const COMBAT_DIR: String = "res://data/combat/"
-## As chaves que esta tarefa acrescentou ao arquivo de textos (as 24: as 20 pedidas e as 4 de custo e estado da barra de habilidades).
+## As chaves que esta tarefa acrescentou ao arquivo de textos (as 27: as 20 pedidas, as 4 de custo e estado da barra de habilidades e as 3 das armaduras).
 const NEW_KEYS: Array[String] = [
+	"armor.armor_none.name", "armor.armor_light.name", "armor.armor_heavy.name",
 	"combat_skill.heavy_strike.name", "combat_skill.quick_strike.name", "combat_skill.piercing_strike.name", "combat_skill.sword_power_strike.name",
 	"weapon.weapon_fists.name", "weapon.weapon_sword.name", "combat_target.training_target_01.name",
 	"ui.combat.stamina", "ui.combat.skill_cost", "ui.combat.skill_ready", "ui.combat.skill_no_stamina", "ui.combat.skill_active",
@@ -29,13 +30,13 @@ func _rows(file_name: String) -> Array:
 
 
 func test_every_new_key_exists_in_the_real_text_file() -> void:
-	assert_eq(NEW_KEYS.size(), 24)
+	assert_eq(NEW_KEYS.size(), 27)
 	for key: String in NEW_KEYS:
 		assert_true(_texts.has_key(key), "Falta a chave %s." % key)
 
 
-func test_every_name_key_of_skills_and_weapons_has_a_text() -> void:
-	for file_name: String in ["combat_skills.json", "weapons.json"]:
+func test_every_name_key_of_skills_weapons_and_armors_has_a_text() -> void:
+	for file_name: String in ["combat_skills.json", "weapons.json", "armors.json"]:
 		var rows: Array = _rows(file_name)
 		assert_gt(rows.size(), 0, file_name)
 		for row: Dictionary in rows:

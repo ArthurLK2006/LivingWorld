@@ -183,3 +183,25 @@ func test_the_special_strike_in_progress_has_no_row_and_no_bar() -> void:
 	var idle: CombatHudModel = CombatHudModel.build(_striking(IDLE, HEAVY, 100))
 	assert_eq(idle.skills[0].state, NO_STAMINA, "Livre, o golpe do nome sobrando não conta: vale só o custo.")
 	assert_false(idle.skills[0].has_progress)
+
+
+func test_a_strike_phase_without_time_has_its_bar_full_and_never_divides_by_zero() -> void:
+	# [fase, preparo (ms), recuperação (ms), progresso esperado]: a fase em curso sem tempo (zero ou negativo) já acabou; o tempo da OUTRA fase não conta
+	var table: Array = [[PREPARING, 0, 900, 1.0], [RECOVERING, 700, 0, 1.0], [PREPARING, -5, 900, 1.0], [RECOVERING, 700, -1, 1.0], [PREPARING, 400, 0, 0.75], [RECOVERING, 0, 400, 0.75]]
+	for row: Array in table:
+		var reply: BridgePlayerCombatReplies.CombatHudReply = _striking(int(row[0]), HEAVY, 100)
+		reply.skills[0] = BridgePlayerCombatReplies.HudSkill.new(HEAVY, "combat_skill.heavy_strike.name", 30, int(row[1]), int(row[2]))
+		var active: CombatHudModel.SkillRow = CombatHudModel.build(reply).skills[0]
+		var label: String = "Fase %d, preparo %d ms, recuperação %d ms." % [int(row[0]), int(row[1]), int(row[2])]
+		assert_eq(active.state, ACTIVE, label)
+		assert_true(active.has_progress, label)
+		assert_almost_eq(active.progress, float(row[3]), EPSILON, label)
+
+
+func test_a_living_target_ignores_a_return_time_in_the_future() -> void:
+	var reply: BridgePlayerCombatReplies.CombatHudReply = _with_target(50, 200, true)
+	reply.target_respawn_at_ms = NOW_MS + 5000
+	var model: CombatHudModel = CombatHudModel.build(reply)
+	assert_false(model.target_fallen)
+	assert_eq(model.target_respawn_seconds, 0, "De pé, não há segundos para voltar.")
+	assert_almost_eq(model.target_hp_fraction, 0.25, EPSILON)

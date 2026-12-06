@@ -94,9 +94,9 @@ func _ready() -> void:
 		_interaction_view.setup(bridge, _player, _terrain_view, _texts, _prompt_label, _result_label)
 		_setup_market_view(bridge)
 		_setup_gather_view(bridge)
-		_setup_combat_hud(bridge)
 		_setup_workshop_view(bridge)
 		_setup_inventory_view(bridge)
+		_setup_combat_hud(bridge)
 		_setup_dummy_view(bridge)
 		_setup_combat_controller(bridge)
 	_setup_npc_bodies(bridge)
@@ -154,6 +154,8 @@ func _open_market(market_id: int) -> void:
 		_inventory_view.set_blocked(true)
 	if _combat_controller != null:
 		_combat_controller.set_blocked(true)
+	if _combat_hud != null:
+		_combat_hud.set_blocked(true)
 	_market_view.open(market_id)
 
 
@@ -170,7 +172,8 @@ func _setup_gather_view(bridge: SimBridge) -> void:
 	_interaction_view.gather_requested.connect(_gather_view.refresh)
 
 
-## A tela do combate (LW-151, C-5): estamina, habilidades e alvo, só leitura da ponte (`peek_combat_hud`); o controlador (C-4) pede o aviso de recusa pela própria tela. Nunca pega o mouse. `setup` que falha: a tela é descartada e a cena segue sem ela.
+## A tela do combate (LW-151, C-5): estamina, habilidades e alvo, só leitura da ponte (`peek_combat_hud`); o controlador (C-4) pede o aviso de recusa pela própria tela. Nunca pega o mouse. Fica por último de propósito: ela some enquanto o mercado, a oficina ou a mochila estão abertos (os mesmos sinais que bloqueiam a `InteractionView`; o mercado só emite `closed`, e o bloqueio dele vem de `_open_market`).
+## `setup` que falha: a tela é descartada e a cena segue sem ela.
 func _setup_combat_hud(bridge: SimBridge) -> void:
 	_combat_hud = CombatHudView.new()
 	_combat_hud.name = COMBAT_HUD_NAME
@@ -178,6 +181,15 @@ func _setup_combat_hud(bridge: SimBridge) -> void:
 	if not _combat_hud.setup(bridge, _texts, _player.get_actor_id()):
 		_combat_hud.queue_free()
 		_combat_hud = null
+		return
+	if _market_view != null:
+		_market_view.closed.connect(_combat_hud.set_blocked.bind(false))
+	if _workshop_view != null:
+		_workshop_view.opened.connect(_combat_hud.set_blocked.bind(true))
+		_workshop_view.closed.connect(_combat_hud.set_blocked.bind(false))
+	if _inventory_view != null:
+		_inventory_view.opened.connect(_combat_hud.set_blocked.bind(true))
+		_inventory_view.closed.connect(_combat_hud.set_blocked.bind(false))
 
 
 ## A interface da oficina (LW-148 T6): o painel (lista de receitas e botão Fabricar) e a barra da fabricação, no padrão do mercado para abrir e fechar: o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então só a tela lê o `interact`. A tecla perto da oficina chega pelo sinal da `InteractionView` (`workshop_requested`: abre o painel ou, com a fabricação
