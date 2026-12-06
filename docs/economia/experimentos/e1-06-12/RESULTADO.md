@@ -10,7 +10,7 @@
 - 6 rodadas de 90 dias (V0 e V3 × sementes 1 a 3, sem jogador, sem choque) no ramo `exp-comida-nao-integrar` (worktree `eco-bancada`, destacado em `1fbd1803`), com `rodar_matriz.sh` (`DAYS=90 VARIANTS="V0 V3" PLAYERS=0 SEEDS="1 2 3" SHOCKS=0 REPETIR=0`), só `--headless`, stdin fechado, `nice -n 10` e `lockf`: 235 a 263 s cada, sem erro no log.
 - **Rodam na bancada, e não no `main`, porque só ela tem os contadores de fluxo por PAR de donos** (`flow_coins`); o medidor oficial só tem o livro-razão por motivo. O **E0** (`../e0-06-12/RESULTADO.md`) provou que o V0 da bancada reproduz o `main` sem nenhuma moeda de diferença em 60 dias. (A frase "V0 no `main`" do plano do E1 em `REGUA_ECONOMIA_SUSTENTAVEL_06-12.md` fica substituída por este parágrafo.)
 - Os 90 dias fecham o limite da linha de base: **a matriz da régua aos 90 dias dá o mesmo veredito dos 60 dias** (mesmos itens aprovados e reprovados).
-- Os CSV brutos (1,5 MB no total) não entram no repositório: são determinísticos e se refazem com o comando acima; os hashes de estado estão em `saida/matriz_bancada.log`. Entram as saídas dos scripts em `saida/`.
+- Os CSV brutos (1,5 MB no total) não entram no repositório: são determinísticos e se refazem com o comando acima; os hashes de estado estão em `saida/matriz_bancada.txt`. Entram as saídas dos scripts em `saida/`.
 
 ## Matriz da régua aos 90 dias (`regua.py`)
 ```
