@@ -79,3 +79,6 @@ Três frentes (gameplay, prioridade; economia e progressão; inventário e visua
 - **P39 aprovada** de novo, com a validação pelo módulo real e a demonstração final: save antigo carrega com o combate vazio, preserva o estado e recusa arquivo corrompido.
 - **Aplicado:** contrato do `combat` (#207), EP8, EP9 e a análise da EP11 sem o especial no botão direito; teste novo no #292 que trava o botão direito só na câmera; combate real (#293 a #295) com a prova do save.
 
+## Resposta de 06/12/2026: aceite visual do ferreiro
+- À pergunta do Maestro ("A arte registrou que você aceitou o visual do ferreiro. Confirma?") ele respondeu **"Sim, aceitei"**.
+- Vale **só o aceite visual** (ART-13a, #287). Seguem sem decisão e sem autorização: o contrato (`bind_pose` opcional), em qual NPC ligar, ligar por padrão e o merge. O placar formal (98 de 192) não muda: o ferreiro não é tarefa do roadmap.
