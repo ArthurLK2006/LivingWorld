@@ -131,6 +131,54 @@ func test_it_reads_the_bridge_once_per_frame_for_the_actor() -> void:
 	assert_eq(_bridge.actors[before], ACTOR_ID, "Lê o combate do jogador.")
 
 
+func test_setup_turns_the_process_on_and_a_new_reading_shows_up_by_itself_after_the_frames() -> void:
+	assert_true(_view.is_processing(), "O setup liga o processo da tela.")
+	var bare: CombatHudView = CombatHudView.new()
+	add_child_autofree(bare)
+	assert_false(bare.is_processing(), "Sem setup a tela não processa.")
+	assert_eq(_label(CombatHudView.STAMINA_VALUE_NAME).text, "72 / 100")
+	var before: int = _bridge.actors.size()
+	var changed: BridgePlayerCombatReplies.CombatHudReply = _reply()
+	changed.stamina = 40
+	_bridge.reply = changed
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(_label(CombatHudView.STAMINA_VALUE_NAME).text, "40 / 100", "Sem chamar `_process` nem `refresh` à mão, a leitura nova aparece sozinha.")
+	assert_gt(_bridge.actors.size(), before, "A tela leu a ponte sozinha, nos quadros.")
+
+
+func test_a_blocked_view_hides_at_once_stops_reading_and_comes_back_when_unblocked() -> void:
+	var before: int = _bridge.actors.size()
+	_view.set_blocked(true)
+	assert_false(_view.visible, "Bloqueada, some na hora.")
+	assert_eq(_bridge.actors.size(), before, "Bloquear não lê a ponte.")
+	_show(_with_target(80, true))
+	_view.show_refusal("COMBAT_BUSY")
+	_view._process(0.016)
+	_view._process(0.016)
+	assert_false(_view.visible, "Bloqueada, nem a leitura nova, nem o aviso, nem os quadros a trazem de volta.")
+	assert_eq(_bridge.actors.size(), before, "Bloqueada, não lê a ponte (nem por `refresh`, nem por `_process`).")
+	_view.set_blocked(false)
+	assert_true(_view.visible, "Desbloqueada, volta na hora.")
+	assert_eq(_bridge.actors.size(), before + 1, "E lê UMA vez ao voltar.")
+	assert_eq(_label(CombatHudView.TARGET_NAME).text, "Boneco de treino", "Volta com o que a ponte diz agora.")
+	_show(BridgePlayerCombatReplies.CombatHudReply.new(Result.failure("BRIDGE_NO_COMBAT", "sem combate")))
+	_view.set_blocked(true)
+	_view.set_blocked(false)
+	assert_false(_view.visible, "Desbloquear não força a tela: sem combate, ela segue escondida.")
+
+
+func test_blocking_before_the_setup_keeps_the_view_hidden_until_unblocked() -> void:
+	var bare: CombatHudView = CombatHudView.new()
+	add_child_autofree(bare)
+	bare.set_blocked(true)
+	assert_false(bare.visible)
+	assert_true(bare.setup(_bridge, _texts, ACTOR_ID))
+	assert_false(bare.visible, "Bloqueada antes do setup, nasce escondida mesmo com leitura que vale.")
+	bare.set_blocked(false)
+	assert_true(bare.visible, "Desbloqueada, aparece.")
+
+
 func test_it_shows_and_hides_with_the_reading() -> void:
 	assert_true(_view.visible, "Leitura que vale: a tela aparece.")
 	_show(BridgePlayerCombatReplies.CombatHudReply.new(Result.failure("BRIDGE_NO_COMBAT", "sem combate")))
@@ -280,3 +328,32 @@ func test_every_state_has_a_text_and_a_color_and_a_fifth_skill_is_not_drawn() ->
 	_show(many)
 	assert_eq(_slot_label(4, CombatHudView.SLOT_TITLE_NAME).text, "[4] Golpe de poder")
 	assert_null(_view.find_child(CombatHudView.SLOT_NAME % 5, true, false), "Só há teclas para quatro habilidades.")
+
+
+func test_the_three_states_differ_in_color_and_text_and_show_so_on_the_slots() -> void:
+	var colors: Array[Color] = CombatHudView.STATE_COLORS
+	for first: int in colors.size():
+		for second: int in range(first + 1, colors.size()):
+			assert_ne(colors[first], colors[second], "Os estados %d e %d têm a mesma cor." % [first, second])
+			assert_ne(_texts.get_text(CombatHudView.STATE_KEYS[first]), _texts.get_text(CombatHudView.STATE_KEYS[second]), "Os estados %d e %d têm o mesmo texto." % [first, second])
+	var mixed: BridgePlayerCombatReplies.CombatHudReply = _reply()
+	mixed.stamina = 15
+	mixed.phase = PREPARING
+	mixed.strike_skill_id = "piercing_strike"
+	mixed.phase_ends_ms = NOW_MS + 200
+	_show(mixed)
+	var shown: Array[Color] = []
+	for number: int in 3:
+		shown.append((_node(_view, CombatHudView.SLOT_NAME % (number + 1)) as PanelContainer).modulate)
+	assert_ne(shown[0], shown[1], "Sem estamina e pronta: cores diferentes na tela.")
+	assert_ne(shown[0], shown[2], "Sem estamina e em curso: cores diferentes na tela.")
+	assert_ne(shown[1], shown[2], "Pronta e em curso: cores diferentes na tela.")
+
+
+func test_a_living_target_with_a_return_time_in_the_future_shows_no_fallen_notice() -> void:
+	var alive: BridgePlayerCombatReplies.CombatHudReply = _with_target(80, true)
+	alive.target_respawn_at_ms = NOW_MS + 5000
+	_show(alive)
+	assert_true(_is_shown(CombatHudView.TARGET_BOX_NAME))
+	assert_false(_is_shown(CombatHudView.FALLEN_NAME), "De pé, o horário de volta não vira aviso de caído.")
+	assert_eq(_label(CombatHudView.TARGET_VALUE_NAME).text, "80 / 200")

@@ -2,7 +2,7 @@ class_name CombatHudView
 extends Control
 ## A TELA do combate do jogador (LW-151, tarefa C-5): só LÊ a ponte (`peek_combat_hud`, UMA vez por quadro) e desenha o que o `CombatHudModel` calcula. Embaixo no centro: a barra de ESTAMINA, o nome da arma ao lado e a barra de HABILIDADES (um espaço por habilidade regular, com a tecla, o nome, o custo e o estado: pronta, sem estamina ou em curso, com o progresso do golpe).
 ## Em cima no centro: o painel do ALVO (nome, vida, "caído, volta em N s" e o ataque automático) ou, sem alvo, a dica de selecionar. O controlador da C-4 pede o aviso curto de RECUSA com `show_refusal` (some em `REFUSAL_SECONDS`).
-## NÃO trata entrada nem tem regra do combate (todo o controle é do controlador) e NUNCA pega o mouse: todo `Control` daqui ignora o mouse, senão os cliques não chegariam ao controlador. Some inteira quando a leitura não é ok (sem jogo ou sem combate). Nós criados em código, sem cena; textos só por chave (`UiText`). Nasce escondida; `setup` só uma vez, com a tela já na árvore.
+## NÃO trata entrada nem tem regra do combate (todo o controle é do controlador) e NUNCA pega o mouse: todo `Control` daqui ignora o mouse, senão os cliques não chegariam ao controlador. Some inteira quando a leitura não é ok (sem jogo ou sem combate) e enquanto a cena a bloqueia com um painel aberto (`set_blocked`: mercado, oficina ou mochila; os painéis ficam numa camada acima e a tela não deve aparecer ao redor deles). Nós criados em código, sem cena; textos só por chave (`UiText`). Nasce escondida; `setup` só uma vez, com a tela já na árvore.
 
 ## Valores [HIP]: quanto o aviso de recusa fica na tela (s), margens e tamanhos (px), o passo das barras e o desenho do texto.
 const REFUSAL_SECONDS: float = 2.0
@@ -77,6 +77,7 @@ class SlotNodes:
 var _bridge: SimBridge
 var _texts: UiText
 var _actor_id: int = IdGenerator.NO_ID
+var _is_blocked: bool = false
 var _refusal_left_s: float = 0.0
 var _key_labels: Array[String] = []
 var _slots: Array[SlotNodes] = []
@@ -117,9 +118,12 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int) -> bool:
 	return true
 
 
-## Lê a ponte UMA vez e reescreve a tela com o que o modelo calcula (leitura que não vale: a tela some).
+## Lê a ponte UMA vez e reescreve a tela com o que o modelo calcula (leitura que não vale: a tela some). Bloqueada (`set_blocked`): some e NÃO lê a ponte.
 func refresh() -> void:
 	if _bridge == null:
+		return
+	if _is_blocked:
+		visible = false
 		return
 	var model: CombatHudModel = CombatHudModel.build(_bridge.peek_combat_hud(_actor_id))
 	visible = model.is_visible
@@ -128,6 +132,12 @@ func refresh() -> void:
 	_apply_status(model)
 	_apply_skills(model)
 	_apply_target(model)
+
+
+## Bloqueada pela cena (mercado, oficina ou mochila abertos): a tela some na hora e não lê a ponte enquanto durar; ao desbloquear lê uma vez e volta ao normal (aparece ou some pela leitura). Antes do `setup` só guarda o pedido.
+func set_blocked(is_blocked: bool) -> void:
+	_is_blocked = is_blocked
+	refresh()
 
 
 ## O aviso curto da recusa de um comando do combate (`code` é o da recusa, ex.: COMBAT_NO_STAMINA): o texto de `KEY_REFUSAL_PREFIX` + o código em minúsculas; código sem texto, o genérico. Some em `REFUSAL_SECONDS`.
