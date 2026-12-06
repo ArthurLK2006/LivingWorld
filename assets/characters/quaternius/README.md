@@ -8,7 +8,7 @@ Pacotes grátis da Quaternius (Modular Character Outfits: Fantasy, Universal Bas
   e, no Ranger, os extras (capuz, ombreira, braceleira, dois cintos).
 - `base/`: cabeça e olhos dos dois corpos-base (o corpo nu fica de fora: ele atravessa a roupa).
 - `hair/`: 6 cabelos (um deles é a barba) e 2 sobrancelhas, presos ao osso da cabeça.
-- `animations/`: 6 animações (idle, walk, jog, conversa, interagir e pegar na mesa) sobre o mesmo esqueleto e, em arquivo à parte (`UAL1_Armed_Subset.glb`), 2 armadas: `Sword_Idle` e `Sword_Attack`.
+- `animations/`: 6 animações (idle, walk, jog, conversa, interagir e pegar na mesa) sobre o mesmo esqueleto e, em arquivo à parte (`UAL1_Armed_Subset.glb`), 2 armadas, `Sword_Idle` e `Sword_Attack` (só as trilhas que o retarget lê).
 - `*/textures/`: WebP sem perdas de até 1024 px, referenciados por caminho relativo e importados com compressão de VRAM (S3TC) e mipmaps; os
   `.import` versionados guardam essas configurações (e a geração de LOD das malhas). Todo arquivo de modelo traz o MESMO esqueleto de 65 ossos.
 

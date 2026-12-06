@@ -3,7 +3,7 @@ extends GutTest
 ## `Sword_Attack`, versão sem movimento de raiz), gerado por `tools/assets/process_quaternius --armed` (manifesto, seção 7.1; o estado armado
 ## do personagem: docs/arte/ENTREGA_ART-13b.md). Sem janela e sem o zip original: confere que o arquivo tem SÓ os 2 clipes (com os nomes que o
 ## Godot dá depois da importação e os comprimentos medidos), o MESMO esqueleto do subconjunto Standard (65 ossos, nomes e ordem), nenhuma
-## malha, o `Sword_Idle` sem salto no laço e o teto de tamanho. O SHA-256 do arquivo é conferido por test_character_assets.gd (o manifesto
+## malha, as trilhas que o retarget lê (e só elas), o `Sword_Idle` sem salto no laço e o teto de tamanho. O SHA-256 do arquivo é conferido por test_character_assets.gd (o manifesto
 ## precisa citar o de todo arquivo versionado).
 
 const ARMED: String = "res://assets/characters/quaternius/animations/UAL1_Armed_Subset.glb"
@@ -15,8 +15,10 @@ const CLIP_LENGTHS: Dictionary = {"Sword_Idle": 1.667, "Sword_Attack": 1.533}
 const LENGTH_TOLERANCE: float = 0.01
 ## O maior salto aceito, em graus, entre a primeira e a última chave de uma trilha de rotação do clipe em laço.
 const MAX_LOOP_JUMP_DEGREES: float = 3.0
-## Medido: 358.632 bytes para 2 clipes (179.316 por clipe); o teto deixa o equivalente a 3 clipes desse tamanho.
-const MAX_BYTES: int = 540000
+## Medido: 153.788 bytes para 2 clipes (76.894 por clipe); o teto deixa o equivalente a 3 clipes desse tamanho.
+const MAX_BYTES: int = 240000
+## Medido: 54 trilhas de rotação em cada clipe (o importador do Godot tira as que nunca mudam; o Standard tem 55).
+const MIN_ROTATION_TRACKS: int = 50
 
 
 func _instance(path: String) -> Node:
@@ -98,6 +100,29 @@ func test_every_track_points_to_a_bone_of_the_skeleton() -> void:
 		for track: int in clip.get_track_count():
 			var bone: String = clip.track_get_path(track).get_concatenated_subnames()
 			assert_gte(skeleton.find_bone(bone), 0, "%s: o osso da trilha existe: %s" % [clip_name, bone])
+
+
+## As trilhas são as que o `CharacterRetarget` lê (a ferramenta leva só essas, ART-14b): rotação, e translação só nos ossos que ele move (a pelvis tem de ter), nenhuma escala nem outro tipo. O importador do Godot ainda tira as trilhas que nunca mudam, por isso a contagem é um piso.
+func test_the_tracks_are_the_ones_the_retarget_reads() -> void:
+	var player: AnimationPlayer = _player_of(_instance(ARMED))
+	if player == null:
+		return
+	for clip_name: String in player.get_animation_list():
+		var clip: Animation = player.get_animation(clip_name)
+		var rotated: int = 0
+		var pelvis_moves: bool = false
+		for track: int in clip.get_track_count():
+			var bone: String = clip.track_get_path(track).get_concatenated_subnames()
+			match clip.track_get_type(track):
+				Animation.TYPE_ROTATION_3D:
+					rotated += 1
+				Animation.TYPE_POSITION_3D:
+					assert_true(CharacterRetarget.MOVING_BONES.has(bone), "%s: translação só nos ossos que o retarget move (osso %s)" % [clip_name, bone])
+					pelvis_moves = pelvis_moves or bone == CharacterRetarget.PELVIS_BONE
+				_:
+					fail_test("%s: trilha de um tipo que o retarget não lê (osso %s)" % [clip_name, bone])
+		assert_gte(rotated, MIN_ROTATION_TRACKS, clip_name + ": trilhas de rotação (um clipe esvaziado não passa)")
+		assert_true(pelvis_moves, clip_name + ": a pelvis tem a trilha de translação")
 
 
 func test_the_file_has_no_mesh() -> void:

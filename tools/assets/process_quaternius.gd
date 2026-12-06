@@ -28,6 +28,8 @@ const ANIMATIONS: PackedStringArray = ["Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop",
 ## ART-14b: o estado armado (espada em guarda e golpe de espada), em arquivo à parte; hit, morte, rolamento, agachar e magia ficam para quando houver inimigos e magias.
 const ARMED_ANIMATIONS: PackedStringArray = ["Sword_Idle", "Sword_Attack"]
 const ARMED_FILE: String = "animations/UAL1_Armed_Subset.glb"
+## ART-14b: no arquivo armado entram só as trilhas que o `CharacterRetarget` lê: a rotação de todo osso e a translação dos ossos que se movem (`CharacterRetarget.MOVING_BONES`; o teste do armado confere os dois). A escala e a translação dos demais ossos ele ignora, e são 60% dos dados do clipe da UAL.
+const READ_MOVING: PackedStringArray = ["root", "pelvis"]
 const LICENSES: Array[Array] = [[0, FANTASY_ROOT + "License_Standard.txt", "License_Fantasy_Standard.txt"], [1, UBC_ROOT + "License_Standard.txt", "License_UBC_Standard.txt"], [2, UAL_ROOT + "License.txt", "License_UAL.txt"]]
 const HEAD_BONES: PackedStringArray = ["Head", "neck_01"]
 ## Só o que o material usa: o Blender exportou camadas de UV e de cor sem uso (TEXCOORD_1 a 4, COLOR_1 a 3), que só pesam.
@@ -82,7 +84,7 @@ func _init() -> void:
 	_hair(zips[1])
 	_open(zips[2], UAL_FILE, "animations")
 	_write("animations/UAL1_Standard_Subset.glb", _extract(PackedStringArray(), ANIMATIONS, ""))
-	_write(ARMED_FILE, _extract(PackedStringArray(), ARMED_ANIMATIONS, ""))
+	_write(ARMED_FILE, _extract(PackedStringArray(), ARMED_ANIMATIONS, "", true))
 	for entry: Array in LICENSES:
 		_write(String(entry[2]), (zips[int(entry[0])] as ZIPReader).read_file(String(entry[1])).get_string_from_utf8().replace("\r\n", "\n").to_utf8_buffer())  # fins de linha em LF, como o .gitattributes guarda
 	print("process_quaternius: %d arquivos escritos em %s" % [_written, _out])
@@ -104,7 +106,7 @@ func _armed(args: PackedStringArray) -> void:
 		quit(1)
 		return
 	_open(reader, UAL_FILE, "animations")
-	_write(ARMED_FILE, _extract(PackedStringArray(), ARMED_ANIMATIONS, ""))
+	_write(ARMED_FILE, _extract(PackedStringArray(), ARMED_ANIMATIONS, "", true))
 	print("process_quaternius --armed: %d arquivo escrito em %s" % [_written, _out])
 	quit(1 if _failed else 0)
 
@@ -170,8 +172,8 @@ func _mesh_nodes() -> PackedStringArray:
 
 
 ## Monta um .glb só com as malhas `keep` (nomes de nó), as animações `anims` e o esqueleto inteiro; as texturas ficam fora, reduzidas e
-## referenciadas por caminho relativo. Nomes de nós, malhas, materiais e ossos não mudam. `cut`: o nó do corpo-base reduzido à cabeça.
-func _extract(keep: PackedStringArray, anims: PackedStringArray, cut: String) -> PackedByteArray:
+## referenciadas por caminho relativo. Nomes de nós, malhas, materiais e ossos não mudam. `cut`: o nó do corpo-base reduzido à cabeça. `only_read_tracks` (só o arquivo armado): leva só as trilhas que o retarget lê (`READ_MOVING`).
+func _extract(keep: PackedStringArray, anims: PackedStringArray, cut: String, only_read_tracks: bool = false) -> PackedByteArray:
 	_bin = PackedByteArray()
 	for list: Array in [_views, _accessors, _meshes, _materials, _textures, _images]:
 		list.clear()
@@ -201,7 +203,7 @@ func _extract(keep: PackedStringArray, anims: PackedStringArray, cut: String) ->
 		skins.append(skin)
 	var doc: Dictionary = {"asset": {"version": "2.0", "generator": "tools/assets/process_quaternius"}, "scene": 0, "nodes": nodes, "skins": skins,
 		"scenes": [{"name": "Scene", "nodes": (_src["scenes"][0]["nodes"] as Array).map(func(r: Variant) -> int: return node_map[int(r)])}],
-		"meshes": _meshes, "materials": _materials, "textures": _textures, "images": _images, "samplers": _src.get("samplers", []), "animations": _animations(anims, node_map)}
+		"meshes": _meshes, "materials": _materials, "textures": _textures, "images": _images, "samplers": _src.get("samplers", []), "animations": _animations(anims, node_map, only_read_tracks)}
 	for key: String in ["meshes", "materials", "textures", "images", "samplers", "animations"]:
 		if (doc[key] as Array).is_empty():
 			doc.erase(key)
@@ -213,19 +215,38 @@ func _extract(keep: PackedStringArray, anims: PackedStringArray, cut: String) ->
 	return _glb(doc)
 
 
-func _animations(anims: PackedStringArray, node_map: Dictionary) -> Array:
+func _animations(anims: PackedStringArray, node_map: Dictionary, only_read_tracks: bool = false) -> Array:
 	var out: Array = []
 	for a: Dictionary in _src.get("animations", []):
 		if not anims.has(String(a["name"])):
 			continue
 		var samplers: Array = []
-		for s: Dictionary in a["samplers"]:
-			samplers.append({"input": _acc(int(s["input"])), "output": _acc(int(s["output"])), "interpolation": s.get("interpolation", "LINEAR")})
 		var channels: Array = []
-		for c: Dictionary in a["channels"]:
-			channels.append({"sampler": int(c["sampler"]), "target": {"node": node_map[int(c["target"]["node"])], "path": c["target"]["path"]}})
+		if only_read_tracks:
+			var renumbered: Dictionary = {}  # sampler da origem -> índice no arquivo novo (só os que algum canal lido usa)
+			for c: Dictionary in a["channels"]:
+				if not _is_read_track(c):
+					continue
+				var source_sampler: int = int(c["sampler"])
+				if not renumbered.has(source_sampler):
+					var s: Dictionary = a["samplers"][source_sampler]
+					renumbered[source_sampler] = samplers.size()
+					samplers.append({"input": _acc(int(s["input"])), "output": _acc(int(s["output"])), "interpolation": s.get("interpolation", "LINEAR")})
+				channels.append({"sampler": renumbered[source_sampler], "target": {"node": node_map[int(c["target"]["node"])], "path": c["target"]["path"]}})
+		else:
+			for s: Dictionary in a["samplers"]:
+				samplers.append({"input": _acc(int(s["input"])), "output": _acc(int(s["output"])), "interpolation": s.get("interpolation", "LINEAR")})
+			for c: Dictionary in a["channels"]:
+				channels.append({"sampler": int(c["sampler"]), "target": {"node": node_map[int(c["target"]["node"])], "path": c["target"]["path"]}})
 		out.append({"name": a["name"], "samplers": samplers, "channels": channels})
 	return out
+
+
+## O canal é o que o `CharacterRetarget` lê: a rotação de qualquer osso ou a translação de um osso de `READ_MOVING`.
+func _is_read_track(channel: Dictionary) -> bool:
+	var path: String = channel["target"]["path"]
+	var bone: String = String((_src["nodes"] as Array)[int(channel["target"]["node"])]["name"])
+	return path == "rotation" or (path == "translation" and READ_MOVING.has(bone))
 
 
 func _mesh(index: int, cut: bool) -> int:
