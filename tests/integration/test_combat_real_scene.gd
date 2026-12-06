@@ -18,6 +18,9 @@ const NEAR_X_M: float = 275.0
 const FAR_X_M: float = 200.0
 const CHEST_M: float = 0.9
 const CAMERA_STEPS: int = 4
+## A luta no tempo do jogo: 80 quadros de 50 ms (4 s) rodam 2 golpes automáticos (6 de dano a cada 1,5 s, `combat_params.json`).
+const FIGHT_FRAME_S: float = 0.05
+const FIGHT_FRAMES: int = 80
 
 var _app: GameAppNode
 var _original_host: SimulationHostNode
@@ -172,3 +175,18 @@ func test_a_refusal_of_the_controller_reaches_the_notice_of_the_hud() -> void:
 	var notice: Label = _label("Refusal")
 	assert_true(notice.is_visible_in_tree(), "O aviso aparece.")
 	assert_eq(notice.text, _texts.get_text("ui.combat.refuse.combat_too_far"), "Com o texto da recusa de tela.")
+
+
+func test_the_automatic_attack_takes_life_from_the_dummy_and_the_hud_shows_it() -> void:
+	await _stand_at(NEAR_X_M)
+	await _click_on_dummy()
+	await _click_on_dummy()
+	var before: BridgePlayerCombatReplies.CombatHudReply = _hud_reading()
+	assert_true(before.auto_attack_on, "O ataque automático está ligado pelo segundo clique.")
+	assert_eq(before.target_hp, before.target_hp_max, "O boneco começa com a vida cheia.")
+	for frame: int in FIGHT_FRAMES:
+		_host.advance(FIGHT_FRAME_S)
+	var after: BridgePlayerCombatReplies.CombatHudReply = _hud_reading()
+	assert_lt(after.target_hp, before.target_hp, "Em 4 s de luta o boneco perdeu vida.")
+	_hud.refresh()
+	assert_eq(_label("TargetValue").text, CombatHudView.VALUE_FORMAT % [after.target_hp, after.target_hp_max], "E o HUD mostra a vida que sobrou.")
