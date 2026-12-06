@@ -1,0 +1,31 @@
+--- a/docs/DECISIONS.md
++++ b/docs/DECISIONS.md
+@@ -116,6 +116,7 @@
+ | DEC-191 | Ponto de reconhecimento revela os segredos num raio | PROPOSTA |
+ | DEC-200 | Tela de inventário e equipamento (o HUD de combate passou para a DEC-247) | APROVADA |
+ | DEC-247 | HUD de combate: vida, estamina e alvo | APROVADA |
++| DEC-248 | Módulo novo com estado inicial vazio: o save anterior continua carregando | APROVADA |
+ 
+ **ÁREA 4 — CONTEÚDO DO UNIVERSO (QUESTÕES ABERTAS)**
+ 
+@@ -3664,6 +3665,20 @@
+ 
+ ---
+ 
++### DEC-248 — Módulo novo com estado inicial vazio: o save anterior continua carregando
++
++| Campo | Conteúdo |
++|---|---|
++| **Status** | APROVADA por Arthur em [data da autorização] (chat). |
++| **Contexto** | Registrar um módulo novo (o `combat` é o primeiro) faz o mundo exigir um bloco dele e o agendador exigir uma entrada dele: todo save anterior passaria a ser recusado. Arthur não aceitou assumir essa recusa sem investigar (3ª mensagem de 05/12/2026). |
++| **Decisão** | Um módulo cujo estado inicial é vazio pode declarar `omits_empty_state()` (arquitetura, interface dos módulos): enquanto vazio, fica fora do bloco do mundo, e um save sem o bloco **e** sem a entrada dele no agendador é aceito, com o módulo vazio e a entrada preenchida a partir do minuto salvo. O `save_version` continua 2 (DEC-127) e carregar não grava no arquivo. Continuam recusados com mensagem: módulo comum ausente, módulo desconhecido, estado do módulo novo sem a entrada dele, dado inválido e arquivo corrompido. |
++| **Justificativa** | O estado vazio quer dizer exatamente "o módulo nunca existiu": preencher não inventa nada, e o `state_hash` de um mundo sem combate não muda. |
++| **Consequências** | Exceção pontual à DEC-186 ("save de versão antiga é sempre rejeitado") e ao "módulo ausente é recusado" da LW-174, só para módulos com essa declaração, e ao item 4.15 do `AGENTS.md`, como a DEC-127. Cada módulo que usar a declaração precisa do teste "save de antes carrega, com o mesmo hash". |
++| **Data / versão** | [data da autorização] · emendas EP14 e EP15 |
++| **Relações** | DEC-083, DEC-127, DEC-186 |
++
++---
++
+ ### DEC-280 — Direção artística: fantasia medieval estilizada, facetada e rica em detalhes (refina a DEC-020 e a decisão de 07/11)
+ 
+ | Campo | Conteúdo |

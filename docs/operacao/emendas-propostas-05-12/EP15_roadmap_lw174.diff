@@ -1,0 +1,11 @@
+--- a/docs/DEVELOPMENT_ROADMAP.md
++++ b/docs/DEVELOPMENT_ROADMAP.md
+@@ -1189,7 +1189,7 @@
+ 
+ | ID | Tipo | Tarefa | Depende de | Aceite verificável |
+ |---|---|---|---|---|
+-| **LW-174** | IMPL | **Salvamento completo:** todos os módulos em `serialize`/`on_load`, ordem de carga, `validate` global após carregar, versão do jogo no arquivo | LW-160, LW-162, LW-165 | Teste: mundo completo (Fase 5) salvo e carregado dá hash idêntico; módulo ausente no save, ou save de versão antiga, é **recusado com mensagem clara** (DEC-186); `validate` falha com mensagem clara se o save for inconsistente |
++| **LW-174** | IMPL | **Salvamento completo:** todos os módulos em `serialize`/`on_load`, ordem de carga, `validate` global após carregar, versão do jogo no arquivo | LW-160, LW-162, LW-165 | Teste: mundo completo (Fase 5) salvo e carregado dá hash idêntico; módulo ausente no save, ou save de versão antiga, é **recusado com mensagem clara** (DEC-186), salvo o módulo de estado inicial vazio, que carrega vazio (DEC-248); `validate` falha com mensagem clara se o save for inconsistente |
+ | **LW-175** | IMPL | **Menus:** principal (novo jogo com escolha de origem, só narrativa, continuar, carregar, sair), pausa e opções básicas (volume, vídeo, remapeamento de teclas, idioma) | LW-172, LW-149 | Teste: novo jogo aplica a origem escolhida; opções persistem; navegação por teclado e mouse; textos por chaves |
+ | **LW-176** | IMPL | **Interface de salvar e carregar:** vários *slots*, **autosave periódico e por eventos** com rotação, e salvar manual só quando seguro (DEC-240 e contrato 6), mensagem clara de corrupção e uso do backup | LW-174, LW-175 | Testes: slots independentes; autosave rotaciona; arquivo corrompido propositalmente cai no backup e avisa; nada trava a thread principal por mais de ~100 ms |
+ | **LW-177** | REV | **Revisão arquitetural intermediária B (eventos, câmera, interface, persistência):** ponte fina, UI só por ViewModels, resultado do SP4 final, efeitos de eventos só por comandos públicos, integridade do save | LW-173, LW-176, LW-165 | Relatório com achados; críticos corrigidos; **o Bloco E só começa depois** |

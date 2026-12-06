@@ -142,3 +142,13 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 | `outfits/textures/T_Regular_Male_Dark_BaseColor.webp` | 392590 | `870c066328550b268b10cd155c9c4ba3a7c0d5d482ef0bbf978843499a631bb6` |
 | `outfits/textures/T_Regular_Male_Normal.webp` | 683466 | `a7bc7720bb0afae2f6382214956978695f0ddfd9d63f2d6d3bf0b5b1339f75c8` |
 | `outfits/textures/T_Regular_Male_Roughness.webp` | 497542 | `40aac91808fc54c252d9dc5594a4a83b7c620ab233365803b03abd459f90268e` |
+
+## 8. Obra própria do projeto
+
+Arquivos gerados pelo próprio projeto (não são pacote baixado), em `assets/characters/lwae/`.
+
+- **Ferreiro (ART-13a):** modelo gerado por script do projeto sobre o corpo CC0 da Quaternius Universal Base Characters (licença copiada em `assets/characters/quaternius/License_UBC_Standard.txt`, seção 7.1); sem texturas (cor por vértice). A aparência e a publicação no repositório público foram APROVADAS por Arthur em 05/12/2026, assim como, no mesmo dia, a correção da empunhadura do martelo (cabo dentro do punho; só o martelo mudou). A importação ajusta a cena por `tools/visual/lwae/lw_post_import.gd`; os bytes do GLB não são alterados.
+
+| Arquivo | Bytes | SHA-256 |
+|---|---|---|
+| `ferreiro/personagem_ferreiro.glb` | 1204336 | `084dc1c498dba87f8ca5e23d9956bd6a05e31ecca066df1ce0bc9ee05dbdc9ad` |

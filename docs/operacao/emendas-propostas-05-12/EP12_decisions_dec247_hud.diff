@@ -14,7 +14,7 @@
  | Campo | Conteúdo |
  |---|---|
 -| **Status** | PROPOSTA (separada da DEC-200 por Arthur em 02/12/2026: "HUD de combate, que ainda precisa de revisão"; não é APROVADA). |
-+| **Status** | APROVADA por Arthur em 05/12/2026 (chat), com o conteúdo do HUD descrito no Contrato 2 (`docs/modules/combat.md` 16.8): vida, estamina, "ferido", alvo, recargas, ataque automático, indicador "em combate" e aviso de derrota. |
++| **Status** | APROVADA por Arthur em [data da autorização] (chat), com o conteúdo do HUD descrito no Contrato 2 (`docs/modules/combat.md` 16.8): vida, estamina, "ferido", alvo, recargas, ataque automático, indicador "em combate" e aviso de derrota. |
  | **Contexto** | A DEC-200 (11/11/2026) propunha, junto com o inventário, um HUD de combate. |
  | **Decisão** | Uma tarefa nova na Fase 5: **HUD de combate** (vida, estamina, alvo), por `ViewModel`, depois da revisão de Arthur. |
  | **Justificativa** | Recomendação do revisor no pré-voo da Fase 5 (`docs/decisions/0014-pre-voo-da-fase-5.md`, seção 4, pergunta Q19); a revisão é de Arthur. |
