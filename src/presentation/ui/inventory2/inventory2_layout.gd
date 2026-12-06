@@ -27,6 +27,10 @@ const CLOSE_BUTTON_PX: float = 30.0
 const CLOSE_ICON_PX: float = 14.0
 const TAB_ICON_PX: float = 20.0
 const GEM_PX: float = 10.0
+## O rodapé do peso: a folga entre o peso, a capacidade e as moedas (px), a altura da barra de peso e o lado da moeda.
+const FOOTER_GAP_PX: int = 16
+const WEIGHT_BAR_PX: float = 6.0
+const COIN_PX: float = 16.0
 ## A barra de qualidade do quadro (qualidade vai de 1 a 100): altura, margem dos lados e a faixa reservada embaixo do nome, onde ela fica no meio.
 const QUALITY_MAX: float = 100.0
 const QUALITY_BAR_PX: float = 5.0
@@ -61,7 +65,10 @@ var detail_icon: Inventory2Icon
 var detail_name: Label
 var detail: Dictionary[String, Label] = {}
 var action: Button
+var footer: PanelContainer
 var weight: Label
+var over_note: Label
+var weight_bar: Inventory2Bar
 var capacity: Label
 var coins: Label
 var result: Label
@@ -232,13 +239,29 @@ func _build_backpack(column: Node) -> void:
 	list = _add(holder, VBoxContainer.new(), "Inv2List") as VBoxContainer
 	empty = _wrapped(holder, "Inv2Empty", Inventory2Theme.MUTED)
 	_build_card(content)
-	var footer: Node = _add(_add(column, PanelContainer.new(), "Inv2Footer"), HBoxContainer.new(), "Inv2FooterLine")
-	weight = _label(footer, "Inv2Weight", &"")
-	capacity = _label(footer, "Inv2Capacity", &"")
-	coins = _label(footer, "Inv2Coins", &"")
-	for label: Label in [weight, capacity, coins]:
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_build_footer(column)
+
+
+## O rodapé: o peso e o aviso de excesso sobre a barra (com a marca do limite), a capacidade e as moedas com a moeda desenhada.
+func _build_footer(column: Node) -> void:
+	footer = _add(column, PanelContainer.new(), "Inv2Footer") as PanelContainer
+	footer.theme_type_variation = Inventory2Theme.INSET
+	var line: HBoxContainer = _add(footer, HBoxContainer.new(), "Inv2FooterLine") as HBoxContainer
+	line.add_theme_constant_override(&"separation", FOOTER_GAP_PX)
+	var weight_box: VBoxContainer = _add(line, VBoxContainer.new(), "Inv2Load") as VBoxContainer
+	weight_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var head: Node = _add(weight_box, HBoxContainer.new(), "Inv2LoadHead")
+	weight = _label(head, "Inv2Weight", &"")
+	over_note = _label(head, "Inv2OverNote", Inventory2Theme.WARN_SMALL)
+	over_note.size_flags_vertical = Control.SIZE_SHRINK_END
+	weight_bar = _add(weight_box, Inventory2Bar.new(), "Inv2WeightBar") as Inventory2Bar
+	weight_bar.custom_minimum_size = Vector2(0.0, WEIGHT_BAR_PX)
+	capacity = _label(line, "Inv2Capacity", &"")
+	capacity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var purse: HBoxContainer = _add(line, HBoxContainer.new(), "Inv2Purse") as HBoxContainer
+	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_icon(purse, "Inv2Coin", Inventory2Icon.COIN, COIN_PX).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	coins = _label(purse, "Inv2Coins", Inventory2Theme.GOLD)
 
 
 func _build_card(content: Node) -> void:

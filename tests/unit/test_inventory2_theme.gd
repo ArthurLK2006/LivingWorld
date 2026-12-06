@@ -48,6 +48,23 @@ func test_the_icon_tab_leaves_room_for_its_icon_and_a_plain_button_does_not() ->
 	assert_eq(_theme.get_type_variation_base(Inventory2Theme.TAB_ICON), &"Button", "A aba com ícone é um botão.")
 
 
+func test_the_inset_panel_is_darker_than_the_window_and_still_a_cut_framed_panel() -> void:
+	var inset: StyleBoxFlat = _box(&"panel", Inventory2Theme.INSET)
+	assert_eq(_theme.get_type_variation_base(Inventory2Theme.INSET), &"PanelContainer", "O painel escuro é um painel.")
+	assert_eq(inset.bg_color, Inventory2Theme.COLOR_BACK, "Na cor de fundo mais escura do protótipo.")
+	assert_lt(inset.bg_color.get_luminance(), Inventory2Theme.COLOR_WINDOW.get_luminance(), "Mais fundo que a janela.")
+	assert_eq(inset.corner_detail, Inventory2Theme.CHAMFER_DETAIL, "Com o canto cortado como os demais.")
+	assert_gt(inset.content_margin_left, 0.0, "E com folga para o conteúdo não encostar na borda.")
+
+
+func test_the_gold_and_the_small_warning_have_their_own_color_and_size() -> void:
+	assert_eq(_theme.get_color(&"font_color", Inventory2Theme.GOLD), Inventory2Theme.COLOR_GOLD, "As moedas em dourado.")
+	assert_eq(_theme.get_color(&"font_color", Inventory2Theme.WARN_SMALL), Inventory2Theme.COLOR_WARN, "O aviso pequeno no vermelho do aviso.")
+	assert_lt(_theme.get_font_size(&"font_size", Inventory2Theme.WARN_SMALL), _theme.get_font_size(&"font_size", Inventory2Theme.WARN), "E menor que o aviso comum.")
+	for role: StringName in [Inventory2Theme.GOLD, Inventory2Theme.WARN_SMALL]:
+		assert_eq(_theme.get_type_variation_base(role), &"Label", "%s é um rótulo." % role)
+
+
 func test_the_veil_lets_the_world_show_and_the_window_is_almost_solid() -> void:
 	assert_true(Inventory2Theme.COLOR_VEIL.a > 0.0 and Inventory2Theme.COLOR_VEIL.a < 1.0, "O véu escurece sem esconder o mundo.")
 	assert_gte(Inventory2Theme.COLOR_WINDOW.a, 0.9, "A janela quase não deixa ver através: o texto fica legível.")

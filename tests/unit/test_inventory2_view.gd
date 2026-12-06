@@ -1,0 +1,155 @@
+extends GutTest
+## O rodapé do Inventário 2.0 (`Inventory2View`) com uma ponte de teste que força a capacidade: a simulação real recusa passar do limite (criar item além dele falha), então o estado acima do limite só se alcança assim.
+## A tela vai dentro de um `SubViewport` do tamanho pedido, para conferir o pior caso na janela mínima. Sem janela de verdade: cor e desenho não são conferidos.
+
+const WORLD_DIR: String = "res://data/world"
+const SEED: int = 1483
+const SETTLEMENT: String = "test_settlement_a"
+const MARKET_PLACE_ID: String = "a_market_01"
+const SWORD: String = "item_sword"
+const SWORD_WEIGHT: int = 4
+const QUALITY: int = 60
+## A janela mal cabendo no mínimo (com a folga de cada lado) e a base do jogo.
+const SIZES: Array[Vector2i] = [Vector2i(920, 590), Vector2i(1152, 648)]
+const FRAMES_TO_SETTLE: int = 3
+
+var _texts: UiText
+var _terrain: TerrainData
+var _places: Array[Place] = []
+var _market_position: Vector3
+var _economy_setup: EconomySetup
+var _character_setup: CharacterSetup
+var _host: SimulationHostNode
+var _bridge: CapacityBridge
+var _actor_id: int = 0
+
+
+## A ponte real, só que a capacidade lida pode ser forçada.
+class CapacityBridge:
+	extends SimBridge
+
+	var forced_capacity: int = -1
+
+	func peek_inventory_view(actor_id: int) -> BridgePlayerEquipmentReplies.InventoryViewReply:
+		var reply: BridgePlayerEquipmentReplies.InventoryViewReply = super(actor_id)
+		if forced_capacity >= 0:
+			reply.capacity = forced_capacity
+		return reply
+
+
+func before_all() -> void:
+	var loaded_texts: UiText.LoadResult = UiText.from_file(UiText.DEFAULT_PATH)
+	assert_true(loaded_texts.result.ok, loaded_texts.result.message)
+	_texts = loaded_texts.texts
+	var loaded: TerrainLoader.LoadResult = TerrainLoader.load_dir(WORLD_DIR)
+	assert_true(loaded.result.ok, loaded.result.message)
+	_terrain = loaded.terrain
+	var settlements: SettlementLoader.LoadResult = SettlementLoader.load_dir(WORLD_DIR, _terrain)
+	assert_true(settlements.result.ok, settlements.result.message)
+	_places = settlements.places
+	for place: Place in _places:
+		if place.id == MARKET_PLACE_ID:
+			_market_position = place.position
+	_economy_setup = EconomySetup.from_dir(EconomySetup.DEFAULT_DIR)
+	assert_true(_economy_setup.result.ok, _economy_setup.result.message)
+	_character_setup = CharacterSetup.from_dir()
+	assert_true(_character_setup.result.ok, _character_setup.result.message)
+
+
+## O jogo real com o jogador nascido, a conta aberta e o relógio ANDANDO, e a mochila cheia até onde a simulação deixa.
+func before_each() -> void:
+	_host = SimulationHostNode.new()
+	_host.start_new_game(SEED, _terrain, [], null, 0, _economy_setup, null, _character_setup)
+	_bridge = CapacityBridge.new(_host, _terrain, _places)
+	_actor_id = _bridge.request_spawn_character().actor_id
+	assert_true(_bridge.request_report_position(_actor_id, _market_position, 0.0).ok)
+	assert_true(_bridge.request_open_player_account(_actor_id).ok)
+	assert_true(_bridge.request_pause(false).ok)
+	var capacity: int = _bridge.peek_inventory_view(_actor_id).capacity
+	while _bridge.peek_inventory_view(_actor_id).total_weight + SWORD_WEIGHT <= capacity:
+		var created: ItemCreateResult = _host.character.request_create_item(_actor_id, SWORD, QUALITY)
+		assert_true(created.result.ok, created.result.message)
+
+
+func after_each() -> void:
+	await get_tree().process_frame
+	_host.runner.finish()
+	_host.free()
+
+
+func test_within_the_limit_the_footer_has_no_note_and_the_bar_shows_the_load() -> void:
+	var view: Inventory2View = await _open_in(SIZES[1])
+	var reply: BridgePlayerEquipmentReplies.InventoryViewReply = _bridge.peek_inventory_view(_actor_id)
+	assert_false(_node(view, "Inv2OverNote").visible, "Dentro do limite: sem o aviso.")
+	assert_ne((_node(view, "Inv2Weight") as Label).theme_type_variation, Inventory2Theme.WARN, "E o peso no texto comum.")
+	assert_eq((_node(view, "Inv2Weight") as Label).text, _texts.get_text("ui.inventory2.weight", {"weight": reply.total_weight, "capacity": reply.capacity}))
+	var bar: Inventory2Bar = _node(view, "Inv2WeightBar") as Inventory2Bar
+	assert_eq(bar.current_fractions(), Inventory2Bar.fractions(float(reply.total_weight), float(reply.capacity)), "A barra mostra o peso contra a capacidade.")
+	assert_eq(bar.fill_color(), Inventory2Theme.COLOR_AMBER, "Mochila cheia: a barra no âmbar de perto do limite.")
+
+
+func test_above_the_limit_the_note_appears_the_weight_turns_red_and_the_bar_overflows() -> void:
+	var view: Inventory2View = await _open_in(SIZES[1])
+	var carried: int = _bridge.peek_inventory_view(_actor_id).total_weight
+	_bridge.forced_capacity = carried - 1
+	view.refresh()
+	await _settle()
+	var note: Label = _node(view, "Inv2OverNote") as Label
+	assert_true(note.visible, "Acima do limite o aviso aparece.")
+	assert_eq(note.text, _texts.get_text("ui.inventory2.over_note"))
+	assert_eq((_node(view, "Inv2Weight") as Label).theme_type_variation, Inventory2Theme.WARN, "E o peso fica em vermelho.")
+	assert_eq((_node(view, "Inv2Weight") as Label).text, _texts.get_text("ui.inventory2.weight", {"weight": carried, "capacity": carried - 1}))
+	var bar: Inventory2Bar = _node(view, "Inv2WeightBar") as Inventory2Bar
+	assert_eq(bar.current_fractions(), Inventory2Bar.fractions(float(carried), float(carried - 1)))
+	assert_gt(bar.current_fractions().y, bar.current_fractions().x, "O excesso fica depois da marca do limite.")
+	_bridge.forced_capacity = carried
+	view.refresh()
+	await _settle()
+	assert_false(note.visible, "No limite exato o aviso some.")
+	assert_ne((_node(view, "Inv2Weight") as Label).theme_type_variation, Inventory2Theme.WARN)
+
+
+func test_the_footer_above_the_limit_fits_the_smallest_window_without_cuts_or_overlaps() -> void:
+	for size: Vector2i in SIZES:
+		var view: Inventory2View = await _open_in(size)
+		_bridge.forced_capacity = _bridge.peek_inventory_view(_actor_id).total_weight - 1
+		view.refresh()
+		await _settle()
+		assert_true(_node(view, "Inv2OverNote").visible, "O pior caso do rodapé: com o aviso.")
+		for node_name: String in ["Inv2Footer", "Inv2Weight", "Inv2OverNote", "Inv2WeightBar", "Inv2Capacity", "Inv2Coin", "Inv2Coins"]:
+			var node: Control = _node(view, node_name)
+			assert_true(UiProbe.is_fully_in_view(node), "%s inteiro em %s: %s." % [node_name, size, UiProbe.screen_rect(node)])
+		var controls: Array[Control] = UiProbe.visible_controls(view)
+		assert_eq(UiProbe.outside_window(controls).size(), 0, "Fora da janela em %s: %s" % [size, "; ".join(UiProbe.outside_window(controls))])
+		assert_eq(UiProbe.cut_texts(controls).size(), 0, "Texto cortado em %s: %s" % [size, "; ".join(UiProbe.cut_texts(controls))])
+		assert_eq(UiProbe.overlaps(controls).size(), 0, "Sobreposição em %s: %s" % [size, "; ".join(UiProbe.overlaps(controls))])
+		var footer: Rect2 = UiProbe.screen_rect(_node(view, "Inv2Footer"))
+		assert_true(footer.encloses(UiProbe.screen_rect(_node(view, "Inv2Coins"))), "As moedas ficam dentro do rodapé em %s." % size)
+		var needed: Vector2 = _node(view, "Inv2Window").get_combined_minimum_size()
+		assert_true(needed.x <= Inventory2Window.MIN_SIZE.x and needed.y <= Inventory2Window.MIN_SIZE.y, "Mesmo acima do limite o conteúdo cabe no mínimo prometido em %s: precisa de %s, o mínimo é %s." % [size, needed, Inventory2Window.MIN_SIZE])
+		gut.p("MEDIDA acima do limite em %s: o conteúdo pede %s, o rodapé pede %s" % [size, needed, _node(view, "Inv2Footer").get_combined_minimum_size()])
+		view.get_parent().free()
+		_bridge.forced_capacity = -1
+
+
+## A tela aberta num `SubViewport` do tamanho pedido (ele some no fim do teste ou quando o teste o libera).
+func _open_in(size: Vector2i) -> Inventory2View:
+	var port: SubViewport = SubViewport.new()
+	port.size = size
+	add_child_autofree(port)
+	var view: Inventory2View = Inventory2View.new()
+	port.add_child(view)
+	var frozen: Array[Node] = []
+	assert_true(view.setup(_bridge, _texts, _actor_id, frozen))
+	view.open()
+	await _settle()
+	return view
+
+
+func _settle() -> void:
+	for frame: int in FRAMES_TO_SETTLE:
+		await get_tree().process_frame
+
+
+func _node(view: Node, node_name: String) -> Control:
+	return view.find_child(node_name, true, false) as Control

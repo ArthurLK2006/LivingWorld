@@ -10,6 +10,8 @@ const LOCK: String = "lock"
 const GEM: String = "gem"
 const EQUIPPED: String = "equipped"
 const CLOSE: String = "close"
+## A moeda do rodapé: aro dourado, miolo mais escuro e um botão no centro.
+const COIN: String = "coin"
 const SHAPES: Dictionary[String, Array] = {
 	"item_sword": [["c9d6df", [76, 8, 92, 8, 92, 24, 44, 72, 28, 56]], ["c99a45", [18, 50, 50, 82, 43, 89, 11, 57]], ["6b4a2a", [24, 68, 32, 76, 18, 90, 10, 82]], ["c99a45", [13, 87, 7]]],
 	"item_armor_light": [["9c6b3f", [30, 12, 42, 12, 50, 24, 58, 12, 70, 12, 82, 30, 70, 38, 70, 86, 30, 86, 30, 38, 18, 30]], ["5d3d24", [30, 64, 70, 64, 70, 74, 30, 74]], ["d8b15a", [50, 69, 6]]],
@@ -28,6 +30,7 @@ const SHAPES: Dictionary[String, Array] = {
 	GEM: [["ffffff", [50, 4, 96, 50, 50, 96, 4, 50]]],
 	EQUIPPED: [["61e0c0", [50, 50, 48]], ["0b1d24", [50, 50, 40]], ["61e0c0", [28, 51, 36, 43, 45, 52, 64, 32, 72, 40, 45, 68]]],
 	CLOSE: [["e6f0f2", [22, 8, 50, 36, 78, 8, 92, 22, 64, 50, 92, 78, 78, 92, 50, 64, 22, 92, 8, 78, 36, 50, 8, 22]]],
+	COIN: [["e0b04a", [50, 50, 46]], ["8f6b1f", [50, 50, 34]], ["e0b04a", [50, 50, 20]]],
 	UNKNOWN: [["8aa4ad", [50, 50, 34]]],
 }
 
