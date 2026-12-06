@@ -1,7 +1,7 @@
 class_name CombatController
 extends Node
 ## LW-151 C-4: o CONTROLADOR do combate do jogador (P39/P40). A cada quadro lê o combate UMA vez pela ponte (`peek_combat_hud`), guarda a leitura (`last_reply`) e a entrega ao boneco (`TrainingDummyView.apply`); a entrada vira chamada à ponte pelas `CombatInputRules`. Só apresentação: nenhuma regra de jogo (dano, alcance, estamina) mora aqui, a recusa do módulo só vira o sinal `refused` (a C-5 mostra o texto).
-## Entrada em `_unhandled_input` (a interface consome primeiro): clique ESQUERDO (ação `combat_select`) no boneco; teclas 1 a 4 (`combat_skill_1..4`) = habilidades regulares; Esc (`ui_cancel`) solta o alvo, e só consome o Esc se havia alvo. O botão DIREITO é só da câmera: nunca é tratado aqui (e o clique esquerdo com a órbita apertada é ignorado). A especial não tem tecla (`use_special` fica pronto).
+## Entrada em `_unhandled_input` (a interface consome primeiro): clique ESQUERDO (ação `combat_select`) no boneco; teclas 1 a 4 (`combat_skill_1..4`) = habilidades regulares; Esc (`ui_cancel`) solta o alvo, e só consome o Esc se havia alvo. O botão DIREITO é só da câmera: nunca é tratado nem lido aqui (nem a ação da órbita). A especial não tem tecla (`use_special` fica pronto).
 
 ## O motivo da recusa que a própria tela dá (alvo mais longe que a distância de soltura): nem chega à ponte.
 const CODE_TOO_FAR: String = "COMBAT_TOO_FAR"
@@ -93,10 +93,10 @@ func use_special() -> void:
 		_report(_bridge.request_use_special(_actor_id))
 
 
-## Clique esquerdo: o raio da câmera ativa acha o boneco; sem a câmera, ou com a órbita (botão direito) apertada, nada.
+## Clique esquerdo: o raio da câmera ativa acha o boneco; sem a câmera, nada. O botão direito é só da câmera: este código nunca o lê (nem a ação da órbita).
 func _click(click: InputEventMouseButton) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	if click == null or camera == null or Input.is_action_pressed(InputActions.CAMERA_ORBIT):
+	if click == null or camera == null:
 		return
 	var picked: String = _dummies.pick(camera.project_ray_origin(click.position), camera.project_ray_normal(click.position))
 	_run(CombatInputRules.for_click(_last, picked, _distance_m(picked)))

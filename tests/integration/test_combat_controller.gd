@@ -1,6 +1,6 @@
 extends GutTest
 ## LW-151 C-4: o `CombatController`, o `TrainingDummyView` e as `CombatInputRules` com o JOGO REAL (`SimulationHostNode` com o `character` e o `combat`, a ponte real, o alvo de treino `training_target_01` e a espada), sem janela: eventos sintéticos entram em `_unhandled_input` e o clique passa pelo raio de uma câmera de verdade.
-## Confere: o primeiro clique SELECIONA sem atacar, o segundo liga o automático e o terceiro o desliga, clique no vazio e Esc soltam (o Esc só é consumido com alvo), a tecla 2 inicia o `quick_strike` com o ator perto, as recusas saem em `refused` com o código do módulo (sem alvo, fora do alcance) e `COMBAT_TOO_FAR` sem chamar a ponte, o botão direito e a órbita apertada não fazem nada, bloqueado ignora a entrada, a leitura é UMA por quadro e leitura que falha avisa uma vez.
+## Confere: o primeiro clique SELECIONA sem atacar, o segundo liga o automático e o terceiro o desliga, clique no vazio e Esc soltam (o Esc só é consumido com alvo), a tecla 2 inicia o `quick_strike` com o ator perto, as recusas saem em `refused` com o código do módulo (sem alvo, fora do alcance) e `COMBAT_TOO_FAR` sem chamar a ponte, o botão direito não faz nada, bloqueado ignora a entrada, a leitura é UMA por quadro e leitura que falha avisa uma vez.
 
 const WORLD_DIR: String = "res://data/world"
 const SEED: int = 1514
@@ -95,7 +95,6 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Input.action_release(InputActions.CAMERA_ORBIT)
 	for host: SimulationHostNode in _hosts:
 		if host.runner != null:
 			host.runner.finish()
@@ -197,15 +196,11 @@ func test_a_click_on_a_dummy_beyond_the_disengage_distance_is_refused_without_ca
 	assert_false(_hud().has_target, "Nada foi selecionado.")
 
 
-func test_the_right_button_and_the_pressed_orbit_do_nothing() -> void:
+func test_the_right_button_does_nothing() -> void:
 	_click(MOUSE_BUTTON_RIGHT)
-	assert_false(_hud().has_target, "O botão direito é só da câmera.")
-	Input.action_press(InputActions.CAMERA_ORBIT)
+	assert_false(_hud().has_target, "O botão direito é só da câmera (decisão de 05/12).")
 	_click()
-	assert_false(_hud().has_target, "Com a órbita apertada o clique esquerdo é ignorado.")
-	Input.action_release(InputActions.CAMERA_ORBIT)
-	_click()
-	assert_true(_hud().has_target, "Solta a órbita, o clique volta a valer.")
+	assert_true(_hud().has_target, "O clique esquerdo continua valendo.")
 	assert_signal_not_emitted(_controller, "refused")
 
 
