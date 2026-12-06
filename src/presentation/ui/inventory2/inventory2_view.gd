@@ -39,6 +39,8 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	_nodes.build(root)
 	_layout.hints = _nodes.hints
 	_layout.close_button = _nodes.close_button
+	root.resized.connect(_fit_window.bind(root))
+	_fit_window(root)
 	_write_fixed()
 	_connect_controls()
 	refresh()
@@ -178,9 +180,15 @@ func _word(suffix: String, values: Dictionary = {}) -> String:
 	return _texts.get_text(KEY % suffix, values)
 
 
+## A janela acompanha o tamanho da tela (a janela do jogo muda de tamanho, e o teste também).
+func _fit_window(root: Control) -> void:
+	_nodes.fit_window(root.size)
+
+
 func _write_fixed() -> void:
 	_nodes.title.text = _word("title")
 	_nodes.close_button.text = _word("close")
+	_nodes.close_top.tooltip_text = _word("close")
 	_nodes.tab_equipment.text = _word("tab.equipment")
 	_nodes.tab_appearance.text = _word("tab.appearance")
 	_nodes.tab_appearance.tooltip_text = _word("slot_unavailable")
@@ -203,6 +211,7 @@ func _write_fixed() -> void:
 
 func _connect_controls() -> void:
 	_nodes.close_button.pressed.connect(close)
+	_nodes.close_top.pressed.connect(close)
 	_nodes.tab_equipment.pressed.connect(func() -> void: _nodes.tab_equipment.button_pressed = true)
 	for category: int in _nodes.categories:
 		_nodes.categories[category].pressed.connect(select_category.bind(category))

@@ -6,9 +6,9 @@ const LEFT_SLOTS: Array[String] = ["head", "shoulders", "cape", "armor", "hands"
 const RIGHT_SLOTS: Array[String] = ["weapon", "accessory_1", "accessory_2", "cosmetic", "extra"]
 const DETAIL_LINES: Array[String] = ["type", "state", "quality", "durability", "quantity", "weight", "rarity"]
 const ATTRIBUTES: Array[String] = ["health", "defense", "attack", "movement"]
-## Medidas [HIP] (px), pensadas para caber em 1152 x 648.
-const EQUIPMENT_RATIO: float = 0.4
-const BACKPACK_RATIO: float = 0.6
+## Medidas [HIP] (px), pensadas para a janela de 1088 x 596 que a tela de 1152 x 648 recebe (`Inventory2Window`). A prévia fica com o que sobra dos slots.
+const EQUIPMENT_RATIO: float = 0.44
+const BACKPACK_RATIO: float = 0.56
 const SLOT_HEIGHT_PX: float = 44.0
 ## A coluna da direita tem nomes mais curtos: o que sobra vai para a prévia.
 const LEFT_SLOT_WIDTH_PX: float = 146.0
@@ -21,8 +21,12 @@ const ROW_HEIGHT_PX: float = 34.0
 const BADGE_PX: float = 16.0
 const INSET_PX: float = 4.0
 const DETAIL_ICON_PX: float = 56.0
+const CLOSE_BUTTON_PX: float = 30.0
+const CLOSE_ICON_PX: float = 14.0
 
+var window: PanelContainer
 var title: Label
+var close_top: Button
 var tab_equipment: Button
 var tab_appearance: Button
 var slots: Dictionary[String, Button] = {}
@@ -55,13 +59,23 @@ var close_button: Button
 var tiles: Dictionary[String, Button] = {}
 
 
+## O véu escurece o mundo (que continua visível) e segura o mouse; a janela fica por cima, no retângulo de `Inventory2Window` (`fit_window`).
 func build(parent: Control) -> void:
-	var back: PanelContainer = _add(parent, PanelContainer.new(), "Inv2Back") as PanelContainer
+	var back: ColorRect = _add(parent, ColorRect.new(), "Inv2Back") as ColorRect
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	back.add_theme_stylebox_override(&"panel", _flat(Inventory2Theme.COLOR_BACK))
-	var column: Node = _add(_add(back, MarginContainer.new(), "Inv2Margin"), VBoxContainer.new(), "Inv2Column")
-	title = _label(column, "Inv2Title", Inventory2Theme.TITLE)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	back.color = Inventory2Theme.COLOR_VEIL
+	back.mouse_filter = Control.MOUSE_FILTER_STOP
+	window = _add(parent, PanelContainer.new(), "Inv2Window") as PanelContainer
+	window.theme_type_variation = Inventory2Theme.WINDOW
+	var column: Node = _add(_add(window, MarginContainer.new(), "Inv2Margin"), VBoxContainer.new(), "Inv2Column")
+	var header: Node = _add(column, HBoxContainer.new(), "Inv2Header")
+	title = _label(header, "Inv2Title", Inventory2Theme.TITLE)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# O ✕ é só do mouse (o teclado fecha com a tecla, o Esc e o Fechar de baixo) e é desenhado, não escrito: não depende de a fonte ter o glifo.
+	close_top = _add(header, Button.new(), "Inv2CloseTop") as Button
+	close_top.focus_mode = Control.FOCUS_NONE
+	close_top.custom_minimum_size = Vector2(CLOSE_BUTTON_PX, CLOSE_BUTTON_PX)
+	_icon(close_top, "Inv2CloseIcon", Inventory2Icon.CLOSE, CLOSE_ICON_PX).set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 	var body: HBoxContainer = _add(column, HBoxContainer.new(), "Inv2Body") as HBoxContainer
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build_equipment(_panel_column(body, "Inv2Equipment", EQUIPMENT_RATIO))
@@ -73,6 +87,13 @@ func build(parent: Control) -> void:
 	hints = _wrapped(lines, "Inv2Hints", Inventory2Theme.MUTED)
 	close_button = _add(bottom, Button.new(), "Inv2Close") as Button
 	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
+## Põe a janela no retângulo que a tela de `viewport` px pede.
+func fit_window(viewport: Vector2) -> void:
+	var rect: Rect2 = Inventory2Window.rect_for(viewport)
+	window.position = rect.position
+	window.size = rect.size
 
 
 func reset_tiles() -> void:
@@ -261,12 +282,6 @@ static func _label(parent: Node, node_name: String, role: StringName) -> Label:
 	label.theme_type_variation = role
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
-
-
-static func _flat(color: Color) -> StyleBoxFlat:
-	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = color
-	return box
 
 
 static func _add(parent: Node, node: Node, node_name: String) -> Node:
