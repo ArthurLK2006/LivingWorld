@@ -83,5 +83,6 @@
 | 05/12/2026 | EP11 (PR #292) | O teste de nomes de ação passa a aceitar um número **só no fim** (`combat_skill_1`) | Renomear as ações da emenda aprovada | O nome faz parte da EP11; o resto da regra não muda |
 | 05/12/2026 | C-2b (PR #295) | O módulo de mentira do teste do protótipo (#284, fora do `main`) se chamava "combat" e colidiu com o real: virou "future_module", sem mudar nenhuma verificação | Deixar o CI vermelho e perguntar | Só o nome; o teste nunca esteve no `main`; o real tem teste próprio (AGENTS 9.5: registrado para a auditoria de Arthur) |
 | 05/12/2026 | C-2b (PRs #293 a #295) | Dividida em três rascunhos pelo limite de tamanho (AGENTS 5.2) e o bloco do save ganhou teste próprio | Um PR com o excesso justificado | Cumpre o limite sem mexer no código |
+| 06/12/2026 | Contrato 2 (#207), 16.4 R6 | O texto da ordem das recusas passa a dizer o que o código faz e o SP6 fazia: durante o golpe a recusa é "ocupado"; livre, sem alvo, sem estamina, longe | Mudar o código para a ordem escrita | O código segue o SP6, que Arthur jogou; o contrato ainda é rascunho |
 
 **Nota sobre a linha da integração do PR #205.** Ela toca a regra de autorização do `AGENTS.md` (seção 0: silêncio ou costume não são autorização). Fica registrada, com a leitura que foi feita, para a auditoria de Arthur, sem afirmar que a regra foi cumprida.

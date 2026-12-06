@@ -1,10 +1,10 @@
-# ESTADO DO LIVING WORLD — 05/12/2026
+# ESTADO DO LIVING WORLD — 06/12/2026
 
 Relatório único e contínuo (pedido de Arthur): atualizado a cada marco, neste arquivo. Esta atualização incorpora as suas mensagens de 05/12 até a sexta ([decisões](DECISOES_ARTHUR_05-12.md)).
 **Nada aqui registra aceite, e o `ROADMAP_STATUS.md` não foi alterado.**
 
 ## Em poucas linhas
-- **Combate:** o módulo real já existe, em rascunho: dados ([#285](https://github.com/ArthurLK2006/LivingWorld/pull/285)), regras ([#288](https://github.com/ArthurLK2006/LivingWorld/pull/288), [#289](https://github.com/ArthurLK2006/LivingWorld/pull/289), [#291](https://github.com/ArthurLK2006/LivingWorld/pull/291)) e o módulo registrado no jogo com save ([#293](https://github.com/ArthurLK2006/LivingWorld/pull/293) a [#295](https://github.com/ArthurLK2006/LivingWorld/pull/295)). **Ainda não aparece na janela** (faltam a ponte, os controles ligados e a tela).
+- **Combate:** o módulo real já existe, em rascunho: dados ([#285](https://github.com/ArthurLK2006/LivingWorld/pull/285)), regras ([#288](https://github.com/ArthurLK2006/LivingWorld/pull/288), [#289](https://github.com/ArthurLK2006/LivingWorld/pull/289), [#291](https://github.com/ArthurLK2006/LivingWorld/pull/291)) e o módulo registrado no jogo com save ([#293](https://github.com/ArthurLK2006/LivingWorld/pull/293) a [#295](https://github.com/ArthurLK2006/LivingWorld/pull/295)). Revisão independente: **aprovado com ressalvas, sem defeito de save**; as regras sem teste que ela apontou ganharam teste. **Ainda não aparece na janela** (faltam a ponte, os controles ligados e a tela).
 - **Saves antigos (P39, aprovada):** provados com o módulo real: o seu save de 01/12 carrega com o combate vazio e o mesmo estado; arquivo corrompido é recusado.
 - **Controles (P40, aprovada com mudança):** botão direito **só** gira a câmera; a especial fica sem tecla por enquanto. No ramo experimental [#292](https://github.com/ArthurLK2006/LivingWorld/pull/292).
 - **Inventário 2.0 V1** ([#280](https://github.com/ArthurLK2006/LivingWorld/pull/280), rascunho): demonstração pronta para o seu aceite visual (anexo C).
@@ -80,6 +80,7 @@ Cada PR: até 300 linhas mais teste, revisão independente e CI. Prova 2 (criatu
 |---|---|---|---|
 | V1 | Aceite visual do inventário novo | ver a demonstração (abaixo) | o painel atual segue no jogo |
 | **P41** | Ferreiro como NPC (#287): aceite visual, contrato, ligar ou não, merge | ver o ferreiro andando; aprovar o contrato; manter desligado | o ferreiro fica fora do jogo |
+| P42 | Trocar de arma no meio do golpe e estamina entre lutas | decidir antes da Prova 2 | não trava a Prova 1 |
 | P37, P38 | Números da derrota e da esquiva; comportamento das criaturas | decidir antes das Provas 2 e 3 | não trava a Prova 1 |
 | P5 e outras | Aceites das 10 tarefas | roteiro curto | placar em 98 |
 
