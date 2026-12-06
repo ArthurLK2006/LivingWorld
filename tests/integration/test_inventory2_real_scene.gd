@@ -198,9 +198,24 @@ func test_layout_fits_the_three_resolutions_in_the_worst_case() -> void:
 		view.select("item_%d" % _first(SWORD))
 		await _settle()
 		assert_eq(get_viewport().get_visible_rect().size, Vector2(size))
-		for node_name: String in ["Inv2Close", "Inv2Action", "Inv2Coins", "Inv2Slot_boots", "Inv2Slot_extra"]:
+		assert_eq(UiProbe.screen_rect(_node("Inv2Window")), Inventory2Window.rect_for(Vector2(size)), "A janela tem o retângulo da conta em %s: o conteúdo cabe nele." % size)
+		assert_eq(UiProbe.screen_rect(_node("Inv2Back")), Rect2(Vector2.ZERO, Vector2(size)), "O véu cobre a tela inteira em %s." % size)
+		for node_name: String in ["Inv2Close", "Inv2CloseTop", "Inv2Action", "Inv2Coins", "Inv2Slot_boots", "Inv2Slot_extra"]:
 			assert_true(UiProbe.is_fully_in_view(_node(node_name)), "%s inteiro em %s: %s." % [node_name, size, UiProbe.screen_rect(_node(node_name))])
 		gut.p("MEDIDA %s: grade %s, prévia %s" % [size, UiProbe.screen_rect(_node("Inv2Scroll")), UiProbe.screen_rect(_node("Inv2Preview"))])
+
+
+func test_the_window_floats_over_the_world_and_the_x_closes_it() -> void:
+	await _enter("1")
+	await _open()
+	var veil: ColorRect = _node("Inv2Back") as ColorRect
+	assert_eq(veil.mouse_filter, Control.MOUSE_FILTER_STOP, "O véu segura o mouse: o clique não chega ao mundo.")
+	assert_lt(veil.color.a, 1.0, "O véu deixa o mundo aparecer por baixo.")
+	var window: Rect2 = UiProbe.screen_rect(_node("Inv2Window"))
+	assert_true(window.position.x > 0.0 and window.position.y > 0.0 and window.end.x < veil.size.x and window.end.y < veil.size.y, "Sobra mundo ao redor da janela: %s." % window)
+	assert_eq((_node("Inv2CloseTop") as Button).focus_mode, Control.FOCUS_NONE, "O ✕ não entra na ordem do Tab.")
+	await _click("Inv2CloseTop")
+	assert_false(_inventory.is_open(), "O ✕ fecha o painel.")
 
 
 func test_every_item_and_good_has_an_icon_and_every_polygon_is_drawable() -> void:

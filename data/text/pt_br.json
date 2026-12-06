@@ -210,6 +210,7 @@
 	"ui.inventory.failed": "Não foi possível fazer isso agora.",
 	"ui.inventory2.title": "Mochila e equipamento",
 	"ui.inventory2.close": "Fechar",
+	"ui.inventory2.close_x": "✕",
 	"ui.inventory2.tab.equipment": "Equipamento",
 	"ui.inventory2.tab.appearance": "Aparência",
 	"ui.inventory2.slot.head": "Cabeça",

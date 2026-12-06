@@ -2,7 +2,8 @@ class_name Inventory2Theme
 extends RefCounted
 ## O estilo do PROTÓTIPO do Inventário 2.0 em um lugar: painéis azul-petróleo (referência de Arthur). Os ícones têm a paleta deles (`Inventory2Icon`).
 
-## Papéis de rótulo e de botão (`theme_type_variation`).
+## Papéis de rótulo, de botão e de painel (`theme_type_variation`).
+const WINDOW: StringName = &"Inv2Window"
 const TITLE: StringName = &"Inv2Title"
 const SMALL: StringName = &"Inv2Small"
 const MUTED: StringName = &"Inv2Muted"
@@ -10,6 +11,10 @@ const WARN: StringName = &"Inv2Warn"
 const SLOT: StringName = &"Inv2Slot"
 ## Cores e medidas [HIP] do protótipo.
 const COLOR_BACK: Color = Color(0.020, 0.055, 0.072, 1.0)
+## O véu sobre o mundo (o mundo continua visível) e a janela por cima dele, com sombra.
+const COLOR_VEIL: Color = Color(0.016, 0.070, 0.102, 0.52)
+const COLOR_WINDOW: Color = Color(0.031, 0.090, 0.114, 0.98)
+const COLOR_SHADOW: Color = Color(0.0, 0.0, 0.0, 0.55)
 const COLOR_PANEL: Color = Color(0.050, 0.112, 0.140, 0.97)
 const COLOR_BUTTON: Color = Color(0.070, 0.160, 0.195)
 const COLOR_HOVER: Color = Color(0.095, 0.225, 0.265)
@@ -27,7 +32,14 @@ const FONT_SMALL: int = 12
 const MARGIN_PX: int = 8
 const SEPARATION_PX: int = 6
 const TIGHT_PX: int = 4
-const RADIUS_PX: int = 5
+## Os cantos são CORTADOS (um segmento só por canto), o desenho facetado do jogo: raio de botão, de painel e de janela.
+const RADIUS_PX: int = 6
+const PANEL_RADIUS_PX: int = 10
+const WINDOW_RADIUS_PX: int = 12
+const CHAMFER_DETAIL: int = 1
+const WINDOW_BORDER_PX: int = 2
+const SHADOW_SIZE_PX: int = 16
+const SHADOW_OFFSET: Vector2 = Vector2(0.0, 8.0)
 const BUTTON_PADDING_PX: int = 5
 ## Espaço à esquerda do texto de um slot, onde fica o ícone.
 const SLOT_ICON_SPACE_PX: int = 40
@@ -36,7 +48,9 @@ const SLOT_ICON_SPACE_PX: int = 40
 static func build() -> Theme:
 	var theme: Theme = Theme.new()
 	theme.default_font_size = FONT_BODY
-	theme.set_stylebox(&"panel", &"PanelContainer", _box(COLOR_PANEL, COLOR_BORDER, 0))
+	theme.set_stylebox(&"panel", &"PanelContainer", _box(COLOR_PANEL, COLOR_BORDER, 0, PANEL_RADIUS_PX))
+	theme.set_type_variation(WINDOW, &"PanelContainer")
+	theme.set_stylebox(&"panel", WINDOW, _window_box())
 	for side: String in ["left", "top", "right", "bottom"]:
 		theme.set_constant("margin_" + side, &"MarginContainer", MARGIN_PX)
 	theme.set_constant(&"separation", &"VBoxContainer", TIGHT_PX)
@@ -74,13 +88,24 @@ static func _style_button(theme: Theme, type: StringName, left_px: int) -> void:
 	theme.set_color(&"font_disabled_color", type, COLOR_DISABLED)
 
 
-static func _box(fill: Color, border: Color, padding: int) -> StyleBoxFlat:
+static func _box(fill: Color, border: Color, padding: int, radius: int = RADIUS_PX) -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = fill
 	box.border_color = border
 	box.set_border_width_all(1)
-	box.set_corner_radius_all(RADIUS_PX)
+	box.set_corner_radius_all(radius)
+	box.corner_detail = CHAMFER_DETAIL
 	box.set_content_margin_all(padding)
+	return box
+
+
+## A janela: borda mais grossa e sombra, para se destacar do mundo escurecido.
+static func _window_box() -> StyleBoxFlat:
+	var box: StyleBoxFlat = _box(COLOR_WINDOW, COLOR_BORDER, 0, WINDOW_RADIUS_PX)
+	box.set_border_width_all(WINDOW_BORDER_PX)
+	box.shadow_color = COLOR_SHADOW
+	box.shadow_size = SHADOW_SIZE_PX
+	box.shadow_offset = SHADOW_OFFSET
 	return box
 
 
