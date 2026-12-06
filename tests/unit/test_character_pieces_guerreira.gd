@@ -31,13 +31,13 @@ const SWORD_TIP_M: float = 1.265
 const SWORD_TOLERANCE_M: float = 0.02
 ## O pomo, abaixo da origem (m): a origem é o ponto que a mão segura, no cabo, e não a base da guarda.
 const SWORD_POMMEL_M: float = -0.065
-## A origem da malha de hoje fica 12,5 cm acima da original da engine (o ponto seguro, perto da base do cabo): é o que separa o encaixe da versão 1 do de hoje.
+## A malha de hoje tem os vértices 12,5 cm acima dos da original da engine (a origem é o ponto seguro, perto da base do cabo): para valer com a empunhadura da versão 1 a malha desce de volta.
 const SWORD_ORIGIN_SHIFT_M: float = 0.125
 ## A empunhadura de porte (idle, walk, jog), 16 números por linha (malha canônica -> osso hand_r), medida nas peças reais: o cabo atravessa o oco do punho, a lâmina vai para a frente e um pouco para cima.
 const CARRY: Array = [0.191846, -0.021585, 0.981188, -0.022741, 0.966675, 0.176837, -0.185118, 0.066642, -0.169515, 0.984003, 0.054792, 0.000587, 0.0, 0.0, 0.0, 1.0]
 ## O cabo no punho: o desvio máximo entre o eixo do cabo e o eixo do punho (graus: o cabo cruza a palma na diagonal, 10 no ajuste, e a versão 1 errava por 82) e entre a origem da espada (o ponto que a mão segura) e o centro do oco (m); o ponto mais baixo da espada fica acima do chão (m).
-## O encaixe de porte da versão 1 (a engine antes desta entrega; 16 números por linha, malha ORIGINAL da espada -> hand_r): serve só de controle negativo da conferência.
-const CARRY_V1: Array = [-0.035115, 0.55741, -0.829494, -0.005219, -0.204605, 0.808415, 0.551907, 0.098821, 0.978215, 0.189099, 0.085661, -0.008828, 0.0, 0.0, 0.0, 1.0]
+## A empunhadura da versão 1 (`soquete_v1` da engine, aprovada na primeira prova; 16 números por linha, malha ORIGINAL da espada -> hand_r, com a origem na base da guarda): é o ANTES e serve só de controle negativo da conferência.
+const GRIP_V1: Array = [0.000948, 0.408563, -0.91273, -0.005219, -0.121547, 0.90601, 0.405428, 0.098821, 0.992585, 0.110555, 0.050518, -0.008828, 0.0, 0.0, 0.0, 1.0]
 const GRIP_AXIS_DEG: float = 12.0
 const GRIP_CENTER_M: float = 0.005
 const SWORD_FLOOR_M: float = 0.02
@@ -242,12 +242,15 @@ func test_the_carry_socket_holds_the_handle_in_the_closed_fist_and_clears_the_fl
 	assert_gt(metrics["lowest"], SWORD_FLOOR_M, "a espada não entra no chão em idle, walk e jog")
 
 
-## Controle negativo: a mesma conferência REPROVA o encaixe da versão 1 (o cabo de través e a origem fora do oco: 77 graus e 9 cm medidos), então ela não passa vazia. O encaixe antigo vale para a malha original; a de hoje tem a origem 12,5 cm acima.
-func test_the_grip_check_fails_with_the_version_1_carry_socket() -> void:
-	var v1: Transform3D = _transform(CARRY_V1) * Transform3D(Basis.IDENTITY, Vector3(0.0, -SWORD_ORIGIN_SHIFT_M, 0.0))
-	var metrics: Dictionary = _grip_metrics(_built(), v1, _sword_vertices())
+## Controle negativo: a mesma conferência REPROVA a empunhadura da versão 1 (o cabo de través e a origem fora do oco, com a malha original da espada), então ela não passa vazia.
+func test_the_grip_check_fails_with_the_version_1_grip() -> void:
+	var original: PackedVector3Array = PackedVector3Array()
+	for vertex: Vector3 in _sword_vertices():
+		original.append(vertex - Vector3(0.0, SWORD_ORIGIN_SHIFT_M, 0.0))
+	var metrics: Dictionary = _grip_metrics(_built(), _transform(GRIP_V1), original)
 	assert_gt(metrics["angle"], 45.0, "o eixo do cabo da versão 1 fica longe do eixo do punho (graus): " + str(metrics["angle"]))
-	assert_gt(metrics["center"], 6.0 * GRIP_CENTER_M, "a origem da versão 1 fica fora do oco (m): " + str(metrics["center"]))
+	assert_gt(metrics["center"], 4.0 * GRIP_CENTER_M, "a origem da versão 1 fica fora do oco (m): " + str(metrics["center"]))
+	assert_lt(metrics["lowest"], 0.0, "a espada da versão 1 entra no chão (m): " + str(metrics["lowest"]))
 
 
 ## A convenção que o montador vai usar: filho de um BoneAttachment3D em hand_r com a matriz de 16 números (linhas) = a mesma pose que a conta direta.
