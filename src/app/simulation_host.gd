@@ -1,7 +1,7 @@
 class_name SimulationHostNode
 extends Node
 ## Script do autoload `SimulationHost` (arquitetura 4.3): dono do mundo atual. Só repassa o
-## tempo de cada quadro ao SimulationRunner, que tem a lógica. O nome da classe difere do
+## tempo de cada quadro ao SimulationRunner, que tem a lógica, e ao módulo `combat`, cujo encontro anda em tempo real (LW-151). O nome da classe difere do
 ## nome do autoload porque os dois não podem coincidir. Não conhece UI nem cenas.
 
 const MS_PER_SECOND: float = 1000.0
@@ -18,6 +18,8 @@ var interaction: InteractionService
 var npc: NpcModule
 ## Módulo `economy` do mundo atual (LW-093); nulo quando o jogo começou sem terreno.
 var economy: EconomyModule
+## Módulo `combat` do mundo atual (LW-151, C-3a); nulo quando o jogo começou sem terreno ou sem os catálogos do personagem. O host o faz andar a cada quadro (`advance`) e a ponte repassa as intenções do jogador a ele.
+var combat: CombatModule
 
 
 ## Cria um mundo novo, encerrando o anterior se houver. Com `terrain`, registra os módulos do jogo (GameModules); sem ele o mundo
@@ -76,6 +78,7 @@ func _adopt_modules(modules: GameModules) -> void:
 	interaction = modules.interaction
 	npc = modules.npc
 	economy = modules.economy
+	combat = modules.combat
 
 
 func _clear_modules() -> void:
@@ -83,13 +86,24 @@ func _clear_modules() -> void:
 	interaction = null
 	npc = null
 	economy = null
+	combat = null
 
 
-## Avança a simulação conforme o tempo do quadro. Devolve quantos passos rodaram.
+## Avança a simulação conforme o tempo do quadro e, depois dela, o encontro do combate (LW-151, C-3a). Devolve quantos passos rodaram.
 func advance(delta_seconds: float) -> int:
 	if runner == null:
 		return 0
-	return runner.advance_frame(roundi(delta_seconds * MS_PER_SECOND))
+	var frame_ms: int = roundi(delta_seconds * MS_PER_SECOND)
+	var steps: int = runner.advance_frame(frame_ms)
+	_advance_combat(frame_ms)
+	return steps
+
+
+## O encontro anda no tempo REAL do quadro: a velocidade (1x a 8x) não o altera, e a pausa é não chamar (o relógio do módulo fica parado; as intenções seguem aceitas). Só com estado no bloco, e não só com encontro: o alvo caído precisa voltar mesmo sem ninguém lutando. O que aconteceu (`AttackResult`) é descartado por enquanto; a leitura para a tela é a C-3b.
+func _advance_combat(frame_ms: int) -> void:
+	if combat == null or runner.world.context.clock.is_paused() or not combat.has_state():
+		return
+	combat.request_advance_encounters(frame_ms)
 
 
 ## Pausa ou retoma a simulação. Existe porque a ponte (`bridge`) não pode mexer no relógio

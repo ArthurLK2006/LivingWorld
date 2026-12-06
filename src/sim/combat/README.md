@@ -1,6 +1,6 @@
 # combat
 
-**Estado (LW-150, tarefas C-1, C-2a e C-2b): dados, regras e o módulo `combat` registrado no jogo, com save.** Não há ponte, evento nem tela (C-3 em diante). Contrato: `docs/modules/combat.md`; o contrato 2 (seção 16) ainda é rascunho, sem o "APROVADO" de Arthur.
+**Estado (LW-150 e LW-151, tarefas C-1, C-2a, C-2b e C-3a): dados, regras e o módulo `combat` registrado no jogo, com save e com as intenções do jogador pela ponte (C-3a).** Ainda não há leitura para a tela, evento nem tela (C-3b em diante). Contrato: `docs/modules/combat.md`; o contrato 2 (seção 16) ainda é rascunho, sem o "APROVADO" de Arthur.
 
 - **Responsabilidade (hoje):** definições (`CombatDefs`, `CombatCatalog`), carga e validação (`CombatDefsLoader`), regras (`CombatRules`: dano, estamina, recusas, preparo e recuperação com fila, ataque automático, especial pela arma, alcance e alvo de treino) e o `CombatModule` (`combat`, registrado depois do `npc` quando há os catálogos do `character`).
 - **Entradas:** `data/combat/*.json`; as referências dos itens (`CombatDefsLoader.ItemRefs`) e os ids de habilidade, montados pelo `GameModules`; no módulo, as intenções `request_select_target(actor_id, target_def_id)`, `request_clear_target`, `request_set_auto_attack`, `request_use_skill_in_combat`, `request_use_special` e o tempo `request_advance_encounters(dt_ms)`. Quem chama nunca envia distância, dano nem zona: o módulo os calcula das posições e usa a arma e a armadura equipadas.
@@ -9,8 +9,9 @@
 - **Dados que controla:** relógio, encontros, `CombatantState` e `TrainingTargetState` (`CombatWorldState`), gravados em listas por ordem de ID. Sem encontro e sem alvo caído, o bloco é omitido do save e o relógio zera; `on_load` recusa com `COMBAT_DATA_INVALID` sem mudar nada.
 - **Eventos:** não publica nem ouve nenhum.
 - **Encontro:** nasce na primeira seleção (o alvo de treino ganha ID aí). Acaba quando o alvo cai, quando o personagem passa de `disengage_distance_cm` ou quando, sem alvo selecionado, não resta golpe, estamina a recuperar nem intervalo. Trocar a arma no meio de um golpe cancela o golpe, sem devolver estamina.
+- **Anfitrião:** `has_state()` diz se há algo no bloco (encontro, combatente ou alvo, inclusive o caído que ainda volta). O `SimulationHost` só chama `request_advance_encounters` quando ele é verdadeiro e fora da pausa, com o tempo real do quadro (a velocidade não conta).
 - **Dependências:** `core`, `data` e as consultas públicas do `character` (`peek_character`, `peek_inventory`).
-- **Testes:** `tests/unit/test_combat_defs.gd`, `test_combat_state.gd`, `test_combat_rules.gd` (inclui a igualdade com o SP6), `test_combat_flow.gd`, `test_combat_module.gd` e `tests/integration/test_save_compat_combat.gd` (módulo real).
+- **Testes:** `tests/unit/test_combat_defs.gd`, `test_combat_state.gd`, `test_combat_rules.gd` (inclui a igualdade com o SP6), `test_combat_flow.gd`, `test_combat_module.gd`, `tests/integration/test_save_compat_combat.gd` (módulo real), `tests/unit/test_bridge_player_combat.gd` (as intenções pela ponte) e `tests/integration/test_sim_host_combat.gd` (o host faz o encontro andar).
 
 ## Números: todos são HIPÓTESE DE TESTE [HIP]
 

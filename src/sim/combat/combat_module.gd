@@ -30,6 +30,11 @@ func omits_empty_state() -> bool:
 	return true
 
 
+## Há algo no bloco (encontro, combatente ou alvo, inclusive o caído que ainda volta)? Só leitura e sem alocar: o anfitrião pergunta a cada quadro se o relógio do encontro precisa andar (16.7).
+func has_state() -> bool:
+	return not _state.is_empty()
+
+
 ## R1: selecionar não ataca; trocar de alvo desliga o automático. O alvo de treino nasce aqui, na primeira interação (é quando ganha ID).
 func request_select_target(actor_id: int, target_def_id: String) -> Result:
 	var access: Result = _access("request_select_target", actor_id)
