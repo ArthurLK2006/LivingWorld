@@ -2,6 +2,30 @@
 
 Reflete o roadmap oficial ([DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md)) e o [ROADMAP_STATUS.md](../ROADMAP_STATUS.md); **não os substitui** (em conflito, valem eles). O Maestro a atualiza a cada PR. Método aprovado por Arthur em 14/11/2026 (Opção A: roadmap integral, sem corte nem antecipação de fase).
 
+## Fila única das quatro frentes (06/12/2026, leia primeiro)
+`main` `3f7b365` (CI verde) · cota semanal em 7% · **próximo marco integrado: a Prova 1 do combate jogável**; depois o Inventário 2.0 aceito e o jogador visível. Cada linha tem **um** responsável pela implementação e se liga ao roadmap oficial ou a trabalho já autorizado; o detalhe de cada entrega está no PR. Quem atualiza esta tabela é o `lw-maestro`, a partir dos avisos das frentes.
+
+| # | Tarefa | Frente | Objetivo | Depende de | Arquivos ou módulos | Ramo ou PR | Estado | Próxima ação |
+|---|---|---|---|---|---|---|---|---|
+| 1 | LW-151 C-3a: intenções do jogador pela ponte; o host avança o encontro | `lw-maestro` | combate controlável pela ponte | C-2b (#295) | `src/sim/combat`, `src/bridge`, host | #298 `combat-c3-ponte` | rascunho, revisado | entra na cópia jogável |
+| 2 | LW-151 C-3b: leitura do combate para a tela | `lw-maestro` | `peek_combat_hud` | 1 | `src/bridge`, `src/sim/combat` | #299 `combat-c3b-leitura` | rascunho, revisado, 59 de 60 mutantes mortos | idem |
+| 3 | LW-151 C-4: controles (clique, 1 a 4, Esc) e boneco de treino | `lw-maestro` | lutar com o boneco | 2, #292 | `src/presentation/combat/**` | `combat-c4-controlador` (42c432a, sem PR) | guardas e 31 testes verdes | revisão independente, PR rascunho |
+| 4 | LW-151 C-5: HUD (estamina, habilidades, alvo) e textos | `lw-maestro` | ver o combate na tela | 2 | `src/presentation/ui/combat/**`, chaves `ui.combat.*` | `combat-c5-hud` (1510bcf, sem PR) | guardas e 25 testes verdes | revisão independente, PR rascunho; a view e os textos passam à `lw-uxui` depois que Arthur jogar a Prova 1 |
+| 5 | LW-151 C-6: cópia jogável, roteiro e save antigo | `lw-maestro` | Arthur joga a Prova 1 | 1 a 4, item 12 | cópia `jogar-combate` | (a montar) | a fazer | montar depois das revisões; só `--headless` |
+| 6 | Inventário 2.0 V1 (UX-1 a UX-4: layout, estados, interação, demonstração e roteiro) | `lw-uxui` | V1 pronto para o aceite visual | `origin/main` mesclado no ramo | `src/presentation/ui/inventory2/**`, chaves `ui.inventory2.*` | #280 `inventario-2-v1` (9eb6c11) e PRs empilhados | passo 3 da delegação (merge, `--import`, `check_all`) | plano aceito; aceite visual é de Arthur |
+| 7 | Inventário V2c: prévia 3D no painel | `lw-uxui` | prévia com o montador do mundo, sem estado próprio | 6 aceito, 8, 9 | `ui/inventory2/**` | (a abrir) | espera | só depois do aceite |
+| 8 | ART-13b: guerreira em 6 peças e espada separada | `lw-arte` | personagem modular | — | `assets/characters/lwae/guerreira/**` | #300 `art-13b-guerreira-pecas` | rascunho; empunhadura só vale no idle; aceite visual de Arthur pendente | revisão e CI (`lw-maestro`) |
+| 9 | ART-14a: `attach_weapon` | `lw-arte` | arma presa à mão | 8 | `character_assembler.gd` (só aditivo), `weapon_attach.gd` | empilhado no #300 (a abrir) | implementador e revisor | aviso (título e contrato) e PR |
+| 10 | ART-14b: `UAL1_Armed_Subset` (`Sword_Idle`, `Sword_Attack`; CC0) | `lw-arte` | clipes de espada | 8 | `assets/characters/quaternius/animations/**`, `tools/assets/process_quaternius.gd` | empilhado no #300 (a abrir) | implementador e revisor | idem |
+| 11 | ART-14c: máquina de estados armados; trava de chão (PR próprio) | `lw-arte` | animação por estado e pés no chão | 9 | `src/presentation/world_view/characters/**` | (a abrir) | depois do 14a | — |
+| 12 | Ferreiro no NPC 24 (local, experimental, desligado no `main`) | `lw-arte` (arquivo) e `lw-maestro` (cópia) | ver o ferreiro no mundo | #287 | `art_samples/character_area.json` (local) | — | decidido: NPC 24 | entra na cópia jogável (item 5) |
+| 13 | A régua da economia sustentável (P29) e a medição reproduzível | `lw-economia` | critério mensurável | delegação | `docs/economia/**`, `tools/measure*` | `eco-*` (a abrir) | sessão aberta; esperando o resumo | plano da 1ª entrega |
+| 14 | Experimentos 1 (dinheiro preso), 2 (folha dos postos) e 4 (metal) | `lw-economia` | achar e tratar a causa da economia parada | 13 | `src/sim/economy/**` (só experimental) | `eco-*` | — | depois da régua |
+| 15 | Relatório central, fila, delegações e registro | `lw-maestro` | uma só leitura do estado | — | `docs/operacao/**` | `docs-0612b-registro` | em escrita | PR classe 1 |
+
+**Dependências entre as frentes:** 7 espera 6, 8 e 9; o jogador visível (a seguir) espera 7 e o aceite visual; a leitura do item equipado no adaptador da arte espera a Prova 1; 14 só começa com a régua. **Bloqueios reais:** nenhum impede o trabalho em curso; esperam por Arthur: aceite visual do #300 e do V1, a Prova 1, P42, P37/P38 e a escala global das telas (`stretch`, classe 4).
+
+## Rascunhos e regras anteriores (histórico; ainda valem as regras da fila)
 **Cabeçalho de 26/11/2026 (o estado de 30/11 está no bloco logo abaixo) · `main` f8a720c (depois do #177), CI verde · proteção do `main` ativa (PR e `check_all` obrigatórios, sem force-push nem exclusão, inclui administradores) · cota semanal em 52% em 26/11 (reset em 29/11, uso extra desligado), teto de 3 agentes · Mandato 1 em vigor ([MANDATO_1.md](MANDATO_1.md)) · regra 10.11 do AGENTS.md em vigor (verificar o ramo combinado com o `main` mais recente; atualizar por `merge`, nunca `rebase`).**
 
 
@@ -16,7 +40,7 @@ Reflete o roadmap oficial ([DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md)) 
 
 
 ## Regras da fila
-- **Frentes são papéis por tarefa, não sessões:** A caminho crítico · B independentes liberadas · C arte, qualidade e suporte já autorizados. Teto de agentes ativos pela cota: 3 abaixo de 60%, 2 de 60 a 85%, 1 acima de 85%. Não se ocupa frente à toa.
+- **Frentes (desde 06/12/2026): as quatro sessões `lw-maestro`, `lw-arte`, `lw-economia` e `lw-uxui`** ([MAESTRO.md](MAESTRO.md) §9); as letras A, B e C (caminho crítico, independentes, arte e suporte) valem só para o histórico abaixo. Teto de agentes ativos pela cota, **somados entre as quatro sessões**: 3 abaixo de 60%, 2 de 60 a 85%, 1 acima de 85%. Não se ocupa frente à toa.
 - Uma tarefa só inicia com: dependências satisfeitas (integradas no `main` com CI verde), escopo e contrato aprovados, arquivos sem conflito (matriz abaixo), worktree próprio e critério de aceite objetivo. Nada de antecipar fase nem decisão obrigatória.
 - Classes de risco (orientação; **não substituem o AGENTS.md**): 1 sem efeito no jogo (CI e conferência) · 2 código num módulo, sem mexer em contrato, save, evento, valor [HIP] ou design (mais revisor independente) · 3 contratos, save, eventos, balanceamento, design, vários módulos (revisor e aceite de Arthur) · 4 irreversível, custo, dependência, arquivo protegido, tag (Arthur antes e depois).
 - Só Arthur aceita (isso é o que conta no ROADMAP_STATUS). A seção 14.1 do AGENTS.md (Mandato de Execução) está **em vigor** desde 14/11 (PR #34): só as tarefas **nomeadas** no [MANDATO_1.md](MANDATO_1.md) começam sozinhas, nunca antes de contrato e escopo aprovados; integração de classe 3 só com o "APROVADO" dele e de classe 4 só com ordem expressa; antes de integrar, a verificação cobre a combinação com o `main` mais recente (regra 10.11, no AGENTS.md desde o PR #41).
