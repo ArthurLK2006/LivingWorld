@@ -1,6 +1,6 @@
 # Contrato dos estados de animação do personagem (ART-14c)
 
-**Status:** PROPOSTO, nada implementado; à espera do OK do Maestro. Dois PRs empilhados: 14c-1 (montador e composição, sobre a ART-14a) e 14c-2 (receita, máquina de estados e driver, sobre a 14c-1; usa o arquivo de clipes da ART-14b). Só apresentação e só aditivo: o catálogo público e tudo em `data/` ficam como estão, e `build`, `swap_part`, `is_playing`, `current_clip`, `clear`, `set_paint` e `attach_weapon` do `CharacterAssembler` mantêm assinatura e resultado. Nada liga a máquina ao jogo: ler o combate e a velocidade do corpo e chamar o driver é do Maestro, depois da Prova 1 da C-5.
+**Status (06/12/2026):** APROVADO pelo Maestro para implementar em rascunho; só integra com o aceite visual de Arthur. 14c-1 (montador e composição, sobre a ART-14a) IMPLEMENTADA; 14c-2 (receita, máquina de estados e driver, sobre a 14c-1; usa o arquivo de clipes da ART-14b) ainda sem código, em três PRs pequenos (receita, máquina, driver) por causa do limite de 300 linhas por PR. Só apresentação e só aditivo: o catálogo público e tudo em `data/` ficam como estão, e `build`, `swap_part`, `is_playing`, `current_clip`, `clear`, `set_paint` e `attach_weapon` do `CharacterAssembler` mantêm assinatura e resultado. Nada liga a máquina ao jogo: ler o combate e a velocidade do corpo e chamar o driver é do Maestro, depois da Prova 1 da C-5.
 
 ## O que é
 Um sistema reutilizável (qualquer personagem de peças, qualquer arma, qualquer postura) para os estados: parado sem arma, parado armado, andar, correr, atacar e voltar ao normal. A UAL só tem dois clipes armados (`Sword_Idle` e `Sword_Attack`, ART-14b), então o andar e o correr armados são COMPOSTOS: o clipe-base do catálogo (`walk`, `jog`) com a cadeia do braço direito (`clavicle_r`, `upperarm_r`, `lowerarm_r`, `hand_r`) travada na pose do `Sword_Idle`. Medido nesta frente, com o encaixe da ART-14a: a espada cruza o corpo em 5 de 12 quadros do walk e 12 de 12 do jog crus, e em 0 de 12 nos compostos; no `Sword_Idle` e no `Sword_Attack`, 0.
@@ -15,6 +15,12 @@ No `CharacterAssembler` (nada existente muda; `play` ganha um parâmetro opciona
 
 `ClipCompose.hold_bones(base: Animation, pose: Animation, bones: PackedStringArray, at_time: float) -> Animation` (estática, sem Node): cópia de `base` em que a trilha de rotação de cada osso de `bones` vira uma trilha constante com o valor de `pose` em `at_time`; todas as outras trilhas ficam como estavam. Nulo se faltar a trilha de um dos ossos em `base` ou em `pose`.
 
+Como ficou (medido no Godot 4.7.2, detalhes que o texto acima não fixava):
+- `play`: pedir de novo o clipe que já toca NÃO o reinicia e aplica a nova velocidade; com `blend` > 0 o clipe atual não se mistura consigo mesmo (o motor empilharia uma cópia dele na velocidade antiga e o quadro mostrado atrasaria); `blend` ou `speed` não finito = falso.
+- `pose`: toca com velocidade personalizada 0 (a escala 0 do animador congelaria a mistura vinda do clipe anterior, a personalizada não) e aplica o quadro na hora; o instante é limitado a [0, comprimento] à força, porque o `seek` do motor dá a volta nos clipes em laço.
+- `add_clips`: `loop` `true` liga `LOOP_LINEAR`, `false` liga `LOOP_NONE` e ausente deixa o da fonte; só caminhos `res://`; chave vazia ou com `/`, `:`, `,` ou `[` é recusada (o motor logaria erro e quebraria o "tudo ou nada").
+- `hold_bones` usa `Animation.duplicate()`: o tempo das chaves da cópia fica em float32 (erro de cerca de 1e-7 s) e os valores saem exatos.
+
 ## 14c-2: receita, máquina e driver
 **Receita** `assets/characters/quaternius/animations/armed_states.json` (versão 1, fechada, no mesmo padrão do `.attach.json`; sob `assets/`, nada em `data/`). Por postura (começa com `sword`): o arquivo e os clipes (`Sword_Idle` em laço, `Sword_Attack`), `contact_s` (0,4333 s, o quadro em que a ponta passa pelo alcance máximo, medido), os ossos a travar e quais clipes-base compor (`walk` e `jog`), as velocidades `walk` e `jog` do personagem (m/s com o pé de apoio colado, as de `CharacterLocomotion.pick`) e as misturas. Chaves no montador: `sword_idle`, `sword_walk`, `sword_jog` e `sword_attack`.
 
@@ -28,7 +34,7 @@ No `CharacterAssembler` (nada existente muda; `play` ganha um parâmetro opciona
 **`CharacterStateDriver`** (`Node`): `bind(assembler, stance, weapon_scene, attach)` e `update(input, delta)`; aplica a saída com `play` ou `pose`, prende a arma ao sacar e a solta no fim da mistura de volta ao desarmado. A UAL não tem clipe de sacar nem de guardar: a arma aparece e some.
 
 ## Testes (sem janela, com os ativos reais)
-14c-1: `add_clips` (retarget idêntico ao do `build`, tudo ou nada, chave repetida), `add_clip`, `play` e `pose` (instante, velocidade 0, mistura), a composição (os 4 ossos constantes iguais ao `Sword_Idle` em `at_time`, as demais trilhas intactas, recusas), o montador sem nada novo idêntico ao de antes e o caso medido (espada fora do corpo no walk e no jog compostos, com o controle negativo nos crus). 14c-2: leitura e recusas da receita, a tabela da máquina (entradas e saídas, histerese do andar, contato do golpe nos 4 tempos de habilidade, retorno), o driver sobre a guerreira real e a espada, e que nada chama o `peek_combat_hud` (o mapa do combate para a entrada é do Maestro).
+14c-1: `add_clips` (retarget idêntico ao do `build`, tudo ou nada, chave repetida), `add_clip`, `play` e `pose` (instante, velocidade 0, mistura), a composição (os 4 ossos constantes iguais à pose em `at_time`, as demais trilhas intactas, recusas; na 14c-1 a pose é o `idle` do catálogo, porque o `Sword_Idle` vem da ART-14b, PR à parte) e o montador sem nada novo idêntico ao de antes (os testes do montador e do encaixe seguem verdes, sem edição). O caso medido (espada fora do corpo no walk e no jog compostos, com o controle negativo nos crus) e o `Sword_Idle` real ficam para a 14c-2c, que junta a 14b. 14c-2: leitura e recusas da receita, a tabela da máquina (entradas e saídas, histerese do andar, contato do golpe nos 4 tempos de habilidade, retorno), o driver sobre a guerreira real e a espada, e que nada chama o `peek_combat_hud` (o mapa do combate para a entrada é do Maestro).
 
 ## Limites (sem maquiagem)
 - Uma postura (espada de uma mão). Arco, cajado e escudo são receitas futuras; o código não muda para elas.
@@ -36,8 +42,9 @@ No `CharacterAssembler` (nada existente muda; `play` ganha um parâmetro opciona
 - A trava de chão (sola afunda 2 cm no idle e 3,4 cm no walk) é PR próprio; esta entrega não a muda.
 - As velocidades `walk` e `jog` da guerreira saem de uma medição nova (não existe para peças) e ficam na receita como [HIP] até o Maestro e a UX/UI as verem no jogo.
 
-## Para decidir (Maestro)
-1. Os métodos novos do `CharacterAssembler` e o parâmetro opcional de `play`.
-2. A receita sob `assets/` (as misturas e as velocidades são ajustes de sensação; se preferir em `data/presentation/`, que é protegido, diga onde).
-3. UM parágrafo em `docs/modules/presentation.md` para a 14c, como foi na 14a (sim ou não).
-4. A entrada da máquina (`drawn`, velocidade, fase, decorrido e duração) cabe no que o `peek_combat_hud` da C-5 entrega? Se não, diga o campo que falta.
+## Decisões do Maestro (06/12/2026, mensagem de sessão; não é autorização de Arthur)
+1. Os métodos novos do `CharacterAssembler` e o parâmetro opcional de `play`: SIM.
+2. A receita sob `assets/`: SIM (nada em `data/`).
+3. UM parágrafo aditivo em `docs/modules/presentation.md`: SIM (o mesmo parágrafo se atualiza nos PRs seguintes; nunca um segundo).
+4. A entrada da máquina não pede campo novo: `drawn` = `weapon_id != "weapon_fists"`; `phase` = `BridgePlayerCombatReplies.PHASE_*`; duração = `prepare_ms` ou `recover_ms` da habilidade do golpe (`strike_skill_id`); decorrido = duração - (`phase_ends_ms` - `now_ms`); SPECIAL é ignorado; não tocar no `peek_combat_hud` (rascunho #299). O driver recebe a entrada pronta e não lê a ponte: ligá-lo ao jogo (`main_world_view`) é do Maestro, depois da Prova 1.
+5. Tamanho de PR: até 300 linhas (tolerância 450); `tools/check_all` inteiro antes de empurrar.
