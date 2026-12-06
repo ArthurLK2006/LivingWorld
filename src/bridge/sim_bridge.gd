@@ -16,6 +16,7 @@ extends RefCounted
 ## LW-148 T5b2: a fabricação do jogador (`peek_recipes`, `peek_craft`, `request_start_craft`, `request_finish_craft` e `request_cancel_craft`; a lógica fica em `BridgePlayerCrafting`, o alcance da oficina é regra do `world` e só se delega aqui) e o relato de posição, que também cancela a sessão ao sair do alcance da oficina.
 ## LW-148c C5-T4: a venda de equipamento do jogador (`request_sell_item` e `peek_sale_offers`; a lógica fica em `BridgePlayerSales`, o alcance do mercado é regra do `world` e só se delega aqui) e o `_craft_gap`, o preâmbulo "sem jogo ou módulos" que as chamadas de coleta, comércio, contratos, fabricação e venda dividem.
 ## LW-151 C-3a: as cinco intenções de combate do jogador (`request_select_target`, `request_clear_target`, `request_set_auto_attack`, `request_use_skill_in_combat` e `request_use_special`; o repasse fica em `BridgePlayerCombat`, que confere que há jogo e o módulo `combat` (`BRIDGE_NO_GAME`, `BRIDGE_NO_COMBAT`); a regra é do módulo). Quem faz o encontro andar é o `SimulationHost`, não a ponte.
+## LW-151 C-3b: a leitura do combate para a tela (`peek_combat_hud`, só leitura e em cópias; o repasse e a conferência do jogo e do módulo também ficam em `BridgePlayerCombat` e os tipos em `BridgePlayerCombatReplies`).
 
 const CODE_NO_GAME: String = "BRIDGE_NO_GAME"
 ## A mensagem de `CODE_NO_GAME` (`%s` = a chamada da ponte); o repasse do combate (`BridgePlayerCombat.gap`) a usa também.
@@ -465,6 +466,11 @@ func request_use_skill_in_combat(actor_id: int, skill_id: String) -> Result:
 ## LW-151 C-3a: PEDE a ação especial da arma equipada do ator (a simulação escolhe o golpe; punhos recusam sem gastar). Só repasse.
 func request_use_special(actor_id: int) -> Result:
 	return BridgePlayerCombat.use_special(_host, actor_id)
+
+
+## LW-151 C-3b: o combate do ator para a tela (SÓ LEITURA e em cópias; `BridgePlayerCombatReplies.CombatHudReply`): arma, estamina, golpe em curso, alvo selecionado, habilidades regulares e os alvos de treino com a vida e a posição, para o HUD e o boneco. Não muda o bloco do `combat`, não gasta ID, não anda o relógio e vale na pausa. Só repasse, como as intenções; ator desconhecido: o código do `character`.
+func peek_combat_hud(actor_id: int) -> BridgePlayerCombatReplies.CombatHudReply:
+	return BridgePlayerCombat.hud(_host, actor_id)
 
 
 ## Intenções de NPC em S0 que a apresentação ainda não cumpriu (LW-070), em CÓPIAS, em ordem crescente de NPC, com o destino em metros e a

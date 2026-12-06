@@ -35,6 +35,17 @@ func has_state() -> bool:
 	return not _state.is_empty()
 
 
+## LW-151 C-3b: o combate para a tela (HUD e boneco de treino), SÓ LEITURA e em CÓPIAS (`CombatHudQuery`): não muda o bloco do save, não pede ID e não anda o relógio, e vale com o jogo pausado. Quem ainda não tem combatente aparece descansado, livre e sem alvo, com a arma equipada. Ator desconhecido: o código do `character`.
+func peek_hud(actor_id: int) -> CombatHudQuery:
+	var access: Result = _access("peek_hud", actor_id)
+	if not access.ok:
+		return CombatHudQuery.new(access)
+	var fighter: CombatantState = _state.combatants.get(actor_id)
+	if fighter == null:
+		fighter = CombatantState.create(actor_id, _worn(actor_id)[0], "", _catalog.params)
+	return CombatHudQuery.build(_catalog, _state, fighter)
+
+
 ## R1: selecionar não ataca; trocar de alvo desliga o automático. O alvo de treino nasce aqui, na primeira interação (é quando ganha ID).
 func request_select_target(actor_id: int, target_def_id: String) -> Result:
 	var access: Result = _access("request_select_target", actor_id)
