@@ -1,6 +1,7 @@
 class_name CharacterAssembler
 extends Node3D
 ## Monta UM personagem animado a partir de uma ficha de aparência e do catálogo (ART-12, entrega 4a; só apresentação): um Skeleton3D compartilhado e uma MeshInstance3D por malha de cada peça (cabeça do corpo com olhos, roupa, cabelo, barba opcional, sobrancelha), todas ligadas ao MESMO esqueleto, cada uma com a própria pele (que liga por NOME de osso). Monta QUALQUER conjunto de peças que compartilhe o esqueleto do catálogo: o visual vem só dos caminhos do catálogo e da ficha. Origem NOS PÉS; `scale_permille` vira escala uniforme. Falha (peça ou animação ausente, ficha vazia) devolve falso, sem exceção e sem log, e não deixa nada pela metade. A paleta (4b) não é daqui: o `CharacterPainter` pinta as malhas montadas e deixa uma chamada em `set_paint`, que o montador repete a cada peça montada ou trocada depois. Sem normais planas nem LOD (entregas seguintes). Depois da montagem, `attach_weapon` prende UMA arma rígida (cena separada, sem esqueleto) a um osso do esqueleto (ART-14a, só aditivo: nada do que já existe muda; contrato do encaixe: docs/arte/CONTRATO_ATTACH_WEAPON.md). Contrato: docs/modules/presentation.md.
+## Clipes (ART-14c-1, só aditivo): `add_clips` e `add_clip` juntam à biblioteca clipes de OUTROS arquivos (retargetados como no `build`) ou já prontos (compostos pelo `ClipCompose`), `has_clip` e `clip_of` os consultam, e `play` (com mistura e velocidade) e `pose` (instante fixo, velocidade 0) os tocam. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md.
 ## O esqueleto vem da PRIMEIRA peça do plano (o tronco da roupa), não da cabeça: a cabeça-base masculina da Quaternius tem braços e pernas ligeiramente diferentes (até 3,4 cm e 13° nos polegares, medido nos ativos), mas os ossos da cabeça e do pescoço são iguais, então ela se encaixa no esqueleto das roupas.
 
 const SLOT_TORSO: String = "torso_arms"
@@ -72,12 +73,54 @@ func swap_part(slot: String, scene_path: String) -> bool:
 	return fits
 
 
-## Toca o clipe de chave `clip` do catálogo ("idle", "walk", ...) em laço; pedir de novo o clipe que já toca não o reinicia (comportamento do AnimationPlayer, coberto pelo teste). Falso se não há personagem montado ou a chave não existe.
-func play(clip: String) -> bool:
-	if _player == null or not _player.has_animation(clip):
+## Toca o clipe de chave `clip` do catálogo ("idle", "walk", ...) em laço; pedir de novo o clipe que já toca não o reinicia (comportamento do AnimationPlayer, coberto pelo teste), mas aplica a nova `speed`. `blend` = a mistura com o clipe anterior em segundos (-1 = o padrão do AnimationPlayer; o clipe que já é o atual não se mistura consigo mesmo) e `speed` = a escala de reprodução; só com `clip` o resultado é o de sempre. Falso se não há personagem montado, a chave não existe ou `blend` ou `speed` não é número finito.
+func play(clip: String, blend: float = -1.0, speed: float = 1.0) -> bool:
+	if _player == null or not _player.has_animation(clip) or not is_finite(blend) or not is_finite(speed):
 		return false
-	_player.play(clip)
+	_player.play(clip, _blend_for(clip, blend), speed)
 	return true
+
+
+## Segura o clipe `clip` no instante `time` (segundos, limitado a [0, comprimento]) com velocidade 0 e aplica o quadro na hora, para os clipes que o ESTADO do combate dirige quadro a quadro: chamar de novo com o mesmo clipe e outro `time` só reposiciona, sem reiniciar. Se o clipe muda e `blend` > 0, a mistura vinda do anterior termina normalmente: a velocidade 0 é a do `play` (medido no Godot 4.7.2: `speed_scale` = 0 congelaria a mistura, `custom_speed` = 0 não). Falso, sem exceção e sem mudar nada, se não há personagem montado, o clipe não existe ou `time` ou `blend` não é número finito.
+func pose(clip: String, time: float, blend: float = -1.0) -> bool:
+	if _player == null or not _player.has_animation(clip) or not is_finite(time) or not is_finite(blend):
+		return false
+	_player.play(clip, _blend_for(clip, blend), 0.0)
+	_player.seek(clampf(time, 0.0, _player.get_animation(clip).length), true)
+	return true
+
+
+## Retargeta clipes de OUTROS arquivos para o esqueleto montado, com o mesmo `CharacterRetarget` do `build`, e os junta à biblioteca (ART-14c-1). `clips` = {chave: {"path": cena `res://`, "name": animação, "loop": bool opcional}}, o formato de `CharacterCatalog.animations()` mais `loop`: `true` liga `Animation.LOOP_LINEAR` no clipe retargetado, `false` liga `LOOP_NONE` e ausente deixa o modo da fonte. `options` vale como em `CharacterRetarget.library_for` (com `bind_pose`, a chave de `options.reference_key` tem de estar em `clips`). TUDO OU NADA: falso, sem exceção, sem log e sem mudar nada, se não há personagem montado, `clips` está vazio, uma chave é inválida ou já existe, uma entrada não tem a forma acima ou o retarget falha (arquivo ou clipe ausente).
+func add_clips(clips: Dictionary, options: CharacterRetarget.Options = null) -> bool:
+	if _player == null or clips.is_empty() or not clips.keys().all(_is_free_key) or not clips.values().all(_is_clip_spec):
+		return false
+	var library: AnimationLibrary = CharacterRetarget.library_for(_skeleton, clips, options)
+	if library == null or library.get_animation_list().size() != clips.size():
+		return false
+	for key: String in clips:
+		var clip: Animation = library.get_animation(StringName(key))
+		var spec: Dictionary = clips[key]
+		if spec.has("loop"):
+			clip.loop_mode = Animation.LOOP_LINEAR if spec["loop"] else Animation.LOOP_NONE
+		_player.get_animation_library("").add_animation(StringName(key), clip)
+	return true
+
+
+## Junta uma animação PRONTA (por exemplo composta pelo `ClipCompose`) à biblioteca sob `key`; a instância passa a ser da biblioteca e ninguém mais a altera. Falso, sem exceção e sem log, se não há personagem montado, `clip` é nulo ou a chave é inválida ou já existe.
+func add_clip(key: String, clip: Animation) -> bool:
+	if _player == null or clip == null or not _is_free_key(key):
+		return false
+	_player.get_animation_library("").add_animation(StringName(key), clip)
+	return true
+
+
+func has_clip(key: String) -> bool:
+	return _player != null and _player.has_animation(key)
+
+
+## A animação da biblioteca de chave `key`: a PRÓPRIA instância, compartilhada com o animador (quem compõe duplica; ninguém a altera). Nula se não há personagem montado ou a chave não existe.
+func clip_of(key: String) -> Animation:
+	return _player.get_animation(key) if has_clip(key) else null
 
 
 func is_playing() -> bool:
@@ -233,3 +276,26 @@ func _free_slot(slot: String) -> void:
 		_skeleton.remove_child(mesh)
 		mesh.free()
 	_slots.erase(slot)
+
+
+## O clipe que já é o atual não se mistura consigo mesmo: pedir de novo com `blend` > 0 empilharia, a cada chamada, uma cópia dele na velocidade antiga e a pose ficaria presa à cópia (medido: com a velocidade mudando, o quadro mostrado atrasa). Sem `blend` > 0 a chamada passa como veio.
+func _blend_for(clip: String, blend: float) -> float:
+	return 0.0 if blend > 0.0 and _player.assigned_animation == clip else blend
+
+
+## Uma chave nova para a biblioteca: String não vazia, sem os caracteres que a `AnimationLibrary` recusa com um erro no log ("/", ":", "," e "[") e que ainda não existe.
+func _is_free_key(key: Variant) -> bool:
+	if typeof(key) != TYPE_STRING:
+		return false
+	var text: String = key
+	return not text.is_empty() and not (text.contains("/") or text.contains(":") or text.contains(",") or text.contains("[")) and not _player.has_animation(text)
+
+
+## A forma de uma entrada de `add_clips`: Dictionary com "path" (String `res://`), "name" (String não vazia) e, se houver, "loop" bool.
+static func _is_clip_spec(spec: Variant) -> bool:
+	if typeof(spec) != TYPE_DICTIONARY:
+		return false
+	var row: Dictionary = spec
+	var path: Variant = row.get("path")
+	var clip_name: Variant = row.get("name")
+	return typeof(path) == TYPE_STRING and String(path).begins_with(RES_PREFIX) and typeof(clip_name) == TYPE_STRING and not String(clip_name).is_empty() and (not row.has("loop") or typeof(row["loop"]) == TYPE_BOOL)
