@@ -13,6 +13,11 @@ func _init(owner_book: OwnerBook, money_ledger: Ledger) -> void:
 
 
 ## A folha da hora cabe? Saldo de `wage` vezes o número de trabalhadores, todos com a conta aberta e cada transferência aceita pelo `Ledger` (por exemplo o teto de saldo de quem recebe). Salário 0 (ou ninguém para pagar) sempre cabe.
+## E4b flag F: o saldo do pagador (a reserva do caixa do mercado).
+func balance_of(payer_id: int) -> int:
+	return _ledger.balance_of(payer_id)
+
+
 func can_pay(payer_id: int, wage: int, worker_ids: Array) -> bool:
 	if wage <= 0 or worker_ids.is_empty():
 		return true

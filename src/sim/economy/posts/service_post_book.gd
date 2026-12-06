@@ -89,8 +89,19 @@ func state_of(post_id: int) -> Dictionary:
 
 
 ## A folha da hora de TODOS os postos; devolve um `WagesPaid` por posto pago para quem chama publicar. Sem equipe ou com salário 0 não há folha nem evento (e o posto não está parado).
-func hour_step() -> Array[SimEvent]:
+func hour_step(hour: int = 0) -> Array[SimEvent]:
 	var events: Array[SimEvent] = []
+	# E4b flag F: por mercado, o que a folha de todos os postos pediria e o que há ACIMA da reserva (ExpFlags.F_RESERVE); cada posto paga a mesma proporção da equipe, em rodízio pela hora absoluta, e nunca leva o caixa abaixo da reserva.
+	var need: Dictionary[int, int] = {}
+	var spare: Dictionary[int, int] = {}
+	if ExpFlags.has("F"):
+		for post_id: int in post_ids():
+			var post: Dictionary = _posts[post_id]
+			var post_market: int = _markets.market_of(post[KEY_SETTLEMENT])
+			if post_market != IdGenerator.NO_ID and not (post[KEY_WORKERS] as Array).is_empty() and int(post[KEY_WAGE]) > 0:
+				need[post_market] = int(need.get(post_market, 0)) + int(post[KEY_WAGE]) * (post[KEY_WORKERS] as Array).size()
+		for post_market: int in need:
+			spare[post_market] = maxi(0, _payer.balance_of(post_market) - ExpFlags.F_RESERVE)
 	for post_id: int in post_ids():
 		var state: Dictionary = _posts[post_id]
 		var workers: Array = state[KEY_WORKERS]
@@ -99,6 +110,17 @@ func hour_step() -> Array[SimEvent]:
 			state[KEY_STOPPED] = false
 			continue
 		var market_id: int = _markets.market_of(state[KEY_SETTLEMENT])
+		if ExpFlags.has("F") and market_id != IdGenerator.NO_ID:
+			var everyone: Array[int] = []
+			everyone.assign(workers)
+			var paid_count: int = everyone.size() if int(spare[market_id]) >= int(need[market_id]) else IntMath.floor_div(everyone.size() * int(spare[market_id]), int(need[market_id]))
+			var team: Array[int] = SupplyRules.rotated_team(everyone, hour + post_id, paid_count)
+			if paid_count < 1 or not _payer.can_pay(market_id, wage, team) or not _payer.pay(market_id, wage, team).ok:
+				state[KEY_STOPPED] = true
+				continue
+			state[KEY_STOPPED] = false
+			events.append(WagesPaid.new(post_id, wage, team))
+			continue
 		if market_id == IdGenerator.NO_ID or not _payer.can_pay(market_id, wage, workers) or not _payer.pay(market_id, wage, workers).ok:
 			state[KEY_STOPPED] = true
 			continue
