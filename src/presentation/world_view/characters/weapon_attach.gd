@@ -1,6 +1,6 @@
 class_name WeaponAttach
 extends RefCounted
-## O encaixe de UMA arma rígida (malha separada, sem esqueleto) num osso do personagem montado (ART-14a; só apresentação), lido do arquivo de dados que fica ao lado do ativo da arma (`<arma>.attach.json`) e VALIDADO ao carregar. Versão 1, FECHADA (chave desconhecida é erro; o encaixe por clipe, `per_clip`, fica para a versão 2): `version` (inteiro, 1), `bone` (nome do osso do esqueleto, texto não vazio) e `transform` (16 números finitos: 4 linhas de 4, em ordem de linha, a matriz 3x4 da malha da arma para o osso, rotação e origem, mais a última linha exata 0, 0, 0, 1; a base é uma rotação, ortonormal e de determinante +1, com tolerância [HIP] de 1e-3). Convenção, provada em tests/unit/test_character_pieces_guerreira.gd: as colunas da base são (m0, m4, m8), (m1, m5, m9) e (m2, m6, m10) e a origem é (m3, m7, m11). Falha tratada, nunca erro: todo problema vira UMA falha com arquivo, item e campo, o encaixe devolvido fica VAZIO (nunca pela metade), nada vai para o log e nada do arquivo é executado. Quem prende a arma é o `CharacterAssembler.attach_weapon`. Contrato: docs/arte/CONTRATO_ATTACH_WEAPON.md.
+## O encaixe de UMA arma rígida (malha separada, sem esqueleto) num osso do personagem montado (ART-14a; só apresentação), lido do arquivo de dados que fica ao lado do ativo da arma (`<arma>.attach.json`) e VALIDADO ao carregar. Versão 1, FECHADA (chave desconhecida é erro; o encaixe por clipe, `per_clip`, fica para a versão 2): `version` (inteiro, 1), `bone` (nome do osso do esqueleto, texto não vazio) e `transform` (16 números finitos e dentro do float de 32 bits: 4 linhas de 4, em ordem de linha, a matriz 3x4 da malha da arma para o osso, rotação e origem, mais a última linha exata 0, 0, 0, 1; a base é uma rotação, ortonormal e de determinante +1, com tolerância [HIP] de 1e-3). Convenção, provada em tests/unit/test_character_pieces_guerreira.gd: as colunas da base são (m0, m4, m8), (m1, m5, m9) e (m2, m6, m10) e a origem é (m3, m7, m11). Falha tratada, nunca erro: todo problema vira UMA falha com arquivo, item e campo, o encaixe devolvido fica VAZIO (nunca pela metade), este código não escreve no log (só o próprio motor avisa dos literais `0e999` e `1e999` do JSON, ver os testes) e nada do arquivo é executado. Quem prende a arma é o `CharacterAssembler.attach_weapon`. Contrato: docs/arte/CONTRATO_ATTACH_WEAPON.md.
 
 const DEFAULT_LABEL: String = "encaixe de arma"
 const CODE_INVALID: String = "WEAPON_ATTACH_INVALID"
@@ -15,6 +15,8 @@ const LAST_ROW: PackedFloat64Array = [0.0, 0.0, 0.0, 1.0]
 const AXES: int = 3
 ## [HIP] Os números do arquivo têm 6 casas (erro real da ordem de 1e-6): 1e-3 só recusa escala, cisalhamento e dado errado.
 const BASIS_TOLERANCE: float = 0.001
+## O maior módulo que cabe num float de 32 bits (o `Vector3` do motor): um número finito de 64 bits acima disso viraria infinito na origem.
+const FLOAT_MAX: float = 3.4028234663852886e38
 
 ## O osso do esqueleto em que a arma é presa e a posição da malha dela nesse osso (vazios até o dado carregar; confira `LoadResult.result.ok`).
 var bone: StringName = &""
@@ -72,7 +74,7 @@ static func _read_transform(reader: CharacterDataReader, root: Dictionary) -> Tr
 	return placement
 
 
-## Os 16 itens como números; vazio, com o problema registrado, se a lista não tem 16 itens ou algum não é um número finito (o JSON de `0e999` dá NaN e o de `1e999` dá infinito).
+## Os 16 itens como números; vazio, com o problema registrado, se a lista não tem 16 itens ou algum não é um número finito que caiba num float de 32 bits (o JSON de `0e999` dá NaN e o de `1e999` dá infinito; o Godot entrega todo número como float).
 static func _numbers_of(reader: CharacterDataReader, entries: Array) -> PackedFloat64Array:
 	var numbers: PackedFloat64Array = PackedFloat64Array()
 	if entries.size() != MATRIX_SIZE:
@@ -80,8 +82,8 @@ static func _numbers_of(reader: CharacterDataReader, entries: Array) -> PackedFl
 		return numbers
 	for index: int in entries.size():
 		var entry: Variant = entries[index]  # Variant: fronteira com o JSON, conferido logo abaixo
-		if (typeof(entry) != TYPE_FLOAT and typeof(entry) != TYPE_INT) or not is_finite(float(entry)):
-			reader.fail("", FIELD_TRANSFORM, "o item %d não é um número finito" % index)
+		if typeof(entry) != TYPE_FLOAT or not is_finite(float(entry)) or absf(float(entry)) > FLOAT_MAX:
+			reader.fail("", FIELD_TRANSFORM, "o item %d não é um número finito dentro do float de 32 bits" % index)
 			return PackedFloat64Array()
 		numbers.append(float(entry))
 	return numbers

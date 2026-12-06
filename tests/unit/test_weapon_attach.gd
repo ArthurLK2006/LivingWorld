@@ -19,12 +19,21 @@ const NUMBER_TOLERANCE: float = 0.000001
 const POSE_TOLERANCE: float = 0.0001
 ## Uma cena de raiz Control (não é 3D) que o teste põe só na memória, no cache de recursos, sob um caminho que nunca existe no disco.
 const NOT_3D: String = "res://tests/unit/support/memory_only_not_3d.tscn"
+## Uma cena 3D VÁLIDA que o teste serve só pela memória sob um caminho `user://` (nunca existe no disco): sem o guarda de `res://`, o montador a prenderia.
+const MEMORY_3D: String = "user://memory_only_valid_weapon.tscn"
 const IDENTITY_INTS: String = "1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1"
 const SCALED: String = "2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1"
 const SHEARED: String = "1, 0.5, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1"
 const MIRRORED: String = "-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1"
+## Os dois lados da tolerância de 1e-3 da base: comprimento 1,01 e cisalhamento de 0,002 passam dela (recusa); 1,0002 e 0,0005 ficam dentro (aceita).
+const LONG_COLUMN: String = "1.01, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1"
+const SHEAR_OUT: String = "1, 0.002, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1"
+const LONG_COLUMN_IN: String = "1.0002, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1"
+const SHEAR_IN: String = "1, 0.0005, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1"
 
 var _catalog: CharacterCatalog
+## As cenas servidas só pela memória neste teste (o PackedScene precisa viver enquanto o caminho vale; some no after_each).
+var _served: Array[PackedScene] = []
 
 
 func before_all() -> void:
@@ -36,6 +45,20 @@ func before_all() -> void:
 	var loaded: CharacterCatalog.LoadResult = CharacterCatalog.from_json(JSON.stringify(data), "catálogo real + guerreira")
 	assert_true(loaded.result.ok, loaded.result.message)
 	_catalog = loaded.catalog
+
+
+func after_each() -> void:
+	_served.clear()
+
+
+## Serve pela memória uma cena de uma raiz só (a `root`, que o PackedScene copia e este helper libera) sob `path`.
+func _serve(path: String, root: Node) -> void:
+	var scene: PackedScene = PackedScene.new()
+	assert_eq(scene.pack(root), OK)
+	root.free()
+	scene.take_over_path(path)
+	assert_true(ResourceLoader.exists(path), "a cena está servida pela memória: " + path)
+	_served.append(scene)
 
 
 func _look(permille: int = 1000) -> CharacterAppearance:
@@ -125,6 +148,18 @@ func _refusals() -> Dictionary[String, Array]:
 		"chave extra (per_clip é da versão 2)": [_text(_rows(), "1", "\"hand_r\"", ", \"per_clip\": {}"), "'per_clip'"],
 		"transform ausente": ["{\"version\": 1, \"bone\": \"hand_r\"}", "'transform'"],
 		"transform que não é lista": ["{\"version\": 1, \"bone\": \"hand_r\", \"transform\": 5}", "'transform'"],
+		"item verdadeiro (true)": [_text(_rows({3: "true"})), "o item 3"],
+		"item nulo": [_text(_rows({3: "null"})), "o item 3"],
+		"item que é lista": [_text(_rows({3: "[1]"})), "o item 3"],
+		"origem finita mas fora do float de 32 bits (1e300)": [_text(_rows({3: "1e300"})), "o item 3"],
+		"última linha com 0,5 na posição 13": [_text(_rows({13: "0.5"})), "última linha"],
+		"última linha com 0,5 na posição 14": [_text(_rows({14: "0.5"})), "última linha"],
+		"coluna com comprimento 1,01 (passa da tolerância)": [_text(LONG_COLUMN), "ortonormal"],
+		"cisalhamento de 0,002 (passa da tolerância)": [_text(SHEAR_OUT), "ortonormal"],
+		"versão verdadeira": [_text(_rows(), "true"), "'version'"],
+		"versão ausente": ["{\"bone\": \"hand_r\", \"transform\": [%s]}" % _rows(), "'version'"],
+		"osso ausente": ["{\"version\": 1, \"transform\": [%s]}" % _rows(), "'bone'"],
+		"osso nulo": [_text(_rows(), "1", "null"), "'bone'"],
 		"JSON inválido": ["{\"version\": 1,", "JSON inválido"],
 		"raiz que não é objeto": ["[1, 2, 3]", "objeto"],
 	}
@@ -148,6 +183,9 @@ func test_valid_files_are_accepted_integers_included_and_a_missing_file_is_refus
 	loaded = WeaponAttach.from_json(_text(IDENTITY_INTS))
 	assert_true(loaded.result.ok, "números inteiros no JSON valem: " + loaded.result.message)
 	assert_eq(loaded.attach.transform, Transform3D.IDENTITY)
+	for within: String in [LONG_COLUMN_IN, SHEAR_IN]:
+		loaded = WeaponAttach.from_json(_text(within))
+		assert_true(loaded.result.ok, "dentro da tolerância de 1e-3: %s (%s)" % [within, loaded.result.message])
 	loaded = WeaponAttach.load_file(BASE + "nao_existe.attach.json")
 	assert_false(loaded.result.ok)
 	assert_string_contains(loaded.result.message, "arquivo não encontrado")
@@ -231,17 +269,17 @@ func test_a_refused_attach_changes_nothing_and_keeps_the_weapon_already_held() -
 	var skeleton: Skeleton3D = _skeleton(assembler)
 	var unknown_bone: WeaponAttach = WeaponAttach.new()
 	unknown_bone.bone = &"osso_que_nao_existe"
-	var memory_scene: PackedScene = PackedScene.new()
-	var control: Control = Control.new()
-	assert_eq(memory_scene.pack(control), OK)
-	control.free()
-	memory_scene.take_over_path(NOT_3D)
-	assert_true(ResourceLoader.exists(NOT_3D), "a cena que não é 3D está servida pela memória")
+	_serve(NOT_3D, Control.new())
+	_serve(MEMORY_3D, Node3D.new())
+	var probe: Node = CharacterSceneLoader.instantiate(MEMORY_3D)
+	assert_true(probe is Node3D, "a cena da memória é 3D e carrega: só o caminho que não é res:// a faz falhar")
+	if probe != null:
+		probe.free()
 	var cases: Dictionary[String, Array] = {
 		"attach nulo": [SWORD, null],
 		"cena inexistente": [BASE + "nao_existe.glb", attach],
 		"caminho vazio": ["", attach],
-		"caminho que não é res://": ["user://espada.glb", attach],
+		"caminho que não é res:// (cena 3D válida, só na memória)": [MEMORY_3D, attach],
 		"cena que não é 3D": [NOT_3D, attach],
 		"osso inexistente": [SWORD, unknown_bone],
 		"osso vazio": [SWORD, WeaponAttach.new()],
@@ -296,8 +334,11 @@ func test_build_and_clear_remove_the_weapon_and_every_path_leaves_no_orphan_node
 	assert_true(loose.build(_look(), _catalog))
 	assert_true(loose.attach_weapon(SWORD, attach))
 	assert_true(loose.attach_weapon(SWORD, attach), "trocar a arma não deixa a anterior")
+	_serve(NOT_3D, Control.new())
+	_serve(MEMORY_3D, Node3D.new())
 	assert_false(loose.attach_weapon(BASE + "nao_existe.glb", attach))
-	assert_false(loose.attach_weapon("user://espada.glb", attach))
+	assert_false(loose.attach_weapon(NOT_3D, attach), "cena que não é 3D: a instância é liberada")
+	assert_false(loose.attach_weapon(MEMORY_3D, attach), "caminho que não é res://: nada é instanciado")
 	assert_true(loose.build(_look(), _catalog), "remontar libera o anterior e a arma")
 	assert_false(loose.has_weapon(), "o build tira a arma")
 	assert_null(loose.find_child(NODE_NAME, true, false), "e o nó dela")
@@ -309,6 +350,17 @@ func test_build_and_clear_remove_the_weapon_and_every_path_leaves_no_orphan_node
 	assert_true(loose.attach_weapon(SWORD, attach))
 	loose.free()
 	assert_eq(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), orphans_before, "free() com a arma presa não deixa órfão")
+
+
+func test_a_failed_build_keeps_the_character_and_the_weapon() -> void:
+	var assembler: CharacterAssembler = _built()
+	var skeleton: Skeleton3D = _skeleton(assembler)
+	assert_true(assembler.attach_weapon(SWORD, _attach()))
+	var holder: BoneAttachment3D = _holder(assembler)
+	assert_false(assembler.build(null, _catalog), "uma ficha nula não monta")
+	assert_true(assembler.has_weapon(), "a arma continua")
+	assert_same(_holder(assembler), holder, "o mesmo encaixe")
+	assert_same(_skeleton(assembler), skeleton, "e o mesmo personagem")
 
 
 ## Não-regressão: sem arma o personagem montado é exatamente o de antes (mesmas filhas, mesmas malhas, mesmos clipes), e prender e tirar uma arma devolve o mesmo estado.
