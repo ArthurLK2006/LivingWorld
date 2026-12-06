@@ -150,6 +150,15 @@ func test_the_fallen_target_returns_only_through_the_host_with_no_encounter() ->
 	assert_false(combat.has_state())
 
 
+## Um jogo novo SEM terreno (sem módulos) no mesmo host não herda o `combat` do anterior: a ponte volta a dizer que não há combate.
+func test_a_new_game_without_modules_does_not_keep_the_old_combat() -> void:
+	var fight: Fight = _fight()
+	assert_not_null(fight.host.combat)
+	fight.host.start_new_game(SEED)
+	assert_null(fight.host.combat, "O jogo novo sem módulos não pode guardar o combate do jogo anterior.")
+	assert_eq(fight.bridge.request_select_target(fight.actor, TARGET).code, SimBridge.CODE_NO_COMBAT)
+
+
 func test_a_game_without_the_combat_module_still_advances() -> void:
 	var host: SimulationHostNode = SimulationHostNode.new()
 	_hosts.append(host)
