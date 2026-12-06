@@ -191,7 +191,7 @@ Nenhum evento por golpe em laço quente fora desses (AGENTS 4.14): o ataque auto
 - **R3.** Desligam: novo clique no mesmo alvo; clique no vazio ou Esc (soltam o alvo; o Esc só quando nenhum painel está aberto); trocar de alvo; alvo caído ou fora do encontro; derrota do atacante; fim do encontro.
 - **R4.** **Suspendem sem desligar** (como no SP6): fora do alcance, preparo ou recuperação de habilidade, intervalo não cumprido, estamina insuficiente. Voltando as condições, o golpe volta sozinho.
 - **R5.** Habilidades 1 a 4 (1 golpe pesado, 2 rápido, 3 perfurante [HIP, ordem do roadmap]; a **4 vazia e reservada**), com preparo, recuperação e o *buffer* de 200 ms do SP6.
-- **R6.** Ordem das recusas: sem alvo; sem estamina; longe demais; ocupado. **Recusa não gasta nada.** Pausa congela o relógio; sem sorteio.
+- **R6.** Durante um golpe fora da fila, a recusa é "ocupado" (como no SP6: apertar não faz nada); livre, a ordem é sem alvo, sem estamina, longe demais. **Recusa não gasta nada.** Pausa congela o relógio; sem sorteio.
 - **Como a C-2b implementou (rascunhos #293 a #295, a confirmar):** `request_select_target(actor_id, target_def_id)`, porque o alvo de treino só ganha ID na primeira interação; `request_clear_target(actor_id)` separado para soltar (R3); trocar a arma no meio de um golpe cancela o golpe.
 
 ### 16.5 Ação especial da arma
