@@ -5,6 +5,8 @@ extends GutTest
 
 const CATALOG: String = "res://data/presentation/character_catalog.json"
 const ASSETS: String = "res://assets/characters/quaternius"
+## As figuras de malha inteira de obra própria (ART-13a).
+const OWN_ASSETS: String = "res://assets/characters/lwae"
 const MANIFEST: String = "res://docs/arte/MANIFESTO_LICENCAS.md"
 const MAX_BYTES: int = 20 * 1024 * 1024
 const BONES: int = 65
@@ -19,7 +21,7 @@ func _catalog() -> Dictionary:
 	return parsed if parsed is Dictionary else {}
 
 
-## Todo caminho res:// do catálogo, em qualquer profundidade; `skip` tira uma chave do primeiro nível (as animações).
+## Todo caminho res:// do catálogo, em qualquer profundidade; `skip` tira uma chave do primeiro nível (a tabela `figures`, que não é peça: ver test_character_figure_ferreiro.gd).
 func _paths(node: Variant, skip: String = "") -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	if node is Dictionary:
@@ -78,7 +80,7 @@ func test_catalog_follows_the_schema() -> void:
 
 
 func test_every_catalog_path_loads_with_the_65_bone_skeleton_and_imported_textures() -> void:
-	var paths: PackedStringArray = _paths(_catalog())
+	var paths: PackedStringArray = _paths(_catalog(), "figures")
 	assert_eq(paths.size(), 38, "o catálogo desta entrega tem 38 caminhos de peça e de animação (acrescentar ou tirar peça é decisão registrada no manifesto)")
 	for path: String in paths:
 		assert_true(ResourceLoader.exists(path), "não existe em res://: " + path)
@@ -141,3 +143,9 @@ func test_manifest_cites_the_sha256_of_every_versioned_file() -> void:
 			assert_true(manifest.contains(FileAccess.get_sha256(path)), "o manifesto não cita o SHA-256 de " + path)
 			checked += 1
 	assert_gt(checked, 55, "arquivos versionados conferidos")
+	var own: int = 0
+	for path: String in _files(OWN_ASSETS):
+		if not path.ends_with(".import"):
+			assert_true(manifest.contains(FileAccess.get_sha256(path)), "o manifesto não cita o SHA-256 de " + path)
+			own += 1
+	assert_gt(own, 0, "arquivos de obra própria conferidos")
