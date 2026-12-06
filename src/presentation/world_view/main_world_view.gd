@@ -15,6 +15,7 @@ const CARAVANS_VIEW_NAME: String = "CaravanBodiesView"
 const BODY_DRIVER_NAME: String = "NpcBodyDriver"
 const MARKET_VIEW_NAME: String = "MarketView"
 const GATHER_VIEW_NAME: String = "GatherView"
+const COMBAT_HUD_NAME: String = "CombatHudView"
 const WORKSHOP_VIEW_NAME: String = "WorkshopView"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
 const DUMMY_VIEW_NAME: String = "TrainingDummyView"
@@ -44,6 +45,8 @@ var _caravans_view: CaravanBodiesView
 var _market_view: MarketView
 ## A interface da coleta (LW-160e), criada em código como a tela de mercado: só existe se o jogador nasceu; a tecla `interact` INICIA a coleta pela `InteractionView`.
 var _gather_view: GatherView
+## A tela do combate (LW-151, C-5), criada em código como a da coleta: só existe se o jogador nasceu; só lê a ponte e não trata entrada nem pega o mouse (o controle é da C-4).
+var _combat_hud: CombatHudView
 ## A interface da oficina (LW-148 T6), criada em código como a da coleta: só existe se o jogador nasceu; a tecla `interact` perto da oficina a aciona pela `InteractionView`.
 var _workshop_view: WorkshopView
 ## A interface da mochila e do equipamento (LW-148b, parte 2), criada em código como a da oficina: só existe se o jogador nasceu; a tecla `inventory_toggle` a abre e fecha (ela mesma lê a tecla, sem passar pela `InteractionView`).
@@ -91,6 +94,7 @@ func _ready() -> void:
 		_interaction_view.setup(bridge, _player, _terrain_view, _texts, _prompt_label, _result_label)
 		_setup_market_view(bridge)
 		_setup_gather_view(bridge)
+		_setup_combat_hud(bridge)
 		_setup_workshop_view(bridge)
 		_setup_inventory_view(bridge)
 		_setup_dummy_view(bridge)
@@ -164,6 +168,16 @@ func _setup_gather_view(bridge: SimBridge) -> void:
 		_gather_view = null
 		return
 	_interaction_view.gather_requested.connect(_gather_view.refresh)
+
+
+## A tela do combate (LW-151, C-5): estamina, habilidades e alvo, só leitura da ponte (`peek_combat_hud`); o controlador (C-4) pede o aviso de recusa pela própria tela. Nunca pega o mouse. `setup` que falha: a tela é descartada e a cena segue sem ela.
+func _setup_combat_hud(bridge: SimBridge) -> void:
+	_combat_hud = CombatHudView.new()
+	_combat_hud.name = COMBAT_HUD_NAME
+	add_child(_combat_hud)
+	if not _combat_hud.setup(bridge, _texts, _player.get_actor_id()):
+		_combat_hud.queue_free()
+		_combat_hud = null
 
 
 ## A interface da oficina (LW-148 T6): o painel (lista de receitas e botão Fabricar) e a barra da fabricação, no padrão do mercado para abrir e fechar: o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então só a tela lê o `interact`. A tecla perto da oficina chega pelo sinal da `InteractionView` (`workshop_requested`: abre o painel ou, com a fabricação
