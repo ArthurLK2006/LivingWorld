@@ -36,10 +36,17 @@ const QUICK_SAVE: StringName = &"quick_save"
 const QUICK_LOAD: StringName = &"quick_load"
 ## Tela de mochila e equipamento (LW-148b; DEC-200; autorizado por Arthur em 02/12/2026): I abre e fecha. Quem a trata é a própria tela (PR do inventário).
 const INVENTORY_TOGGLE: StringName = &"inventory_toggle"
+## Combate (EP11; autorizada por Arthur em 05/12/2026 só no ramo experimental): 1 a 4 usam as habilidades e o botão esquerdo seleciona o alvo; a velocidade passa a `-` e `=`. Quem trata as ações novas é o jogador em combate (LW-153).
+const COMBAT_SKILL_1: StringName = &"combat_skill_1"
+const COMBAT_SKILL_2: StringName = &"combat_skill_2"
+const COMBAT_SKILL_3: StringName = &"combat_skill_3"
+const COMBAT_SKILL_4: StringName = &"combat_skill_4"
+const COMBAT_SELECT: StringName = &"combat_select"
 
 const ALL: Array[StringName] = [
 	MOVE_FORWARD, MOVE_BACK, MOVE_LEFT, MOVE_RIGHT, RUN, JUMP, INTERACT, PAUSE,
 	LOOK_LEFT, LOOK_RIGHT, LOOK_UP, LOOK_DOWN, SPEED_NORMAL, SPEED_DOUBLE, CAMERA_ORBIT, ZOOM_IN, ZOOM_OUT,
 	INSPECTOR_TOGGLE, INSPECTOR_TOGGLE_ALT, INSPECTOR_NEXT, INSPECTOR_PREVIOUS, INSPECTOR_TRACE,
 	QUICK_SAVE, QUICK_LOAD, INVENTORY_TOGGLE,
+	COMBAT_SKILL_1, COMBAT_SKILL_2, COMBAT_SKILL_3, COMBAT_SKILL_4, COMBAT_SELECT,
 ]
