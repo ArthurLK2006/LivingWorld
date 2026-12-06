@@ -1,0 +1,5 @@
+[
+	{"id": "armor_none", "name_key": "armor.armor_none.name", "reduction_pct": 0, "wear_per_hit_taken": 1},
+	{"id": "armor_light", "name_key": "armor.armor_light.name", "reduction_pct": 25, "wear_per_hit_taken": 1},
+	{"id": "armor_heavy", "name_key": "armor.armor_heavy.name", "reduction_pct": 50, "wear_per_hit_taken": 1}
+]
