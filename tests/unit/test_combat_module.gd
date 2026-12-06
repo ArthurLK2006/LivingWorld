@@ -202,9 +202,28 @@ func test_releasing_or_walking_away_ends_the_encounter_without_refilling_stamina
 	rig.combat.request_advance_encounters(10000)
 	assert_eq(rig.combat.serialize(), {})
 	assert_true(rig.combat.request_select_target(rig.actor, TARGET).ok)
+	assert_eq(rig.combat.serialize()["clock"], {"now_ms": 0, "carry_ms": 0}, "Sem estado, o relógio recomeça: igual ao jogo carregado.")
 	_stand(rig, 41.0, 0.0)
 	rig.combat.request_advance_encounters(50)
 	assert_eq(rig.combat.serialize(), {}, "Passou de disengage_distance_cm.")
+
+
+func test_releasing_the_target_waits_for_the_stamina_and_for_the_auto_attack_interval() -> void:
+	var full: int = _catalog.params.stamina_max * CombatantState.MILLI_PER_POINT
+	var tired: Rig = _armed_rig()
+	assert_true(tired.combat.request_use_skill_in_combat(tired.actor, HEAVY).result.ok)
+	for _step: int in 100:
+		tired.combat.request_advance_encounters(50)
+		if tired.combat.serialize()["combatants"][0]["phase"] == CombatantState.Phase.IDLE:
+			break
+	assert_lt(tired.combat.serialize()["combatants"][0]["stamina_milli"], full, "Golpe terminado, estamina por voltar.")
+	assert_true(tired.combat.request_clear_target(tired.actor).ok)
+	assert_ne(tired.combat.serialize(), {}, "Soltar e escolher de novo não pode encher a estamina.")
+	var waiting: Rig = _armed_rig()
+	assert_true(waiting.combat.request_set_auto_attack(waiting.actor, true).ok)
+	assert_eq(waiting.combat.request_advance_encounters(50).size(), 1)
+	assert_true(waiting.combat.request_clear_target(waiting.actor).ok)
+	assert_ne(waiting.combat.serialize(), {}, "Soltar e escolher de novo não pode adiantar o golpe automático.")
 
 
 func test_the_fallen_target_ends_the_encounter_and_is_saved_until_it_returns() -> void:
@@ -220,7 +239,9 @@ func test_the_fallen_target_ends_the_encounter_and_is_saved_until_it_returns() -
 	assert_true(died)
 	var block: Dictionary = rig.combat.serialize()
 	assert_eq([block["encounters"].size(), block["combatants"].size(), block["targets"].size(), block["targets"][0]["hp"]], [0, 0, 1, 0])
+	var next: int = _next_id(rig)
 	assert_eq(rig.combat.request_select_target(rig.actor, TARGET).code, CombatRules.CODE_NO_TARGET)
+	assert_eq([rig.combat.serialize(), _next_id(rig)], [block, next], "Recusar o alvo caído não cria encontro nem gasta ID.")
 	var other: Rig = _rig()
 	var loaded: Result = other.combat.on_load(_through_json(block))
 	assert_true(loaded.ok, loaded.message)

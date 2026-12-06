@@ -87,3 +87,28 @@ func test_crossed_references_are_reported_by_problems() -> void:
 	fallen.targets[TARGET_ID].hp = 0
 	fallen.targets[TARGET_ID].respawn_at_ms = fallen.clock.now_ms
 	assert_false(fallen.problems().is_empty(), "Alvo caído com a volta vencida.")
+
+
+## Cada caso tem UM só problema, para a regra que o aponta não poder sumir sem o teste ver.
+func test_each_incoherence_is_reported_alone() -> void:
+	var aiming_elsewhere: CombatWorldState = _fight()
+	aiming_elsewhere.combatants[ACTOR_ID].target_id = TARGET_ID + 1
+	assert_eq(aiming_elsewhere.problems().size(), 1, "O combatente mira outro alvo.")
+	var lost_strike: CombatWorldState = _fight()
+	lost_strike.combatants[ACTOR_ID].strike_target_id = TARGET_ID + 1
+	assert_eq(lost_strike.problems().size(), 1, "Golpe em alvo que não existe.")
+	var twins: CombatWorldState = _fight()
+	twins.targets[TARGET_ID + 1] = TrainingTargetState.create(TARGET_ID + 1, catalog.training_targets[TARGET_DEF])
+	twins.combatants[ACTOR_ID].strike_target_id = TARGET_ID + 1
+	assert_eq(twins.problems().size(), 1, "Dois alvos da mesma definição.")
+	var ghost_clock: CombatWorldState = CombatWorldState.new()
+	ghost_clock.clock.now_ms = 100
+	assert_eq(ghost_clock.problems().size(), 1, "Relógio andado sem encontro nem alvo.")
+
+
+func test_the_target_locked_in_a_strike_still_counts_as_referenced() -> void:
+	var state: CombatWorldState = _fight()
+	state.encounters[ACTOR_ID].target_id = TARGET_ID + 1
+	state.combatants[ACTOR_ID].target_id = TARGET_ID + 1
+	state.combatants[ACTOR_ID].strike_target_id = TARGET_ID
+	assert_true(state.is_referenced(TARGET_ID), "Trocar de alvo no meio do golpe não pode apagar o alvo antigo.")
