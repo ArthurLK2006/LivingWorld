@@ -473,6 +473,54 @@ func test_absent_and_empty_optional_fields_build_the_same_figure() -> void:
 		assert_true(_same_clip(_player_of(plain).get_animation(key), _player_of(empty).get_animation(key)), key + ": campos vazios, as mesmas trilhas dos campos ausentes")
 
 
+func test_a_figure_without_the_bind_pose_field_gets_the_plain_retarget_with_the_ground_lock() -> void:
+	var with_bind: Dictionary = _write(GOOD_ID)
+	var without: Dictionary = _without_bind(_write("repouso"))
+	var mirrored: Dictionary = _without_bind(_write("simetria", {"meta": {"symmetric_reference": ["thigh"]}}))
+	var catalog: CharacterCatalog = _catalog([with_bind, without, mirrored, _without_bind(_write("referencia_ruim", {"meta": {"reference_clip": "xyz", "jog": true}}))])
+	var scene: Node = add_child_autofree(_load_scene(without["scene"]))
+	var options: CharacterRetarget.Options = CharacterRetarget.Options.new()
+	options.ground_lock = true
+	var clips: Dictionary = {}
+	for key: String in CLIPS:
+		clips[key] = catalog.animations()[key]
+	var plain: AnimationLibrary = CharacterRetarget.library_for(CharacterSceneLoader.skeleton_of(scene), clips, options)
+	var built: Node3D = _built(catalog, "repouso")
+	var rebased: Node3D = _built(catalog, GOOD_ID)
+	for key: String in CLIPS:
+		assert_true(_same_clip(_player_of(built).get_animation(key), plain.get_animation(key)), key + ": sem o campo, as trilhas do retarget normal")
+		assert_false(_same_clip(_player_of(built).get_animation(key), _player_of(rebased).get_animation(key)), key + ": com o campo, a pose de referência muda as trilhas")
+	var figure: CharacterFigure = _figure()
+	assert_null(figure.build(catalog, "referencia_ruim"), "sem o campo, o clipe de referência continua conferido")
+	assert_string_contains(figure.failure, "retarget falhou")
+	assert_null(figure.build(catalog, "simetria"), "a referência simétrica não é ignorada em silêncio")
+	assert_string_contains(figure.failure, "symmetric_reference")
+
+
+func test_without_the_bind_pose_field_a_mesh_bound_away_from_the_rest_is_refused() -> void:
+	var posed: Dictionary = _without_bind(_write("posada", SHORT_TURNED))
+	# A chave escrita errada é ignorada pelo leitor: vale o mesmo que o campo ausente.
+	var typo: Dictionary = _write("chave_errada", SHORT_TURNED)
+	var meta: Dictionary = JSON.parse_string(_texts[typo["meta"]])
+	meta["bind_pos"] = meta["bind_pose"]
+	meta.erase("bind_pose")
+	_texts[typo["meta"]] = JSON.stringify(meta)
+	var catalog: CharacterCatalog = _catalog([posed, typo, _write(GOOD_ID, SHORT_TURNED)])
+	for id: String in ["posada", "chave_errada"]:
+		var figure: CharacterFigure = _figure()
+		assert_null(figure.build(catalog, id), id + ": montaria deformada")
+		assert_string_contains(figure.failure, "repouso")
+	assert_not_null(_built(catalog, GOOD_ID), "com o campo, a mesma malha posada continua montando")
+
+
+## A figura `row` com o campo `bind_pose` TIRADO dos metadados (diferente do `{}` do caso sem_bind, que é inválido).
+func _without_bind(row: Dictionary) -> Dictionary:
+	var meta: Dictionary = JSON.parse_string(_texts[row["meta"]])
+	meta.erase("bind_pose")
+	_texts[row["meta"]] = JSON.stringify(meta)
+	return row
+
+
 func test_the_damping_field_holds_the_damped_bone_at_its_bind_orientation_in_the_walk() -> void:
 	var catalog: CharacterCatalog = _catalog([_write(ID, SHORT_TURNED), _write("amortecida", SHORT_TURNED.merged({"meta": {"damping": {DAMPED_BONE: 0.0}}}))])
 	assert_gt(_swing(_built(catalog, ID), DAMPED_BONE), MIN_SWING, "sem o campo o osso gira no walk")

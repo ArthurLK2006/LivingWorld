@@ -60,3 +60,26 @@ Três frentes (gameplay, prioridade; economia e progressão; inventário e visua
 - Atualizar o planejamento integrado no `ESTADO_DO_LIVING_WORLD.md`, respeitando dependências e autorizações; seguir com economia, inventário e demais tarefas sem interromper o desenvolvimento.
 - Sem merge e sem arquivos protegidos sem autorização; custo zero.
 
+## Quinta mensagem (05/12/2026, à noite): P39, P40 e três frentes
+- **P39 aprovada:** "APROVO a solução proposta para preservar a compatibilidade dos salvamentos antigos, conforme a EP14 revisada, EP15 e o protótipo #284. Valide a solução com o módulo real de combate antes da integração definitiva."
+- **P40 autorizada:** "AUTORIZO as alterações específicas dos controles no project.godot, conforme a EP11 apresentada, exclusivamente no ramo experimental. Quero testar a jogabilidade antes da integração definitiva."
+- **Três frentes ao mesmo tempo:** jogabilidade (primeira prova de combate; depois inimigos, derrota e esquiva); economia (circulação de dinheiro e materiais, sustentabilidade, progressão); arte (ferreiro, personagens aprovados, inventário 3D, equipamentos visíveis).
+- **Objetivo imediato:** "abrir o Living World, controlar um personagem bonito, andar pelo povoado, interagir com NPCs, coletar materiais, fabricar uma espada, equipá-la, combater um inimigo, comercializar produtos e salvar meu progresso."
+- **Organização:** o Maestro coordena; o que depender dele vem em linguagem simples (problema, opções, recomendação, impacto no jogo), agrupado; roteiro de teste objetivo; menos relatório repetido; não registrar aprovação por ele; sem merge que dependa dele; custo zero.
+- **Ferreiro:** "Ainda não concedo o aceite visual nem autorizo o merge do PR #287." Rascunho e desligado. Decide depois, em separado: aceite artístico; aceite do `bind_pose` opcional; correção do deslizamento e da animação; em qual NPC ligar; integração. O NPC de aparência fixa **não** prova o equipamento modular; a prévia 3D usa personagens com equipamentos separáveis.
+- **Inventário:** #280 isolado até o aceite visual; preparar a etapa da guerreira modular e da arma separada com a arte, sem integrar a arte só para preencher a prévia. A arte avança na guerreira e na espada **só no escopo artístico já autorizado**.
+- **Economia:** descobrir por que 10 de 14 locais não produzem; intervenções pequenas, simulações comparáveis, sem criar recurso nem dinheiro; tudo experimental.
+- **Progresso formal** segue 98 de 192 até novos aceites válidos. Atualizar o ESTADO nos marcos: o que entrou no `main`, o que ficou jogável, o que espera o aceite dele, o que impede a v0.1, o próximo marco jogável e as decisões importantes.
+
+## Sexta mensagem (05/12/2026, noite): controles aprovados com uma mudança
+- **P40 aprovada com mudança:** "REMOVA a habilidade especial do botão direito do mouse. O botão direito deverá servir exclusivamente para controlar a câmera. Nenhum clique curto, longo ou arrasto com o botão direito deverá provocar ataques ou ativar habilidades."
+- Controles: WASD anda; Shift corre; 1 a 4 habilidades; Espaço pula fora de combate (esquiva em combate quando existir); botão esquerdo: 1º clique seleciona, 2º liga o ataque automático; botão direito arrastado gira a câmera; roda dá zoom; E interage; I mochila; Esc cancela ou fecha; P pausa; `-` e `=` velocidade.
+- **Especial sem tecla por enquanto** ("Podemos avaliar posteriormente sua inclusão entre as habilidades 1 a 4"); o código reutilizável fica.
+- Atualizar contratos, EP11, testes e documentos, respeitando os protegidos; implementação experimental dos controles **só no ramo isolado**; ele quer testar antes da integração.
+- **P39 aprovada** de novo, com a validação pelo módulo real e a demonstração final: save antigo carrega com o combate vazio, preserva o estado e recusa arquivo corrompido.
+- **Aplicado:** contrato do `combat` (#207), EP8, EP9 e a análise da EP11 sem o especial no botão direito; teste novo no #292 que trava o botão direito só na câmera; combate real (#293 a #295) com a prova do save.
+
+## Resposta de 06/12/2026: aceite visual do ferreiro
+- À pergunta do Maestro ("A arte registrou que você aceitou o visual do ferreiro. Confirma?") ele respondeu **"Sim, aceitei"**.
+- Vale **só o aceite visual** (ART-13a, #287), dado ao Maestro. Seguem sem decisão registrada: o contrato (`bind_pose` opcional), em qual NPC ligar e ligar por padrão. O placar formal (98 de 192) não muda: o ferreiro não é tarefa do roadmap.
+- **Merge do #287 (informado pela frente de arte, sem passar pelo Maestro):** juntado ao `main` às 10:14 de 06/12 (`7a9e504`), com o "Sim, pode juntar" que, segundo a frente de arte, você deu no chat dela. O Maestro não recebeu essa ordem e registra só o fato. Entraram juntas as duas mudanças de contrato (`bind_pose` opcional; figura `ferreiro` no catálogo público); a figura segue **desligada** (`character_area.json` vazio no `main`). Fica para você confirmar o contrato e escolher o NPC.

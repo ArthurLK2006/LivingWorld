@@ -1,5 +1,5 @@
 extends GutTest
-## ART-12, entrega 6b (1): a tabela OPCIONAL `figures` do CharacterCatalog (só dados, sem Node, sem janela e sem ativo de terceiros: os caminhos das figuras NÃO precisam existir). Ausente ou vazia (no catálogo REAL e no fixture) = nenhuma figura e nada muda; uma tabela válida responde `figures()` e `figure(id)` com cópias; arquivo inexistente NÃO é falha do catálogo (o ativo não está no Git: quem não o tem não perde o catálogo); os caminhos são SÓ `res://` e sem segmento `..` (nem com `\`): `user://` e a saída do projeto falham, e um nome com pontos (`b..c`) continua valendo; cada erro (id repetido, campo desconhecido ou ausente, tipo errado, prefixo de caminho, lista que não é lista, linha que não é objeto) vira UMA falha tratada com arquivo, item e campo, e o catálogo da falha é vazio.
+## ART-12, entrega 6b (1): a tabela OPCIONAL `figures` do CharacterCatalog (só dados, sem Node, sem janela e sem ativo de terceiros: os caminhos das figuras NÃO precisam existir). Ausente ou vazia = nenhuma figura e nada muda (o catálogo REAL tem só a figura de publicação aprovada, a do ferreiro, ART-13a); uma tabela válida responde `figures()` e `figure(id)` com cópias; arquivo inexistente NÃO é falha do catálogo (o ativo não está no Git: quem não o tem não perde o catálogo); os caminhos são SÓ `res://` e sem segmento `..` (nem com `\`): `user://` e a saída do projeto falham, e um nome com pontos (`b..c`) continua valendo; cada erro (id repetido, campo desconhecido ou ausente, tipo errado, prefixo de caminho, lista que não é lista, linha que não é objeto) vira UMA falha tratada com arquivo, item e campo, e o catálogo da falha é vazio.
 
 const FIXTURE: String = "res://tests/unit/support/character_catalog_ok.json"
 const LABEL: String = "catalogo_de_teste.json"
@@ -36,10 +36,20 @@ func _text_with(figures: Variant) -> String:
 	return JSON.stringify(data)
 
 
-func test_the_real_catalog_and_the_fixture_have_no_figures_and_stay_valid() -> void:
-	var real_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CharacterCatalog.DEFAULT_PATH))
-	assert_false(real_data.has(CharacterCatalog.FIGURE_TABLE), "o arquivo real do repositório não ganha figura")
-	for loaded: CharacterCatalog.LoadResult in [CharacterCatalog.from_file(), CharacterCatalog.from_file(FIXTURE), CharacterCatalog.from_json(_text_with([]), LABEL)]:
+## No repositório público só entra figura com a publicação aprovada por Arthur (ART-13a: o ferreiro); o Ice Warrior continua fora dele.
+func test_the_real_catalog_has_only_the_published_figure() -> void:
+	var loaded: CharacterCatalog.LoadResult = CharacterCatalog.from_file()
+	assert_true(loaded.result.ok, loaded.result.message)
+	assert_true(loaded.catalog.is_ready())
+	var ids: PackedStringArray = PackedStringArray()
+	for row: Dictionary in loaded.catalog.figures():
+		ids.append(String(row["id"]))
+	assert_eq(ids, PackedStringArray(["ferreiro"]), "só a figura aprovada para publicar")
+	assert_true(loaded.catalog.figure("ice_warrior").is_empty())
+
+
+func test_a_catalog_without_figures_stays_valid() -> void:
+	for loaded: CharacterCatalog.LoadResult in [CharacterCatalog.from_file(FIXTURE), CharacterCatalog.from_json(_text_with([]), LABEL)]:
 		assert_true(loaded.result.ok, loaded.result.message)
 		assert_true(loaded.catalog.is_ready())
 		assert_true(loaded.catalog.figures().is_empty())
