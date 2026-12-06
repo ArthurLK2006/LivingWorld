@@ -15,7 +15,7 @@ const LEFT_SLOT_WIDTH_PX: float = 146.0
 const RIGHT_SLOT_WIDTH_PX: float = 122.0
 const SLOT_ICON_PX: float = 30.0
 const CARD_WIDTH_PX: float = 200.0
-const TILE_SIZE: Vector2 = Vector2(100.0, 104.0)
+const TILE_SIZE: Vector2 = Vector2(100.0, 108.0)
 const TILE_ICON_PX: float = 46.0
 const ROW_HEIGHT_PX: float = 34.0
 const BADGE_PX: float = 16.0
@@ -23,6 +23,15 @@ const INSET_PX: float = 4.0
 const DETAIL_ICON_PX: float = 56.0
 const CLOSE_BUTTON_PX: float = 30.0
 const CLOSE_ICON_PX: float = 14.0
+const TAB_ICON_PX: float = 20.0
+const GEM_PX: float = 10.0
+## A barra de qualidade do quadro (qualidade vai de 1 a 100): altura, margem dos lados e a faixa reservada embaixo do nome, onde ela fica no meio.
+const QUALITY_MAX: float = 100.0
+const QUALITY_BAR_PX: float = 5.0
+const QUALITY_MARGIN_PX: float = 10.0
+const QUALITY_ROOM_PX: float = 15.0
+## O desenho de cada aba de categoria.
+const CATEGORY_ICONS: Dictionary[int, String] = {Inventory2Entries.Category.EQUIPMENT: "item_sword", Inventory2Entries.Category.CONSUMABLES: "bread", Inventory2Entries.Category.RESOURCES: "ore", Inventory2Entries.Category.MISSION: Inventory2Icon.LOCK}
 
 var window: PanelContainer
 var title: Label
@@ -37,6 +46,7 @@ var attributes: Dictionary[String, Label] = {}
 var attributes_note: Label
 ## Por `Inventory2Entries.Category` e `Inventory2Entries.Subfilter`.
 var categories: Dictionary[int, Button] = {}
+var category_icons: Dictionary[int, Inventory2Icon] = {}
 var subfilters: Dictionary[int, Button] = {}
 var subfilter_bar: HBoxContainer
 var search: LineEdit
@@ -104,43 +114,55 @@ func reset_tiles() -> void:
 	tiles.clear()
 
 
-## Um quadro da grade: ícone, nome, selo de quantidade, marca de equipado e de quebrado (texto vazio = sem a marca).
-func add_tile(key: String, icon_id: String, caption: String, badge: String, equipped: bool, broken: String) -> Button:
-	var tile: Button = _entry_button(grid, key, TILE_SIZE)
-	var icon: Inventory2Icon = _icon(tile, "Inv2Icon", icon_id, TILE_ICON_PX)
-	icon.position = Vector2((TILE_SIZE.x - TILE_ICON_PX) * 0.5, INSET_PX * 2.0)
+## Um quadro da grade: ícone, nome e selo de quantidade (bem). A peça ganha o losango da raridade, a marca de equipado, a de quebrado (texto vazio = sem a marca) e a barra de qualidade.
+func add_tile(entry: Inventory2Entries.Entry, badge: String, broken: String) -> Button:
+	var item: InventoryViewModel.ItemRow = entry.item
+	var tile: Button = _entry_button(grid, entry.key, TILE_SIZE)
+	var icon: Inventory2Icon = _icon(tile, "Inv2Icon", entry.icon_id, TILE_ICON_PX)
+	icon.position = Vector2((TILE_SIZE.x - TILE_ICON_PX) * 0.5, INSET_PX * 1.5)
 	var name_label: Label = _wrapped(tile, "Inv2Name", Inventory2Theme.SMALL)
 	# Sem `clip_text`, o rótulo com quebra mede a altura na largura zero e cai para fora do quadro.
 	name_label.clip_text = true
 	name_label.max_lines_visible = 2
-	name_label.text = caption
+	name_label.text = entry.name
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_label.position = Vector2(INSET_PX, TILE_ICON_PX + INSET_PX * 2.0)
-	name_label.size = Vector2(TILE_SIZE.x - INSET_PX * 2.0, TILE_SIZE.y - TILE_ICON_PX - INSET_PX * 3.0)
+	name_label.position = Vector2(INSET_PX, TILE_ICON_PX + INSET_PX * 1.5)
+	# A peça tem a barra de qualidade embaixo: o nome fica acima da faixa dela.
+	name_label.size = Vector2(TILE_SIZE.x - INSET_PX * 2.0, TILE_SIZE.y - TILE_ICON_PX - INSET_PX * 1.5 - (QUALITY_ROOM_PX if item != null else INSET_PX))
 	if not badge.is_empty():
 		var quantity: Label = _label(tile, "Inv2Quantity", Inventory2Theme.SMALL)
 		quantity.text = badge
 		quantity.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		quantity.position = Vector2(TILE_SIZE.x * 0.5, INSET_PX)
 		quantity.size = Vector2(TILE_SIZE.x * 0.5 - INSET_PX, BADGE_PX)
-	if equipped:
-		_icon(tile, "Inv2Equipped", Inventory2Icon.CHECK, BADGE_PX).position = Vector2(INSET_PX, INSET_PX)
+	if item == null:
+		return tile
+	_gem(tile, item.rarity).position = Vector2(INSET_PX * 1.5, INSET_PX * 1.5)
+	if item.is_equipped():
+		_icon(tile, "Inv2Equipped", Inventory2Icon.EQUIPPED, BADGE_PX).position = Vector2(TILE_SIZE.x - BADGE_PX - INSET_PX, INSET_PX)
 	if not broken.is_empty():
 		var mark: Label = _label(tile, "Inv2Broken", Inventory2Theme.WARN)
 		mark.add_theme_font_size_override(&"font_size", Inventory2Theme.FONT_SMALL)
 		mark.text = broken
 		mark.position = Vector2(INSET_PX, TILE_ICON_PX - BADGE_PX)
+	var bar: Inventory2Bar = _add(tile, Inventory2Bar.new(), "Inv2Quality") as Inventory2Bar
+	bar.position = Vector2(QUALITY_MARGIN_PX, TILE_SIZE.y - (QUALITY_ROOM_PX + QUALITY_BAR_PX) * 0.5)
+	bar.size = Vector2(TILE_SIZE.x - QUALITY_MARGIN_PX * 2.0, QUALITY_BAR_PX)
+	bar.show_ratio(float(item.quality) / QUALITY_MAX, Inventory2Theme.rarity_color(item.rarity))
 	return tile
 
 
-## Uma linha da lista: o mesmo que o quadro, lado a lado.
-func add_row(key: String, icon_id: String, caption: String, badge: String, equipped: bool, broken: String) -> Button:
-	var row: Button = _entry_button(list, key, Vector2(0.0, ROW_HEIGHT_PX))
+## Uma linha da lista: o mesmo que o quadro, lado a lado (sem a barra de qualidade).
+func add_row(entry: Inventory2Entries.Entry, caption: String, badge: String, broken: String) -> Button:
+	var item: InventoryViewModel.ItemRow = entry.item
+	var row: Button = _entry_button(list, entry.key, Vector2(0.0, ROW_HEIGHT_PX))
 	var line: HBoxContainer = _add(row, HBoxContainer.new(), "Inv2Line") as HBoxContainer
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(INSET_PX))
-	_icon(line, "Inv2Icon", icon_id, ROW_HEIGHT_PX - INSET_PX * 2.0)
+	_icon(line, "Inv2Icon", entry.icon_id, ROW_HEIGHT_PX - INSET_PX * 2.0)
+	if item != null:
+		_gem(line, item.rarity)
 	var name_label: Label = _label(line, "Inv2Name", Inventory2Theme.SMALL)
 	name_label.text = caption
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -148,8 +170,8 @@ func add_row(key: String, icon_id: String, caption: String, badge: String, equip
 		_label(line, "Inv2Broken", Inventory2Theme.WARN).text = broken
 	if not badge.is_empty():
 		_label(line, "Inv2Quantity", Inventory2Theme.SMALL).text = badge
-	if equipped:
-		_icon(line, "Inv2Equipped", Inventory2Icon.CHECK, BADGE_PX)
+	if item != null and item.is_equipped():
+		_icon(line, "Inv2Equipped", Inventory2Icon.EQUIPPED, BADGE_PX)
 	return row
 
 
@@ -182,7 +204,11 @@ func _build_backpack(column: Node) -> void:
 	var tabs: Node = _add(column, HBoxContainer.new(), "Inv2Categories")
 	for category: String in Inventory2Entries.Category:
 		var value: int = Inventory2Entries.Category[category]
-		categories[value] = _toggle(tabs, "Inv2Category_%d" % value)
+		var tab: Button = _toggle(tabs, "Inv2Category_%d" % value)
+		tab.theme_type_variation = Inventory2Theme.TAB_ICON
+		categories[value] = tab
+		category_icons[value] = _icon(tab, "Inv2CategoryIcon", CATEGORY_ICONS[value], TAB_ICON_PX)
+		category_icons[value].set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_KEEP_SIZE, int(INSET_PX * 1.5))
 	var tools: Node = _add(column, HBoxContainer.new(), "Inv2Tools")
 	search = _add(tools, LineEdit.new(), "Inv2Search") as LineEdit
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -269,6 +295,13 @@ static func _icon(parent: Node, node_name: String, icon_id: String, side: float)
 	icon.custom_minimum_size = Vector2(side, side)
 	icon.size = Vector2(side, side)
 	return icon
+
+
+## O losango da raridade: o desenho é branco e a cor dela tinge.
+static func _gem(parent: Node, rarity: String) -> Inventory2Icon:
+	var gem: Inventory2Icon = _icon(parent, "Inv2Gem", Inventory2Icon.GEM, GEM_PX)
+	gem.modulate = Inventory2Theme.rarity_color(rarity)
+	return gem
 
 
 static func _wrapped(parent: Node, node_name: String, role: StringName) -> Label:

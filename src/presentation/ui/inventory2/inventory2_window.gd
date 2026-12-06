@@ -5,8 +5,8 @@ extends RefCounted
 ## A fração da tela que a janela ocupa [HIP]: a 1152 x 648 dá 1088 x 596, como no estudo.
 const WIDTH_FRACTION: float = 0.945
 const HEIGHT_FRACTION: float = 0.92
-## Os limites (px) [HIP]: abaixo do mínimo a janela só cede para caber na tela; acima do teto o mundo aparece mais ao redor. O mínimo é o que o conteúdo pede, medido na cena real (`test_inventory2_real_scene.gd`): 796 x 565 de conteúdo, e a largura sobe a 880 para a lista de peças caber na rolagem ao lado do cartão. Menor que isso o Godot esticaria a janela para fora do retângulo.
-const MIN_SIZE: Vector2 = Vector2(880.0, 570.0)
+## Os limites (px) [HIP]: abaixo do mínimo a janela só cede para caber na tela; acima do teto o mundo aparece mais ao redor. O mínimo é o que o conteúdo pede, medido na cena real (`test_inventory2_real_scene.gd`): 886 x 565 de conteúdo (a largura vem das quatro abas com ícone; a lista de peças também precisa de ~200 px de rolagem ao lado do cartão). Menor que isso o Godot esticaria a janela para fora do retângulo.
+const MIN_SIZE: Vector2 = Vector2(900.0, 570.0)
 const MAX_SIZE: Vector2 = Vector2(1400.0, 820.0)
 ## A folga mínima (px) entre a janela e a borda da tela, mesmo numa tela menor que o mínimo.
 const EDGE_PX: float = 8.0

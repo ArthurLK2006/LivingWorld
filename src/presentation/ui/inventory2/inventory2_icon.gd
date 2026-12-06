@@ -6,7 +6,9 @@ const BOX: float = 100.0
 const CIRCLE_VALUES: int = 3
 const UNKNOWN: String = "unknown"
 const LOCK: String = "lock"
-const CHECK: String = "check"
+## O losango da raridade (branco, tingido por `modulate`) e o selo de peça equipada.
+const GEM: String = "gem"
+const EQUIPPED: String = "equipped"
 const CLOSE: String = "close"
 const SHAPES: Dictionary[String, Array] = {
 	"item_sword": [["c9d6df", [76, 8, 92, 8, 92, 24, 44, 72, 28, 56]], ["c99a45", [18, 50, 50, 82, 43, 89, 11, 57]], ["6b4a2a", [24, 68, 32, 76, 18, 90, 10, 82]], ["c99a45", [13, 87, 7]]],
@@ -23,7 +25,8 @@ const SHAPES: Dictionary[String, Array] = {
 	"wool": [["e9e6dc", [34, 44, 19]], ["f6f4ee", [54, 34, 21]], ["e9e6dc", [71, 49, 19]], ["f6f4ee", [38, 66, 19]], ["e9e6dc", [60, 67, 21]]],
 	"fabric": [["3d7fb5", [12, 38, 74, 28, 74, 68, 12, 78]], ["5a9fd4", [74, 48, 20]], ["2c618e", [74, 48, 8]]],
 	LOCK: [["8aa4ad", [32, 46, 32, 28, 40, 16, 60, 16, 68, 28, 68, 46, 60, 46, 60, 30, 55, 25, 45, 25, 40, 30, 40, 46]], ["8aa4ad", [24, 46, 76, 46, 76, 86, 24, 86]], ["26404a", [50, 64, 7]]],
-	CHECK: [["61e0c0", [10, 52, 24, 38, 40, 54, 76, 18, 90, 32, 40, 82]]],
+	GEM: [["ffffff", [50, 4, 96, 50, 50, 96, 4, 50]]],
+	EQUIPPED: [["61e0c0", [50, 50, 48]], ["0b1d24", [50, 50, 40]], ["61e0c0", [28, 51, 36, 43, 45, 52, 64, 32, 72, 40, 45, 68]]],
 	CLOSE: [["e6f0f2", [22, 8, 50, 36, 78, 8, 92, 22, 64, 50, 92, 78, 78, 92, 50, 64, 22, 92, 8, 78, 36, 50, 8, 22]]],
 	UNKNOWN: [["8aa4ad", [50, 50, 34]]],
 }
