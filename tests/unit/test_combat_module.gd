@@ -223,7 +223,11 @@ func test_releasing_the_target_waits_for_the_stamina_and_for_the_auto_attack_int
 	assert_true(waiting.combat.request_set_auto_attack(waiting.actor, true).ok)
 	assert_eq(waiting.combat.request_advance_encounters(50).size(), 1)
 	assert_true(waiting.combat.request_clear_target(waiting.actor).ok)
+	waiting.combat.request_advance_encounters(1350)
 	assert_ne(waiting.combat.serialize(), {}, "Soltar e escolher de novo não pode adiantar o golpe automático.")
+	assert_eq(waiting.combat.serialize()["combatants"][0]["stamina_milli"], full, "A estamina já voltou; só o intervalo segura.")
+	waiting.combat.request_advance_encounters(200)
+	assert_eq(waiting.combat.serialize(), {}, "Passado o intervalo, o encontro acaba.")
 
 
 func test_the_fallen_target_ends_the_encounter_and_is_saved_until_it_returns() -> void:
