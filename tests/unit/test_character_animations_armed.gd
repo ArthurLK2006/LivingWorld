@@ -3,7 +3,7 @@ extends GutTest
 ## `Sword_Attack`, versão sem movimento de raiz), gerado por `tools/assets/process_quaternius --armed` (manifesto, seção 7.1; o estado armado
 ## do personagem: docs/arte/ENTREGA_ART-13b.md). Sem janela e sem o zip original: confere que o arquivo tem SÓ os 2 clipes (com os nomes que o
 ## Godot dá depois da importação e os comprimentos medidos), o MESMO esqueleto do subconjunto Standard (65 ossos, nomes e ordem), nenhuma
-## malha, as trilhas que o retarget lê (e só elas), o `Sword_Idle` sem salto no laço e o teto de tamanho. O SHA-256 do arquivo é conferido por test_character_assets.gd (o manifesto
+## malha, as trilhas que o retarget lê (e só elas; a cadeia do braço direito, que a ART-14c trava na pose do `Sword_Idle`, e a lista da ferramenta contra a do retarget), o `Sword_Idle` sem salto no laço e o teto de tamanho. O SHA-256 do arquivo é conferido por test_character_assets.gd (o manifesto
 ## precisa citar o de todo arquivo versionado).
 
 const ARMED: String = "res://assets/characters/quaternius/animations/UAL1_Armed_Subset.glb"
@@ -13,12 +13,14 @@ const BONES: int = 65
 ## sozinho (os dois chegam com loop_mode em LOOP_NONE): quem tocar o `Sword_Idle` em laço precisa ligá-lo.
 const CLIP_LENGTHS: Dictionary = {"Sword_Idle": 1.667, "Sword_Attack": 1.533}
 const LENGTH_TOLERANCE: float = 0.01
-## O maior salto aceito, em graus, entre a primeira e a última chave de uma trilha de rotação do clipe em laço.
-const MAX_LOOP_JUMP_DEGREES: float = 3.0
+## O maior salto aceito, em graus, entre a primeira e a última chave de uma trilha de rotação do clipe em laço (medido: 0,0, a UAL fecha o laço com chaves iguais).
+const MAX_LOOP_JUMP_DEGREES: float = 0.5
 ## Medido: 153.788 bytes para 2 clipes (76.894 por clipe); o teto deixa o equivalente a 3 clipes desse tamanho.
 const MAX_BYTES: int = 240000
 ## Medido: 54 trilhas de rotação em cada clipe (o importador do Godot tira as que nunca mudam; o Standard tem 55).
 const MIN_ROTATION_TRACKS: int = 50
+## Os ossos que a ART-14c trava na pose do `Sword_Idle` para compor o andar e o correr armados: a cadeia do braço direito.
+const ARM_CHAIN: PackedStringArray = ["clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
 
 
 func _instance(path: String) -> Node:
@@ -123,6 +125,39 @@ func test_the_tracks_are_the_ones_the_retarget_reads() -> void:
 					fail_test("%s: trilha de um tipo que o retarget não lê (osso %s)" % [clip_name, bone])
 		assert_gte(rotated, MIN_ROTATION_TRACKS, clip_name + ": trilhas de rotação (um clipe esvaziado não passa)")
 		assert_true(pelvis_moves, clip_name + ": a pelvis tem a trilha de translação")
+
+
+## Os ossos com trilha de rotação no clipe.
+func _rotated_bones(clip: Animation) -> PackedStringArray:
+	var bones: PackedStringArray = PackedStringArray()
+	for track: int in clip.get_track_count():
+		if clip.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+			bones.append(clip.track_get_path(track).get_concatenated_subnames())
+	return bones
+
+
+## A cadeia do braço direito tem trilha de rotação nos dois clipes (o piso de trilhas sozinho deixaria passar a falta de um desses ossos); o controle negativo prova que a busca recusa um osso que não existe.
+func test_the_right_arm_chain_has_rotation_tracks_in_both_clips() -> void:
+	var player: AnimationPlayer = _player_of(_instance(ARMED))
+	if player == null:
+		return
+	for clip_name: String in CLIP_LENGTHS:
+		if not player.has_animation(clip_name):
+			fail_test("sem o clipe " + clip_name)
+			continue
+		var bones: PackedStringArray = _rotated_bones(player.get_animation(clip_name))
+		for bone: String in ARM_CHAIN:
+			assert_true(bones.has(bone), "%s: trilha de rotação do osso %s" % [clip_name, bone])
+		assert_false(bones.has("osso_que_nao_existe"), clip_name + ": a busca recusa um osso que não existe")
+
+
+## O filtro da ferramenta (`READ_MOVING`) e o que o retarget move (`MOVING_BONES`) são a mesma lista: se o retarget passar a mover outro osso, o arquivo precisa ser regerado com a translação dele.
+func test_the_tool_filter_is_the_list_of_bones_the_retarget_moves() -> void:
+	var quaternius_tool: Script = load("res://tools/assets/process_quaternius.gd") as Script
+	assert_not_null(quaternius_tool, "carregou a ferramenta")
+	if quaternius_tool == null:
+		return
+	assert_eq(quaternius_tool.get_script_constant_map().get("READ_MOVING"), CharacterRetarget.MOVING_BONES, "READ_MOVING da ferramenta é o MOVING_BONES do retarget")
 
 
 func test_the_file_has_no_mesh() -> void:
