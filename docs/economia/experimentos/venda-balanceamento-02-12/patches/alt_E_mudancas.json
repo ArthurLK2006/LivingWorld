@@ -1,0 +1,8 @@
+{
+ "recipes": {},
+ "recipe_outputs": {
+  "mill_flour_out_flour": 8,
+  "saw_plank_out_plank": 6,
+  "smelt_metal_out_metal": 4
+ }
+}
