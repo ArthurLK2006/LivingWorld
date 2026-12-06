@@ -1,7 +1,7 @@
 # ESTADO DO LIVING WORLD — 06/12/2026
 
 Relatório único e contínuo (pedido de Arthur): atualizado a cada marco, neste arquivo. Esta atualização incorpora as suas mensagens de 05/12 até a sexta ([decisões](DECISOES_ARTHUR_05-12.md)).
-**Nada aqui registra aceite, e o `ROADMAP_STATUS.md` não foi alterado.**
+**Único aceite registrado aqui: o visual do ferreiro (06/12), que não é tarefa do roadmap; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.** O ferreiro ([#287](https://github.com/ArthurLK2006/LivingWorld/pull/287)) foi juntado ao `main` pela frente de arte às 10:14 de 06/12 (`7a9e504`), com a ordem que, segundo ela, você deu no chat dela; o Maestro registra só o fato, sem aceite novo em seu nome.
 
 ## Em poucas linhas
 - **Combate:** o módulo real já existe, em rascunho: dados ([#285](https://github.com/ArthurLK2006/LivingWorld/pull/285)), regras ([#288](https://github.com/ArthurLK2006/LivingWorld/pull/288), [#289](https://github.com/ArthurLK2006/LivingWorld/pull/289), [#291](https://github.com/ArthurLK2006/LivingWorld/pull/291)) e o módulo registrado no jogo com save ([#293](https://github.com/ArthurLK2006/LivingWorld/pull/293) a [#295](https://github.com/ArthurLK2006/LivingWorld/pull/295)). Revisão independente: **aprovado com ressalvas, sem defeito de save**; as regras sem teste que ela apontou ganharam teste. **Ainda não aparece na janela** (faltam a ponte, os controles ligados e a tela).
@@ -9,7 +9,7 @@ Relatório único e contínuo (pedido de Arthur): atualizado a cada marco, neste
 - **Controles (P40, aprovada com mudança):** botão direito **só** gira a câmera; a especial fica sem tecla por enquanto. No ramo experimental [#292](https://github.com/ArthurLK2006/LivingWorld/pull/292).
 - **Inventário 2.0 V1** ([#280](https://github.com/ArthurLK2006/LivingWorld/pull/280), rascunho): demonstração pronta para o seu aceite visual (anexo C).
 - **Economia:** achada a causa dos locais parados (anexo A).
-- **Arte:** ferreiro ([#287](https://github.com/ArthurLK2006/LivingWorld/pull/287)) segue fora do jogo; guerreira modular e espada separada em preparação pela frente de arte.
+- **Arte:** ferreiro ([#287](https://github.com/ArthurLK2006/LivingWorld/pull/287)): **visual aceito por você em 06/12 e integrado ao `main` pela frente de arte (`7a9e504`), desligado**; segue fora do jogo (faltam confirmar o contrato e escolher o NPC); guerreira modular e espada separada em preparação pela frente de arte.
 
 ## 1. Fase atual
 **Fase 3, Economia, em andamento.** Fases 0, 1 e 2 fechadas. O jogo é um **protótipo inicial**: há um mundo simulado e um ciclo de coleta, fabricação e venda; não há combate; os personagens na tela são cápsulas.
@@ -38,7 +38,7 @@ LW-095, 098, 100, 101, 107, 108, 117, 118, 147, 149. Pacote único com recomenda
 LW-094 (sustentabilidade), 099 (caravana visível), 146 (falta o Contrato 2), 148 (falta o instrutor), 160 (coleta: partes feitas), 176 (mochila e venda: partes feitas). Fora da conta das 192, no `main` e sem aceite: LW-148b, 148c, 160b a 160e.
 
 ## 5. `main` e CI
-`main` em `072ff07` (até [#290](https://github.com/ArthurLK2006/LivingWorld/pull/290), só documentos desde a última rodada de código), `check_all` **verde**. **Nada do combate, do inventário novo ou da arte entrou no `main`.** Rascunhos que **não** se integram sem você: [#207](https://github.com/ArthurLK2006/LivingWorld/pull/207) (contrato), #284, #285, #288, #289, #291 a #295 (combate), #287 (arte), #280 (inventário), #257 e #272.
+`main` em `7a9e504` (até [#287](https://github.com/ArthurLK2006/LivingWorld/pull/287), o ferreiro). Última execução do `check_all` conferida **verde**: `072ff07` ([#290](https://github.com/ArthurLK2006/LivingWorld/pull/290)); as de `5bd1e9e` e `7a9e504` estavam **em andamento** na leitura de 06/12 (13:20 UTC), sem resultado ainda. **Nada do combate nem do inventário novo entrou no `main`; da arte entrou só o ferreiro, desligado (`character_area.json` segue vazio, nenhum NPC muda).** Rascunhos que **não** se integram sem você: [#207](https://github.com/ArthurLK2006/LivingWorld/pull/207) (contrato), #284, #285, #288, #289, #291 a #295 (combate), #280 (inventário), #257 e #272.
 
 ## 6. Efetivamente jogável hoje (janela)
 Andar e correr pelos 3 povoados, câmera; NPCs com rotinas (cápsulas); mercado (comprar e vender bens); coletar madeira e minério; fabricar na oficina (**só a espada**: as armaduras estão travadas pelo instrutor); mochila e equipamento (I); vender peça; limite de peso; F5 e F9 (de desenvolvimento); painel econômico (Shift+Tab). O quadro de encomendas fica **vazio** no jogo real (postador desligado; a cópia de validação liga só localmente).
@@ -79,7 +79,7 @@ Cada PR: até 300 linhas mais teste, revisão independente e CI. Prova 2 (criatu
 | # | Decisão | Recomendação | Se não decidir |
 |---|---|---|---|
 | V1 | Aceite visual do inventário novo | ver a demonstração (abaixo) | o painel atual segue no jogo |
-| **P41** | Ferreiro como NPC (#287): aceite visual, contrato, ligar ou não, merge | ver o ferreiro andando; aprovar o contrato; manter desligado | o ferreiro fica fora do jogo |
+| **P41** | Ferreiro como NPC (#287): **visual aceito (06/12) e integrado ao `main` (`7a9e504`), desligado**; faltam confirmar o contrato (`bind_pose` opcional, entrou junto) e escolher em qual NPC ligar | confirmar o contrato (ou pedir a reversão); manter desligado até escolher o NPC | o ferreiro segue fora do jogo; reverter é um PR sem efeito no jogo |
 | P42 | Trocar de arma no meio do golpe e estamina entre lutas | decidir antes da Prova 2 | não trava a Prova 1 |
 | P37, P38 | Números da derrota e da esquiva; comportamento das criaturas | decidir antes das Provas 2 e 3 | não trava a Prova 1 |
 | P5 e outras | Aceites das 10 tarefas | roteiro curto | placar em 98 |
@@ -122,7 +122,7 @@ Olhe: tamanho perto do jogador e das portas; frente ao andar; pés (deslize); pa
 
 | Marco | O jogo faz | A arte entrega | Antes precisa |
 |---|---|---|---|
-| ART-13a (agora) | compatibilidade conferida | ferreiro como NPC (#287) | P41 |
+| ART-13a (no `main`, desligada) | compatibilidade conferida | ferreiro como NPC (#287) | P41 (contrato e NPC) |
 | Prova 1 do combate | figura provisória basta | nada obrigatório | C-2 a C-6, P39 e P40 |
 | Inventário V2: prévia 3D (local) | prévia com o mesmo montador do mundo, sem estado próprio | guerreira aprovada em peças | aceite do V1 |
 | Jogador visível (sai a cápsula) | liga o montador ao corpo do jogador, só apresentação | guerreira e depois mago em peças | V2 e aceite visual |
@@ -131,14 +131,14 @@ Olhe: tamanho perto do jogador e das portas; frente ao andar; pés (deslize); pa
 | Prova 2 | criatura e derrota | uma criatura animada | LW-155 a LW-157 |
 | V4 e V5 | novos espaços e cosméticos | peças novas | contrato aprovado por você |
 
-**ART-13a, análise (PR [#287](https://github.com/ArthurLK2006/LivingWorld/pull/287), rascunho, CI verde):**
-- **Revisão arquitetural (05/12): aprovada com condições, sem bloqueio.** A falha apontada (sem `bind_pose`, uma figura em pose torta entraria deformada) foi **corrigida pela arte e conferida** (`b9d8540`). Antes do merge falta só o seu aceite do contrato e do visual. Pontos menores no comentário do PR. A 4 m/s o pé desliza cerca de 10% na velocidade 1.
+**ART-13a, análise (PR [#287](https://github.com/ArthurLK2006/LivingWorld/pull/287), integrado em 06/12 (`7a9e504`), CI verde na ponta `c5b266f`):**
+- **Revisão arquitetural (05/12): aprovada com condições, sem bloqueio.** A falha apontada (sem `bind_pose`, uma figura em pose torta entraria deformada) foi **corrigida pela arte e conferida** (`b9d8540`). O visual foi aceito por você em 06/12 e o merge foi feito pela frente de arte; o contrato entrou junto e espera a sua confirmação. Pontos menores no comentário do PR. A 4 m/s o pé desliza cerca de 10% na velocidade 1.
 - **Compatível.** Só apresentação: uma figura, o catálogo, um pequeno ajuste no leitor de figuras e testes. Nenhum arquivo em comum com o combate, os saves ou o inventário; junta limpo com o `main` e com o contrato do combate (#207). Os três rascunhos antigos com que conflita (#152, #173 e #175) já conflitam com o `main`.
 - **Desligado por padrão:** nenhum NPC muda sem um arquivo local em `art_samples/`.
-- **Contrato:** `bind_pose` vira opcional (quem já o tem continua igual) e o catálogo público ganha a figura `ferreiro`. Precisa da sua aprovação.
+- **Contrato:** `bind_pose` vira opcional (quem já o tem continua igual) e o catálogo público ganha a figura `ferreiro`. Entrou no `main` junto com o merge; falta você confirmar que a ordem de merge cobre o contrato (senão, um PR de reversão, sem efeito no jogo).
 - **Medidas:** 8.354 triângulos, 65 ossos, 1,2 MB, sem texturas; preparo de cerca de 24 ms uma vez e 0,07 ms por NPC (sem janela). **Quadro e placa de vídeo no jogo: não medidos.**
 - **Não serve de base para jogador ou equipamento** (martelo fundido ao corpo). A próxima fatia (guerreira em peças na prévia do inventário) pede arma presa à mão no montador, que ainda não existe: combinada com a arte para depois do aceite do V1. A arte pode preparar as peças desde já.
-- O arquivo do modelo já está público no ramo do PR. A frente de arte informa que você aprovou em 05/12 publicar os modelos finais (engine, receitas e peças-mestras ficam fora).
+- O arquivo do modelo agora está público no `main`. A frente de arte informa que você aprovou em 05/12 publicar os modelos finais (engine, receitas e peças-mestras ficam fora).
 
 **Ponto a alinhar com a arte:** para o jogador, o inventário e o combate, as próximas entregas precisam ser **modulares**. O ferreiro em malha única é bom para NPC, mas não serve de base para o equipamento aparecer.
 
@@ -160,7 +160,7 @@ Olhe: tamanho perto do jogador e das portas; frente ao andar; pés (deslize); pa
 | Combate | contrato aprovado na direção | **não** (dados, estado e regras em rascunhos) | — | não |
 | Instrutor, crime, eventos, casa | não iniciado | **não** | — | — |
 | Facções, política, militar | contratos | **não** | — | — |
-| Personagens e arte | fora do roadmap formal | 1ª integração (ferreiro NPC) em rascunho, desligada | aprovados fora do jogo | parcial |
+| Personagens e arte | fora do roadmap formal | 1ª integração (ferreiro NPC) no `main`, desligada | aprovados fora do jogo | parcial |
 
 ## Anexo A. Economia: para onde vai o dinheiro
 Sem jogador, hoje (semente 1): os caixas dos mercados vão de 8.145 (dia 1) a **3** (dia 60); no dia 60, **99,7%** do dinheiro está com os NPCs, que param de comprar e comem a comida provisória gratuita. As quatro regras propostas estabilizam o caixa, mas não a produção nem as compras; **não** estão integradas.
