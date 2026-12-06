@@ -1,6 +1,6 @@
 extends GutTest
 ## LW-151, tarefa C-3a: o `SimulationHost` faz o encontro do combate andar. O `advance` repassa o tempo REAL do quadro ao `CombatModule` (`request_advance_encounters`) depois do runner, sem janela, com o `character` e o `combat` reais e a ponte real mandando as intenções.
-## Confere: o encontro anda com os quadros (inclusive os desiguais); a pausa congela o relógio do módulo e as intenções seguem aceitas; a velocidade 8x não muda o resultado; o alvo caído volta SÓ pelo host (bloco não vazio, sem encontro); um jogo sem o módulo anda como antes; e salvar no meio do golpe e carregar pelo host (`load_game`) adota o `combat` do jogo carregado, com o golpe seguindo igual ao do jogo contínuo.
+## Confere: o encontro anda com os quadros (inclusive os desiguais e os que não são milissegundos inteiros, sem desvio); um quadro longo entrega só o teto; a pausa congela o relógio do módulo e as intenções seguem aceitas; a velocidade 8x não muda o resultado; o alvo caído volta SÓ pelo host (bloco não vazio, sem encontro); sem luta o host não cria estado (o bloco segue fora do save); um jogo sem o módulo anda como antes; e salvar no meio do golpe e carregar pelo host (`load_game`) adota o `combat` do jogo carregado, com o golpe seguindo igual ao do jogo contínuo.
 
 const WORLD_DIR: String = "res://data/world"
 const SEED: int = 1512
@@ -26,6 +26,17 @@ const RESPAWN_FRAMES: int = 80
 ## O golpe especial da espada prepara por 900 ms: aos 330 ms ele está no meio.
 const MID_STRIKE_S: float = 0.33
 const FAST_SPEED: int = 8
+## Quadros de 1/60 s e de 1/240 s não são milissegundos inteiros: 10 s de cada devem dar 10 s no relógio do encontro, que anda em passos de 50 ms (9950 a 10000, sem o desvio de arredondar cada quadro: 10200 e 9600).
+const FPS_60_S: float = 1.0 / 60.0
+const FPS_60_FRAMES: int = 600
+const FPS_240_S: float = 1.0 / 240.0
+const FPS_240_FRAMES: int = 2400
+const TEN_SECONDS_MS: int = 10000
+const STEP_MS: int = 50
+## Um quadro de 10 minutos (janela arrastada, travada): o encontro só recebe o teto de 250 ms por quadro (`SimulationHostNode.COMBAT_MAX_FRAME_MS`, 5 passos de 50 ms; o número fica aqui de propósito: mudar o teto exige mudar este teste).
+const HUGE_FRAME_S: float = 600.0
+const FRAME_CAP_MS: int = 250
+const IDLE_FRAMES: int = 200
 
 var _terrain: TerrainData
 var _character_setup: CharacterSetup
@@ -129,6 +140,36 @@ func test_the_speed_does_not_change_the_encounter() -> void:
 	assert_gt(fast.host.runner.world.context.clock.total_minutes(), normal.host.runner.world.context.clock.total_minutes(), "A 8x o mundo andou mais.")
 	assert_eq(_block(fast), _block(normal), "O encontro é em tempo real: a velocidade não o altera.")
 	assert_lt(_hp(fast), TARGET_MAX_HP)
+
+
+func test_a_huge_frame_gives_the_encounter_only_the_cap() -> void:
+	var fight: Fight = _fight()
+	fight.host.advance(HUGE_FRAME_S)
+	assert_eq(_clock_ms(fight), FRAME_CAP_MS, "Um quadro de 10 minutos entrega só o teto; o resto se perde.")
+	fight.host.advance(HUGE_FRAME_S)
+	assert_eq(_clock_ms(fight), 2 * FRAME_CAP_MS, "Cada quadro longo entrega o teto outra vez, nada além.")
+
+
+func test_frames_that_are_not_whole_milliseconds_do_not_drift_the_encounter_clock() -> void:
+	var at_60: Fight = _fight()
+	_run(at_60, FPS_60_FRAMES, FPS_60_S)
+	var at_240: Fight = _fight()
+	_run(at_240, FPS_240_FRAMES, FPS_240_S)
+	for fight: Fight in [at_60, at_240]:
+		assert_between(_clock_ms(fight), TEN_SECONDS_MS - STEP_MS, TEN_SECONDS_MS, "10 s de quadros fracionados dão 10 s no relógio do encontro.")
+		assert_lt(_hp(fight), TARGET_MAX_HP, "A luta andou.")
+
+
+func test_a_game_with_no_fight_never_creates_combat_state() -> void:
+	var host: SimulationHostNode = SimulationHostNode.new()
+	_hosts.append(host)
+	host.start_new_game(SEED, _terrain, [], null, 0, null, null, _character_setup)
+	assert_true(SimBridge.new(host, _terrain).request_spawn_character().result.ok)
+	for _frame: int in IDLE_FRAMES:
+		host.advance(FRAME_S)
+	assert_false(host.combat.has_state())
+	assert_eq(host.combat.serialize(), {}, "Sem luta o bloco do combate fica vazio.")
+	assert_false(host.runner.world.serialize()["modules"].has("combat"), "Vazio, o bloco nem vai para o save.")
 
 
 func test_the_fallen_target_returns_only_through_the_host_with_no_encounter() -> void:

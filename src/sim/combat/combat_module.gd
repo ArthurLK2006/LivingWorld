@@ -1,6 +1,6 @@
 class_name CombatModule
 extends SimModule
-## O módulo `combat` no `World` (LW-150, tarefa C-2b; contrato do `combat`, seções 16.4, 16.5, 16.7 e 16.11), sem tela e sem ponte. As regras são do `CombatRules`; aqui ficam as intenções, o encontro, o save, o equipamento lido do `character` e a distância e o ângulo, calculados das posições: quem chama nunca envia distância, dano nem zona. Sem encontro e sem alvo caído o estado é VAZIO (o relógio zera) e nada vai para o save; no jogo novo não pede ID nem publica evento.
+## O módulo `combat` no `World` (LW-150, tarefa C-2b; contrato do `combat`, seções 16.4, 16.5, 16.7 e 16.11), sem tela. A ponte repassa as intenções do jogador (`BridgePlayerCombat`, C-3a) e o `SimulationHost` faz o encontro andar (`request_advance_encounters`). As regras são do `CombatRules`; aqui ficam as intenções, o encontro, o save, o equipamento lido do `character` e a distância e o ângulo, calculados das posições: quem chama nunca envia distância, dano nem zona. Sem encontro e sem alvo caído o estado é VAZIO (o relógio zera) e nada vai para o save; no jogo novo não pede ID nem publica evento.
 
 const CODE_NOT_READY: String = "COMBAT_NOT_READY"
 const CODE_NO_ID: String = "COMBAT_NO_ID"

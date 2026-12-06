@@ -137,5 +137,8 @@ func test_without_the_combat_module_every_intention_fails_with_the_bridge_code()
 	for refused: Result in _intentions(SimBridge.new(without_catalogs, _terrain)):
 		assert_false(refused.ok)
 		assert_eq(refused.code, SimBridge.CODE_NO_COMBAT, refused.message)
-	for refused: Result in _intentions(SimBridge.new(null, null)):
-		assert_eq(refused.code, SimBridge.CODE_NO_GAME, refused.message)
+	var never_started: SimulationHostNode = SimulationHostNode.new()
+	_hosts.append(never_started)
+	for host: SimulationHostNode in [null, never_started]:
+		for refused: Result in _intentions(SimBridge.new(host, _terrain)):
+			assert_eq(refused.code, SimBridge.CODE_NO_GAME, "Sem host ou com o host ainda sem jogo: %s" % refused.message)

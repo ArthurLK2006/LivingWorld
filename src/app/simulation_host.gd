@@ -5,6 +5,8 @@ extends Node
 ## nome do autoload porque os dois não podem coincidir. Não conhece UI nem cenas.
 
 const MS_PER_SECOND: float = 1000.0
+## Teto do tempo real que UM quadro entrega ao encontro do combate (250 ms = 5 passos de 50 ms): uma travada ou a janela arrastada não vira um salto de segundos na luta. O que passa do teto se perde (o encontro é em tempo real e não recupera atraso).
+const COMBAT_MAX_FRAME_MS: int = 250
 ## Código das falhas tratadas dos comandos de ritmo quando ainda não há jogo iniciado.
 const CODE_NO_GAME: String = "HOST_NO_GAME"
 
@@ -20,6 +22,8 @@ var npc: NpcModule
 var economy: EconomyModule
 ## Módulo `combat` do mundo atual (LW-151, C-3a); nulo quando o jogo começou sem terreno ou sem os catálogos do personagem. O host o faz andar a cada quadro (`advance`) e a ponte repassa as intenções do jogador a ele.
 var combat: CombatModule
+## Fração de milissegundo do tempo real que o encontro ainda não recebeu: um quadro de 1/60 s não tem milissegundos inteiros, e arredondar cada um desviaria o relógio do encontro (+2% a 60 quadros por segundo).
+var _combat_carry_ms: float = 0.0
 
 
 ## Cria um mundo novo, encerrando o anterior se houver. Com `terrain`, registra os módulos do jogo (GameModules); sem ele o mundo
@@ -87,23 +91,26 @@ func _clear_modules() -> void:
 	npc = null
 	economy = null
 	combat = null
+	_combat_carry_ms = 0.0
 
 
 ## Avança a simulação conforme o tempo do quadro e, depois dela, o encontro do combate (LW-151, C-3a). Devolve quantos passos rodaram.
 func advance(delta_seconds: float) -> int:
 	if runner == null:
 		return 0
-	var frame_ms: int = roundi(delta_seconds * MS_PER_SECOND)
-	var steps: int = runner.advance_frame(frame_ms)
-	_advance_combat(frame_ms)
+	var steps: int = runner.advance_frame(roundi(delta_seconds * MS_PER_SECOND))
+	_advance_combat(delta_seconds)
 	return steps
 
 
-## O encontro anda no tempo REAL do quadro: a velocidade (1x a 8x) não o altera, e a pausa é não chamar (o relógio do módulo fica parado; as intenções seguem aceitas). Só com estado no bloco, e não só com encontro: o alvo caído precisa voltar mesmo sem ninguém lutando. O que aconteceu (`AttackResult`) é descartado por enquanto; a leitura para a tela é a C-3b.
-func _advance_combat(frame_ms: int) -> void:
-	if combat == null or runner.world.context.clock.is_paused() or not combat.has_state():
+## O encontro anda no tempo REAL do quadro, com o teto `COMBAT_MAX_FRAME_MS` e a fração de milissegundo guardada de um quadro para o outro (o módulo aceita 0 ms): a velocidade (1x a 8x) não o altera, e a pausa é não chamar (o relógio do módulo fica parado; as intenções seguem aceitas). Só com estado no bloco, e não só com encontro: o alvo caído precisa voltar mesmo sem ninguém lutando. Tempo que não é número positivo e finito é ignorado. O que aconteceu (`AttackResult`) é descartado por enquanto; a leitura para a tela é a C-3b.
+func _advance_combat(delta_seconds: float) -> void:
+	if combat == null or not combat.has_state() or runner.world.context.clock.is_paused() or not is_finite(delta_seconds) or delta_seconds <= 0.0:
 		return
-	combat.request_advance_encounters(frame_ms)
+	_combat_carry_ms += minf(delta_seconds * MS_PER_SECOND, float(COMBAT_MAX_FRAME_MS))
+	var whole_ms: int = floori(_combat_carry_ms)
+	_combat_carry_ms -= float(whole_ms)
+	combat.request_advance_encounters(whole_ms)
 
 
 ## Pausa ou retoma a simulação. Existe porque a ponte (`bridge`) não pode mexer no relógio
@@ -137,3 +144,4 @@ func _exit_tree() -> void:
 	character = null
 	interaction = null
 	npc = null
+	combat = null
