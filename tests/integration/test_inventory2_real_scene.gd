@@ -248,6 +248,7 @@ func test_pieces_show_rarity_quality_and_equipped_while_goods_show_only_quantity
 	var badge: Inventory2Icon = _node("Inv2Entry_item_%d" % sword).find_child("Inv2Equipped", true, false) as Inventory2Icon
 	assert_not_null(badge, "Equipada: o selo aparece.")
 	assert_eq(badge.icon_id, Inventory2Icon.EQUIPPED)
+	_assert_tile_parts_apart(_node("Inv2Entry_item_%d" % sword))
 	(_inventory as Inventory2View).toggle_mode()
 	await _settle()
 	var row: Control = _node("Inv2Entry_item_%d" % sword)
@@ -273,6 +274,9 @@ func test_category_tabs_have_their_icon_inside_and_only_the_unavailable_one_is_d
 		assert_eq(icon.icon_id, expected[category], "Ícone da aba %d." % category)
 		assert_true(UiProbe.screen_rect(tab).encloses(UiProbe.screen_rect(icon)), "O ícone fica dentro da aba %d: %s em %s." % [category, UiProbe.screen_rect(icon), UiProbe.screen_rect(tab)])
 		assert_eq(icon.modulate.a < 1.0, category == Inventory2Entries.Category.MISSION, "Só o ícone da aba indisponível fica apagado (aba %d)." % category)
+		var room: float = tab.get_theme_stylebox(&"normal").content_margin_left
+		assert_lte(UiProbe.screen_rect(icon).end.x - UiProbe.screen_rect(tab).position.x, room, "O ícone cabe na folga à esquerda da aba %d, sem invadir o texto." % category)
+		assert_almost_eq(UiProbe.screen_rect(icon).get_center().y, UiProbe.screen_rect(tab).get_center().y, 1.0, "E fica no meio da altura da aba %d." % category)
 
 
 func test_every_item_and_good_has_an_icon_and_every_polygon_is_drawable() -> void:
@@ -366,6 +370,19 @@ func _listed() -> Array[String]:
 	for child: Node in container.get_children():
 		keys.append(String(child.name).trim_prefix("Inv2Entry_"))
 	return keys
+
+
+## Dentro do quadro de uma peça equipada, o ícone, o nome, o losango, o selo e a barra de qualidade não se tocam (o `UiProbe` não vê filhos de um botão) e o selo fica na metade direita.
+func _assert_tile_parts_apart(tile: Control) -> void:
+	var parts: Dictionary[String, Rect2] = {}
+	for part: String in ["Inv2Icon", "Inv2Name", "Inv2Gem", "Inv2Equipped", "Inv2Quality"]:
+		parts[part] = UiProbe.screen_rect(tile.find_child(part, true, false) as Control)
+	assert_gte(parts["Inv2Equipped"].position.x, UiProbe.screen_rect(tile).get_center().x, "O selo de equipado fica na metade direita do quadro.")
+	assert_gt(parts["Inv2Quality"].size.y, 0.0, "A barra de qualidade tem altura.")
+	var names: Array = parts.keys()
+	for i: int in names.size():
+		for j: int in range(i + 1, names.size()):
+			assert_false(parts[names[i]].intersects(parts[names[j]]), "%s e %s se sobrepõem no quadro: %s e %s." % [names[i], names[j], parts[names[i]], parts[names[j]]])
 
 
 func _assert_clean_layout(label: String) -> void:

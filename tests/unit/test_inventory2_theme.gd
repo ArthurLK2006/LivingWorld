@@ -34,7 +34,7 @@ func test_each_rarity_has_its_own_color_and_an_unknown_one_falls_back_to_common(
 
 func test_a_selected_button_has_a_thicker_accent_border_than_a_resting_one() -> void:
 	for type: StringName in [&"Button", &"OptionButton", Inventory2Theme.SLOT, Inventory2Theme.TAB_ICON]:
-		for state: StringName in [&"pressed", &"hover_pressed"]:
+		for state: StringName in [&"pressed", &"hover_pressed", &"focus"]:
 			var selected: StyleBoxFlat = _box(state, type)
 			assert_eq(selected.border_width_left, Inventory2Theme.SELECTED_BORDER_PX, "%s em %s: borda de seleção." % [type, state])
 			assert_eq(selected.border_color, Inventory2Theme.COLOR_ACCENT, "%s em %s: borda na cor de destaque." % [type, state])

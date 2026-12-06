@@ -20,6 +20,8 @@ const TILE_ICON_PX: float = 46.0
 const ROW_HEIGHT_PX: float = 34.0
 const BADGE_PX: float = 16.0
 const INSET_PX: float = 4.0
+## A folga (px) entre a borda do quadro e o que fica dentro dele: o ícone em cima, o losango e o ícone da aba.
+const PAD_PX: float = 6.0
 const DETAIL_ICON_PX: float = 56.0
 const CLOSE_BUTTON_PX: float = 30.0
 const CLOSE_ICON_PX: float = 14.0
@@ -119,7 +121,7 @@ func add_tile(entry: Inventory2Entries.Entry, badge: String, broken: String) -> 
 	var item: InventoryViewModel.ItemRow = entry.item
 	var tile: Button = _entry_button(grid, entry.key, TILE_SIZE)
 	var icon: Inventory2Icon = _icon(tile, "Inv2Icon", entry.icon_id, TILE_ICON_PX)
-	icon.position = Vector2((TILE_SIZE.x - TILE_ICON_PX) * 0.5, INSET_PX * 1.5)
+	icon.position = Vector2((TILE_SIZE.x - TILE_ICON_PX) * 0.5, PAD_PX)
 	var name_label: Label = _wrapped(tile, "Inv2Name", Inventory2Theme.SMALL)
 	# Sem `clip_text`, o rótulo com quebra mede a altura na largura zero e cai para fora do quadro.
 	name_label.clip_text = true
@@ -127,9 +129,9 @@ func add_tile(entry: Inventory2Entries.Entry, badge: String, broken: String) -> 
 	name_label.text = entry.name
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_label.position = Vector2(INSET_PX, TILE_ICON_PX + INSET_PX * 1.5)
+	name_label.position = Vector2(INSET_PX, TILE_ICON_PX + PAD_PX)
 	# A peça tem a barra de qualidade embaixo: o nome fica acima da faixa dela.
-	name_label.size = Vector2(TILE_SIZE.x - INSET_PX * 2.0, TILE_SIZE.y - TILE_ICON_PX - INSET_PX * 1.5 - (QUALITY_ROOM_PX if item != null else INSET_PX))
+	name_label.size = Vector2(TILE_SIZE.x - INSET_PX * 2.0, TILE_SIZE.y - TILE_ICON_PX - PAD_PX - (QUALITY_ROOM_PX if item != null else INSET_PX))
 	if not badge.is_empty():
 		var quantity: Label = _label(tile, "Inv2Quantity", Inventory2Theme.SMALL)
 		quantity.text = badge
@@ -138,7 +140,7 @@ func add_tile(entry: Inventory2Entries.Entry, badge: String, broken: String) -> 
 		quantity.size = Vector2(TILE_SIZE.x * 0.5 - INSET_PX, BADGE_PX)
 	if item == null:
 		return tile
-	_gem(tile, item.rarity).position = Vector2(INSET_PX * 1.5, INSET_PX * 1.5)
+	_gem(tile, item.rarity).position = Vector2(PAD_PX, PAD_PX)
 	if item.is_equipped():
 		_icon(tile, "Inv2Equipped", Inventory2Icon.EQUIPPED, BADGE_PX).position = Vector2(TILE_SIZE.x - BADGE_PX - INSET_PX, INSET_PX)
 	if not broken.is_empty():
@@ -208,7 +210,7 @@ func _build_backpack(column: Node) -> void:
 		tab.theme_type_variation = Inventory2Theme.TAB_ICON
 		categories[value] = tab
 		category_icons[value] = _icon(tab, "Inv2CategoryIcon", CATEGORY_ICONS[value], TAB_ICON_PX)
-		category_icons[value].set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_KEEP_SIZE, int(INSET_PX * 1.5))
+		category_icons[value].set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_KEEP_SIZE, int(PAD_PX))
 	var tools: Node = _add(column, HBoxContainer.new(), "Inv2Tools")
 	search = _add(tools, LineEdit.new(), "Inv2Search") as LineEdit
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL

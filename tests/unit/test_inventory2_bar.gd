@@ -24,6 +24,18 @@ func test_without_a_limit_the_value_is_the_ratio_and_there_is_no_tick() -> void:
 	assert_eq(Inventory2Bar.fractions(0.5, -1.0).z, Inventory2Bar.NO_TICK, "Capacidade negativa (sem conferência) também não tem marca.")
 
 
+func test_without_a_known_capacity_the_load_bar_is_empty_and_neutral_never_full_and_amber() -> void:
+	var bar: Inventory2Bar = add_child_autofree(Inventory2Bar.new()) as Inventory2Bar
+	for capacity: float in [0.0, -1.0]:
+		bar.show_load(30.0, capacity)
+		assert_eq(bar.current_fractions(), Vector3(0.0, 0.0, Inventory2Bar.NO_TICK), "Capacidade %s: barra vazia e sem marca." % capacity)
+		assert_eq(bar.fill_color(), Inventory2Theme.COLOR_ACCENT, "E na cor normal, não no aviso.")
+
+
+func test_no_tick_is_outside_the_bar() -> void:
+	assert_lt(Inventory2Bar.NO_TICK, 0.0, "Sem marca é um valor fora da barra (0 já seria a borda esquerda).")
+
+
 func test_a_negative_value_is_an_empty_bar() -> void:
 	assert_eq(Inventory2Bar.fractions(-5.0, 60.0), Vector3(0.0, 0.0, 1.0))
 	assert_eq(Inventory2Bar.fractions(-5.0, 0.0), Vector3(0.0, 0.0, Inventory2Bar.NO_TICK))
@@ -42,6 +54,13 @@ func test_the_fill_turns_to_warning_color_near_the_limit() -> void:
 	assert_eq(bar.fill_color(), Inventory2Theme.COLOR_ACCENT, "Folga: cor normal.")
 	bar.show_load(49.0, 60.0)
 	assert_eq(bar.fill_color(), Inventory2Theme.COLOR_AMBER, "Passou de 80% do limite: aviso.")
+	# A fronteira: 45 (75%) e 48 (os 80% exatos) ainda são folga; 48,1 e 51 (85%) já são aviso.
+	for slack: float in [45.0, 48.0]:
+		bar.show_load(slack, 60.0)
+		assert_eq(bar.fill_color(), Inventory2Theme.COLOR_ACCENT, "%s de 60 ainda é folga." % slack)
+	for warning: float in [48.1, 51.0]:
+		bar.show_load(warning, 60.0)
+		assert_eq(bar.fill_color(), Inventory2Theme.COLOR_AMBER, "%s de 60 já é aviso." % warning)
 	bar.show_ratio(0.3, Inventory2Theme.COLOR_RARITY_COMMON)
 	assert_eq(bar.fill_color(), Inventory2Theme.COLOR_RARITY_COMMON, "Proporção simples usa a cor dada.")
 	assert_eq(bar.current_fractions(), Vector3(0.3, 0.0, Inventory2Bar.NO_TICK), "E a barra guarda o que mostra.")

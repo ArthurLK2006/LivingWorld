@@ -26,8 +26,11 @@ func show_ratio(ratio: float, color: Color) -> void:
 	queue_redraw()
 
 
-## O peso contra a capacidade: enchimento até a capacidade, o excesso depois dela e a marca nela.
+## O peso contra a capacidade: enchimento até a capacidade, o excesso depois dela e a marca nela. Sem capacidade conhecida (<= 0) a barra fica vazia, na cor normal e sem marca: não há limite para ela mostrar.
 func show_load(weight: float, capacity: float) -> void:
+	if capacity <= 0.0:
+		show_ratio(0.0, Inventory2Theme.COLOR_ACCENT)
+		return
 	_fractions = fractions(weight, capacity)
 	_fill = Inventory2Theme.COLOR_ACCENT if weight <= capacity * NEAR_LIMIT else Inventory2Theme.COLOR_AMBER
 	queue_redraw()
