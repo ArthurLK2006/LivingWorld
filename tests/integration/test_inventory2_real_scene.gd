@@ -9,7 +9,7 @@ const ENV: String = "LW_INVENTORY_V2"
 const WIDTH_SETTING: String = "display/window/size/viewport_width"
 const HEIGHT_SETTING: String = "display/window/size/viewport_height"
 ## A primeira mal comporta o tamanho mínimo da janela (`Inventory2Window.MIN_SIZE` mais a folga de cada lado); a segunda é a base do jogo.
-const SIZES: Array[Vector2i] = [Vector2i(900, 590), Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1920, 1080)]
+const SIZES: Array[Vector2i] = [Vector2i(920, 590), Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1920, 1080)]
 ## A divisão 44 e 56 dos painéis vale da base para cima: no mínimo o conteúdo do equipamento pede mais que 44% e a divisão cede.
 const RATIO_FROM_WIDTH: int = 1152
 const RATIO_TOLERANCE: float = 0.01
@@ -228,6 +228,57 @@ func test_the_window_floats_over_the_world_and_the_x_closes_it() -> void:
 	assert_false(_inventory.is_open(), "O ✕ fecha o painel.")
 
 
+func test_pieces_show_rarity_quality_and_equipped_while_goods_show_only_quantity() -> void:
+	await _enter("1")
+	var sword: int = _first(SWORD)
+	_give_every_good()
+	await _open()
+	var tile: Control = _node("Inv2Entry_item_%d" % sword)
+	var gem: Inventory2Icon = tile.find_child("Inv2Gem", true, false) as Inventory2Icon
+	assert_not_null(gem, "A peça tem o losango da raridade.")
+	assert_eq([gem.icon_id, gem.modulate], [Inventory2Icon.GEM, Inventory2Theme.rarity_color("common")], "Tingido pela cor da raridade (a espada é comum).")
+	var bar: Inventory2Bar = tile.find_child("Inv2Quality", true, false) as Inventory2Bar
+	assert_not_null(bar, "A peça tem a barra de qualidade.")
+	assert_almost_eq(bar.current_fractions().x, _quality_of(sword) / Inventory2Layout.QUALITY_MAX, RATIO_TOLERANCE / 10.0, "A barra mostra a qualidade da peça.")
+	assert_eq(bar.fill_color(), Inventory2Theme.rarity_color("common"), "Com a cor da raridade.")
+	assert_true(UiProbe.screen_rect(tile as Control).encloses(UiProbe.screen_rect(bar)), "A barra fica dentro do quadro.")
+	assert_null(tile.find_child("Inv2Equipped", true, false), "Na mochila: sem o selo de equipado.")
+	(_inventory as Inventory2View).equip(sword)
+	await _settle()
+	var badge: Inventory2Icon = _node("Inv2Entry_item_%d" % sword).find_child("Inv2Equipped", true, false) as Inventory2Icon
+	assert_not_null(badge, "Equipada: o selo aparece.")
+	assert_eq(badge.icon_id, Inventory2Icon.EQUIPPED)
+	_assert_tile_parts_apart(_node("Inv2Entry_item_%d" % sword))
+	(_inventory as Inventory2View).toggle_mode()
+	await _settle()
+	var row: Control = _node("Inv2Entry_item_%d" % sword)
+	assert_not_null(row.find_child("Inv2Gem", true, false), "Na lista, o losango também.")
+	assert_null(row.find_child("Inv2Quality", true, false), "Na lista, sem a barra de qualidade.")
+	assert_not_null(row.find_child("Inv2Equipped", true, false), "E o selo de equipado.")
+	(_inventory as Inventory2View).toggle_mode()
+	await _click("Inv2Category_1")
+	var pile: Control = _node("Inv2Entry_good_bread")
+	assert_not_null(pile.find_child("Inv2Quantity", true, false), "O bem mostra a quantidade.")
+	for node_name: String in ["Inv2Gem", "Inv2Quality", "Inv2Equipped"]:
+		assert_null(pile.find_child(node_name, true, false), "O bem não tem %s: não há raridade, qualidade nem equipar." % node_name)
+
+
+func test_category_tabs_have_their_icon_inside_and_only_the_unavailable_one_is_dim() -> void:
+	await _enter("1")
+	await _open()
+	var expected: Dictionary[int, String] = {0: "item_sword", 1: "bread", 2: "ore", 3: Inventory2Icon.LOCK}
+	for category: int in expected:
+		var tab: Control = _node("Inv2Category_%d" % category)
+		var icon: Inventory2Icon = tab.find_child("Inv2CategoryIcon", true, false) as Inventory2Icon
+		assert_not_null(icon, "A aba %d tem ícone." % category)
+		assert_eq(icon.icon_id, expected[category], "Ícone da aba %d." % category)
+		assert_true(UiProbe.screen_rect(tab).encloses(UiProbe.screen_rect(icon)), "O ícone fica dentro da aba %d: %s em %s." % [category, UiProbe.screen_rect(icon), UiProbe.screen_rect(tab)])
+		assert_eq(icon.modulate.a < 1.0, category == Inventory2Entries.Category.MISSION, "Só o ícone da aba indisponível fica apagado (aba %d)." % category)
+		var room: float = tab.get_theme_stylebox(&"normal").content_margin_left
+		assert_lte(UiProbe.screen_rect(icon).end.x - UiProbe.screen_rect(tab).position.x, room, "O ícone cabe na folga à esquerda da aba %d, sem invadir o texto." % category)
+		assert_almost_eq(UiProbe.screen_rect(icon).get_center().y, UiProbe.screen_rect(tab).get_center().y, 1.0, "E fica no meio da altura da aba %d." % category)
+
+
 func test_every_item_and_good_has_an_icon_and_every_polygon_is_drawable() -> void:
 	await _enter("1")
 	for path: String in [ITEMS_PATH, GOODS_PATH]:
@@ -321,6 +372,19 @@ func _listed() -> Array[String]:
 	return keys
 
 
+## Dentro do quadro de uma peça equipada, o ícone, o nome, o losango, o selo e a barra de qualidade não se tocam (o `UiProbe` não vê filhos de um botão) e o selo fica na metade direita.
+func _assert_tile_parts_apart(tile: Control) -> void:
+	var parts: Dictionary[String, Rect2] = {}
+	for part: String in ["Inv2Icon", "Inv2Name", "Inv2Gem", "Inv2Equipped", "Inv2Quality"]:
+		parts[part] = UiProbe.screen_rect(tile.find_child(part, true, false) as Control)
+	assert_gte(parts["Inv2Equipped"].position.x, UiProbe.screen_rect(tile).get_center().x, "O selo de equipado fica na metade direita do quadro.")
+	assert_gt(parts["Inv2Quality"].size.y, 0.0, "A barra de qualidade tem altura.")
+	var names: Array = parts.keys()
+	for i: int in names.size():
+		for j: int in range(i + 1, names.size()):
+			assert_false(parts[names[i]].intersects(parts[names[j]]), "%s e %s se sobrepõem no quadro: %s e %s." % [names[i], names[j], parts[names[i]], parts[names[j]]])
+
+
 func _assert_clean_layout(label: String) -> void:
 	var controls: Array[Control] = UiProbe.visible_controls(_inventory)
 	assert_gt(controls.size(), 40, "%s: há o que conferir." % label)
@@ -355,6 +419,13 @@ func _first(def_id: String) -> int:
 			return view.item_id
 	assert_true(false, "O jogador tem %s." % def_id)
 	return 0
+
+
+func _quality_of(item_id: int) -> float:
+	for view: ItemView in _host.character.peek_inventory(_actor_id).items:
+		if view.item_id == item_id:
+			return float(view.quality)
+	return -1.0
 
 
 func _slot_of(item_id: int) -> String:

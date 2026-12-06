@@ -4,8 +4,8 @@ extends GutTest
 const BASE: Vector2 = Vector2(1152.0, 648.0)
 const STUDY_SIZE: Vector2 = Vector2(1088.0, 596.0)
 const SCREENS: Array[Vector2] = [Vector2(1152.0, 648.0), Vector2(1280.0, 720.0), Vector2(1920.0, 1080.0), Vector2(2560.0, 1080.0), Vector2(3840.0, 2160.0), Vector2(1000.0, 600.0), Vector2(1000.0, 1000.0), Vector2(900.0, 580.0), Vector2(800.0, 600.0), Vector2(320.0, 240.0)]
-## Uma tela que mal comporta o tamanho mínimo da janela com a folga de cada lado: 880 x 570 mais 8 px por lado, e 4 px de sobra em cada eixo.
-const JUST_ENOUGH: Vector2 = Vector2(900.0, 590.0)
+## Uma tela que mal comporta o tamanho mínimo da janela com a folga de cada lado: 900 x 570 mais 8 px por lado, e 4 px de sobra em cada eixo.
+const JUST_ENOUGH: Vector2 = Vector2(920.0, 590.0)
 const SMALLER_THAN_THE_MARGINS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(10.0, 10.0), Vector2(16.0, 300.0)]
 const WIDTHS: Array[float] = [320.0, 640.0, 800.0, 1000.0, 1152.0, 1280.0, 1600.0, 1920.0, 2560.0, 3840.0]
 const FIXED_HEIGHT: float = 720.0

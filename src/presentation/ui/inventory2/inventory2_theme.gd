@@ -9,6 +9,7 @@ const SMALL: StringName = &"Inv2Small"
 const MUTED: StringName = &"Inv2Muted"
 const WARN: StringName = &"Inv2Warn"
 const SLOT: StringName = &"Inv2Slot"
+const TAB_ICON: StringName = &"Inv2TabIcon"
 ## Cores e medidas [HIP] do protótipo.
 const COLOR_BACK: Color = Color(0.020, 0.055, 0.072, 1.0)
 ## O véu sobre o mundo (o mundo continua visível) e a janela por cima dele, com sombra.
@@ -26,6 +27,12 @@ const COLOR_TEXT: Color = Color(0.900, 0.940, 0.950)
 const COLOR_MUTED: Color = Color(0.560, 0.670, 0.700)
 const COLOR_DISABLED: Color = Color(0.380, 0.465, 0.495)
 const COLOR_WARN: Color = Color(1.000, 0.420, 0.380)
+## O âmbar do aviso de peso perto do limite.
+const COLOR_AMBER: Color = Color(0.847, 0.635, 0.290)
+## A cor do losango e da barra de qualidade de cada raridade; a que ainda não tem cor própria cai na comum.
+const COLOR_RARITY_COMMON: Color = Color(0.624, 0.706, 0.737)
+const COLOR_RARITY_RARE: Color = Color(0.380, 0.640, 1.000)
+const RARITY_COLORS: Dictionary[String, Color] = {"common": COLOR_RARITY_COMMON, "rare": COLOR_RARITY_RARE}
 const FONT_TITLE: int = 22
 const FONT_BODY: int = 14
 const FONT_SMALL: int = 12
@@ -41,8 +48,11 @@ const WINDOW_BORDER_PX: int = 2
 const SHADOW_SIZE_PX: int = 16
 const SHADOW_OFFSET: Vector2 = Vector2(0.0, 8.0)
 const BUTTON_PADDING_PX: int = 5
-## Espaço à esquerda do texto de um slot, onde fica o ícone.
+## A borda de um botão marcado (aba, filtro, quadro escolhido) e a de um com o foco são mais grossas que a de repouso.
+const SELECTED_BORDER_PX: int = 2
+## Espaço à esquerda do texto de um slot e de uma aba com ícone, onde fica o ícone.
 const SLOT_ICON_SPACE_PX: int = 40
+const TAB_ICON_SPACE_PX: int = 28
 
 
 static func build() -> Theme:
@@ -67,6 +77,8 @@ static func build() -> Theme:
 	theme.set_type_variation(SLOT, &"Button")
 	_style_button(theme, SLOT, SLOT_ICON_SPACE_PX)
 	theme.set_font_size(&"font_size", SLOT, FONT_SMALL)
+	theme.set_type_variation(TAB_ICON, &"Button")
+	_style_button(theme, TAB_ICON, TAB_ICON_SPACE_PX)
 	theme.set_color(&"font_color", &"LineEdit", COLOR_TEXT)
 	theme.set_color(&"font_placeholder_color", &"LineEdit", COLOR_MUTED)
 	theme.set_stylebox(&"normal", &"LineEdit", _box(COLOR_BACK, COLOR_BORDER, BUTTON_PADDING_PX))
@@ -74,14 +86,19 @@ static func build() -> Theme:
 	return theme
 
 
+## A cor da raridade (do losango e da barra de qualidade).
+static func rarity_color(rarity: String) -> Color:
+	return RARITY_COLORS.get(rarity, COLOR_RARITY_COMMON)
+
+
 static func _style_button(theme: Theme, type: StringName, left_px: int) -> void:
 	var fills: Dictionary[StringName, Color] = {&"normal": COLOR_BUTTON, &"hover": COLOR_HOVER, &"pressed": COLOR_SELECTED, &"hover_pressed": COLOR_SELECTED, &"disabled": COLOR_DISABLED_FILL, &"focus": Color.TRANSPARENT}
 	for state: StringName in fills:
-		var border: Color = COLOR_ACCENT if state in [&"pressed", &"hover_pressed", &"focus"] else COLOR_BORDER
-		var box: StyleBoxFlat = _box(fills[state], border, BUTTON_PADDING_PX)
+		var marked: bool = state in [&"pressed", &"hover_pressed", &"focus"]
+		var box: StyleBoxFlat = _box(fills[state], COLOR_ACCENT if marked else COLOR_BORDER, BUTTON_PADDING_PX)
 		box.content_margin_left = left_px
-		if state == &"focus":
-			box.set_border_width_all(2)
+		if marked:
+			box.set_border_width_all(SELECTED_BORDER_PX)
 		theme.set_stylebox(state, type, box)
 	theme.set_color(&"font_color", type, COLOR_TEXT)
 	theme.set_color(&"font_pressed_color", type, COLOR_TEXT)

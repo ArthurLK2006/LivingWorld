@@ -25,6 +25,29 @@ func test_the_window_frame_is_thicker_rounder_and_casts_a_shadow() -> void:
 	assert_eq(_theme.get_type_variation_base(Inventory2Theme.WINDOW), &"PanelContainer", "A janela é um painel.")
 
 
+func test_each_rarity_has_its_own_color_and_an_unknown_one_falls_back_to_common() -> void:
+	assert_eq(Inventory2Theme.rarity_color("common"), Inventory2Theme.COLOR_RARITY_COMMON)
+	assert_eq(Inventory2Theme.rarity_color("rare"), Inventory2Theme.COLOR_RARITY_RARE)
+	assert_ne(Inventory2Theme.COLOR_RARITY_COMMON, Inventory2Theme.COLOR_RARITY_RARE, "Raridades diferentes, cores diferentes.")
+	assert_eq(Inventory2Theme.rarity_color("legendary"), Inventory2Theme.COLOR_RARITY_COMMON, "Raridade sem cor própria cai na comum.")
+
+
+func test_a_selected_button_has_a_thicker_accent_border_than_a_resting_one() -> void:
+	for type: StringName in [&"Button", &"OptionButton", Inventory2Theme.SLOT, Inventory2Theme.TAB_ICON]:
+		for state: StringName in [&"pressed", &"hover_pressed", &"focus"]:
+			var selected: StyleBoxFlat = _box(state, type)
+			assert_eq(selected.border_width_left, Inventory2Theme.SELECTED_BORDER_PX, "%s em %s: borda de seleção." % [type, state])
+			assert_eq(selected.border_color, Inventory2Theme.COLOR_ACCENT, "%s em %s: borda na cor de destaque." % [type, state])
+		assert_lt(_box(&"normal", type).border_width_left, Inventory2Theme.SELECTED_BORDER_PX, "%s em repouso: borda mais fina." % type)
+
+
+func test_the_icon_tab_leaves_room_for_its_icon_and_a_plain_button_does_not() -> void:
+	var tab: StyleBoxFlat = _box(&"normal", Inventory2Theme.TAB_ICON)
+	assert_eq(tab.content_margin_left, float(Inventory2Theme.TAB_ICON_SPACE_PX))
+	assert_lt(_box(&"normal", &"Button").content_margin_left, tab.content_margin_left)
+	assert_eq(_theme.get_type_variation_base(Inventory2Theme.TAB_ICON), &"Button", "A aba com ícone é um botão.")
+
+
 func test_the_veil_lets_the_world_show_and_the_window_is_almost_solid() -> void:
 	assert_true(Inventory2Theme.COLOR_VEIL.a > 0.0 and Inventory2Theme.COLOR_VEIL.a < 1.0, "O véu escurece sem esconder o mundo.")
 	assert_gte(Inventory2Theme.COLOR_WINDOW.a, 0.9, "A janela quase não deixa ver através: o texto fica legível.")

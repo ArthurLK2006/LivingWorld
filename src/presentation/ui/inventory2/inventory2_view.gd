@@ -207,6 +207,7 @@ func _write_fixed() -> void:
 	for button: Button in unavailable:
 		button.disabled = true
 		button.tooltip_text = _word("slot_unavailable")
+	_nodes.category_icons[Inventory2Entries.Category.MISSION].modulate = DIM
 
 
 func _connect_controls() -> void:
@@ -241,13 +242,12 @@ func _show_entries() -> void:
 	var listed: Array[Inventory2Entries.Entry] = _listed()
 	for entry: Inventory2Entries.Entry in listed:
 		var badge: String = _word("quantity", {"quantity": entry.quantity}) if entry.good != null else ""
-		var equipped: bool = entry.item != null and entry.item.is_equipped()
 		var broken: String = _word("broken_mark") if entry.item != null and entry.item.is_broken else ""
 		var button: Button
 		if _as_list:
-			button = _nodes.add_row(entry.key, entry.icon_id, _word("row", {"item": entry.name, "weight": entry.weight}), badge, equipped, broken)
+			button = _nodes.add_row(entry, _word("row", {"item": entry.name, "weight": entry.weight}), badge, broken)
 		else:
-			button = _nodes.add_tile(entry.key, entry.icon_id, entry.name, badge, equipped, broken)
+			button = _nodes.add_tile(entry, badge, broken)
 		button.tooltip_text = entry.name
 		button.set_pressed_no_signal(entry.key == _selected)
 		button.pressed.connect(select.bind(entry.key))
