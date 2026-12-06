@@ -1,0 +1,33 @@
+import csv, itertools, sys
+O = sys.argv[1]
+def rows(name):
+    with open("%s/%s" % (O, name), encoding="utf-8") as h:
+        return list(csv.DictReader(h))
+print("A) saldos dos mercados por dia (mundo sem o jogador agir) A/B/C/soma | estoque pao A/B/C | metal A/B/C")
+m = rows("renda_circulacao.csv")
+for d in range(11):
+    bal = {r["mercado"]: int(r["saldo_mercado"]) for r in m if r["dia"] == str(d) and r["bem"] == "wood"}
+    st = lambda good: "/".join(next(r["estoque"] for r in m if r["dia"] == str(d) and r["mercado"] == k and r["bem"] == good) for k in "ABC")
+    print("  d%-2d %5d %5d %5d soma=%5d | pao %s | metal %s | madeira %s | minerio %s" % (d, bal["A"], bal["B"], bal["C"], sum(bal.values()), st("bread"), st("metal"), st("wood"), st("ore")))
+print("B) ledger por motivo e dia (movido) ; criado/destruido")
+led = rows("renda_circulacao_ledger.csv")
+for reason in sorted({r["motivo"] for r in led}):
+    sel = [r for r in led if r["motivo"] == reason]
+    print("  %-16s movido/dia %s | criado %d destruido %d" % (reason, [int(r["movido"]) for r in sel], sum(int(r["criado"]) for r in sel), sum(int(r["destruido"]) for r in sel)))
+print("C) fluxos (10 dias): de->para motivo [mercado de->para] lancamentos valor | valor por dia")
+fl = rows("renda_circulacao_fluxo.csv")
+agg = {}
+for r in fl:
+    k = (r["de_tipo"], r["para_tipo"], r["motivo"], r["mercado_de"], r["mercado_para"])
+    a = agg.setdefault(k, [0, 0, [0] * 10])
+    a[0] += int(r["lancamentos"]); a[1] += int(r["valor"]); a[2][int(r["dia"])] += int(r["valor"])
+for k, a in sorted(agg.items(), key=lambda kv: -kv[1][1])[:22]:
+    print("  %s->%s %s [%s->%s] n=%d valor=%d | %s" % (k + (a[0], a[1], a[2])))
+print("D) cotacao: saldos por dia (sonda) A/B/C")
+c = rows("renda_cotacao.csv")
+print("  ", ["%s/%s/%s" % tuple(next(r["saldo_mercado"] for r in c if r["dia"] == str(d) and r["mercado"] == k and r["bem"] == "wood") for k in "ABC") for d in range(11)])
+for scen, days in (("coleta_wood_n0", (0, 1, 9)), ("coleta_ore_n0", (0, 1, 6))):
+    v = rows("renda_%s_venda.csv" % scen)
+    for d in days:
+        sel = [(r["mercado"], r["moedas"]) for r in v if r["dia"] == str(d)]
+        print("E) %s dia %d vendas (mercado:moedas x n): %s" % (scen, d, " ".join("%s:%s x%d" % (k[0], k[1], len(list(g))) for k, g in itertools.groupby(sel))))

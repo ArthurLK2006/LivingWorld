@@ -1,0 +1,4 @@
+hora,props
+10,trader_id=126;route_id=route_b_c;destination_id=test_settlement_c;revenue=176;cost_paid=140;id=177;type=CaravanArrived;time=895;cause_id=0;severity=0
+12,trader_id=126;route_id=route_b_c;destination_id=test_settlement_b;revenue=181;cost_paid=140;id=207;type=CaravanArrived;time=1012;cause_id=0;severity=0
+268,trader_id=153;route_id=route_b_c;destination_id=test_settlement_b;revenue=155;cost_paid=118;id=1732;type=CaravanArrived;time=16369;cause_id=0;severity=0
