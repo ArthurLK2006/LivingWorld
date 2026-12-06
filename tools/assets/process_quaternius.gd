@@ -2,8 +2,13 @@ extends SceneTree
 ## ART-12 (entrega 2): regenera o subconjunto processado e CC0 dos pacotes da Quaternius em assets/characters/quaternius/ a partir dos
 ## três zips originais (que ficam fora do Git; sem rede). Transformações, hashes e o porquê de cada grupo: docs/arte/MANIFESTO_LICENCAS.md.
 ## Uso: tools/assets/process_quaternius <fantasy.zip> <ubc.zip> <ual.zip> [pasta_de_saida]
+## ART-14b, modo `--armed`: só o zip da UAL e só o subconjunto armado (`animations/UAL1_Armed_Subset.glb`), sem os outros dois zips. Chama-se
+## o Godot direto, com o zip em caminho absoluto (o Godot roda dentro da pasta do projeto):
+## godot --headless --path . -s res://tools/assets/process_quaternius.gd -- --armed <ual.zip> [pasta_de_saida]
 
 const OUT_DEFAULT: String = "res://assets/characters/quaternius"
+const USAGE: String = "uso: tools/assets/process_quaternius <fantasy.zip> <ubc.zip> <ual.zip> [pasta_de_saida]  ou, só com o zip da UAL: --armed <ual.zip> [pasta_de_saida]"
+const ARMED_FLAG: String = "--armed"
 const ZIP_SHA256: PackedStringArray = [
 	"c3468b18871cc8c8f05ab14df7712baf22cb9f389cbd870babf130e595187f70",
 	"fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
@@ -20,6 +25,9 @@ const OUTFITS: PackedStringArray = ["Male_Peasant", "Female_Peasant", "Male_Rang
 const BODY_MESH: Dictionary = {"Male": "SuperHero_Male", "Female": "Superhero_Female"}
 const HAIRS: PackedStringArray = ["Eyebrows_Female", "Eyebrows_Regular", "Hair_Beard", "Hair_Buns", "Hair_Buzzed", "Hair_BuzzedFemale", "Hair_Long", "Hair_SimpleParted"]
 const ANIMATIONS: PackedStringArray = ["Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Idle_Talking_Loop", "Interact", "PickUp_Table"]
+## ART-14b: o estado armado (espada em guarda e golpe de espada), em arquivo à parte; hit, morte, rolamento, agachar e magia ficam para quando houver inimigos e magias.
+const ARMED_ANIMATIONS: PackedStringArray = ["Sword_Idle", "Sword_Attack"]
+const ARMED_FILE: String = "animations/UAL1_Armed_Subset.glb"
 const LICENSES: Array[Array] = [[0, FANTASY_ROOT + "License_Standard.txt", "License_Fantasy_Standard.txt"], [1, UBC_ROOT + "License_Standard.txt", "License_UBC_Standard.txt"], [2, UAL_ROOT + "License.txt", "License_UAL.txt"]]
 const HEAD_BONES: PackedStringArray = ["Head", "neck_01"]
 ## Só o que o material usa: o Blender exportou camadas de UV e de cor sem uso (TEXCOORD_1 a 4, COLOR_1 a 3), que só pesam.
@@ -52,8 +60,11 @@ var _done: Dictionary = {}
 
 func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if not args.is_empty() and args[0] == ARMED_FLAG:
+		_armed(args)
+		return
 	if args.size() < 3:
-		push_error("uso: tools/assets/process_quaternius <fantasy.zip> <ubc.zip> <ual.zip> [pasta_de_saida]")
+		push_error(USAGE)
 		quit(2)
 		return
 	if args.size() > 3:
@@ -71,9 +82,30 @@ func _init() -> void:
 	_hair(zips[1])
 	_open(zips[2], UAL_FILE, "animations")
 	_write("animations/UAL1_Standard_Subset.glb", _extract(PackedStringArray(), ANIMATIONS, ""))
+	_write(ARMED_FILE, _extract(PackedStringArray(), ARMED_ANIMATIONS, ""))
 	for entry: Array in LICENSES:
 		_write(String(entry[2]), (zips[int(entry[0])] as ZIPReader).read_file(String(entry[1])).get_string_from_utf8().replace("\r\n", "\n").to_utf8_buffer())  # fins de linha em LF, como o .gitattributes guarda
 	print("process_quaternius: %d arquivos escritos em %s" % [_written, _out])
+	quit(1 if _failed else 0)
+
+
+## Modo `--armed <ual.zip> [pasta_de_saida]`: confere só o SHA-256 do zip da UAL (o terceiro da lista) e escreve só o subconjunto armado;
+## não toca nos outros arquivos (nem exige os zips do Fantasy e do UBC).
+func _armed(args: PackedStringArray) -> void:
+	if args.size() < 2:
+		push_error(USAGE)
+		quit(2)
+		return
+	if args.size() > 2:
+		_out = args[2]
+	var reader: ZIPReader = ZIPReader.new()
+	if FileAccess.get_sha256(args[1]) != ZIP_SHA256[2] or reader.open(args[1]) != OK:
+		push_error("zip ausente ou com SHA-256 diferente do registrado: " + args[1])
+		quit(1)
+		return
+	_open(reader, UAL_FILE, "animations")
+	_write(ARMED_FILE, _extract(PackedStringArray(), ARMED_ANIMATIONS, ""))
+	print("process_quaternius --armed: %d arquivo escrito em %s" % [_written, _out])
 	quit(1 if _failed else 0)
 
 

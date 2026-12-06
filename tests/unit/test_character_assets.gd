@@ -8,7 +8,8 @@ const ASSETS: String = "res://assets/characters/quaternius"
 ## As figuras de malha inteira de obra própria (ART-13a).
 const OWN_ASSETS: String = "res://assets/characters/lwae"
 const MANIFEST: String = "res://docs/arte/MANIFESTO_LICENCAS.md"
-const MAX_BYTES: int = 20 * 1024 * 1024
+## 21 MiB desde a ART-14b (os 358.632 bytes do subconjunto armado); eram 20 MiB.
+const MAX_BYTES: int = 21 * 1024 * 1024
 const BONES: int = 65
 const GENDERS: Dictionary = {"bodies": ["male", "female"], "outfits": ["male", "female"], "hair": ["male", "female", "any"], "beards": ["male", "female", "any"], "eyebrows": ["male", "female"]}
 const SCENE_KEY: Dictionary = {"bodies": "head_scene", "hair": "scene", "beards": "scene", "eyebrows": "scene"}
