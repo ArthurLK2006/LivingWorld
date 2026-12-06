@@ -227,7 +227,7 @@ func _setup_dummy_view(bridge: SimBridge) -> void:
 	_dummy_view = dummies
 
 
-## O controlador do combate do jogador (LW-151 C-4b): clique esquerdo, teclas 1 a 4 e Esc; só lê e pede pela ponte. A entrada fica bloqueada enquanto o mercado, a oficina ou a mochila estão abertos (os mesmos sinais que bloqueiam a `InteractionView`; o mercado só emite `closed`, e o bloqueio dele vem de `_open_market`).
+## O controlador do combate do jogador (LW-151 C-4b): clique esquerdo, teclas 1 a 4 e Esc; só lê e pede pela ponte. As recusas dele vão para o aviso do HUD (`show_refusal`), se a tela existe. A entrada fica bloqueada enquanto o mercado, a oficina ou a mochila estão abertos (os mesmos sinais que bloqueiam a `InteractionView`; o mercado só emite `closed`, e o bloqueio dele vem de `_open_market`).
 ## Sem boneco, ou com `setup` que falha: o boneco e o controlador são descartados e a cena segue sem combate.
 func _setup_combat_controller(bridge: SimBridge) -> void:
 	if _dummy_view == null:
@@ -241,6 +241,8 @@ func _setup_combat_controller(bridge: SimBridge) -> void:
 		_dummy_view.queue_free()
 		_dummy_view = null
 		return
+	if _combat_hud != null:
+		_combat_controller.refused.connect(_combat_hud.show_refusal)
 	if _market_view != null:
 		_market_view.closed.connect(_combat_controller.set_blocked.bind(false))
 	if _workshop_view != null:
