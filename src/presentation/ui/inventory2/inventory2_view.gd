@@ -189,6 +189,7 @@ func _write_fixed() -> void:
 	_nodes.title.text = _word("title")
 	_nodes.close_button.text = _word("close")
 	_nodes.close_top.tooltip_text = _word("close")
+	_nodes.over_note.text = _word("over_note")
 	_nodes.tab_equipment.text = _word("tab.equipment")
 	_nodes.tab_appearance.text = _word("tab.appearance")
 	_nodes.tab_appearance.tooltip_text = _word("slot_unavailable")
@@ -311,14 +312,18 @@ func _detail(line: String, values: Dictionary) -> void:
 	_nodes.detail[line].visible = true
 
 
+## O rodapé: o peso com a barra (a marca é o limite) e, acima dele, o texto em vermelho com o aviso; a capacidade e as moedas.
 func _show_footer() -> void:
 	var is_valid: bool = _model.is_valid()
-	for label: Label in [_nodes.weight, _nodes.capacity, _nodes.coins]:
-		label.visible = is_valid
+	_nodes.footer.visible = is_valid
 	if not is_valid:
 		return
 	var is_over: bool = _model.is_over_capacity()
-	_nodes.weight.text = _word("weight_over" if is_over else "weight", {"weight": _model.total_weight(), "capacity": _model.capacity()})
+	var carried: int = _model.total_weight()
+	var limit: int = _model.capacity()
+	_nodes.weight.text = _word("weight", {"weight": carried, "capacity": limit})
 	_nodes.weight.theme_type_variation = Inventory2Theme.WARN if is_over else &""
-	_nodes.capacity.text = _word("capacity", {"capacity": _model.capacity()})
+	_nodes.over_note.visible = is_over
+	_nodes.weight_bar.show_load(float(carried), float(limit))
+	_nodes.capacity.text = _word("capacity", {"capacity": limit})
 	_nodes.coins.text = _word("coins", {"coins": _model.funds()})

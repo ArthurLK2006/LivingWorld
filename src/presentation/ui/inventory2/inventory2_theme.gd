@@ -10,6 +10,10 @@ const MUTED: StringName = &"Inv2Muted"
 const WARN: StringName = &"Inv2Warn"
 const SLOT: StringName = &"Inv2Slot"
 const TAB_ICON: StringName = &"Inv2TabIcon"
+## O painel escuro, mais fundo que a janela (o rodapé de peso e moedas), o rótulo dourado (as moedas) e o aviso pequeno em vermelho.
+const INSET: StringName = &"Inv2Inset"
+const GOLD: StringName = &"Inv2Gold"
+const WARN_SMALL: StringName = &"Inv2WarnSmall"
 ## Cores e medidas [HIP] do protótipo.
 const COLOR_BACK: Color = Color(0.020, 0.055, 0.072, 1.0)
 ## O véu sobre o mundo (o mundo continua visível) e a janela por cima dele, com sombra.
@@ -27,8 +31,9 @@ const COLOR_TEXT: Color = Color(0.900, 0.940, 0.950)
 const COLOR_MUTED: Color = Color(0.560, 0.670, 0.700)
 const COLOR_DISABLED: Color = Color(0.380, 0.465, 0.495)
 const COLOR_WARN: Color = Color(1.000, 0.420, 0.380)
-## O âmbar do aviso de peso perto do limite.
+## O âmbar do aviso de peso perto do limite e o dourado das moedas (o da moeda desenhada, `Inventory2Icon.COIN`).
 const COLOR_AMBER: Color = Color(0.847, 0.635, 0.290)
+const COLOR_GOLD: Color = Color(0.878, 0.690, 0.290)
 ## A cor do losango e da barra de qualidade de cada raridade; a que ainda não tem cor própria cai na comum.
 const COLOR_RARITY_COMMON: Color = Color(0.624, 0.706, 0.737)
 const COLOR_RARITY_RARE: Color = Color(0.380, 0.640, 1.000)
@@ -72,6 +77,10 @@ static func build() -> Theme:
 	_label_role(theme, SMALL, FONT_SMALL, COLOR_TEXT)
 	_label_role(theme, MUTED, FONT_SMALL, COLOR_MUTED)
 	_label_role(theme, WARN, FONT_BODY, COLOR_WARN)
+	_label_role(theme, WARN_SMALL, FONT_SMALL, COLOR_WARN)
+	_label_role(theme, GOLD, FONT_BODY, COLOR_GOLD)
+	theme.set_type_variation(INSET, &"PanelContainer")
+	theme.set_stylebox(&"panel", INSET, _box(COLOR_BACK, COLOR_BORDER, MARGIN_PX, PANEL_RADIUS_PX))
 	for type: StringName in [&"Button", &"OptionButton"]:
 		_style_button(theme, type, BUTTON_PADDING_PX)
 	theme.set_type_variation(SLOT, &"Button")

@@ -1,6 +1,9 @@
 extends GutTest
 ## O estilo do Inventário 2.0 (`Inventory2Theme`): cantos cortados, moldura da janela e véu. Sem janela: a cor vista e o contraste não são conferidos.
 
+## O passo de uma cor de 8 bits (a cor do ícone vem em hexadecimal; a do tema, em fração).
+const COLOR_BYTE_STEP: float = 1.0 / 255.0
+
 var _theme: Theme
 
 
@@ -46,6 +49,33 @@ func test_the_icon_tab_leaves_room_for_its_icon_and_a_plain_button_does_not() ->
 	assert_eq(tab.content_margin_left, float(Inventory2Theme.TAB_ICON_SPACE_PX))
 	assert_lt(_box(&"normal", &"Button").content_margin_left, tab.content_margin_left)
 	assert_eq(_theme.get_type_variation_base(Inventory2Theme.TAB_ICON), &"Button", "A aba com ícone é um botão.")
+
+
+func test_the_inset_panel_is_darker_than_the_window_and_still_a_cut_framed_panel() -> void:
+	var inset: StyleBoxFlat = _box(&"panel", Inventory2Theme.INSET)
+	assert_eq(_theme.get_type_variation_base(Inventory2Theme.INSET), &"PanelContainer", "O painel escuro é um painel.")
+	assert_eq(inset.bg_color, Inventory2Theme.COLOR_BACK, "Na cor de fundo mais escura do protótipo.")
+	assert_lt(inset.bg_color.get_luminance(), Inventory2Theme.COLOR_WINDOW.get_luminance(), "Mais fundo que a janela.")
+	assert_eq(inset.corner_detail, Inventory2Theme.CHAMFER_DETAIL, "Com o canto cortado como os demais.")
+	assert_gt(inset.content_margin_left, 0.0, "E com folga para o conteúdo não encostar na borda.")
+
+
+func test_the_gold_and_the_small_warning_have_their_own_color_and_size() -> void:
+	assert_eq(_theme.get_color(&"font_color", Inventory2Theme.GOLD), Inventory2Theme.COLOR_GOLD, "As moedas em dourado.")
+	assert_eq(_theme.get_color(&"font_color", Inventory2Theme.WARN_SMALL), Inventory2Theme.COLOR_WARN, "O aviso pequeno no vermelho do aviso.")
+	assert_lt(_theme.get_font_size(&"font_size", Inventory2Theme.WARN_SMALL), _theme.get_font_size(&"font_size", Inventory2Theme.WARN), "E menor que o aviso comum.")
+	for role: StringName in [Inventory2Theme.GOLD, Inventory2Theme.WARN_SMALL]:
+		assert_eq(_theme.get_type_variation_base(role), &"Label", "%s é um rótulo." % role)
+
+
+func test_the_coin_icon_has_its_own_drawing_in_the_gold_of_the_theme() -> void:
+	var shapes: Array = Inventory2Icon.SHAPES.get(Inventory2Icon.COIN, [])
+	assert_false(shapes.is_empty(), "A moeda tem desenho próprio: sem ele cairia no círculo cinza do ícone desconhecido.")
+	if shapes.is_empty():
+		return
+	var rim: Color = Color(str(shapes[0][0]))
+	for channel: int in 3:
+		assert_almost_eq(rim[channel], Inventory2Theme.COLOR_GOLD[channel], COLOR_BYTE_STEP, "A borda da moeda no mesmo dourado das moedas do texto (canal %d)." % channel)
 
 
 func test_the_veil_lets_the_world_show_and_the_window_is_almost_solid() -> void:

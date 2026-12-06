@@ -204,7 +204,7 @@ func test_layout_fits_every_resolution_in_the_worst_case() -> void:
 		assert_eq(get_viewport().get_visible_rect().size, Vector2(size))
 		assert_eq(UiProbe.screen_rect(_node("Inv2Window")), Inventory2Window.rect_for(Vector2(size)), "A janela tem o retângulo da conta em %s: o conteúdo cabe nele." % size)
 		assert_eq(UiProbe.screen_rect(_node("Inv2Back")), Rect2(Vector2.ZERO, Vector2(size)), "O véu cobre a tela inteira em %s." % size)
-		for node_name: String in ["Inv2Close", "Inv2CloseTop", "Inv2Action", "Inv2Coins", "Inv2Slot_boots", "Inv2Slot_extra"]:
+		for node_name: String in ["Inv2Close", "Inv2CloseTop", "Inv2Action", "Inv2Coins", "Inv2Coin", "Inv2WeightBar", "Inv2Slot_boots", "Inv2Slot_extra"]:
 			assert_true(UiProbe.is_fully_in_view(_node(node_name)), "%s inteiro em %s: %s." % [node_name, size, UiProbe.screen_rect(_node(node_name))])
 		var needed: Vector2 = _node("Inv2Window").get_combined_minimum_size()
 		assert_true(needed.x <= Inventory2Window.MIN_SIZE.x and needed.y <= Inventory2Window.MIN_SIZE.y, "O conteúdo cabe no mínimo prometido em %s: precisa de %s, o mínimo é %s." % [size, needed, Inventory2Window.MIN_SIZE])
@@ -212,7 +212,7 @@ func test_layout_fits_every_resolution_in_the_worst_case() -> void:
 		var right: float = UiProbe.screen_rect(_node("Inv2Backpack")).size.x
 		if size.x >= RATIO_FROM_WIDTH:
 			assert_almost_eq(left / (left + right), Inventory2Layout.EQUIPMENT_RATIO, RATIO_TOLERANCE, "Equipamento e mochila dividem a largura 44 e 56 em %s: %s e %s." % [size, left, right])
-		gut.p("MEDIDA %s: grade %s, prévia %s, o conteúdo pede %s" % [size, UiProbe.screen_rect(_node("Inv2Scroll")), UiProbe.screen_rect(_node("Inv2Preview")), needed])
+		gut.p("MEDIDA %s: grade %s, prévia %s, o conteúdo pede %s (equipamento %s, mochila %s)" % [size, UiProbe.screen_rect(_node("Inv2Scroll")), UiProbe.screen_rect(_node("Inv2Preview")), needed, _node("Inv2Equipment").get_combined_minimum_size(), _node("Inv2Backpack").get_combined_minimum_size()])
 
 
 func test_the_window_floats_over_the_world_and_the_x_closes_it() -> void:
@@ -261,6 +261,21 @@ func test_pieces_show_rarity_quality_and_equipped_while_goods_show_only_quantity
 	assert_not_null(pile.find_child("Inv2Quantity", true, false), "O bem mostra a quantidade.")
 	for node_name: String in ["Inv2Gem", "Inv2Quality", "Inv2Equipped"]:
 		assert_null(pile.find_child(node_name, true, false), "O bem não tem %s: não há raridade, qualidade nem equipar." % node_name)
+
+
+func test_footer_has_the_weight_bar_and_the_gold_coin_and_no_note_within_the_limit() -> void:
+	await _enter("1")
+	await _open()
+	var weight: Label = _node("Inv2Weight") as Label
+	assert_false(_node("Inv2OverNote").visible, "Dentro do limite: sem o aviso (acima dele é o `test_inventory2_view`, que força a capacidade).")
+	assert_ne(weight.theme_type_variation, Inventory2Theme.WARN, "E o peso no texto comum.")
+	_assert_footer_matches_the_simulation(_node("Inv2WeightBar") as Inventory2Bar)
+	var coin: Inventory2Icon = _node("Inv2Coin") as Inventory2Icon
+	var coins: Label = _node("Inv2Coins") as Label
+	assert_eq(coin.icon_id, Inventory2Icon.COIN, "A moeda desenhada ao lado do texto das moedas.")
+	assert_eq(coins.theme_type_variation, Inventory2Theme.GOLD, "As moedas em dourado.")
+	assert_lte(UiProbe.screen_rect(coin).end.x, UiProbe.screen_rect(coins).position.x + UiProbe.SLACK_PX, "A moeda vem antes do texto.")
+	assert_true(UiProbe.screen_rect(_node("Inv2Footer")).encloses(UiProbe.screen_rect(coins)), "As moedas ficam dentro do rodapé.")
 
 
 func test_category_tabs_have_their_icon_inside_and_only_the_unavailable_one_is_dim() -> void:
@@ -370,6 +385,13 @@ func _listed() -> Array[String]:
 	for child: Node in container.get_children():
 		keys.append(String(child.name).trim_prefix("Inv2Entry_"))
 	return keys
+
+
+## O peso, a capacidade e a barra do rodapé são os da simulação.
+func _assert_footer_matches_the_simulation(bar: Inventory2Bar) -> void:
+	var view: BridgePlayerEquipmentReplies.InventoryViewReply = _app.peek_bridge().peek_inventory_view(_actor_id)
+	assert_eq((_node("Inv2Weight") as Label).text, _texts.get_text("ui.inventory2.weight", {"weight": view.total_weight, "capacity": view.capacity}))
+	assert_eq(bar.current_fractions(), Inventory2Bar.fractions(float(view.total_weight), float(view.capacity)), "A barra mostra o peso contra a capacidade.")
 
 
 ## Dentro do quadro de uma peça equipada, o ícone, o nome, o losango, o selo e a barra de qualidade não se tocam (o `UiProbe` não vê filhos de um botão) e o selo fica na metade direita.
