@@ -1,0 +1,122 @@
+== V0 s1 (90 dias) ==
+Saldo por classe no fim do dia (moedas) e circulação média dos 10 dias até a amostra (% do dinheiro total por dia):
+  dia      moradores        locais      mercados  comerciantes  locais%  circulação%
+    0           7920          2800          9000          1800    13.0           -
+   10          13168           531          5737          2084     2.5        14.9
+   20          16369           286          2791          2074     1.3         2.6
+   30          18865           181           367          2107     0.8         1.3
+   45          19313            95             5          2107     0.4         0.0
+   60          19358            52             3          2107     0.2         0.0
+   75          19371            37             5          2107     0.2         0.0
+   90          19379            31             3          2107     0.1         0.0
+Por janela: circulação média; variação do saldo de moradores/locais/mercados/comerciantes; resíduo da identidade (aceite <= 2):
+  dias  1-30: circulação   6.3%/dia; variação +10945/-2619/-8633/+307; resíduo +0/+0/+0/+0
+  dias 31-60: circulação   0.1%/dia; variação +493/-129/-364/+0; resíduo +0/+0/+0/+0
+  dias 61-90: circulação   0.0%/dia; variação +21/-21/+0/+0; resíduo +0/+0/+0/+0
+Fluxo líquido entre classes (X -> Y = o que vai de X a Y menos o que volta), maiores primeiro:
+  mercados -> moradores 7889; locais -> moradores 3570; mercados -> locais 801; mercados -> comerciantes 307
+Marcos: caixa abaixo de 600 pela 1ª vez (a partir do dia 10): A dia 10, B dia 29, C dia 20; locais acima de 25% do dinheiro: nunca.
+
+== V0 s2 (90 dias) ==
+Saldo por classe no fim do dia (moedas) e circulação média dos 10 dias até a amostra (% do dinheiro total por dia):
+  dia      moradores        locais      mercados  comerciantes  locais%  circulação%
+    0           7920          2800          9000          1800    13.0           -
+   10          13470           545          5388          2117     2.5        14.5
+   20          16594           306          2554          2066     1.4         2.4
+   30          18829           183           409          2099     0.9         1.2
+   45          19330            90             1          2099     0.4         0.0
+   60          19373            47             1          2099     0.2         0.0
+   75          19373            47             1          2099     0.2         0.0
+   90          19373            47             1          2099     0.2         0.0
+Por janela: circulação média; variação do saldo de moradores/locais/mercados/comerciantes; resíduo da identidade (aceite <= 2):
+  dias  1-30: circulação   6.0%/dia; variação +10909/-2617/-8591/+299; resíduo +0/+0/+0/+0
+  dias 31-60: circulação   0.1%/dia; variação +544/-136/-408/+0; resíduo +0/+0/+0/+0
+  dias 61-90: circulação   0.0%/dia; variação +0/+0/+0/+0; resíduo +0/+0/+0/+0
+Fluxo líquido entre classes (X -> Y = o que vai de X a Y menos o que volta), maiores primeiro:
+  mercados -> moradores 7915; locais -> moradores 3538; mercados -> locais 785; mercados -> comerciantes 299
+Marcos: caixa abaixo de 600 pela 1ª vez (a partir do dia 10): A dia 10, B dia 30, C dia 19; locais acima de 25% do dinheiro: nunca.
+
+== V0 s3 (90 dias) ==
+Saldo por classe no fim do dia (moedas) e circulação média dos 10 dias até a amostra (% do dinheiro total por dia):
+  dia      moradores        locais      mercados  comerciantes  locais%  circulação%
+    0           7920          2800          9000          1800    13.0           -
+   10          13549           527          5418          2026     2.4        14.0
+   20          16025           273          3150          2072     1.3         3.5
+   30          18989           186           218          2127     0.9         2.1
+   45          19290            98             5          2127     0.5         0.0
+   60          19335            51             7          2127     0.2         0.0
+   75          19343            45             5          2127     0.2         0.0
+   90          19348            39             6          2127     0.2         0.0
+Por janela: circulação média; variação do saldo de moradores/locais/mercados/comerciantes; resíduo da identidade (aceite <= 2):
+  dias  1-30: circulação   6.5%/dia; variação +11069/-2614/-8782/+327; resíduo +0/+0/+0/+0
+  dias 31-60: circulação   0.1%/dia; variação +346/-135/-211/+0; resíduo +0/+0/+0/+0
+  dias 61-90: circulação   0.0%/dia; variação +13/-12/-1/+0; resíduo +0/+0/+0/+0
+Fluxo líquido entre classes (X -> Y = o que vai de X a Y menos o que volta), maiores primeiro:
+  mercados -> moradores 7938; locais -> moradores 3490; mercados -> locais 729; mercados -> comerciantes 327
+Marcos: caixa abaixo de 600 pela 1ª vez (a partir do dia 10): A dia 10, B dia 29, C dia 26; locais acima de 25% do dinheiro: nunca.
+
+== V3 s1 (90 dias) ==
+Saldo por classe no fim do dia (moedas) e circulação média dos 10 dias até a amostra (% do dinheiro total por dia):
+  dia      moradores        locais      mercados  comerciantes  locais%  circulação%
+    0           7920          2800          9000          1800    13.0           -
+   10           3152          6561         10334          1473    30.5        21.7
+   20           4551          7841          7812          1316    36.4        11.6
+   30           5399          8809          6214          1098    40.9         7.0
+   45           5274         10355          5227           664    48.1         6.3
+   60           5242         11766          4220           292    54.7         5.9
+   75           5287         13068          3093            72    60.7         5.6
+   90           5855         13798          1861             6    64.1         3.3
+Por janela: circulação média; variação do saldo de moradores/locais/mercados/comerciantes; resíduo da identidade (aceite <= 2):
+  dias  1-30: circulação  13.4%/dia; variação -2521/+6009/-2786/-702; resíduo +0/+0/+0/+0
+  dias 31-60: circulação   6.1%/dia; variação -157/+2957/-1994/-806; resíduo +0/+0/+0/+0
+  dias 61-90: circulação   4.8%/dia; variação +613/+2032/-2359/-286; resíduo +0/+0/+0/+0
+Fluxo líquido entre classes (X -> Y = o que vai de X a Y menos o que volta), maiores primeiro:
+  mercados -> locais 25962; moradores -> mercados 17029; locais -> moradores 14964; comerciantes -> mercados 1794
+Marcos: caixa abaixo de 600 pela 1ª vez (a partir do dia 10): A dia 27, B nunca, C dia 21; locais acima de 25% do dinheiro: dia 4.
+
+== V3 s2 (90 dias) ==
+Saldo por classe no fim do dia (moedas) e circulação média dos 10 dias até a amostra (% do dinheiro total por dia):
+  dia      moradores        locais      mercados  comerciantes  locais%  circulação%
+    0           7920          2800          9000          1800    13.0           -
+   10           3163          6581         10319          1457    30.6        21.9
+   20           4413          7796          7907          1404    36.2        11.8
+   30           5226          8861          6331          1102    41.2         6.8
+   45           5099         10399          5361           661    48.3         6.2
+   60           5043         11871          4367           239    55.2         6.1
+   75           5127         13088          3276            29    60.8         5.1
+   90           5694         13775          2047             4    64.0         3.4
+Por janela: circulação média; variação do saldo de moradores/locais/mercados/comerciantes; resíduo da identidade (aceite <= 2):
+  dias  1-30: circulação  13.5%/dia; variação -2694/+6061/-2669/-698; resíduo +0/+0/+0/+0
+  dias 31-60: circulação   6.2%/dia; variação -183/+3010/-1964/-863; resíduo +0/+0/+0/+0
+  dias 61-90: circulação   4.7%/dia; variação +651/+1904/-2320/-235; resíduo +0/+0/+0/+0
+Fluxo líquido entre classes (X -> Y = o que vai de X a Y menos o que volta), maiores primeiro:
+  mercados -> locais 25923; moradores -> mercados 17174; locais -> moradores 14948; comerciantes -> mercados 1796
+Marcos: caixa abaixo de 600 pela 1ª vez (a partir do dia 10): A dia 27, B nunca, C dia 20; locais acima de 25% do dinheiro: dia 4.
+
+== V3 s3 (90 dias) ==
+Saldo por classe no fim do dia (moedas) e circulação média dos 10 dias até a amostra (% do dinheiro total por dia):
+  dia      moradores        locais      mercados  comerciantes  locais%  circulação%
+    0           7920          2800          9000          1800    13.0           -
+   10           3242          6667         10077          1534    31.0        22.1
+   20           4455          8070          7555          1440    37.5        12.0
+   30           4922          9039          6428          1131    42.0         6.4
+   45           4855         10549          5416           700    49.0         6.2
+   60           4785         11996          4469           270    55.7         6.1
+   75           5021         13091          3365            43    60.8         4.8
+   90           5767         13605          2145             3    63.2         2.6
+Por janela: circulação média; variação do saldo de moradores/locais/mercados/comerciantes; resíduo da identidade (aceite <= 2):
+  dias  1-30: circulação  13.5%/dia; variação -2998/+6239/-2572/-669; resíduo +0/+0/+0/+0
+  dias 31-60: circulação   6.2%/dia; variação -137/+2957/-1959/-861; resíduo +0/+0/+0/+0
+  dias 61-90: circulação   4.0%/dia; variação +982/+1609/-2324/-267; resíduo +0/+0/+0/+0
+Fluxo líquido entre classes (X -> Y = o que vai de X a Y menos o que volta), maiores primeiro:
+  mercados -> locais 25245; moradores -> mercados 16593; locais -> moradores 14440; comerciantes -> mercados 1797
+Marcos: caixa abaixo de 600 pela 1ª vez (a partir do dia 10): A dia 24, B nunca, C nunca; locais acima de 25% do dinheiro: dia 4.
+
+== Resumo entre as rodadas ==
+rodada        |  saldo no último dia (moradores/locais/mercados/comerciantes)  | locais% | circulação %/dia por janela (1-30 / 31-60 / 61-90) | maior |resíduo|
+V0 s1         |  19379/    31/     3/  2107 |    0.1% |   6.3 /   0.1 /   0.0 | 0
+V0 s2         |  19373/    47/     1/  2099 |    0.2% |   6.0 /   0.1 /   0.0 | 0
+V0 s3         |  19348/    39/     6/  2127 |    0.2% |   6.5 /   0.1 /   0.0 | 0
+V3 s1         |   5855/ 13798/  1861/     6 |   64.1% |  13.4 /   6.1 /   4.8 | 0
+V3 s2         |   5694/ 13775/  2047/     4 |   64.0% |  13.5 /   6.2 /   4.7 | 0
+V3 s3         |   5767/ 13605/  2145/     3 |   63.2% |  13.5 /   6.2 /   4.0 | 0
