@@ -21,6 +21,8 @@ const ROW_HEIGHT_PX: float = 34.0
 const BADGE_PX: float = 16.0
 const INSET_PX: float = 4.0
 const DETAIL_ICON_PX: float = 56.0
+const CLOSE_BUTTON_PX: float = 30.0
+const CLOSE_ICON_PX: float = 14.0
 
 var window: PanelContainer
 var title: Label
@@ -69,9 +71,11 @@ func build(parent: Control) -> void:
 	var header: Node = _add(column, HBoxContainer.new(), "Inv2Header")
 	title = _label(header, "Inv2Title", Inventory2Theme.TITLE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# O ✕ é só do mouse: o teclado fecha com a tecla, o Esc e o Fechar de baixo.
+	# O ✕ é só do mouse (o teclado fecha com a tecla, o Esc e o Fechar de baixo) e é desenhado, não escrito: não depende de a fonte ter o glifo.
 	close_top = _add(header, Button.new(), "Inv2CloseTop") as Button
 	close_top.focus_mode = Control.FOCUS_NONE
+	close_top.custom_minimum_size = Vector2(CLOSE_BUTTON_PX, CLOSE_BUTTON_PX)
+	_icon(close_top, "Inv2CloseIcon", Inventory2Icon.CLOSE, CLOSE_ICON_PX).set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 	var body: HBoxContainer = _add(column, HBoxContainer.new(), "Inv2Body") as HBoxContainer
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_build_equipment(_panel_column(body, "Inv2Equipment", EQUIPMENT_RATIO))
