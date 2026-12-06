@@ -152,3 +152,15 @@ Arquivos gerados pelo próprio projeto (não são pacote baixado), em `assets/ch
 | Arquivo | Bytes | SHA-256 |
 |---|---|---|
 | `ferreiro/personagem_ferreiro.glb` | 1204336 | `084dc1c498dba87f8ca5e23d9956bd6a05e31ecca066df1ce0bc9ee05dbdc9ad` |
+
+- **Guerreira em peças (ART-13b):** peças e espada gerados por script do projeto (a engine LWAE, fora do repositório) sobre o corpo CC0 da Quaternius Universal Base Characters (mesma licença do ferreiro, seção 7.1); cabeça, cabelo, sobrancelha, tronco e braços, pernas e botas no formato do `CharacterAssembler` (esqueleto de 65 ossos, no repouso) e a espada larga como malha rígida separada (origem no ponto que a mão segura, +Y para a ponta; deslocada em +12,5 cm ao longo de Y em relação à exportação da engine); sem texturas (cor por vértice). A aparência é a da guerreira R2, referência oficial aprovada por Arthur em 04/12/2026; entram só os ativos finais pedidos em `docs/operacao/PEDIDO_ARTE_PREVIA_3D.md`, sem arquivos-mestres, receitas nem ferramentas. A importação ajusta a cena por `tools/visual/lwae/lw_post_import.gd` (cor de vértice em sRGB; mantém a malha de sombra e a compressão de atributos que o importador gerar, e a espada importada tem as duas); os bytes dos GLB não são alterados.
+
+| Arquivo | Bytes | SHA-256 |
+|---|---|---|
+| `guerreira/boots.glb` | 101196 | `2655c74c219ca3a4cc83c8a9dc3ea16b037fda0df27be11d2d17d1dcc1ead3f3` |
+| `guerreira/espada_larga.glb` | 13456 | `bb5b4ce1d121990076edbdab8a328db3eff02c4cbb2026e6256f74d3fcecff13` |
+| `guerreira/eyebrow.glb` | 26596 | `763444ef0abf3e2ce7f1ef52ddce1fcd82924a34d4423530e7b697f7a3205658` |
+| `guerreira/hair.glb` | 112304 | `6653672a35d72fbf6d26fbc51f7f82a4fcfcab204f907b40706b6b2c48ec94c6` |
+| `guerreira/head.glb` | 90896 | `fc04a56c574c33285ead852f24abe6a5fdeb13e294ce5bfd2aef4f37ce56b8a5` |
+| `guerreira/legs.glb` | 211396 | `b0d7f5234a0c80eb39fdefe9347fd604edeb5485f2df84fdce04f7d04ac8fda9` |
+| `guerreira/torso_arms.glb` | 863364 | `1154a14be66d5dde53c0faa5ecdb1bd638357b085faba56deea0d26d07cb1cc0` |
