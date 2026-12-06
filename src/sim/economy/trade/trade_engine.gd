@@ -84,6 +84,8 @@ func execute(actor_id: int, market_id: int, good_id: String, quantity: int, side
 		var undone: Result = _ledger.transfer(payee, payer, quoted.total, Ledger.REASON_TRADE)
 		var suffix: String = "" if undone.ok else " O dinheiro NÃO voltou: %s" % undone.message
 		return Outcome.new(Result.failure(delivered.code, "TradeEngine.execute: a entrega dos bens falhou depois do pagamento: %s%s" % [delivered.message, suffix]), 0, 0, 0)
+	if ExpFlags.diag:
+		ExpFlags.note("t|%d|%s|%s|%s" % [market_id, good_id, side, _book.kind_of(actor_id)], quantity)
 	return quoted
 
 

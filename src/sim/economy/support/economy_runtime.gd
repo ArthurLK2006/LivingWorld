@@ -55,7 +55,7 @@ static func run_flow_hour(state: EconomyState, world: WorldModule, now: int) -> 
 ## traz o minuto da PRÓPRIA hora), as vagas (a conferência de quem falta nos locais de trabalho) e, por fim, o postador de contratos de entrega (LW-107c2): um contrato vencido nesta hora já abre espaço para o próximo.
 static func run_production_hour(state: EconomyState, events: EventBus, ids: IdGenerator, now: int) -> void:
 	if state.posts != null:
-		for event: SimEvent in state.posts.hour_step():
+		for event: SimEvent in state.posts.hour_step(IntMath.floor_div(now, SimClock.MINUTES_PER_HOUR)):
 			events.publish(event)
 	if state.production != null:
 		for event: SimEvent in state.production.hour_step(IntMath.floor_div(now, SimClock.MINUTES_PER_HOUR)):

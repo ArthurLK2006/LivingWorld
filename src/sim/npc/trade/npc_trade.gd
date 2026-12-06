@@ -23,6 +23,10 @@ var _buy_units: int
 var _price_percent: int
 var _sell_percent: int
 var _routine: RoutineTable
+## Experimento consumo, flag J (nada disto é lido sem a flag): o minuto da última conta de cada morador e o crédito de cada bem dele (chave = `npc_id x J_KEY_STRIDE + índice do bem`, em milésimos de unidade x minuto).
+const J_KEY_STRIDE: int = 8
+var _j_last: Dictionary[int, int] = {}
+var _j_credit: Dictionary[int, int] = {}
 
 
 ## `buy_units`: o teto de unidades de uma compra (`npc_params.json`); 0 = o NPC não compra. `price_percent`: quanto do preço pago desconta do valor de `buy` (100 = um ponto de alívio por moeda). `sell_percent` (LW-098g): pontos de utilidade por
@@ -126,7 +130,11 @@ func complete(npc_id: int, action_id: String) -> ActionConditionProvider.Complet
 		BUY_ACTION_ID:
 			return _complete_buy(npc_id)
 		EAT_ACTION_ID:
-			return _complete_eat(npc_id)
+			var meal: ActionConditionProvider.Completion = _complete_eat(npc_id)
+			# Experimento consumo, flag J: terminada a refeição, o morador pode comprar (e consumir) os bens que não são comida.
+			if ExpFlags.has("J") and meal.problem.is_empty():
+				_household_demand(npc_id)
+			return meal
 		SELL_ACTION_ID:
 			return _complete_sell(npc_id)
 	return ActionConditionProvider.Completion.new()
@@ -147,21 +155,115 @@ func _complete_buy(npc_id: int) -> ActionConditionProvider.Completion:
 	var traded: EconomyReplies.TradeResult = _economy.request_trade(npc_id, plan.market_id, plan.good_id, plan.units, BUY_SIDE)
 	if not traded.result.ok:
 		return ActionConditionProvider.Completion.failed("a compra de %d de '%s' falhou: %s" % [plan.units, plan.good_id, traded.result.message])
+	ExpFlags.tally("buy_orders")
+	ExpFlags.tally("buy_units", plan.units)
+	ExpFlags.tally("buy_coins", traded.total)
 	return ActionConditionProvider.Completion.new()
 
 
 func _complete_eat(npc_id: int) -> ActionConditionProvider.Completion:
 	var row: Dictionary = _food_row(npc_id)
+	var meal_kind: String = "meal_paid_inventory"
 	if row.is_empty():
-		return ActionConditionProvider.Completion.new()
+		# Experimento comida, flag H: quem pode pagar compra no mercado do povoado (o fluxo do `buy`) e come do que comprou; sem plano de compra fica a refeição grátis do FoodStub.
+		if not ExpFlags.has("H") or plan_food(npc_id).is_empty():
+			if ExpFlags.counting:
+				ExpFlags.tally("meal_free_" + _free_meal_reason(npc_id))
+			return ActionConditionProvider.Completion.new()
+		var bought: ActionConditionProvider.Completion = _complete_buy(npc_id)
+		if not bought.problem.is_empty():
+			ExpFlags.tally("meal_buy_failed")
+			return bought
+		row = _food_row(npc_id)
+		meal_kind = "meal_paid_now"
 	var eaten: EconomyReplies.ConsumeResult = _economy.request_consume(npc_id, str(row["good_id"]), 1)
 	if not eaten.result.ok:
 		return ActionConditionProvider.Completion.failed("o consumo de '%s' falhou: %s" % [row["good_id"], eaten.result.message])
+	ExpFlags.tally(meal_kind)
+	ExpFlags.tally("meal_good|" + str(row["good_id"]))
 	var completion: ActionConditionProvider.Completion = ActionConditionProvider.Completion.new()
 	completion.consumed_from_inventory = true
 	completion.relieved_need_id = eaten.need_id
 	completion.relief = eaten.relief
 	return completion
+
+
+## Experimento consumo, flag J: a demanda de bens que não são comida. Cada morador (o comerciante não: o dinheiro dele é capital de giro) acumula crédito de cada bem na taxa de `ExpFlags` (unidades por semana) pelos minutos desde a última
+## conta; cada unidade inteira de crédito vira um pedido de compra, e o que não se compra (sem saldo acima da reserva, sem estoque, sem espaço na mochila) se PERDE: não há dívida nem acúmulo. A primeira conta do morador não tem atraso.
+func _household_demand(npc_id: int) -> void:
+	if not _states.has(npc_id) or is_merchant(npc_id):
+		return
+	var now: int = _states[npc_id].needs_updated_at
+	var elapsed: int = maxi(0, now - int(_j_last.get(npc_id, now)))
+	_j_last[npc_id] = now
+	var unit_credit: int = ExpFlags.J_MILLI * ExpFlags.J_WEEK_MINUTES
+	for index: int in ExpFlags.J_GOODS.size():
+		var rate: int = ExpFlags.j_rate_milli(index)
+		if rate < 1:
+			continue
+		var key: int = npc_id * J_KEY_STRIDE + index
+		var credit: int = int(_j_credit.get(key, 0)) + rate * elapsed
+		var due: int = IntMath.floor_div(credit, unit_credit)
+		_j_credit[key] = credit - due * unit_credit
+		if due > 0:
+			_household_buy(npc_id, ExpFlags.J_GOODS[index], due)
+
+
+## Compra `due` unidades (ou o que dá, em ordem decrescente) de `good_id` no mercado do povoado do morador, pelo `request_trade` de `buy`, SÓ se o saldo depois da compra fica na reserva (dias de refeição x refeições por dia x a comida mais barata
+## à venda) e o peso cabe na mochila; depois destrói o que comprou (`consumed`, como a refeição). A moeda não é criada nem destruída: vai do morador ao caixa do mercado, e o `Ledger` a confere.
+func _household_buy(npc_id: int, good_id: String, due: int) -> void:
+	var market: EconomyReplies.MarketQuery = _economy.peek_market_of(_states[npc_id].settlement_id)
+	if not market.result.ok:
+		return
+	var stock: int = _stock_of(market, good_id)
+	if stock < 1:
+		ExpFlags.tally("j|no_stock|" + good_id, due)
+		return
+	var balance: int = _economy.peek_balance(npc_id).balance
+	var reserve: int = _household_reserve(npc_id, market)
+	var pack: EconomyReplies.InventoryQuery = _economy.peek_inventory(npc_id)
+	var unit_weight: int = _economy.peek_good(good_id).weight
+	var why: String = "no_funds"
+	var units: int = mini(due, stock)
+	while units > 0:
+		var quote: EconomyReplies.QuoteQuery = _economy.peek_quote(npc_id, market.market_id, good_id, units, BUY_SIDE)
+		if not quote.result.ok:
+			why = "quote_refused"
+		elif balance - quote.total < reserve:
+			why = "no_funds"
+		elif pack.weight + units * unit_weight > pack.capacity:
+			why = "no_room"
+		else:
+			var traded: EconomyReplies.TradeResult = _economy.request_trade(npc_id, market.market_id, good_id, units, BUY_SIDE)
+			if not traded.result.ok:
+				ExpFlags.tally("j|trade_failed|" + good_id, due)
+				return
+			# Só o experimento destrói bem do inventário do NPC (a ponte oficial só consome comida): acesso direto ao `GoodsStore`, com o motivo `consumed`.
+			if not _economy._state.goods.destroy(npc_id, good_id, units, GoodsStore.REASON_CONSUMED).ok:
+				ExpFlags.tally("j|destroy_failed|" + good_id, units)
+			ExpFlags.tally("j|orders|" + good_id)
+			ExpFlags.tally("j|units|" + good_id, units)
+			ExpFlags.tally("j|coins|" + good_id, traded.total)
+			if units < due:
+				ExpFlags.tally("j|short|" + good_id, due - units)
+			return
+		units -= 1
+	ExpFlags.tally("j|" + why + "|" + good_id, due)
+
+
+## A reserva do morador (flag J), em moedas: `ExpFlags.j_reserve_days()` dias x `J_MEALS_PER_DAY` refeições x o preço da comida mais barata que o mercado tem (sem comida à venda, o menor valor-base entre as comidas).
+func _household_reserve(npc_id: int, market: EconomyReplies.MarketQuery) -> int:
+	var cheapest: int = -1
+	var base: int = -1
+	for good: EconomyReplies.GoodQuery in _economy.peek_goods_for_need(FOOD_NEED_ID).goods:
+		if base < 0 or good.base_value < base:
+			base = good.base_value
+		if _stock_of(market, good.good_id) < 1:
+			continue
+		var quote: EconomyReplies.QuoteQuery = _economy.peek_quote(npc_id, market.market_id, good.good_id, 1, BUY_SIDE)
+		if quote.result.ok and (cheapest < 0 or quote.total < cheapest):
+			cheapest = quote.total
+	return ExpFlags.j_reserve_days() * ExpFlags.J_MEALS_PER_DAY * (cheapest if cheapest >= 0 else maxi(0, base))
 
 
 func _complete_sell(npc_id: int) -> ActionConditionProvider.Completion:
@@ -195,6 +297,29 @@ func _complete_merchant_sale(npc_id: int) -> ActionConditionProvider.Completion:
 	if not sold.result.ok:
 		return ActionConditionProvider.Completion.failed("a venda de %d de '%s' falhou: %s" % [plan.units, plan.good_id, sold.result.message])
 	return ActionConditionProvider.Completion.new()
+
+
+## Experimento comida, só medição (leitura pura): por que a refeição saiu de graça. `could_pay` = dava para comprar (só acontece sem a flag H); `no_money` = há comida à venda e o saldo não paga nem uma unidade da mais barata; `no_stock` = o mercado não tem comida; `other` = o resto (mochila sem espaço, cotação recusada).
+func _free_meal_reason(npc_id: int) -> String:
+	if not plan_food(npc_id).is_empty():
+		return "could_pay"
+	if not _states.has(npc_id):
+		return "other"
+	var market: EconomyReplies.MarketQuery = _economy.peek_market_of(_states[npc_id].settlement_id)
+	if not market.result.ok:
+		return "no_stock"
+	var in_stock: bool = false
+	var cheapest: int = -1
+	for good: EconomyReplies.GoodQuery in _economy.peek_goods_for_need(FOOD_NEED_ID).goods:
+		if _stock_of(market, good.good_id) < 1:
+			continue
+		in_stock = true
+		var quote: EconomyReplies.QuoteQuery = _economy.peek_quote(npc_id, market.market_id, good.good_id, 1, BUY_SIDE)
+		if quote.result.ok and (cheapest < 0 or quote.total < cheapest):
+			cheapest = quote.total
+	if not in_stock:
+		return "no_stock"
+	return "no_money" if cheapest > _economy.peek_balance(npc_id).balance else "other"
 
 
 ## A linha do inventário do NPC com a comida de menor `good_id` (vazio se não há).

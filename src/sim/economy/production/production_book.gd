@@ -123,6 +123,11 @@ func hour_step(hour: int = 0) -> Array[SimEvent]:
 		var state: Dictionary = _sites[site_id]
 		var recipe: RecipeDef = _recipes[state[KEY_RECIPE]]
 		var has_buyer: bool = _has_buyer(site_id, state, recipe)
+		var seen: Dictionary = _diag_before(site_id, state, recipe, has_buyer) if ExpFlags.diag else {}
+		# E4b flag A: só roda se a margem esperada da hora é >= 0; senão para (OUTPUT_FULL) sem comprar insumo, pagar folha nem produzir; recalculado a cada hora, sem estado novo.
+		if has_buyer and ExpFlags.has("A") and not _pays_off(site_id, state, recipe):
+			ExpFlags.a_blocked[site_id] = int(ExpFlags.a_blocked.get(site_id, 0)) + 1
+			has_buyer = false
 		_buy_what_is_missing(site_id, state, recipe, _batches_by_workers(state, recipe) if has_buyer else 0)
 		var reason: String = _stop_reason(site_id, state, recipe)
 		if not has_buyer and reason != NO_WORKER:
@@ -134,6 +139,8 @@ func hour_step(hour: int = 0) -> Array[SimEvent]:
 			else:
 				_pay_wages(site_id, recipe, plan[1], events)
 				_run_batches(site_id, state, recipe, int(plan[0]))
+		if ExpFlags.diag:
+			_diag_after(site_id, state, recipe, seen, has_buyer, reason)
 		_sell_surplus(site_id, state, recipe)
 		var was_stopped: bool = state[KEY_STOPPED]
 		state[KEY_STOPPED] = not reason.is_empty()
@@ -149,6 +156,9 @@ func hour_step(hour: int = 0) -> Array[SimEvent]:
 func end_of_day() -> void:
 	for site_id: int in site_ids():
 		var state: Dictionary = _sites[site_id]
+		# E4b flag G (EXTRA): local parado no fim do dia não envelhece (o prazo da manutenção não avança e a eficiência não muda).
+		if ExpFlags.has("G") and bool(state[KEY_STOPPED]):
+			continue
 		var unpaid_due: bool = false
 		var upkeep: Dictionary = state[KEY_UPKEEP]
 		for rule: UpkeepRule in _recipes[state[KEY_RECIPE]].upkeep:
@@ -229,6 +239,99 @@ func _has_buyer(site_id: int, state: Dictionary, recipe: RecipeDef) -> bool:
 	return SupplyRules.has_buyer(recipe.outputs, held, sellable)
 
 
+## E4b flag A: a margem ESPERADA de UMA hora de produção com os preços de agora, em milésimos de moeda: receita (o que o mercado pagaria por um lote de cada saída, 0 sem comprador) menos os insumos de um lote ao `ask`, os dois vezes a fração
+## de lote que a eficiência rende na hora, menos a folha que seria paga (inteira, todo trabalhador pago) e a parte HORÁRIA da manutenção (cada regra: quantidade x ask ÷ (prazo em dias x 24)). Compensa quando for >= 0.
+func _pays_off(site_id: int, state: Dictionary, recipe: RecipeDef) -> bool:
+	var market_id: int = _market_of(state)
+	var teams: int = _batches_by_workers(state, recipe)
+	if market_id == IdGenerator.NO_ID or teams < 1:
+		return true
+	var revenue: int = 0
+	for good_id: String in recipe.outputs:
+		var quoted: TradeEngine.Outcome = _engine.quote(market_id, good_id, mini(recipe.outputs[good_id], _max_order), TradeEngine.SIDE_SELL, site_id)
+		if quoted.result.ok and (_ledger == null or _ledger.balance_of(market_id) >= quoted.total):
+			revenue += quoted.total
+	var inputs_cost: int = 0
+	for good_id: String in recipe.inputs:
+		inputs_cost += _markets.quote_buy(market_id, good_id, recipe.inputs[good_id])
+	var paid_heads: int = mini((state[KEY_WORKERS] as Array).size(), teams * recipe.workers_per_batch) if ExpFlags.has("B") else (state[KEY_WORKERS] as Array).size()
+	var upkeep_milli: int = 0
+	for rule: UpkeepRule in recipe.upkeep:
+		if _markets.is_traded(market_id, rule.good_id):
+			upkeep_milli += IntMath.floor_div(rule.quantity * _markets.quote_buy(market_id, rule.good_id, 1) * 1000, rule.period_days * 24)
+	var gain_milli: int = IntMath.floor_div(teams * int(state[KEY_EFFICIENCY]) * (revenue - inputs_cost) * 1000, FULL_EFFICIENCY_BP)
+	return gain_milli - recipe.wage_per_hour * paid_heads * 1000 - upkeep_milli >= 0
+
+
+## DIAGNÓSTICO (só leitura): o que o local via ANTES de decidir a hora: se o mercado compraria um lote de saída (e por que não) e as parcelas da conta da flag A (receita, insumos em moedas; folha, manutenção e ganho em milésimos).
+func _diag_before(site_id: int, state: Dictionary, recipe: RecipeDef, has_buyer: bool) -> Dictionary:
+	var seen: Dictionary = {"raw_buyer": has_buyer, "sell": "ok", "revenue": 0, "list": 0, "inputs": 0, "wages": 0, "upkeep": 0, "gain": 0}
+	var market_id: int = _market_of(state)
+	var teams: int = _batches_by_workers(state, recipe)
+	if market_id == IdGenerator.NO_ID or teams < 1:
+		return seen
+	for good_id: String in recipe.outputs:
+		var quantity: int = mini(recipe.outputs[good_id], _max_order)
+		var quoted: TradeEngine.Outcome = _engine.quote(market_id, good_id, quantity, TradeEngine.SIDE_SELL, site_id)
+		seen["list"] += _markets.quote_sell(market_id, good_id, quantity)
+		if not quoted.result.ok:
+			seen["sell"] = quoted.result.code
+		elif _ledger != null and _ledger.balance_of(market_id) < quoted.total:
+			seen["sell"] = "MARKET_NO_FUNDS"
+		else:
+			seen["revenue"] += quoted.total
+	for good_id: String in recipe.inputs:
+		seen["inputs"] += _markets.quote_buy(market_id, good_id, recipe.inputs[good_id])
+	var paid_heads: int = mini((state[KEY_WORKERS] as Array).size(), teams * recipe.workers_per_batch) if ExpFlags.has("B") else (state[KEY_WORKERS] as Array).size()
+	for rule: UpkeepRule in recipe.upkeep:
+		if _markets.is_traded(market_id, rule.good_id):
+			seen["upkeep"] += IntMath.floor_div(rule.quantity * _markets.quote_buy(market_id, rule.good_id, 1) * 1000, rule.period_days * 24)
+	seen["wages"] = recipe.wage_per_hour * paid_heads * 1000
+	seen["gain"] = IntMath.floor_div(teams * int(state[KEY_EFFICIENCY]) * (int(seen["revenue"]) - int(seen["inputs"])) * 1000, FULL_EFFICIENCY_BP)
+	# Autoconferência: a mesma conta da flag A tem de dar o mesmo veredito.
+	if (int(seen["gain"]) - int(seen["wages"]) - int(seen["upkeep"]) >= 0) != _pays_off(site_id, state, recipe):
+		ExpFlags.note("selfcheck_mismatch")
+	return seen
+
+
+## DIAGNÓSTICO (só leitura): um motivo por local e por hora, DEPOIS da compra e antes da venda.
+func _diag_after(site_id: int, state: Dictionary, recipe: RecipeDef, seen: Dictionary, has_buyer: bool, reason: String) -> void:
+	var cause: String = "ran"
+	var staffed: bool = _batches_by_workers(state, recipe) >= 1
+	if not staffed:
+		cause = "no_worker"
+	elif not bool(seen["raw_buyer"]):
+		cause = "no_buyer:%s" % seen["sell"]
+	elif not has_buyer:
+		cause = "a_block:%s" % (seen["sell"] if str(seen["sell"]) != "ok" else "negative_margin")
+	elif reason == NO_INPUT:
+		cause = "no_input:%s" % _diag_input_problem(site_id, state, recipe)
+	elif reason == OUTPUT_FULL:
+		cause = "inventory_full"
+	elif reason == NO_FUNDS:
+		cause = "no_wage_funds"
+	ExpFlags.note("h|%d|%s" % [site_id, cause])
+	if staffed:
+		ExpFlags.note("m|%d|n" % site_id)
+		for key: String in ["revenue", "list", "inputs", "wages", "upkeep", "gain"]:
+			ExpFlags.note("m|%d|%s" % [site_id, key], int(seen[key]))
+
+
+func _diag_input_problem(site_id: int, state: Dictionary, recipe: RecipeDef) -> String:
+	var market_id: int = _market_of(state)
+	for good_id: String in _sorted(recipe.inputs):
+		if _goods.quantity_of(site_id, good_id) >= recipe.inputs[good_id]:
+			continue
+		var missing: int = mini(recipe.inputs[good_id] * _batches_by_workers(state, recipe) - _goods.quantity_of(site_id, good_id), _max_order)
+		var quoted: TradeEngine.Outcome = _engine.quote(market_id, good_id, missing, TradeEngine.SIDE_BUY, site_id)
+		if not quoted.result.ok:
+			return "%s:%s" % [quoted.result.code, good_id]
+		if _ledger != null and _ledger.balance_of(site_id) < quoted.total:
+			return "SITE_NO_FUNDS:%s" % good_id
+		return "OTHER:%s" % good_id
+	return "NONE"
+
+
 ## (1) Compra o que falta: os insumos dos `batches` lotes que a equipe faz (0 sem comprador) e o bem de uma regra de manutenção vencida.
 func _buy_what_is_missing(site_id: int, state: Dictionary, recipe: RecipeDef, batches: int) -> void:
 	var market_id: int = _market_of(state)
@@ -238,6 +341,9 @@ func _buy_what_is_missing(site_id: int, state: Dictionary, recipe: RecipeDef, ba
 		_buy(site_id, market_id, good_id, recipe.inputs[good_id] * batches - _goods.quantity_of(site_id, good_id))
 	var upkeep: Dictionary = state[KEY_UPKEEP]
 	for rule: UpkeepRule in recipe.upkeep:
+		# E4b flag G (EXTRA): a manutenção só é comprada por quem tem lotes a fazer (em operação); parado não gasta.
+		if ExpFlags.has("G") and batches < 1:
+			break
 		if int(upkeep[rule.good_id]) >= rule.period_days:
 			_buy(site_id, market_id, rule.good_id, rule.quantity - _goods.quantity_of(site_id, rule.good_id))
 
@@ -272,6 +378,13 @@ func _payroll_plan(site_id: int, state: Dictionary, recipe: RecipeDef, hour: int
 	var teams: int = _batches_by_workers(state, recipe)
 	var workers: Array[int] = []
 	workers.assign(state[KEY_WORKERS])
+	# E4b flag B: folha só da equipe do lote (`workers_per_batch` x lotes que rodam), em rodízio pela hora absoluta entre os atribuídos; as equipes inteiras que não cabem no caixa saem uma a uma (como na folha parcial).
+	if ExpFlags.has("B"):
+		for paid_teams: int in range(mini(teams, _batches_possible(site_id, recipe)), 0, -1):
+			var team: Array[int] = SupplyRules.rotated_team(workers, hour, paid_teams * recipe.workers_per_batch)
+			if _payer == null or _payer.can_pay(site_id, recipe.wage_per_hour, team):
+				return [paid_teams, team]
+		return [0, [] as Array[int]]
 	if _payer == null or _payer.can_pay(site_id, recipe.wage_per_hour, workers):
 		return [teams, workers]
 	for paid_teams: int in range(mini(teams, _batches_possible(site_id, recipe)), 0, -1):
@@ -316,6 +429,10 @@ func _run_batches(site_id: int, state: Dictionary, recipe: RecipeDef, teams: int
 			_goods.destroy(site_id, good_id, recipe.inputs[good_id], GoodsStore.REASON_CONSUMED)
 		for good_id: String in recipe.outputs:
 			_goods.create(site_id, good_id, recipe.outputs[good_id], GoodsStore.REASON_PRODUCED)
+			if ExpFlags.counting:
+				ExpFlags.tally("out|%d|%s" % [site_id, good_id], recipe.outputs[good_id])
+		if ExpFlags.counting:
+			ExpFlags.tally("batch|%d" % site_id)
 		progress -= FULL_EFFICIENCY_BP
 	state[KEY_PROGRESS] = mini(progress, FULL_EFFICIENCY_BP - 1)
 

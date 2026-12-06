@@ -162,6 +162,7 @@ func _deliver_due(now: int) -> void:
 		var delivered: int = mini(lot.quantity, IntMath.floor_div(free_weight, maxi(_state.goods.weight_per_unit(lot.good_id), 1)))
 		if delivered >= 1 and _state.goods.transfer(_state.flow.holder_id(), lot.destination_market_id, lot.good_id, delivered).ok:
 			_state.flow.reduce_lot(lot_id, delivered)
+			ExpFlags.note("t|%d|%s|sell|flow" % [lot.destination_market_id, lot.good_id], delivered)
 
 
 ## O envio de UMA rota ligada: o lote do dia (`_choose`) e o corte do risco; o resto novo do corte é gravado SEMPRE, saia lote ou não (9.16.3).
@@ -231,6 +232,7 @@ func _offers(origin_id: int, destination_id: int, terms: FlowRule.Terms) -> Arra
 func _send(route_id: String, chosen: FlowRule.Lot, sent: int, now: int, minutes: int) -> void:
 	if not _state.goods.transfer(chosen.origin_market_id, _state.flow.holder_id(), chosen.good_id, sent).ok:
 		return
+	ExpFlags.note("t|%d|%s|buy|flow" % [chosen.origin_market_id, chosen.good_id], sent)
 	var lot: FlowBook.Lot = FlowBook.Lot.new()
 	lot.route_id = route_id
 	lot.origin_market_id = chosen.origin_market_id

@@ -63,6 +63,8 @@ static func bid(price: int, spread_bp: int) -> int:
 
 ## O que o ator paga por `quantity` unidades com o estoque do mercado em `stock` (`quantity` ≤ `stock`): a soma de `ask(P(stock − i))`, de i = 0 a quantity − 1 (a ordem "anda pela curva").
 static func quote_buy(price: int, base: int, target: int, ref_stock: int, stock: int, quantity: int, params: PriceParams) -> int:
+	if ExpFlags.has("I1"):
+		return buy_curve(price, base, target, ref_stock, stock, quantity, params)[maxi(quantity, 0)]
 	var total: int = 0
 	for step: int in quantity:
 		total += ask(price_at(price, base, target, ref_stock, stock - step, params), params.spread_bp)
@@ -71,6 +73,8 @@ static func quote_buy(price: int, base: int, target: int, ref_stock: int, stock:
 
 ## O que o ator recebe por `quantity` unidades vendidas com o estoque em `stock`: a soma de `bid(P(stock + i))`, de i = 1 a quantity.
 static func quote_sell(price: int, base: int, target: int, ref_stock: int, stock: int, quantity: int, params: PriceParams) -> int:
+	if ExpFlags.has("I1"):
+		return sell_curve(price, base, target, ref_stock, stock, quantity, params)[maxi(quantity, 0)]
 	var total: int = 0
 	for step: int in range(1, quantity + 1):
 		total += bid(price_at(price, base, target, ref_stock, stock + step, params), params.spread_bp)
@@ -85,6 +89,12 @@ static func buy_curve(price: int, base: int, target: int, ref_stock: int, stock:
 	for step: int in quantity:
 		total += ask(price_at(price, base, target, ref_stock, stock - step, params), params.spread_bp)
 		totals[step + 1] = total
+	# EXPERIMENTO I1: preco de cada degrau em milesimos e UM arredondamento por ordem (contra quem negocia), em vez de um por unidade.
+	if ExpFlags.has("I1"):
+		var sum_milli: int = 0
+		for step: int in quantity:
+			sum_milli += _milli_at(price, base, target, ref_stock, stock - step, params)
+			totals[step + 1] = ceil_div(sum_milli * (SPREAD_DENOMINATOR + params.spread_bp), SPREAD_DENOMINATOR * 1000)
 	return totals
 
 
@@ -96,4 +106,14 @@ static func sell_curve(price: int, base: int, target: int, ref_stock: int, stock
 	for step: int in quantity:
 		total += bid(price_at(price, base, target, ref_stock, stock + step + 1, params), params.spread_bp)
 		totals[step + 1] = total
+	if ExpFlags.has("I1"):
+		var sum_milli: int = 0
+		for step: int in quantity:
+			sum_milli += _milli_at(price, base, target, ref_stock, stock + step + 1, params)
+			totals[step + 1] = maxi(1, IntMath.floor_div(sum_milli * (SPREAD_DENOMINATOR - params.spread_bp), SPREAD_DENOMINATOR * 1000))
 	return totals
+
+
+static func _milli_at(price: int, base: int, target: int, ref_stock: int, stock: int, params: PriceParams) -> int:
+	var raw: int = IntMath.floor_div(price * 1000 * factor_bp(target, stock, params), factor_bp(target, ref_stock, params))
+	return clampi(raw, floor_price(base, params) * 1000, ceiling_price(base, params) * 1000)

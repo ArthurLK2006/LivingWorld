@@ -494,7 +494,10 @@ class ConditionProvider:
 
 	## Comida PARA O NPC (LW-093): a do inventário dele, na economia, ou, na falta, a do assentamento (o `FoodStub` de reserva).
 	func npc_has_food(npc_id: int, settlement_id: String) -> bool:
-		return (_trade != null and _trade.has_food(npc_id)) or has_food(settlement_id)
+		if (_trade != null and _trade.has_food(npc_id)) or has_food(settlement_id):
+			return true
+		# Experimento comida, flag H: sem comida na mochila e sem estoque no FoodStub, quem pode pagar ainda pode comer (compra no mercado ao terminar).
+		return ExpFlags.has("H") and _trade != null and not _trade.plan_food(npc_id).is_empty()
 
 	## LW-098h0: o comerciante que já tem comida na mochila não compra mais (só precisa chegar em casa para comer). Sem isto `buy`, que vale a fome inteira, vence `eat` e ele morre de fome com a mochila cheia de pão. O NPC comum não muda (a correção geral é da LW-094).
 	func can_buy_food(npc_id: int) -> bool:
