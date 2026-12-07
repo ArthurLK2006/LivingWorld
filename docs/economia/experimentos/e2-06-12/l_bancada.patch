@@ -1,0 +1,75 @@
+diff --git a/docs/economia/experimentos/comida-05-12/rodar_matriz.sh b/docs/economia/experimentos/comida-05-12/rodar_matriz.sh
+index 312870e9..d376ca31 100755
+--- a/docs/economia/experimentos/comida-05-12/rodar_matriz.sh
++++ b/docs/economia/experimentos/comida-05-12/rodar_matriz.sh
+@@ -33,6 +33,7 @@ flags_of() {
+ 		E0F) echo "F" ;;
+ 		E3N) echo "A,B,G,H" ;;
+ 		E3K) echo "A,B,G,H,K1" ;;
++		E3L) echo "A,B,G,H,L" ;;
+ 		*) echo "variante desconhecida: $1" >&2; exit 2 ;;
+ 	esac
+ }
+diff --git a/src/sim/economy/exp_flags.gd b/src/sim/economy/exp_flags.gd
+index 0abcea35..c682fa92 100644
+--- a/src/sim/economy/exp_flags.gd
++++ b/src/sim/economy/exp_flags.gd
+@@ -101,6 +101,11 @@ static func _load_k1() -> void:
+ 		_k1_masks[occupation_id] = mask
+ 
+ 
++## Experimento E2b (07/12/2026, worktree `eco-e2`). L = no fim de cada dia, o que cada local de produção tem acima do capital inicial (`L_RESERVE`, o saldo inicial do tipo `site` em `owner_kinds.json`)
++## volta ao caixa do mercado do povoado, com o motivo `tribute`. É só transferência: nenhuma moeda nasce nem some. Instrumento de diagnóstico, não proposta de regra. Sem a flag nada muda.
++const L_RESERVE: int = 200
++
++
+ static func note(key: String, amount: int = 1) -> void:
+ 	if diag:
+ 		diag_counts[key] = int(diag_counts.get(key, 0)) + amount
+diff --git a/src/sim/economy/ledger/ledger.gd b/src/sim/economy/ledger/ledger.gd
+index ad83149e..19fa7cfa 100644
+--- a/src/sim/economy/ledger/ledger.gd
++++ b/src/sim/economy/ledger/ledger.gd
+@@ -14,8 +14,10 @@ const REASON_CONTRACT_REFUND: String = "contract_refund"
+ ## A venda de equipamento ao mercado (LW-148c C5-T3; 18.12): o pagamento (`item_sale`: `market` → `player` ou `npc`) e o estorno quando a peça não sai (`item_sale_undo`: o caminho inverso). Só transferem; a direção é conferida por quem os usa (o `SaleEngine`).
+ const REASON_ITEM_SALE: String = "item_sale"
+ const REASON_ITEM_SALE_UNDO: String = "item_sale_undo"
++## SÓ na bancada (worktree `eco-e2`, flag L de ExpFlags): o excedente do local que volta ao mercado.
++const REASON_TRIBUTE: String = "tribute"
+ ## Conjunto fechado de motivos (seção 2 do contrato). O jogo da Fase 3 não chama `burn`: o dinheiro só circula. O save só guarda os motivos que já moveram dinheiro (um jogo sem venda não ganha chave nova).
+-const REASONS: Array[String] = [REASON_GAME_START, REASON_TRADE, REASON_SALARY, REASON_CONTRACT_ESCROW, REASON_CONTRACT_PAYOUT, REASON_CONTRACT_REFUND, REASON_ITEM_SALE, REASON_ITEM_SALE_UNDO]
++const REASONS: Array[String] = [REASON_GAME_START, REASON_TRADE, REASON_SALARY, REASON_CONTRACT_ESCROW, REASON_CONTRACT_PAYOUT, REASON_CONTRACT_REFUND, REASON_ITEM_SALE, REASON_ITEM_SALE_UNDO, REASON_TRIBUTE]
+ ## Teto exato do JSON (2^53 − 1): nenhum saldo nem total passa disso, para sobreviver ao save sem perder um centavo.
+ const MAX_AMOUNT: int = 9007199254740991
+ const KEY_BALANCES: String = "balances"
+diff --git a/src/sim/economy/production/production_book.gd b/src/sim/economy/production/production_book.gd
+index 24deb40f..e3fa9cec 100644
+--- a/src/sim/economy/production/production_book.gd
++++ b/src/sim/economy/production/production_book.gd
+@@ -156,6 +156,9 @@ func hour_step(hour: int = 0) -> Array[SimEvent]:
+ func end_of_day() -> void:
+ 	for site_id: int in site_ids():
+ 		var state: Dictionary = _sites[site_id]
++		# E2b flag L (SÓ bancada): o excedente sobre o capital inicial volta ao mercado do povoado; fica ANTES do salto da G, para valer também para o local parado.
++		if ExpFlags.has("L") and _ledger != null:
++			_return_surplus(site_id, state)
+ 		# E4b flag G (EXTRA): local parado no fim do dia não envelhece (o prazo da manutenção não avança e a eficiência não muda).
+ 		if ExpFlags.has("G") and bool(state[KEY_STOPPED]):
+ 			continue
+@@ -173,6 +176,16 @@ func end_of_day() -> void:
+ 		state[KEY_EFFICIENCY] = maxi(_params.min_efficiency_bp, efficiency - _params.efficiency_step_bp) if unpaid_due else mini(FULL_EFFICIENCY_BP, efficiency + _params.efficiency_recover_bp)
+ 
+ 
++func _return_surplus(site_id: int, state: Dictionary) -> void:
++	var surplus: int = _ledger.balance_of(site_id) - ExpFlags.L_RESERVE
++	var market_id: int = _markets.market_of(state[KEY_SETTLEMENT])
++	if surplus <= 0 or market_id == IdGenerator.NO_ID:
++		return
++	var moved: Result = _ledger.transfer(site_id, market_id, surplus, Ledger.REASON_TRIBUTE)
++	if not moved.ok:
++		push_error("ExpFlags.L: o excedente do local %d não voltou ao mercado: %s" % [site_id, moved.message])
++
++
+ func is_pristine() -> bool:
+ 	return _sites.is_empty()
+ 

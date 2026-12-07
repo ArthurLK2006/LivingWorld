@@ -1,0 +1,43 @@
+1) Itens da régua: em quantas sementes cada braço passa (o item 3 usa as horas-posto devidas do braço)
+Item da régua                                     V3 sem F       V3 sem F + L
+1 Integridade (conservação, 0 mortes)             3/3            3/3
+2 Mercados (>= 600 do dia 10, inclinação >= 0)    0/3            0/3
+3 Postos pagos (>= 95% das horas)                 0/3            0/3
+4 Comerciantes (caixa não cai)                    0/3            0/3
+5 Locais (nenhum parado > 7 dias)                 0/3            0/3
+6 Fundição (lote em >= 50% dos dias)              0/3            0/3
+7 Circulação (>= 10%/dia, últimos 30 dias)        0/3            0/3
+8 Dinheiro parado (deriva <= 5%, locais <= 25%)   0/3            0/3
+9 Refeições pagas (>= 90%)                        0/3            0/3
+Passa os itens 2 E 3 juntos (aceite do E2)        0/3            0/3
+Reprovados (média dos 9 itens)                    8.0            8.0
+
+2) Folha dos postos e o que falta entrar nos mercados (moedas por dia, média das sementes; janelas de 30 dias)
+braço            janela   devida   paga   compras dos moradores (volta)   queda do caixa   entrada externa que faltaria
+V3 sem F          1-30      720    674       975 ( 145% da paga)              +118           164
+V3 sem F         31-60      720    349       518 ( 148% da paga)               +62           433
+V3 sem F         61-90      720    227       254 ( 112% da paga)               +76           569
+V3 sem F + L      1-30      720    694       987 ( 142% da paga)               -76             0
+V3 sem F + L     31-60      720    526       525 ( 100% da paga)              +124           318
+V3 sem F + L     61-90      720    447       537 ( 120% da paga)               +45           318
+
+3) Medidas da semente 1 de cada braço (formato da régua)
+  V3 sem F (hash af94a2de9cb3): mercado A/B/C mínimo 0/1213/2, fim 5/1213/2, inclinação/dia +0/-79/+0; locais parados 12/14 (lote em 25% dos dias-local); circulação 21.7% -> 2.6%; fundição 0%; refeições pagas 19%; postos sem fundo 67%; comerciantes -1791; locais 66% do dinheiro; deriva máx. 11.0%; moradores 6029
+  V3 sem F + L (hash b3166e07c2a3): mercado A/B/C mínimo 0/5872/0, fim 13/5872/1, inclinação/dia -11/-42/+0; locais parados 10/14 (lote em 32% dos dias-local); circulação 23.5% -> 7.0%; fundição 0%; refeições pagas 41%; postos sem fundo 41%; comerciantes -1792; locais 13% do dinheiro; deriva máx. 9.4%; moradores 12826
+
+4) Horizontes: em quantas sementes passam os itens 2, 3, 4, 7 e 8 e o 2 E 3 juntos (30, 60 e 90 dias)
+braço            dias  item 2  item 3  item 4  item 7  item 8  2 e 3
+V3 sem F           30  0/3     0/3     0/3     3/3     0/3     0/3
+V3 sem F           60  0/3     0/3     0/3     0/3     0/3     0/3
+V3 sem F           90  0/3     0/3     0/3     0/3     0/3     0/3
+V3 sem F + L       30  0/3     2/3     0/3     3/3     0/3     0/3
+V3 sem F + L       60  0/3     0/3     0/3     0/3     0/3     0/3
+V3 sem F + L       90  0/3     0/3     0/3     0/3     0/3     0/3
+
+5) Cadeias que ainda produzem em cada janela (receitas com algum lote; mínimo e máximo entre as sementes) e as paradas na semente 1
+V3 sem F          1-30   8 de 10   paradas: mill_flour, saw_plank
+V3 sem F         31-60   1 a 2 de 10   paradas: cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
+V3 sem F         61-90   1 a 2 de 10   paradas: cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
+V3 sem F + L      1-30   8 de 10   paradas: mill_flour, saw_plank
+V3 sem F + L     31-60   1 a 2 de 10   paradas: bake_bread, cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
+V3 sem F + L     61-90   1 a 2 de 10   paradas: cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
