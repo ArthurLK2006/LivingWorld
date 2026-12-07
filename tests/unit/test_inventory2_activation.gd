@@ -149,11 +149,15 @@ func test_in_a_scrolled_list_choosing_keeps_the_scroll_and_the_double_click_equi
 func test_space_never_equips_from_an_entry_not_even_right_after_opening() -> void:
 	var view: Inventory2View = await _open_in()
 	var other: int = _item(SWORD, 1)
-	_tap_space(view)
+	var focused: Control = view.get_viewport().gui_get_focus_owner()
+	assert_true(focused != null and String(focused.name).begins_with("Inv2Entry_item_"), "Ao abrir, o foco está numa peça.")
+	assert_eq(_slot_of(int(String(focused.name).get_slice("_", 2))), "", "Uma que dá para equipar.")
+	var worn: Array = _worn()
+	_tap_key(view, KEY_SPACE)
 	await _settle()
-	assert_eq([_slot_of(_item(SWORD, 0)), _slot_of(other)], ["", ""], "Logo que a janela abre, com o foco numa peça, o Espaço (o pulo) não equipa.")
+	assert_eq(_worn(), worn, "Logo que a janela abre o Espaço (o pulo) não equipa nada.")
 	_entry(view, Inventory2Entries.ITEM_KEY % other).grab_focus()
-	_tap_space(view)
+	_tap_key(view, KEY_SPACE)
 	await _settle()
 	assert_eq(_slot_of(other), "", "Numa entrada o Espaço não equipa.")
 	assert_true(_entry(view, Inventory2Entries.ITEM_KEY % other).button_pressed, "Só a escolhe, como um clique.")
@@ -164,10 +168,38 @@ func test_space_on_the_cards_button_equips_because_the_focus_is_on_the_control_t
 	var sword: int = _item(SWORD, 1)
 	view.select(Inventory2Entries.ITEM_KEY % sword)
 	await _settle()
-	(_node(view, "Inv2Action") as Button).grab_focus()
-	_tap_space(view)
+	var action: Button = _node(view, "Inv2Action") as Button
+	action.grab_focus()
+	_tap_key(view, KEY_SPACE)
 	await _settle()
 	assert_eq(_slot_of(sword), "weapon", "No botão Equipar do cartão o Espaço equipa.")
+	assert_eq(view.get_viewport().gui_get_focus_owner(), action, "E o foco continua nele, agora Desequipar.")
+
+
+func test_a_double_click_on_the_cards_button_equips_and_does_not_take_it_back() -> void:
+	var view: Inventory2View = await _open_in()
+	var sword: int = _item(SWORD, 1)
+	view.select(Inventory2Entries.ITEM_KEY % sword)
+	await _settle()
+	var point: Vector2 = _center(_node(view, "Inv2Action"))
+	_click_at(view.get_viewport(), point, MOUSE_BUTTON_LEFT, false)
+	await _settle()
+	assert_eq(_slot_of(sword), "weapon", "O primeiro clique equipa.")
+	_click_at(view.get_viewport(), point, MOUSE_BUTTON_LEFT, true)
+	await _settle()
+	assert_eq(_slot_of(sword), "weapon", "O segundo de um duplo clique não desequipa.")
+	_click_at(view.get_viewport(), point, MOUSE_BUTTON_LEFT, false)
+	await _settle()
+	assert_eq(_slot_of(sword), "", "Um clique à parte, em Desequipar, desequipa.")
+
+
+func test_the_keypad_enter_equips_too() -> void:
+	var view: Inventory2View = await _open_in()
+	var sword: int = _item(SWORD, 1)
+	_entry(view, Inventory2Entries.ITEM_KEY % sword).grab_focus()
+	_tap_key(view, KEY_KP_ENTER)
+	await _settle()
+	assert_eq(_slot_of(sword), "weapon", "O Enter do teclado numérico equipa.")
 
 
 func test_enter_on_a_good_only_chooses_it() -> void:
@@ -230,14 +262,22 @@ func _press(view: Node, action: StringName, with_alt: bool = false) -> void:
 		view.get_viewport().push_input(event)
 
 
-## O Espaço como o teclado o entrega (o aperto e a soltura).
-func _tap_space(view: Node) -> void:
+## Uma tecla como o teclado a entrega (o aperto e a soltura).
+func _tap_key(view: Node, key: Key) -> void:
 	for is_press: bool in [true, false]:
 		var event: InputEventKey = InputEventKey.new()
-		event.keycode = KEY_SPACE
-		event.physical_keycode = KEY_SPACE
+		event.keycode = key
+		event.physical_keycode = key
 		event.pressed = is_press
 		view.get_viewport().push_input(event)
+
+
+## Em que slot está cada peça agora: [id, slot] de todas.
+func _worn() -> Array:
+	var worn: Array = []
+	for item: ItemView in _host.character.peek_inventory(_actor_id).items:
+		worn.append([item.item_id, item.equipped_slot])
+	return worn
 
 
 ## O duplo clique no centro do controle.

@@ -10,6 +10,8 @@ const QUALITY: int = 60
 const FLOOR_FRAMES: int = 180
 const JUMP_FRAMES: int = 20
 const LANDING_FRAMES: int = 90
+## Quadros de física com a tecla segurada, ao fechar.
+const HELD_FRAMES: int = 3
 ## Subida (m) que já é um pulo, e a folga (m) de quem ficou parado.
 const JUMP_RISE_M: float = 0.3
 const STILL_RISE_M: float = 0.01
@@ -66,7 +68,7 @@ func test_space_neither_jumps_nor_equips_with_the_inventory_open_and_jumps_with_
 		await get_tree().physics_frame
 	assert_true(_player.is_on_floor(), "O corpo começa no chão.")
 	_space(true)
-	assert_gt(await _rise(), JUMP_RISE_M, "Com o painel fechado, o Espaço faz pular.")
+	assert_gt(await _rise(_player.global_position.y), JUMP_RISE_M, "Com o painel fechado, o Espaço faz pular.")
 	_space(false)
 	for frame: int in LANDING_FRAMES:
 		await get_tree().physics_frame
@@ -76,17 +78,20 @@ func test_space_neither_jumps_nor_equips_with_the_inventory_open_and_jumps_with_
 	entry.grab_focus()
 	assert_eq(get_viewport().gui_get_focus_owner(), entry, "O foco está numa peça que dá para equipar.")
 	_space(true)
-	assert_lt(await _rise(), STILL_RISE_M, "Com o painel aberto o corpo não pula.")
+	assert_lt(await _rise(_player.global_position.y), STILL_RISE_M, "Com o painel aberto o corpo não pula.")
 	_space(false)
 	await get_tree().process_frame
 	assert_eq(_slot_of(created.item_id), "", "E a peça em foco não é equipada.")
 	(_inventory.find_child("Inv2Close", true, false) as Button).grab_focus()
+	assert_true(_player.is_on_floor(), "O corpo está no chão antes de fechar.")
+	var ground: float = _player.global_position.y
 	_space(true)
-	await get_tree().process_frame
+	for frame: int in HELD_FRAMES:
+		await get_tree().physics_frame
 	_space(false)
 	await get_tree().process_frame
 	assert_false(_inventory.is_open(), "O Espaço no botão Fechar fecha.")
-	assert_lt(await _rise(), STILL_RISE_M, "E fechar assim não faz pular.")
+	assert_lt(await _rise(ground), STILL_RISE_M, "E fechar assim, segurando um instante, não faz pular.")
 
 
 ## A tecla do pulo como o teclado a entrega (apertada ou solta).
@@ -99,14 +104,13 @@ func _space(is_pressed: bool) -> void:
 	Input.flush_buffered_events()
 
 
-## O quanto o corpo subiu, no máximo, nos próximos quadros de física.
-func _rise() -> float:
-	var start: float = _player.global_position.y
-	var highest: float = start
+## O quanto o corpo passou da altura `from`, no máximo, até o fim dos próximos quadros de física.
+func _rise(from: float) -> float:
+	var highest: float = _player.global_position.y
 	for frame: int in JUMP_FRAMES:
 		await get_tree().physics_frame
 		highest = maxf(highest, _player.global_position.y)
-	return highest - start
+	return highest - from
 
 
 func _slot_of(item_id: int) -> String:

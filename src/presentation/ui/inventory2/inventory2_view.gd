@@ -136,10 +136,17 @@ func _show() -> void:
 
 func _rebuild() -> void:
 	var focus_key: String = _focused_key()
+	var was_on_action: bool = is_inside_tree() and get_viewport().gui_get_focus_owner() == _nodes.card.action
 	_show_filters()
 	_show_entries()
 	_show_slots()
 	_show_detail()
+	# O botão do cartão some e volta no redesenho e perde o foco: devolve-o (ou à entrada escolhida), para o teclado não ficar sem lugar.
+	if was_on_action:
+		if _nodes.card.action.visible and not _nodes.card.action.disabled:
+			_nodes.card.action.grab_focus()
+			return
+		focus_key = _selected
 	if not focus_key.is_empty():
 		var again: Button = _nodes.tiles.get(focus_key) as Button
 		if again != null:
@@ -237,6 +244,7 @@ func _connect_controls() -> void:
 	_nodes.order.item_selected.connect(set_order)
 	_nodes.mode.pressed.connect(toggle_mode)
 	_nodes.card.action.pressed.connect(act)
+	_nodes.card.action.gui_input.connect(_action_input)
 
 
 func _show_filters() -> void:
@@ -269,7 +277,14 @@ func _show_entries() -> void:
 	_nodes.empty.text = _word("empty") if _model.is_valid() else _texts.get_text(KEY_UNAVAILABLE)
 
 
-## Na entrada, o Enter (a ação de aceitar) e o duplo clique com o botão ESQUERDO a ativam; o clique simples só escolhe.
+## O segundo clique de um duplo clique no botão do cartão não vale: o primeiro troca "Equipar" por "Desequipar" e o segundo desfaria sem querer.
+func _action_input(event: InputEvent) -> void:
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	if mouse != null and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+
+
+## Na entrada, o Enter (`ACTION_EQUIP`) e o duplo clique com o botão ESQUERDO a ativam; o clique simples e o Espaço só escolhem.
 func _entry_input(event: InputEvent, key: String) -> void:
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	var is_double_click: bool = mouse != null and mouse.pressed and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT
