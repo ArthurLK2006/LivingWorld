@@ -33,6 +33,7 @@ var _inventory: InventoryView
 var _texts: UiText
 var _actor_id: int = 0
 var _goods_weight: int = 0
+var _good_weights: Dictionary[String, int] = {}
 
 
 func before_each() -> void:
@@ -278,6 +279,40 @@ func test_footer_has_the_weight_bar_and_the_gold_coin_and_no_note_within_the_lim
 	assert_true(UiProbe.screen_rect(_node("Inv2Footer")).encloses(UiProbe.screen_rect(coins)), "As moedas ficam dentro do rodapé.")
 
 
+func test_the_card_shows_state_rarity_fields_and_button_of_a_piece_and_only_the_basics_of_a_good() -> void:
+	await _enter("1")
+	var sword: int = _first(SWORD)
+	_give_every_good()
+	await _open()
+	var view: Inventory2View = _inventory as Inventory2View
+	view.select("item_%d" % sword)
+	await _settle()
+	var piece: BridgePlayerEquipmentReplies.InventoryItemEntry = _entry_of(sword)
+	assert_eq((_node("Inv2DetailName") as Label).text, _texts.get_text("item.item_sword.name"))
+	var state: Label = _node("Inv2DetailState") as Label
+	assert_eq([state.visible, state.text, state.theme_type_variation], [true, _texts.get_text("ui.inventory2.state.backpack"), Inventory2Theme.ACCENT_TEXT], "Na mochila, em destaque.")
+	assert_eq((_node("Inv2DetailPillText") as Label).text, _texts.get_text("ui.inventory2.rarity.common"))
+	assert_eq(_field("type"), _texts.get_text("ui.inventory2.type.weapon"))
+	assert_eq(_field("quality"), _texts.get_text("ui.inventory2.value.quality", {"tier": _texts.get_text("quality_tier.%s.name" % piece.quality_tier), "quality": piece.quality}))
+	assert_eq(_field("durability"), _texts.get_text("ui.inventory2.value.durability", {"durability": piece.durability, "durability_max": piece.durability_max}))
+	assert_eq(_field("weight"), str(piece.weight))
+	assert_false(_node("Inv2Field_quantity").visible, "A peça não tem quantidade.")
+	var action: Button = _node("Inv2Action") as Button
+	assert_eq([action.visible, action.disabled, action.text], [true, false, _texts.get_text("ui.inventory2.equip")])
+	view.equip(sword)
+	await _settle()
+	assert_eq(state.text, _texts.get_text("ui.inventory2.state.equipped"), "Equipada: o estado muda.")
+	assert_eq(action.text, _texts.get_text("ui.inventory2.unequip"))
+	await _click("Inv2Category_2")
+	view.select("good_ore")
+	await _settle()
+	assert_eq((_node("Inv2DetailName") as Label).text, _texts.get_text("good.ore.name"))
+	for node_name: String in ["Inv2DetailState", "Inv2DetailRarity", "Inv2Field_quality", "Inv2Field_durability", "Inv2Action"]:
+		assert_false(_node(node_name).visible, "O bem não tem %s." % node_name)
+	assert_eq(_field("type"), _texts.get_text("ui.inventory2.type.raw_material"))
+	assert_eq([_field("quantity"), _field("weight")], ["1", str(_good_weights["ore"])], "O bem mostra a quantidade (uma unidade dada) e o peso dos dados: números diferentes, para a troca de um pelo outro aparecer.")
+
+
 func test_category_tabs_have_their_icon_inside_and_only_the_unavailable_one_is_dim() -> void:
 	await _enter("1")
 	await _open()
@@ -443,6 +478,18 @@ func _first(def_id: String) -> int:
 	return 0
 
 
+## O texto do valor de uma linha do cartão.
+func _field(field: String) -> String:
+	return (_node("Inv2Field_" + field).find_child("Inv2FieldValue", true, false) as Label).text
+
+
+func _entry_of(item_id: int) -> BridgePlayerEquipmentReplies.InventoryItemEntry:
+	for entry: BridgePlayerEquipmentReplies.InventoryItemEntry in _app.peek_bridge().peek_inventory_view(_actor_id).items:
+		if entry.item_id == item_id:
+			return entry
+	return null
+
+
 func _quality_of(item_id: int) -> float:
 	for view: ItemView in _host.character.peek_inventory(_actor_id).items:
 		if view.item_id == item_id:
@@ -465,6 +512,7 @@ func _give_every_good() -> void:
 			if not given and _host.economy.request_transfer_goods(market_id, _actor_id, str(good["id"]), 1).ok:
 				given = true
 				_goods_weight += int(good["weight"])
+				_good_weights[str(good["id"])] = int(good["weight"])
 		assert_true(given, "Algum mercado tem %s." % good["id"])
 
 
