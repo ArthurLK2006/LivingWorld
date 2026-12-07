@@ -1,0 +1,39 @@
+# Estados de animação do personagem: como usar
+
+Guia curto do sistema da ART-14c. O contrato (o que cada peça garante) é `docs/arte/CONTRATO_ESTADOS_ANIMACAO.md`; aqui está o uso. Nada disto está ligado ao jogo ainda.
+
+## Peças
+| Peça | O que faz |
+|---|---|
+| `armed_states.json` (`ArmedStance`) | Dado de uma postura armada: arquivo e clipes armados, instante do contato, ossos travados no andar e no correr, velocidades e misturas. |
+| `ClipCompose.hold_bones` | Gera o andar e o correr armados: o clipe de movimento com o braço da arma preso na pose de parado armado. |
+| `CharacterStateMachine` | Pura. Recebe o que o corpo faz e devolve clipe, escala, mistura e instante. |
+| `CharacterStateDriver` | Aplica a escolha num `CharacterAssembler` e prende ou solta a arma. |
+| `.attach.json` (`WeaponAttach`) | Onde a arma fica no osso (um por arma). |
+
+## Usar num personagem
+1. Monte o personagem (`CharacterAssembler.build`).
+2. Carregue a postura (`ArmedStance.load_file(caminho, "sword").stance`) e o encaixe (`WeaponAttach.load_file(caminho).attach`).
+3. `driver.bind(montador, postura, cena_da_arma, encaixe)`: falso se algo faltar, sem mudar nada. Um `bind` aceito deixa o personagem sem arma: a arma passa a ser do driver.
+4. A cada quadro, `driver.update(intent, delta)`, com `intent` = arma na mão, velocidade do corpo (m/s), fase do golpe, decorrido e duração da fase (s).
+5. Depois de montar o personagem de novo, chame `bind` outra vez (até lá, `update` dá falso). Para trocar a arma ou voltar a um personagem já ligado, também: monte-o de novo antes do `bind` (as chaves da postura já existem nele).
+
+A partir do combate (mapa combinado com o Maestro; quem liga ao jogo é ele; os nomes são os da integração de combate, ainda fora do `main`): arma na mão = `weapon_id != "weapon_fists"`; fase = `BridgePlayerCombatReplies.PHASE_*`; duração = `prepare_ms` ou `recover_ms` da habilidade do golpe; decorrido = duração - (`phase_ends_ms` - `now_ms`); a fase especial é ignorada.
+
+## O que se vê
+- Sem arma: parado, andar e correr dos clipes do catálogo.
+- Armado: parado com a espada em guarda; andar e correr com o braço da arma firme na pose de guarda e as pernas iguais às do andar sem arma.
+- Golpe: o contato cai no fim da preparação, qualquer que seja a duração da habilidade; a recuperação leva o resto do movimento.
+- Não há clipe de sacar nem de guardar: a arma aparece e some.
+
+## Outra arma ou outra postura
+- Mesma postura, outra espada: um `.attach.json` novo ao lado do GLB dela.
+- Outra postura (arco, cajado, escudo): nova entrada em `armed_states.json` com os clipes dela e as velocidades medidas no corpo que a usa; o código não muda.
+- Outro corpo: meça de novo as velocidades do pé de apoio e ponha numa receita própria.
+
+## Limites
+- Uma postura (espada de uma mão) e o corpo da guerreira; as velocidades e o instante do contato são [HIP].
+- A prova geométrica de que a lâmina não atravessa o corpo no andar e no correr armados ainda não está no repositório.
+- No fim do golpe a lâmina entra no chão (até 13,9 cm na medição da demonstração).
+- Sem golpe recebido, morte, rolamento, agachar nem magia.
+- A trava de chão do pé ainda não está ligada no montador (a sola afunda 2,0 cm parado e 3,4 cm andando).
