@@ -33,7 +33,7 @@ A partir do combate (mapa combinado com o Maestro; quem liga ao jogo é ele; os 
 
 ## Limites
 - Uma postura (espada de uma mão) e o corpo da guerreira; as velocidades e o instante do contato são [HIP].
-- A prova geométrica de que a lâmina não atravessa o corpo no andar e no correr armados ainda não está no repositório.
+- A lâmina fica fora do corpo nos quatro clipes armados (prova em `tests/unit/test_character_armed_states_geometry.gd`, na guerreira; outro corpo ou arma pede a prova de novo).
 - No fim do golpe a lâmina entra no chão (até 13,9 cm na medição da demonstração).
 - Sem golpe recebido, morte, rolamento, agachar nem magia.
 - A trava de chão do pé ainda não está ligada no montador (a sola afunda 2,0 cm parado e 3,4 cm andando).
