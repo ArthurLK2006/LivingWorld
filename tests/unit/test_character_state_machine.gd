@@ -131,6 +131,24 @@ func test_without_a_weapon_the_phase_is_ignored_and_with_one_but_no_phase_there_
 	_expect(_machine().step(_in(true, 0.0, IDLE, 0.1, 0.2), 0.0), "sword_idle", 1.0, 0.0, NO_TIME, "armado com a fase IDLE")
 
 
+## Uma fase que a máquina não conhece não é golpe, e uma postura com um só andar (o leitor a aceita) nunca troca de clipe.
+func test_an_unknown_phase_is_not_a_strike_and_a_single_gait_never_swaps() -> void:
+	var raw: int = 5
+	_expect(_machine().step(_in(true, 0.0, raw as CharacterStateMachine.Phase, 0.1, 0.2), 0.0), "sword_idle", 1.0, 0.0, NO_TIME, "fase desconhecida")
+	for gait: String in ["walk", "jog"]:
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RECIPE_FILE))
+		var stances: Dictionary = data["stances"]
+		var sword: Dictionary = stances["sword"]
+		var speeds: Dictionary = sword["speeds"]
+		sword["compose"] = [gait]
+		sword["speeds"] = {gait: speeds[gait]}
+		var loaded: ArmedStance.LoadResult = ArmedStance.from_json(JSON.stringify(data), "sword")
+		assert_true(loaded.result.ok, loaded.result.message)
+		var machine: CharacterStateMachine = CharacterStateMachine.new(loaded.stance, ATTACK_LENGTH_S)
+		for speed: float in [1.0, 7.0, 1.0, 4.0]:
+			assert_eq(machine.step(_in(true, speed), 0.1).clip, "sword_" + gait, "só %s, a %s m/s" % [gait, speed])
+
+
 func test_the_blend_of_each_kind_of_transition_and_zero_without_a_change() -> void:
 	var move: float = _stance.blend_move_s
 	var draw: float = _stance.blend_draw_s
@@ -177,6 +195,12 @@ func test_the_walk_jog_hysteresis_holds_the_current_clip_until_the_minimum_dwell
 		[true, 4.0, IDLE, 0.0625, "sword_jog", 0.7, strike],
 		[true, 2.0, IDLE, 0.0625, "sword_jog", 0.7, 0.0],
 	], "trocas imediatas e a espera que recomeça")
+	_run_table([
+		[false, 1.0, IDLE, 0.0, "walk", 1.0 / 0.99, 0.0],
+		[false, 1.0, IDLE, 0.5, "walk", 1.0 / 0.99, 0.0],
+		[true, 1.0, IDLE, 0.0625, "sword_walk", 1.0 / 0.99, draw],
+		[true, 4.0, IDLE, 0.0625, "sword_walk", 1.6, 0.0],
+	], "sacar no mesmo clipe-base reinicia a espera")
 	for bad: float in [NAN, INF, -INF, -1.0]:
 		_run_table([[false, 1.0, IDLE, 0.0, "walk", 1.0 / 0.99, 0.0], [false, 4.0, IDLE, bad, "walk", 1.6, 0.0], [false, 4.0, IDLE, 0.125, "walk", 1.6, 0.0], [false, 4.0, IDLE, 0.125, "jog", 0.7, move]], "delta %s conta como 0" % bad)
 
@@ -212,3 +236,7 @@ func test_the_same_inputs_give_the_same_outputs_and_reset_forgets_everything() -
 	walker.step(_in(false, 1.0), 0.0)
 	walker.reset()
 	_expect(walker.step(_in(true, 4.0), 0.0), "sword_jog", 0.7, 0.0, NO_TIME, "a primeira chamada depois do reset não mistura nem espera")
+	var runner: CharacterStateMachine = _machine()
+	runner.step(_in(false, 1.0), 0.0)
+	runner.reset()
+	_expect(runner.step(_in(false, 4.0), 0.0), "jog", 0.7, 0.0, NO_TIME, "sem espera depois do reset, com o mesmo drawn")
