@@ -343,7 +343,7 @@ func test_every_item_and_good_has_an_icon_and_every_polygon_is_drawable() -> voi
 	assert_false(preview.has_picture())
 
 
-func test_keyboard_reaches_every_area_and_accept_selects_an_entry() -> void:
+func test_keyboard_reaches_every_area_and_accept_chooses_and_equips_an_entry() -> void:
 	await _enter("1")
 	var light: int = _first(LIGHT)
 	await _open()
@@ -367,6 +367,7 @@ func test_keyboard_reaches_every_area_and_accept_selects_an_entry() -> void:
 		get_viewport().push_input(accept.duplicate() as InputEvent)
 	await _settle()
 	assert_eq((_node("Inv2DetailName") as Label).text, _texts.get_text("item.item_armor_light.name"))
+	assert_eq(_slot_of(light), "armor", "O Enter também equipa a peça (a simulação mudou).")
 	focused = get_viewport().gui_get_focus_owner()
 	assert_eq(String(focused.name) if focused != null else "", tile_name, "O redesenho devolve o foco à mesma entrada.")
 

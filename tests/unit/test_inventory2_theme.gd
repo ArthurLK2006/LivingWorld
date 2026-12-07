@@ -37,11 +37,19 @@ func test_each_rarity_has_its_own_color_and_an_unknown_one_falls_back_to_common(
 
 func test_a_selected_button_has_a_thicker_accent_border_than_a_resting_one() -> void:
 	for type: StringName in [&"Button", &"OptionButton", Inventory2Theme.SLOT, Inventory2Theme.TAB_ICON]:
-		for state: StringName in [&"pressed", &"hover_pressed", &"focus"]:
+		for state: StringName in [&"pressed", &"hover_pressed"]:
 			var selected: StyleBoxFlat = _box(state, type)
 			assert_eq(selected.border_width_left, Inventory2Theme.SELECTED_BORDER_PX, "%s em %s: borda de seleção." % [type, state])
 			assert_eq(selected.border_color, Inventory2Theme.COLOR_ACCENT, "%s em %s: borda na cor de destaque." % [type, state])
 		assert_lt(_box(&"normal", type).border_width_left, Inventory2Theme.SELECTED_BORDER_PX, "%s em repouso: borda mais fina." % type)
+
+
+func test_the_keyboard_focus_is_a_ring_in_the_text_color_that_shows_even_on_the_selected_button() -> void:
+	for type: StringName in [&"Button", &"OptionButton", Inventory2Theme.SLOT, Inventory2Theme.TAB_ICON]:
+		var focus: StyleBoxFlat = _box(&"focus", type)
+		assert_eq([focus.border_width_left, focus.border_color], [Inventory2Theme.SELECTED_BORDER_PX, Inventory2Theme.COLOR_TEXT], "%s: o foco é uma borda grossa na cor do texto." % type)
+		assert_ne(focus.border_color, _box(&"pressed", type).border_color, "%s: o foco usa outra cor que a da seleção, senão sumiria no botão escolhido." % type)
+		assert_eq(focus.bg_color.a, 0.0, "%s: o foco só desenha a borda por cima: o fundo da seleção continua à vista." % type)
 
 
 func test_the_icon_tab_leaves_room_for_its_icon_and_a_plain_button_does_not() -> void:

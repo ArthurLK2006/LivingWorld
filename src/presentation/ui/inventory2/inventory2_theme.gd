@@ -120,11 +120,13 @@ static func rarity_color(rarity: String) -> Color:
 	return RARITY_COLORS.get(rarity, COLOR_RARITY_COMMON)
 
 
+## O botão escolhido tem fundo verde-azulado e borda de destaque; o foco do teclado é só uma borda por cima, na cor do texto: assim se vê o foco também no botão escolhido.
 static func _style_button(theme: Theme, type: StringName, left_px: int) -> void:
 	var fills: Dictionary[StringName, Color] = {&"normal": COLOR_BUTTON, &"hover": COLOR_HOVER, &"pressed": COLOR_SELECTED, &"hover_pressed": COLOR_SELECTED, &"disabled": COLOR_DISABLED_FILL, &"focus": Color.TRANSPARENT}
 	for state: StringName in fills:
 		var marked: bool = state in [&"pressed", &"hover_pressed", &"focus"]
-		var box: StyleBoxFlat = _box(fills[state], COLOR_ACCENT if marked else COLOR_BORDER, BUTTON_PADDING_PX)
+		var border: Color = COLOR_TEXT if state == &"focus" else (COLOR_ACCENT if marked else COLOR_BORDER)
+		var box: StyleBoxFlat = _box(fills[state], border, BUTTON_PADDING_PX)
 		box.content_margin_left = left_px
 		if marked:
 			box.set_border_width_all(SELECTED_BORDER_PX)

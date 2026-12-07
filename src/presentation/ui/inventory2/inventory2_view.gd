@@ -106,6 +106,14 @@ func act() -> void:
 		equip(entry.item.item_id)
 
 
+## O Enter e o duplo clique numa entrada: escolhe e, sendo peça, pede para equipar. O bem só é escolhido. Peça já equipada, quebrada ou com o jogo pausado: a frase (ou o silêncio) é a do `equip` herdado.
+func activate(key: String) -> void:
+	select(key)
+	var entry: Inventory2Entries.Entry = Inventory2Entries.find(_entries, key)
+	if entry != null and entry.item != null:
+		equip(entry.item.item_id)
+
+
 ## Digitando na busca, a tecla do inventário é letra: não fecha o painel.
 func _input(event: InputEvent) -> void:
 	if is_open() and _nodes.search.is_editing() and event.is_action_pressed(InputActions.INVENTORY_TOGGLE):
@@ -252,8 +260,18 @@ func _show_entries() -> void:
 		button.tooltip_text = entry.name
 		button.set_pressed_no_signal(entry.key == _selected)
 		button.pressed.connect(select.bind(entry.key))
+		button.gui_input.connect(_entry_input.bind(entry.key))
 	_nodes.empty.visible = listed.is_empty()
 	_nodes.empty.text = _word("empty") if _model.is_valid() else _texts.get_text(KEY_UNAVAILABLE)
+
+
+## Na entrada, o Enter (a ação de aceitar) e o duplo clique com o botão ESQUERDO a ativam; o clique simples só escolhe.
+func _entry_input(event: InputEvent, key: String) -> void:
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	var is_double_click: bool = mouse != null and mouse.pressed and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT
+	if event.is_action_pressed(ACTION_ACCEPT) or is_double_click:
+		get_viewport().set_input_as_handled()
+		activate(key)
 
 
 ## Só os slots que a ponte lista operam; os demais ficam apagados, com cadeado e sem ação.
