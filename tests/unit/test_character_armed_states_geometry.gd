@@ -6,13 +6,12 @@ const BASE: String = "res://assets/characters/lwae/guerreira/"
 const SWORD: String = BASE + "espada_larga.glb"
 const ATTACH: String = BASE + "espada_larga.attach.json"
 const RECIPE: String = "res://assets/characters/quaternius/animations/armed_states.json"
-## Faces do corpo a menos disto do ponto seguro ficam fora: a mão envolve o cabo de propósito (m).
-const NEAR_GRIP_M: float = 0.14
 ## A guarda começa aqui acima do ponto seguro (m); abaixo é o cabo, dentro do punho.
 const GUARD_Y_M: float = 0.12
 const FEET: PackedStringArray = ["ball_l", "ball_r"]
-## Amostras por segundo de clipe, na prova da lâmina e na do pé.
+## Amostras por segundo de clipe, na prova da lâmina e na do pé; no golpe a ponta salta mais de 1 m entre duas amostras a 60.
 const RATE: float = 60.0
+const ATTACK_RATE: float = 480.0
 ## Altura acima da mínima do ciclo em que o pé está apoiado (m) e a folga relativa da velocidade contra a receita.
 const CONTACT_BAND_M: float = 0.015
 const SPEED_TOLERANCE: float = 0.03
@@ -85,7 +84,15 @@ func _blade_edges() -> Array[PackedVector3Array]:
 	return edges
 
 
-## Os triângulos do corpo (3 pontos cada) na pose atual, no mundo.
+## Se o osso é a mão da arma ou um dedo dela: o corpo que envolve o cabo de propósito.
+func _is_of_the_weapon_hand(skeleton: Skeleton3D, bone: int) -> bool:
+	var hand: int = skeleton.find_bone(_attach.bone)
+	while bone >= 0 and bone != hand:
+		bone = skeleton.get_bone_parent(bone)
+	return bone == hand
+
+
+## Os triângulos do corpo (3 pontos cada) na pose atual, no mundo, menos os que são SÓ da mão da arma (pelo osso de maior peso de cada vértice).
 func _body_triangles(assembler: CharacterAssembler) -> PackedVector3Array:
 	var skeleton: Skeleton3D = _skeleton(assembler)
 	var triangles: PackedVector3Array = PackedVector3Array()
@@ -93,8 +100,12 @@ func _body_triangles(assembler: CharacterAssembler) -> PackedVector3Array:
 		if mesh.skin == null:
 			continue
 		var matrices: Array[Transform3D] = []
+		var hand_binds: Dictionary[int, bool] = {}
 		for bind: int in mesh.skin.get_bind_count():
-			matrices.append(skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(mesh.skin.get_bind_name(bind))) * mesh.skin.get_bind_pose(bind))
+			var bone: int = skeleton.find_bone(mesh.skin.get_bind_name(bind))
+			matrices.append(skeleton.global_transform * skeleton.get_bone_global_pose(bone) * mesh.skin.get_bind_pose(bind))
+			if _is_of_the_weapon_hand(skeleton, bone):
+				hand_binds[bind] = true
 		for surface: int in mesh.mesh.get_surface_count():
 			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
 			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -103,18 +114,26 @@ func _body_triangles(assembler: CharacterAssembler) -> PackedVector3Array:
 			var step: int = floori(bones.size() / float(points.size()))
 			var posed: PackedVector3Array = PackedVector3Array()
 			posed.resize(points.size())
+			var in_hand: Array[bool] = []
 			for vertex: int in points.size():
 				var at: Vector3 = Vector3.ZERO
+				var heaviest: int = vertex * step
 				for slot: int in range(vertex * step, (vertex + 1) * step):
 					if weights[slot] > 0.0:
 						at += weights[slot] * (matrices[bones[slot]] * points[vertex])
+					if weights[slot] > weights[heaviest]:
+						heaviest = slot
 				posed[vertex] = at
-			for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
-				triangles.append(posed[index])
+				in_hand.append(hand_binds.has(bones[heaviest]))
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for corner: int in range(0, indices.size(), 3):
+				if not (in_hand[indices[corner]] and in_hand[indices[corner + 1]] and in_hand[indices[corner + 2]]):
+					for side: int in 3:
+						triangles.append(posed[indices[corner + side]])
 	return triangles
 
 
-## Alguma aresta da guarda ou da lâmina atravessa um triângulo do corpo longe do ponto seguro?
+## Alguma aresta da guarda ou da lâmina atravessa um triângulo do corpo (fora a mão da arma)?
 func _crosses(assembler: CharacterAssembler, edges: Array[PackedVector3Array]) -> bool:
 	var skeleton: Skeleton3D = _skeleton(assembler)
 	var hand: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(_attach.bone)) * _attach.transform
@@ -132,24 +151,22 @@ func _crosses(assembler: CharacterAssembler, edges: Array[PackedVector3Array]) -
 		var r: Vector3 = body[corner + 2]
 		if not box.intersects(AABB(p, Vector3.ZERO).expand(q).expand(r).grow(0.001)):
 			continue
-		if minf(p.distance_to(hand.origin), minf(q.distance_to(hand.origin), r.distance_to(hand.origin))) < NEAR_GRIP_M:
-			continue
 		for segment: PackedVector3Array in blade:
 			if Geometry3D.segment_intersects_triangle(segment[0], segment[1], p, q, r) != null:
 				return true
 	return false
 
 
-## Quantas amostras o ciclo (ou o golpe inteiro) tem, a `RATE` por segundo.
+## Em quantos passos o ciclo (ou o golpe inteiro) é dividido.
 func _samples(assembler: CharacterAssembler, key: String) -> int:
-	return ceili(assembler.clip_of(key).length * RATE)
+	return ceili(assembler.clip_of(key).length * (ATTACK_RATE if key == _stance.key_of(CharacterStateMachine.ATTACK) else RATE))
 
 
-## Quantas dessas amostras têm a arma atravessando o corpo.
+## Quantas amostras, do começo ao último instante do clipe, têm a arma atravessando o corpo.
 func _crossings(assembler: CharacterAssembler, key: String, edges: Array[PackedVector3Array]) -> int:
 	var samples: int = _samples(assembler, key)
 	var count: int = 0
-	for sample: int in samples:
+	for sample: int in samples + 1:
 		_pose(assembler, key, assembler.clip_of(key).length * sample / samples)
 		if _crosses(assembler, edges):
 			count += 1
@@ -165,7 +182,7 @@ func test_the_blade_never_crosses_the_body_in_the_armed_clips_and_does_in_the_ra
 		assert_eq(_crossings(assembler, key, edges), 0, "%s: sem a lâmina no corpo" % key)
 	for raw: String in ["walk", "jog"]:
 		var hits: int = _crossings(assembler, raw, edges)
-		gut.p("controle negativo %s cru: %d de %d amostras atravessam" % [raw, hits, _samples(assembler, raw)])
+		gut.p("controle negativo %s cru: %d de %d amostras atravessam" % [raw, hits, _samples(assembler, raw) + 1])
 		assert_gt(hits, 0, "%s cru atravessa (a prova enxerga)" % raw)
 
 
