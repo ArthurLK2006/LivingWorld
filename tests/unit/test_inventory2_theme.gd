@@ -5,6 +5,8 @@ extends GutTest
 const COLOR_BYTE_STEP: float = 1.0 / 255.0
 ## O foco do botão principal tem de clarear o fundo dele em pelo menos isto de luminância (0 a 1) [HIP].
 const MIN_FOCUS_LIFT: float = 0.05
+## A película do foco é translúcida: acima desta opacidade ela esconderia o fundo da seleção [HIP].
+const MAX_FOCUS_TINT_ALPHA: float = 0.3
 
 var _theme: Theme
 
@@ -46,12 +48,14 @@ func test_a_selected_button_has_a_thicker_accent_border_than_a_resting_one() -> 
 		assert_lt(_box(&"normal", type).border_width_left, Inventory2Theme.SELECTED_BORDER_PX, "%s em repouso: borda mais fina." % type)
 
 
-func test_the_keyboard_focus_is_a_ring_in_the_text_color_that_shows_even_on_the_selected_button() -> void:
+func test_the_keyboard_focus_is_a_ring_in_the_text_color_and_a_light_film_that_show_even_on_the_selected_button() -> void:
 	for type: StringName in [&"Button", &"OptionButton", Inventory2Theme.SLOT, Inventory2Theme.TAB_ICON]:
 		var focus: StyleBoxFlat = _box(&"focus", type)
+		var resting: Color = _box(&"normal", type).bg_color
 		assert_eq([focus.border_width_left, focus.border_color], [Inventory2Theme.SELECTED_BORDER_PX, Inventory2Theme.COLOR_TEXT], "%s: o foco é uma borda grossa na cor do texto." % type)
 		assert_ne(focus.border_color, _box(&"pressed", type).border_color, "%s: o foco usa outra cor que a da seleção, senão sumiria no botão escolhido." % type)
-		assert_eq(focus.bg_color.a, 0.0, "%s: o foco só desenha a borda por cima: o fundo da seleção continua à vista." % type)
+		assert_lte(focus.bg_color.a, MAX_FOCUS_TINT_ALPHA, "%s: a película do foco é translúcida: o fundo da seleção continua à vista." % type)
+		assert_gte(resting.blend(focus.bg_color).get_luminance() - resting.get_luminance(), MIN_FOCUS_LIFT, "%s: e o foco clareia o botão, não só a borda." % type)
 
 
 func test_the_icon_tab_leaves_room_for_its_icon_and_a_plain_button_does_not() -> void:
