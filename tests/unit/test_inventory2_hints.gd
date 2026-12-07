@@ -26,6 +26,8 @@ func test_each_hint_shows_one_keycap_per_key_and_then_what_they_do() -> void:
 	assert_eq([cap.theme_type_variation, label.theme_type_variation], [Inventory2Theme.KEYCAP, Inventory2Theme.SMALL], "A tecla é uma plaquinha com o nome em letra pequena.")
 	var action: Label = _bar.get_child(0).get_child(2) as Label
 	assert_eq(action.theme_type_variation, Inventory2Theme.MUTED, "O que ela faz vai apagado.")
+	for control: Control in UiProbe.visible_controls(_bar):
+		assert_eq(control.focus_mode, Control.FOCUS_NONE, "Nada nas dicas entra na ordem do Tab: %s." % control.name)
 
 
 func test_showing_again_replaces_what_was_there() -> void:
@@ -44,6 +46,9 @@ func test_side_by_side_when_wide_and_one_per_line_when_narrow_without_cutting_te
 		var first: Rect2 = UiProbe.screen_rect(_bar.get_child(0) as Control)
 		var second: Rect2 = UiProbe.screen_rect(_bar.get_child(1) as Control)
 		assert_eq(second.position.y >= first.end.y - UiProbe.SLACK_PX, width == NARROW_PX, "Com %s px o segundo grupo só desce de linha quando falta largura: %s e %s." % [width, first, second])
+		if width == WIDE_PX:
+			var inside: float = UiProbe.screen_rect(_bar.get_child(1).get_child(1) as Control).position.x - UiProbe.screen_rect(_bar.get_child(1).get_child(0) as Control).end.x
+			assert_gt(second.position.x - first.end.x, 2.0 * inside, "Uma dica fica bem mais longe da outra que a tecla do próprio texto.")
 		var controls: Array[Control] = UiProbe.visible_controls(_bar)
 		var problems: Array[String] = UiProbe.cut_texts(controls) + UiProbe.overlaps(controls)
 		assert_eq(problems.size(), 0, "Com %s px: %s" % [width, "; ".join(problems)])

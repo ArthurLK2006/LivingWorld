@@ -120,7 +120,7 @@ func open() -> void:
 	visible = true
 	set_process(true)
 	_message = ""
-	_layout.hints.text = _texts.get_text(KEY_HINTS, {"toggle_key": _key_of(InputActions.INVENTORY_TOGGLE), "cancel_key": _key_of(ACTION_CANCEL)})
+	_show_key_hints()
 	refresh()
 	_focus_first()
 	opened.emit()
@@ -302,6 +302,11 @@ func _focus_first() -> void:
 			button.grab_focus()
 			return
 	_layout.close_button.grab_focus()
+
+
+## As dicas de teclas do pé do painel, com as teclas que o InputMap tem agora. A tela 2.0 desenha as dela de outro modo.
+func _show_key_hints() -> void:
+	_layout.hints.text = _texts.get_text(KEY_HINTS, {"toggle_key": _key_of(InputActions.INVENTORY_TOGGLE), "cancel_key": _key_of(ACTION_CANCEL)})
 
 
 ## Tecla da ação para a linha de dicas, lida do InputMap (primeira palavra do texto do evento, ex.: "I"), como o mercado e a oficina fazem.

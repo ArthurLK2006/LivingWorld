@@ -68,8 +68,6 @@ var capacity: Label
 var coins: Label
 var result: Label
 var hint_bar: Inventory2Hints
-## O `open` herdado escreve o texto das dicas num rótulo: este fica escondido, porque o que se vê é a `hint_bar`.
-var hints: Label
 var close_button: Button
 ## Os botões das entradas de agora, pela chave da entrada.
 var tiles: Dictionary[String, Button] = {}
@@ -101,8 +99,6 @@ func build(parent: Control) -> void:
 	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	result = _wrapped(lines, "Inv2Result", Inventory2Theme.SMALL)
 	hint_bar = _add(lines, Inventory2Hints.new(), "Inv2Hints") as Inventory2Hints
-	hints = _wrapped(lines, "Inv2HintsSink", Inventory2Theme.MUTED)
-	hints.visible = false
 	close_button = _add(bottom, Button.new(), "Inv2Close") as Button
 	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 

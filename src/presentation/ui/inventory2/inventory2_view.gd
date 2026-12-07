@@ -1,7 +1,7 @@
 class_name Inventory2View
 extends InventoryView
 ## PROTÓTIPO visual V1 do Inventário 2.0 (ligado só por `LW_INVENTORY_V2=1`; o painel do jogo continua sendo a `InventoryView`). Herda dela o comportamento (tecla, Esc, congelar, bloqueio, pausa, `equip` e `unequip` pela ponte e o mesmo `InventoryViewModel`) e troca só o que se vê.
-## Para o `open` herdado servir sem mudar o painel atual, o `_layout` herdado recebe os dois nós que ele usa: as dicas e o Fechar.
+## Para o `open` herdado servir sem mudar o painel atual, o `_layout` herdado recebe o nó que ele usa: o Fechar.
 
 const KEY: String = "ui.inventory2.%s"
 ## O desenho apagado de um slot que opera e está vazio.
@@ -37,7 +37,6 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	root.theme = Inventory2Theme.build()
 	add_child(root)
 	_nodes.build(root)
-	_layout.hints = _nodes.hints
 	_layout.close_button = _nodes.close_button
 	root.resized.connect(_fit_window.bind(root))
 	_fit_window(root)
@@ -47,11 +46,9 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	return true
 
 
-func open() -> void:
-	var was_open: bool = is_open()
-	super()
-	if is_open() and not was_open:
-		_nodes.hint_bar.show_hints(_hint_list())
+## No lugar do texto do painel atual, as dicas desta tela são teclas desenhadas (chamado pelo `open` herdado).
+func _show_key_hints() -> void:
+	_nodes.hint_bar.show_hints(_hint_list())
 
 
 ## As dicas do pé da janela: as teclas vêm do InputMap (se o jogador as trocar, a dica acompanha); o duplo clique é um gesto, não uma tecla.

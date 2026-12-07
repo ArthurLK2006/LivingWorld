@@ -4,6 +4,8 @@ extends HFlowContainer
 
 ## Espaço (px) entre as plaquinhas e o texto de uma mesma dica [HIP].
 const GROUP_GAP_PX: int = 4
+## Espaço (px) entre uma dica e a seguinte, bem maior, para cada uma se ler sozinha [HIP].
+const HINT_GAP_PX: int = 18
 
 
 ## Uma dica: o nome das teclas (ou do gesto, como o duplo clique) e o que elas fazem.
@@ -16,6 +18,10 @@ class Hint:
 	func _init(hint_keys: Array[String], hint_text: String) -> void:
 		keys = hint_keys
 		action_text = hint_text
+
+
+func _init() -> void:
+	add_theme_constant_override(&"h_separation", HINT_GAP_PX)
 
 
 ## Mostra estas dicas no lugar das que estavam.
