@@ -146,6 +146,18 @@ func test_in_a_scrolled_list_choosing_keeps_the_scroll_and_the_double_click_equi
 	assert_lt(scroll.scroll_vertical, bottom, "Depois disso a rolagem volta a acompanhar o foco do teclado.")
 
 
+func test_the_foot_of_the_window_shows_each_key_as_a_keycap_with_what_it_does() -> void:
+	var view: Inventory2View = await _open_in()
+	var shown: Array[String] = []
+	for group: Node in _node(view, "Inv2Hints").get_children():
+		var parts: Array[String] = []
+		for child: Node in group.get_children():
+			parts.append("[%s]" % (child.get_child(0) as Label).text if child is PanelContainer else (child as Label).text)
+		shown.append(" ".join(parts))
+	assert_eq(shown, ["[I] [Escape] fecham", "[Tab] muda o foco", "[Enter] equipa", "[duplo clique] equipa"] as Array[String], "As teclas são as do InputMap.")
+	assert_false((_node(view, "Inv2HintsSink") as Control).visible, "O texto herdado fica escondido: quem aparece é a barra.")
+
+
 func test_enter_on_a_good_only_chooses_it() -> void:
 	var view: Inventory2View = await _open_in()
 	view.select_category(Inventory2Entries.Category.CONSUMABLES)
