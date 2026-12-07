@@ -46,6 +46,7 @@ Opcional: `set_ground_contacts("res://.../boots.ground.json")` antes do `build` 
 - `add_clips` sem `options` e o idle e o golpe armados do driver (`ground_options()`) recebem a trava completa; `options` explícitas têm prioridade. `sword_walk` e `sword_jog` herdam de `walk` e `jog`.
 - `swap_part` não refaz clipes: trocar a bota exige `clear()`, `set_ground_contacts` e `build`.
 - Limite: firma o pé no plano do próprio personagem; terreno inclinado ou degrau fica fora.
+- A trava só move a pélvis na vertical: com ela ligada, a prova da lâmina (14c-2d), repetida à mão, segue sem atravessar o corpo (não há teste versionado com a trava).
 - Medido na guerreira, ponto mais baixo das botas a 60 amostras/s, em cm (sem a trava -> com ela): idle -2,04 -> -0,40; walk -3,56 -> -0,30 (máximo +0,60); talk -2,05 -> -0,39; interact -2,01 -> -0,40; pick_up -1,97 -> -0,57; golpe armado -2,45 -> -0,41 (máximo +0,88; amostrado a 480 por segundo, o pior é -0,55); jog com a trava +0,77 a +20,94.
 - Os clipes armados do driver são retargetados a 60 chaves por segundo quando há trava: a 30, o golpe passava 0,07 cm do critério de 1 cm entre duas chaves.
 - No jog, a trava só de piso deixa o apoio mais baixo a 0,77 cm do chão (sem ela, -0,65): cumpre o critério, mas o pé quase não toca; olhar no aceite visual.
