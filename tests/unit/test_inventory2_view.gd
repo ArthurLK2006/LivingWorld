@@ -1,5 +1,5 @@
 extends GutTest
-## O rodapé e o cartão do Inventário 2.0 (`Inventory2View`) com uma ponte de teste que força a capacidade: a simulação real recusa passar do limite (criar item além dele falha), então o estado acima do limite só se alcança assim. O cartão da peça quebrada e o do jogo pausado também se conferem aqui.
+## O rodapé e o cartão do Inventário 2.0 (`Inventory2View`) com uma ponte de teste que força a capacidade: a simulação real recusa passar do limite (criar item além dele falha), então o estado acima do limite só se alcança assim. O cartão da peça quebrada, o do jogo pausado, o sem nada escolhido e os textos dele também se conferem aqui.
 ## A tela vai dentro de um `SubViewport` do tamanho pedido, para conferir o pior caso na janela mínima. Sem janela de verdade: cor e desenho não são conferidos.
 
 const WORLD_DIR: String = "res://data/world"
@@ -213,6 +213,33 @@ func test_paused_the_button_stays_but_is_disabled() -> void:
 	await _settle()
 	var action: Button = _node(view, "Inv2Action") as Button
 	assert_eq([action.visible, action.disabled, action.text], [true, true, _texts.get_text("ui.inventory2.equip")], "Pausado: o botão fica, desativado.")
+
+
+func test_when_the_search_lists_nothing_the_card_shows_only_the_muted_phrase() -> void:
+	var view: Inventory2View = await _open_in(SIZES[1])
+	assert_true(_node(view, "Inv2Action").visible, "Antes da busca há uma peça escolhida, com o botão.")
+	view.set_query("zzz")
+	await _settle()
+	var phrase: Label = _node(view, "Inv2DetailName") as Label
+	assert_eq([phrase.text, phrase.theme_type_variation], [_texts.get_text("ui.inventory2.detail.none"), Inventory2Theme.KEY], "Nada escolhido: só a frase, apagada.")
+	for node_name: String in ["Inv2DetailIcon", "Inv2DetailState", "Inv2DetailRarity", "Inv2Field_type", "Inv2Field_weight", "Inv2Action"]:
+		assert_false(_node(view, node_name).visible, "%s do item de antes não fica sem item escolhido." % node_name)
+
+
+## Texto que falta não é pego pelas comparações com `get_text` (a chave ausente dá "[chave]" dos dois lados): por isso se confere aqui que as chaves existem, também as que vêm dos dados (espaço, raridade e categoria).
+func test_the_row_labels_are_the_field_texts_and_every_text_the_card_can_show_exists() -> void:
+	var view: Inventory2View = await _open_in(SIZES[1])
+	view.select(Inventory2Entries.ITEM_KEY % _first_item(SWORD))
+	await _settle()
+	for field: String in ["type", "quality", "durability", "weight"]:
+		assert_eq((_node(view, "Inv2Field_" + field).find_child("Inv2FieldKey", true, false) as Label).text, _texts.get_text("ui.inventory2.field." + field), "O rótulo da linha %s." % field)
+	var keys: Array[String] = ["detail.none", "equip", "unequip", "value.quality", "value.durability", "rarity.common", "rarity.rare", "state.equipped", "state.backpack", "state.broken_equipped", "state.broken_backpack", "field.type", "field.quality", "field.durability", "field.quantity", "field.weight"]
+	for def: ItemDef in _character_setup.items.items:
+		keys.append_array(["type." + def.slot, "rarity." + def.rarity])
+	for good: GoodDef in _economy_setup.definitions.goods:
+		keys.append("type." + good.category)
+	for key: String in keys:
+		assert_true(_texts.has_key("ui.inventory2." + key), "Falta a chave ui.inventory2.%s: o cartão mostraria '[chave]'." % key)
 
 
 ## A tela aberta num `SubViewport` do tamanho pedido (ele some no fim do teste ou quando o teste o libera).

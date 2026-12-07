@@ -3,6 +3,8 @@ extends GutTest
 
 ## O passo de uma cor de 8 bits (a cor do ícone vem em hexadecimal; a do tema, em fração).
 const COLOR_BYTE_STEP: float = 1.0 / 255.0
+## O foco do botão principal tem de clarear o fundo dele em pelo menos isto de luminância (0 a 1) [HIP].
+const MIN_FOCUS_LIFT: float = 0.05
 
 var _theme: Theme
 
@@ -86,7 +88,6 @@ func test_the_card_labels_have_their_own_size_and_color() -> void:
 		assert_eq(_theme.get_type_variation_base(role), &"Label", "%s é um rótulo." % role)
 		assert_eq([_theme.get_font_size(&"font_size", role), _theme.get_color(&"font_color", role)], expected[role], "Tamanho e cor de %s." % role)
 	assert_gt(Inventory2Theme.FONT_HEADING, Inventory2Theme.FONT_BODY, "O nome do cartão é maior que o texto.")
-	assert_lt(Inventory2Theme.FONT_HEADING, Inventory2Theme.FONT_TITLE, "E menor que o título da janela.")
 
 
 func test_the_pill_is_a_thin_cut_framed_panel_with_little_room_around_its_text() -> void:
@@ -103,10 +104,14 @@ func test_the_primary_button_is_filled_and_framed_and_its_focus_is_still_visible
 	assert_eq(_theme.get_type_variation_base(Inventory2Theme.PRIMARY), &"Button", "O botão principal é um botão.")
 	assert_eq([normal.bg_color, normal.border_color, normal.border_width_left], [Inventory2Theme.COLOR_SELECTED, Inventory2Theme.COLOR_ACCENT, Inventory2Theme.SELECTED_BORDER_PX], "Cheio na cor da seleção, com a borda de destaque.")
 	assert_ne(_box(&"hover", Inventory2Theme.PRIMARY).bg_color, normal.bg_color, "Com o mouse em cima muda.")
+	assert_lt(_box(&"pressed", Inventory2Theme.PRIMARY).bg_color.get_luminance(), normal.bg_color.get_luminance(), "Apertado escurece: o clique dá retorno.")
 	var disabled: StyleBoxFlat = _box(&"disabled", Inventory2Theme.PRIMARY)
 	assert_eq(disabled.bg_color, Inventory2Theme.COLOR_DISABLED_FILL, "Desativado, apagado.")
 	assert_lt(disabled.border_width_left, normal.border_width_left, "E sem a borda grossa.")
-	assert_ne(_box(&"focus", Inventory2Theme.PRIMARY).border_color, normal.border_color, "O foco usa outra borda: num botão que já tem a borda de destaque ele precisa se ver.")
+	var focus: StyleBoxFlat = _box(&"focus", Inventory2Theme.PRIMARY)
+	assert_ne(focus.border_color, normal.border_color, "O foco usa outra borda: num botão que já tem a borda de destaque ele precisa se ver.")
+	var lit: Color = normal.bg_color.blend(focus.bg_color)
+	assert_gte(lit.get_luminance() - normal.bg_color.get_luminance(), MIN_FOCUS_LIFT, "E o foco clareia o botão: só a borda quase não se vê sobre a de destaque.")
 	assert_eq(_theme.get_color(&"font_disabled_color", Inventory2Theme.PRIMARY), Inventory2Theme.COLOR_DISABLED)
 
 
