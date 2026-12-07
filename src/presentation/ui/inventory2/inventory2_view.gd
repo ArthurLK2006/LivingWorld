@@ -8,7 +8,8 @@ const KEY: String = "ui.inventory2.%s"
 const EMPTY_SLOT_ICONS: Dictionary[String, String] = {"weapon": "item_sword", "armor": "item_armor_light"}
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.35)
 const ACTION_NEXT: StringName = &"ui_focus_next"
-const ACTION_ACCEPT: StringName = &"ui_accept"
+## A tecla que equipa a entrada em foco: só o Enter (o `ui_text_submit` do Godot). O `ui_accept` inclui o Espaço, que no mundo é o pulo: nas entradas ele só escolhe, como um clique.
+const ACTION_EQUIP: StringName = &"ui_text_submit"
 const CATEGORY_KEYS: Array[String] = ["category.equipment", "category.consumables", "category.resources", "category.mission"]
 const SUBFILTER_KEYS: Array[String] = ["filter.all", "filter.weapons", "filter.armors", "filter.accessories", "filter.others"]
 const ORDER_KEYS: Array[String] = ["sort.name", "sort.weight", "sort.quality", "sort.quantity"]
@@ -51,7 +52,7 @@ func open() -> void:
 	var was_open: bool = is_open()
 	super()
 	if is_open() and not was_open:
-		_nodes.hints.text = _word("hints", {"toggle_key": _key_of(InputActions.INVENTORY_TOGGLE), "cancel_key": _key_of(ACTION_CANCEL), "next_key": _key_of(ACTION_NEXT), "accept_key": _key_of(ACTION_ACCEPT)})
+		_nodes.hints.text = _word("hints", {"toggle_key": _key_of(InputActions.INVENTORY_TOGGLE), "cancel_key": _key_of(ACTION_CANCEL), "next_key": _key_of(ACTION_NEXT), "accept_key": _key_of(ACTION_EQUIP)})
 
 
 func select_category(category: int) -> void:
@@ -272,7 +273,7 @@ func _show_entries() -> void:
 func _entry_input(event: InputEvent, key: String) -> void:
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	var is_double_click: bool = mouse != null and mouse.pressed and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT
-	if event.is_action_pressed(ACTION_ACCEPT, false, true) or is_double_click:
+	if event.is_action_pressed(ACTION_EQUIP, false, true) or is_double_click:
 		get_viewport().set_input_as_handled()
 		activate(key)
 

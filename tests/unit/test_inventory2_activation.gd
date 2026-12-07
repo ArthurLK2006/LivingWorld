@@ -146,6 +146,30 @@ func test_in_a_scrolled_list_choosing_keeps_the_scroll_and_the_double_click_equi
 	assert_lt(scroll.scroll_vertical, bottom, "Depois disso a rolagem volta a acompanhar o foco do teclado.")
 
 
+func test_space_never_equips_from_an_entry_not_even_right_after_opening() -> void:
+	var view: Inventory2View = await _open_in()
+	var other: int = _item(SWORD, 1)
+	_tap_space(view)
+	await _settle()
+	assert_eq([_slot_of(_item(SWORD, 0)), _slot_of(other)], ["", ""], "Logo que a janela abre, com o foco numa peça, o Espaço (o pulo) não equipa.")
+	_entry(view, Inventory2Entries.ITEM_KEY % other).grab_focus()
+	_tap_space(view)
+	await _settle()
+	assert_eq(_slot_of(other), "", "Numa entrada o Espaço não equipa.")
+	assert_true(_entry(view, Inventory2Entries.ITEM_KEY % other).button_pressed, "Só a escolhe, como um clique.")
+
+
+func test_space_on_the_cards_button_equips_because_the_focus_is_on_the_control_that_does_it() -> void:
+	var view: Inventory2View = await _open_in()
+	var sword: int = _item(SWORD, 1)
+	view.select(Inventory2Entries.ITEM_KEY % sword)
+	await _settle()
+	(_node(view, "Inv2Action") as Button).grab_focus()
+	_tap_space(view)
+	await _settle()
+	assert_eq(_slot_of(sword), "weapon", "No botão Equipar do cartão o Espaço equipa.")
+
+
 func test_enter_on_a_good_only_chooses_it() -> void:
 	var view: Inventory2View = await _open_in()
 	view.select_category(Inventory2Entries.Category.CONSUMABLES)
@@ -203,6 +227,16 @@ func _press(view: Node, action: StringName, with_alt: bool = false) -> void:
 		event.pressed = state[0]
 		event.echo = state[1]
 		event.alt_pressed = with_alt
+		view.get_viewport().push_input(event)
+
+
+## O Espaço como o teclado o entrega (o aperto e a soltura).
+func _tap_space(view: Node) -> void:
+	for is_press: bool in [true, false]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = KEY_SPACE
+		event.physical_keycode = KEY_SPACE
+		event.pressed = is_press
 		view.get_viewport().push_input(event)
 
 
