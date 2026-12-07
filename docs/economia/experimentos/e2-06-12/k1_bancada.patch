@@ -1,0 +1,78 @@
+diff --git a/docs/economia/experimentos/comida-05-12/rodar_matriz.sh b/docs/economia/experimentos/comida-05-12/rodar_matriz.sh
+index 1edd5159..312870e9 100755
+--- a/docs/economia/experimentos/comida-05-12/rodar_matriz.sh
++++ b/docs/economia/experimentos/comida-05-12/rodar_matriz.sh
+@@ -29,6 +29,10 @@ flags_of() {
+ 		V1) echo "A,B,F,G" ;;
+ 		V2) echo "H" ;;
+ 		V3) echo "A,B,F,G,H" ;;
++		E0K) echo "K1" ;;
++		E0F) echo "F" ;;
++		E3N) echo "A,B,G,H" ;;
++		E3K) echo "A,B,G,H,K1" ;;
+ 		*) echo "variante desconhecida: $1" >&2; exit 2 ;;
+ 	esac
+ }
+diff --git a/src/sim/economy/exp_flags.gd b/src/sim/economy/exp_flags.gd
+index 042afb21..0abcea35 100644
+--- a/src/sim/economy/exp_flags.gd
++++ b/src/sim/economy/exp_flags.gd
+@@ -64,6 +64,43 @@ static func _load_j() -> void:
+ 		_j_reserve_days = maxi(0, days.to_int())
+ 
+ 
++## Experimento E2 (07/12/2026, worktree `eco-e2`). K1 = os postos de serviço só pagam a folha nas horas de `work` da rotina do ofício do posto (`data/routine_blocks.json`: blocos com `action_id` "work", a hora `h` conta se `from_hour` <= `h` < `to_hour`);
++## fora delas o posto segue o caminho de "sem equipe" (não paga, não publica `WagesPaid`, não fica parado). O arquivo é lido UMA vez, na primeira consulta, e nenhum horário fica escrito aqui. Sem a flag K1 nada muda (nem um byte).
++const K1_ROUTINE_FILE: String = "res://data/routine_blocks.json"
++const K1_WORK_ACTION: String = "work"
++
++## Por ofício, as horas do dia (0 a 23) de `work`, em máscara de bits (o bit `h` ligado = a hora `h` é de trabalho).
++static var _k1_masks: Dictionary[String, int] = {}
++static var _k1_loaded: bool = false
++
++
++## Verdadeiro se, na hora do dia `hour_of_day` (0 a 23), a rotina do ofício `occupation_id` tem um bloco de `work`.
++static func k1_serves(occupation_id: String, hour_of_day: int) -> bool:
++	_load_k1()
++	return ((int(_k1_masks.get(occupation_id, 0)) >> hour_of_day) & 1) == 1
++
++
++static func _load_k1() -> void:
++	if _k1_loaded:
++		return
++	_k1_loaded = true
++	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(K1_ROUTINE_FILE))
++	if typeof(parsed) != TYPE_ARRAY:
++		push_error("ExpFlags.K1: '%s' ausente ou inválido; nenhum posto será pago." % K1_ROUTINE_FILE)
++		return
++	for entry: Variant in (parsed as Array):
++		if typeof(entry) != TYPE_DICTIONARY:
++			continue
++		var block: Dictionary = entry
++		if str(block.get("action_id", "")) != K1_WORK_ACTION:
++			continue
++		var occupation_id: String = str(block.get("occupation_id", ""))
++		var mask: int = int(_k1_masks.get(occupation_id, 0))
++		for hour: int in range(int(block.get("from_hour", 0)), int(block.get("to_hour", 0))):
++			mask |= 1 << hour
++		_k1_masks[occupation_id] = mask
++
++
+ static func note(key: String, amount: int = 1) -> void:
+ 	if diag:
+ 		diag_counts[key] = int(diag_counts.get(key, 0)) + amount
+diff --git a/src/sim/economy/posts/service_post_book.gd b/src/sim/economy/posts/service_post_book.gd
+index c8689358..ac5332fc 100644
+--- a/src/sim/economy/posts/service_post_book.gd
++++ b/src/sim/economy/posts/service_post_book.gd
+@@ -109,6 +109,10 @@ func hour_step(hour: int = 0) -> Array[SimEvent]:
+ 		if workers.is_empty() or wage <= 0:
+ 			state[KEY_STOPPED] = false
+ 			continue
++		# E2 flag K1: fora das horas de `work` da rotina do ofício do posto, o mesmo caminho de "sem equipe" (sem folha, sem `WagesPaid`, sem parar); fica ANTES do caminho da F.
++		if ExpFlags.has("K1") and not ExpFlags.k1_serves(str(state[KEY_OCCUPATION]), posmod(hour, SimClock.HOURS_PER_DAY)):
++			state[KEY_STOPPED] = false
++			continue
+ 		var market_id: int = _markets.market_of(state[KEY_SETTLEMENT])
+ 		if ExpFlags.has("F") and market_id != IdGenerator.NO_ID:
+ 			var everyone: Array[int] = []
