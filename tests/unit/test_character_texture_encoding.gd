@@ -1,7 +1,8 @@
 extends GutTest
 ## P44: a ferramenta grava as texturas dos personagens em WebP sem perdas no esforço máximo (`process_quaternius.encode_texture`) e os
-## arquivos versionados são desse esforço. Nas duas texturas de olho (256 px, rápidas). Compara codificações feitas NESTA máquina, porque
-## os bytes do WebP podem variar entre sistemas; do arquivo versionado cobra o tamanho. Sem os pacotes originais.
+## arquivos versionados são sem perdas e bem menores que o padrão do Godot. Nas duas texturas de olho (256 px, rápidas). Compara
+## codificações feitas NESTA máquina, porque os bytes do WebP podem variar entre sistemas; do arquivo versionado cobra o formato sem
+## perdas e o tamanho. Sem os pacotes originais.
 
 const Tool = preload("res://tools/assets/process_quaternius.gd")
 const EYES: PackedStringArray = ["res://assets/characters/quaternius/base/textures/T_Eye_Brown.webp",
@@ -28,8 +29,10 @@ func _use(method: int, factor: float) -> void:
 
 
 func test_the_tool_and_the_versioned_files_use_the_maximum_effort() -> void:
+	assert_eq([Tool.WEBP_METHOD, Tool.WEBP_FACTOR], [6, 100.0], "método 6, fator 100")
 	for path: String in EYES:
 		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
+		assert_eq(bytes.slice(12, 16).get_string_from_ascii(), "VP8L", path + ": sem perdas")
 		var img: Image = Image.new()
 		assert_eq(img.load_webp_from_buffer(bytes), OK, path)
 		var written: PackedByteArray = Tool.encode_texture(img)
