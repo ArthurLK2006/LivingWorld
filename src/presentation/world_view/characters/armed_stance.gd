@@ -1,0 +1,181 @@
+class_name ArmedStance
+extends RefCounted
+## A receita de UMA postura armada (ART-14c-2a; só apresentação), lida de `armed_states.json` e VALIDADA ao carregar. Versão 1, FECHADA (chave desconhecida em qualquer nível é erro): `version` (inteiro, 1) e `stances` (objeto não vazio: id -> receita; o id tem minúsculas, dígitos e `_`, começa por letra e vira o prefixo das chaves do montador: `sword_idle`, `sword_walk`, `sword_jog`, `sword_attack`). Cada postura traz, todos obrigatórios: `file` (`res://...glb` com os clipes armados; o leitor NÃO confere se ele existe, quem cruza receita e ativo é o driver), `idle` e `attack` (os clipes, diferentes entre si), `contact_s` (o instante do ataque em que a ponta passa pelo alcance máximo), `hold_bones` e `hold_time_s` (os ossos a travar e o instante do `idle` em que ficam: `ClipCompose.hold_bones`), `compose` (os clipes de movimento a compor: só `walk` e `jog`), `speeds` (m/s do corpo com o pé de apoio colado, uma por item de `compose`) e `blends` (`move`, `draw` e `strike`, em segundos). Todas as posturas do arquivo são validadas: uma ruim falha o arquivo inteiro. Falha tratada, nunca erro: todo problema vira UMA falha com arquivo, item e campo, a postura devolvida fica VAZIA (nunca pela metade), este código não escreve no log (só o próprio motor avisa dos literais `0e999` e `1e999` do JSON) e nada do arquivo é executado. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md (14c-2).
+
+const DEFAULT_LABEL: String = "receita de posturas armadas"
+const CODE_INVALID: String = "ARMED_STANCE_INVALID"
+const SUPPORTED_VERSION: int = 1
+const FIELD_VERSION: String = "version"
+const FIELD_STANCES: String = "stances"
+const ROOT_FIELDS: PackedStringArray = [FIELD_VERSION, FIELD_STANCES]
+const FIELD_FILE: String = "file"
+const FIELD_IDLE: String = "idle"
+const FIELD_ATTACK: String = "attack"
+const FIELD_CONTACT: String = "contact_s"
+const FIELD_HOLD_BONES: String = "hold_bones"
+const FIELD_HOLD_TIME: String = "hold_time_s"
+const FIELD_COMPOSE: String = "compose"
+const FIELD_SPEEDS: String = "speeds"
+const FIELD_BLENDS: String = "blends"
+const STANCE_FIELDS: PackedStringArray = [FIELD_FILE, FIELD_IDLE, FIELD_ATTACK, FIELD_CONTACT, FIELD_HOLD_BONES, FIELD_HOLD_TIME, FIELD_COMPOSE, FIELD_SPEEDS, FIELD_BLENDS]
+const BLEND_MOVE: String = "move"
+const BLEND_DRAW: String = "draw"
+const BLEND_STRIKE: String = "strike"
+const BLEND_KEYS: PackedStringArray = [BLEND_MOVE, BLEND_DRAW, BLEND_STRIKE]
+const MODEL_SUFFIX: String = ".glb"
+## O id da postura; `\z` é o fim do texto (o caractere de cifrão é reservado pelo `check_architecture`, ver `DataValidator.ID_PATTERN`).
+const ID_PATTERN: String = "^[a-z][a-z0-9_]*\\z"
+## [HIP] Os tetos só recusam dado absurdo: segundos do ataque, da pose a travar e das misturas; metros por segundo do corpo.
+const CONTACT_MAX_S: float = 10.0
+const HOLD_TIME_MAX_S: float = 10.0
+const SPEED_MAX_MPS: float = 100.0
+const BLEND_MAX_S: float = 5.0
+
+## A receita da postura (vazia até o dado carregar; confira `LoadResult.result.ok`); `speeds` é clipe -> m/s, na ordem de `compose`.
+var id: String = ""
+var file: String = ""
+var idle_clip: String = ""
+var attack_clip: String = ""
+var contact_s: float = 0.0
+var hold_bones: PackedStringArray = PackedStringArray()
+var hold_time_s: float = 0.0
+var compose: PackedStringArray = PackedStringArray()
+var speeds: Dictionary[String, float] = {}
+var blend_move_s: float = 0.0
+var blend_draw_s: float = 0.0
+var blend_strike_s: float = 0.0
+
+
+## Lê e valida o arquivo e devolve a postura `stance_id`.
+static func load_file(path: String, stance_id: String) -> LoadResult:
+	var reader: CharacterDataReader = CharacterDataReader.new(path)
+	return _finish(reader, reader.parse_file(), stance_id)
+
+
+## Igual a `load_file`, para um texto JSON já lido; `label` é o nome do arquivo nas falhas.
+static func from_json(text: String, stance_id: String, label: String = DEFAULT_LABEL) -> LoadResult:
+	var reader: CharacterDataReader = CharacterDataReader.new(label)
+	return _finish(reader, reader.parse_json(text), stance_id)
+
+
+## A chave do clipe no montador: o id mais o sufixo (`sword` e `idle` dão `sword_idle`).
+func key_of(suffix: String) -> String:
+	return "%s_%s" % [id, suffix]
+
+
+static func _finish(reader: CharacterDataReader, root: Dictionary, stance_id: String) -> LoadResult:
+	var loaded: ArmedStance = ArmedStance.new()
+	if reader.bundle.is_valid():
+		loaded._read(reader, root, stance_id)
+	if reader.bundle.is_valid():
+		return LoadResult.new(Result.success(), loaded)
+	return LoadResult.new(Result.failure(CODE_INVALID, reader.bundle.describe_issues()), ArmedStance.new())
+
+
+func _read(reader: CharacterDataReader, root: Dictionary, wanted: String) -> void:
+	for field: String in root:
+		if not ROOT_FIELDS.has(field):
+			reader.fail("", field, "campo desconhecido")
+	reader.whole(root, FIELD_VERSION, "", SUPPORTED_VERSION, SUPPORTED_VERSION)
+	var stances: Dictionary = reader.object(root, FIELD_STANCES, "")
+	if typeof(root.get(FIELD_STANCES)) == TYPE_DICTIONARY and stances.is_empty():
+		reader.fail("", FIELD_STANCES, "o objeto está vazio: é preciso ao menos uma postura")
+	elif not stances.is_empty() and not stances.has(wanted):
+		reader.fail(wanted, FIELD_STANCES, "postura não encontrada em 'stances'")
+	for stance_id: String in stances:
+		var target: ArmedStance = self if stance_id == wanted else ArmedStance.new()
+		target._read_stance(reader, stance_id, stances[stance_id])
+
+
+## Valida a postura `stance_id` e a guarda em si (se o arquivo tiver algum problema, quem chama descarta tudo).
+func _read_stance(reader: CharacterDataReader, stance_id: String, value: Variant) -> void:
+	if typeof(value) != TYPE_DICTIONARY:
+		reader.fail(stance_id, "", "a postura deve ser um objeto")
+		return
+	var entry: Dictionary = value
+	if RegEx.create_from_string(ID_PATTERN).search(stance_id) == null:
+		reader.fail(stance_id, "", "id da postura inválido: só minúsculas, dígitos e '_', começando por letra")
+	for field: String in entry:
+		if not STANCE_FIELDS.has(field):
+			reader.fail(stance_id, field, "campo desconhecido")
+	id = stance_id
+	file = reader.text(entry, FIELD_FILE, stance_id)
+	if not file.is_empty() and not (file.begins_with(CharacterDataReader.RES_PREFIX) and file.ends_with(MODEL_SUFFIX)):
+		reader.fail(stance_id, FIELD_FILE, "esperado um caminho que comece com %s e termine em %s" % [CharacterDataReader.RES_PREFIX, MODEL_SUFFIX])
+	idle_clip = reader.text(entry, FIELD_IDLE, stance_id)
+	attack_clip = reader.text(entry, FIELD_ATTACK, stance_id)
+	if not idle_clip.is_empty() and idle_clip == attack_clip:
+		reader.fail(stance_id, FIELD_ATTACK, "o clipe de ataque repete o do idle ('%s')" % idle_clip)
+	contact_s = _number(reader, entry, FIELD_CONTACT, stance_id, CONTACT_MAX_S, true)
+	hold_bones = _texts(reader, entry, FIELD_HOLD_BONES, stance_id)
+	hold_time_s = _number(reader, entry, FIELD_HOLD_TIME, stance_id, HOLD_TIME_MAX_S, false)
+	compose = _texts(reader, entry, FIELD_COMPOSE, stance_id)
+	for clip: String in compose:
+		if not CharacterLocomotion.CLIPS.has(clip):
+			reader.fail(stance_id, FIELD_COMPOSE, "'%s' não é um clipe de movimento (%s)" % [clip, ", ".join(CharacterLocomotion.CLIPS)])
+	speeds = _table(reader, entry, FIELD_SPEEDS, stance_id, compose, SPEED_MAX_MPS, true)
+	var blends: Dictionary[String, float] = _table(reader, entry, FIELD_BLENDS, stance_id, BLEND_KEYS, BLEND_MAX_S, false)
+	blend_move_s = blends.get(BLEND_MOVE, 0.0)
+	blend_draw_s = blends.get(BLEND_DRAW, 0.0)
+	blend_strike_s = blends.get(BLEND_STRIKE, 0.0)
+
+
+## O número finito de `field`, em (0, high] se `open_low` e em [0, high] se não (o JSON de `0e999` dá NaN e o de `1e999` dá infinito; o Godot entrega todo número como float); 0.0, com o problema registrado, se falta, não é número ou não cabe.
+static func _number(reader: CharacterDataReader, entry: Dictionary, field: String, item: String, high: float, open_low: bool) -> float:
+	var value: Variant = entry.get(field)  # Variant: fronteira com o JSON, conferido logo abaixo
+	if typeof(value) != TYPE_FLOAT:
+		reader.fail(item, field, "campo obrigatório ausente" if typeof(value) == TYPE_NIL else "tipo inválido: esperado um número")
+		return 0.0
+	var number: float = value
+	if not is_finite(number) or number < 0.0 or number > high or (open_low and number == 0.0):
+		reader.fail(item, field, "esperado um número finito em %s0, %s]" % ["(" if open_low else "[", high])
+		return 0.0
+	return number
+
+
+## A lista obrigatória de `field`: não vazia, de textos não vazios e sem repetição; vazia, com o problema registrado, se falta ou não presta.
+static func _texts(reader: CharacterDataReader, entry: Dictionary, field: String, item: String) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	var value: Variant = entry.get(field)  # Variant: fronteira com o JSON, conferido logo abaixo
+	if typeof(value) != TYPE_ARRAY:
+		reader.fail(item, field, "campo obrigatório ausente" if typeof(value) == TYPE_NIL else "tipo inválido: esperado uma lista de textos")
+		return found
+	var entries: Array = value
+	if entries.is_empty():
+		reader.fail(item, field, "a lista está vazia: é preciso ao menos um texto")
+	for index: int in entries.size():
+		var candidate: Variant = entries[index]  # Variant: fronteira com o JSON, conferido logo abaixo
+		if typeof(candidate) != TYPE_STRING or str(candidate).strip_edges().is_empty():
+			reader.fail(item, field, "o item %d não é um texto não vazio" % index)
+		elif found.has(str(candidate)):
+			reader.fail(item, field, "o item %d repete '%s'" % [index, candidate])
+		else:
+			found.append(str(candidate))
+	return found
+
+
+## O objeto de `field` com EXATAMENTE as chaves `keys`, cada valor lido por `_number`; vazio, com o problema registrado, se o objeto falta ou não presta (chave que sobra ou falta é um problema por chave).
+static func _table(reader: CharacterDataReader, entry: Dictionary, field: String, item: String, keys: PackedStringArray, high: float, open_low: bool) -> Dictionary[String, float]:
+	var found: Dictionary[String, float] = {}
+	var table: Dictionary = reader.object(entry, field, item)
+	if typeof(entry.get(field)) != TYPE_DICTIONARY:
+		return found
+	var scope: String = "%s.%s" % [item, field]
+	for key: String in table:
+		if not keys.has(key):
+			reader.fail(scope, key, "chave desconhecida (as aceitas são: %s)" % ", ".join(keys))
+	for key: String in keys:
+		found[key] = _number(reader, table, key, scope, high, open_low)
+	return found
+
+
+## Resultado da leitura: `stance` só vale se `result.ok` (mesmo padrão dos outros carregadores).
+class LoadResult:
+	extends RefCounted
+
+	var result: Result
+	var stance: ArmedStance
+
+	func _init(load_result: Result, loaded: ArmedStance) -> void:
+		result = load_result
+		stance = loaded
