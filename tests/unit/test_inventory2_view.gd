@@ -12,6 +12,12 @@ const QUALITY: int = 60
 ## A janela mal cabendo no mínimo (com a folga de cada lado) e a base do jogo.
 const SIZES: Array[Vector2i] = [Vector2i(920, 590), Vector2i(1152, 648)]
 const FRAMES_TO_SETTLE: int = 3
+## Sem capacidade forçada: a ponte devolve a da simulação.
+const NOT_FORCED: int = -1
+## O que o rodapé mostra sempre, da esquerda para a direita: o peso (com a barra embaixo), a capacidade e a moeda com as moedas.
+const FOOTER_PARTS: Array[String] = ["Inv2Weight", "Inv2WeightBar", "Inv2Capacity", "Inv2Coin", "Inv2Coins"]
+## A trilha da barra tem de se distinguir do fundo do rodapé por pelo menos esta diferença de luminância (0 a 1) [HIP].
+const MIN_TRACK_CONTRAST: float = 0.1
 
 var _texts: UiText
 var _terrain: TerrainData
@@ -28,11 +34,15 @@ var _actor_id: int = 0
 class CapacityBridge:
 	extends SimBridge
 
-	var forced_capacity: int = -1
+	var forced_capacity: int = NOT_FORCED
+	## Liga o estado em que a ponte não devolve a mochila.
+	var unavailable: bool = false
 
 	func peek_inventory_view(actor_id: int) -> BridgePlayerEquipmentReplies.InventoryViewReply:
+		if unavailable:
+			return BridgePlayerEquipmentReplies.InventoryViewReply.new(Result.failure("test_unavailable", "A mochila não está disponível."))
 		var reply: BridgePlayerEquipmentReplies.InventoryViewReply = super(actor_id)
-		if forced_capacity >= 0:
+		if forced_capacity != NOT_FORCED:
 			reply.capacity = forced_capacity
 		return reply
 
@@ -86,6 +96,7 @@ func test_within_the_limit_the_footer_has_no_note_and_the_bar_shows_the_load() -
 	var bar: Inventory2Bar = _node(view, "Inv2WeightBar") as Inventory2Bar
 	assert_eq(bar.current_fractions(), Inventory2Bar.fractions(float(reply.total_weight), float(reply.capacity)), "A barra mostra o peso contra a capacidade.")
 	assert_eq(bar.fill_color(), Inventory2Theme.COLOR_AMBER, "Mochila cheia: a barra no âmbar de perto do limite.")
+	_assert_footer_geometry(view, "dentro do limite")
 
 
 func test_above_the_limit_the_note_appears_the_weight_turns_red_and_the_bar_overflows() -> void:
@@ -109,6 +120,20 @@ func test_above_the_limit_the_note_appears_the_weight_turns_red_and_the_bar_over
 	assert_ne((_node(view, "Inv2Weight") as Label).theme_type_variation, Inventory2Theme.WARN)
 
 
+func test_without_the_backpack_the_footer_hides_and_comes_back_with_it() -> void:
+	var view: Inventory2View = await _open_in(SIZES[1])
+	var footer: Control = _node(view, "Inv2Footer")
+	assert_true(footer.visible, "Com a mochila lida, o rodapé aparece.")
+	_bridge.unavailable = true
+	view.refresh()
+	await _settle()
+	assert_false(footer.visible, "Sem a mochila o rodapé some: não fica peso, capacidade nem moedas velhos na tela.")
+	_bridge.unavailable = false
+	view.refresh()
+	await _settle()
+	assert_true(footer.visible, "Voltou a mochila, volta o rodapé.")
+
+
 func test_the_footer_above_the_limit_fits_the_smallest_window_without_cuts_or_overlaps() -> void:
 	for size: Vector2i in SIZES:
 		var view: Inventory2View = await _open_in(size)
@@ -123,13 +148,34 @@ func test_the_footer_above_the_limit_fits_the_smallest_window_without_cuts_or_ov
 		assert_eq(UiProbe.outside_window(controls).size(), 0, "Fora da janela em %s: %s" % [size, "; ".join(UiProbe.outside_window(controls))])
 		assert_eq(UiProbe.cut_texts(controls).size(), 0, "Texto cortado em %s: %s" % [size, "; ".join(UiProbe.cut_texts(controls))])
 		assert_eq(UiProbe.overlaps(controls).size(), 0, "Sobreposição em %s: %s" % [size, "; ".join(UiProbe.overlaps(controls))])
-		var footer: Rect2 = UiProbe.screen_rect(_node(view, "Inv2Footer"))
-		assert_true(footer.encloses(UiProbe.screen_rect(_node(view, "Inv2Coins"))), "As moedas ficam dentro do rodapé em %s." % size)
+		_assert_footer_geometry(view, "acima do limite em %s" % size)
+		var weight: Rect2 = UiProbe.screen_rect(_node(view, "Inv2Weight"))
+		var note: Rect2 = UiProbe.screen_rect(_node(view, "Inv2OverNote"))
+		assert_true(UiProbe.screen_rect(_node(view, "Inv2Footer")).encloses(note), "O aviso fica dentro do rodapé em %s." % size)
+		assert_gte(note.position.x, weight.end.x - UiProbe.SLACK_PX, "O aviso vem depois do texto do peso, na mesma linha, em %s." % size)
 		var needed: Vector2 = _node(view, "Inv2Window").get_combined_minimum_size()
 		assert_true(needed.x <= Inventory2Window.MIN_SIZE.x and needed.y <= Inventory2Window.MIN_SIZE.y, "Mesmo acima do limite o conteúdo cabe no mínimo prometido em %s: precisa de %s, o mínimo é %s." % [size, needed, Inventory2Window.MIN_SIZE])
 		gut.p("MEDIDA acima do limite em %s: o conteúdo pede %s, o rodapé pede %s" % [size, needed, _node(view, "Inv2Footer").get_combined_minimum_size()])
 		view.get_parent().free()
-		_bridge.forced_capacity = -1
+		_bridge.forced_capacity = NOT_FORCED
+
+
+## O rodapé por dentro: é o painel escuro, tudo cabe nele, o peso vem antes da capacidade e esta antes das moedas (a moeda antes do texto), a barra fica embaixo do peso e ocupa o espaço que sobra, e a trilha dela se distingue do fundo.
+func _assert_footer_geometry(view: Inventory2View, label: String) -> void:
+	var footer: Control = _node(view, "Inv2Footer")
+	assert_eq(footer.theme_type_variation, Inventory2Theme.INSET, "O rodapé é o painel escuro (%s)." % label)
+	var rects: Dictionary[String, Rect2] = {}
+	for part: String in FOOTER_PARTS:
+		rects[part] = UiProbe.screen_rect(_node(view, part))
+		assert_true(UiProbe.screen_rect(footer).encloses(rects[part]), "%s dentro do rodapé (%s): %s em %s." % [part, label, rects[part], UiProbe.screen_rect(footer)])
+	assert_lte(rects["Inv2Weight"].end.x, rects["Inv2Capacity"].position.x + UiProbe.SLACK_PX, "O peso vem antes da capacidade (%s)." % label)
+	assert_lte(rects["Inv2Capacity"].end.x, rects["Inv2Coin"].position.x + UiProbe.SLACK_PX, "A capacidade vem antes das moedas (%s)." % label)
+	assert_lte(rects["Inv2Coin"].end.x, rects["Inv2Coins"].position.x + UiProbe.SLACK_PX, "A moeda vem antes do texto das moedas (%s)." % label)
+	assert_gte(rects["Inv2WeightBar"].position.y, rects["Inv2Weight"].end.y - UiProbe.SLACK_PX, "A barra fica embaixo do texto do peso (%s)." % label)
+	assert_gt(rects["Inv2WeightBar"].size.x, rects["Inv2Weight"].size.x, "A barra ocupa o espaço que sobra, não só a largura do texto (%s)." % label)
+	var inset: StyleBoxFlat = footer.get_theme_stylebox(&"panel") as StyleBoxFlat
+	var track: Color = (_node(view, "Inv2WeightBar") as Inventory2Bar).track_color
+	assert_gte(absf(track.get_luminance() - inset.bg_color.get_luminance()), MIN_TRACK_CONTRAST, "A parte vazia da barra aparece sobre o fundo do rodapé (%s)." % label)
 
 
 func test_a_broken_piece_in_the_backpack_shows_the_broken_state_in_warning_and_cannot_be_equipped() -> void:

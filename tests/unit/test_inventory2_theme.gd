@@ -1,6 +1,9 @@
 extends GutTest
 ## O estilo do Inventário 2.0 (`Inventory2Theme`): cantos cortados, moldura da janela e véu. Sem janela: a cor vista e o contraste não são conferidos.
 
+## O passo de uma cor de 8 bits (a cor do ícone vem em hexadecimal; a do tema, em fração).
+const COLOR_BYTE_STEP: float = 1.0 / 255.0
+
 var _theme: Theme
 
 
@@ -97,6 +100,16 @@ func test_the_primary_button_is_filled_and_framed_and_its_focus_is_still_visible
 	assert_lt(disabled.border_width_left, normal.border_width_left, "E sem a borda grossa.")
 	assert_ne(_box(&"focus", Inventory2Theme.PRIMARY).border_color, normal.border_color, "O foco usa outra borda: num botão que já tem a borda de destaque ele precisa se ver.")
 	assert_eq(_theme.get_color(&"font_disabled_color", Inventory2Theme.PRIMARY), Inventory2Theme.COLOR_DISABLED)
+
+
+func test_the_coin_icon_has_its_own_drawing_in_the_gold_of_the_theme() -> void:
+	var shapes: Array = Inventory2Icon.SHAPES.get(Inventory2Icon.COIN, [])
+	assert_false(shapes.is_empty(), "A moeda tem desenho próprio: sem ele cairia no círculo cinza do ícone desconhecido.")
+	if shapes.is_empty():
+		return
+	var rim: Color = Color(str(shapes[0][0]))
+	for channel: int in 3:
+		assert_almost_eq(rim[channel], Inventory2Theme.COLOR_GOLD[channel], COLOR_BYTE_STEP, "A borda da moeda no mesmo dourado das moedas do texto (canal %d)." % channel)
 
 
 func test_the_veil_lets_the_world_show_and_the_window_is_almost_solid() -> void:

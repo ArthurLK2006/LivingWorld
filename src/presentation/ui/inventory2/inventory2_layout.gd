@@ -250,6 +250,7 @@ func _build_footer(column: Node) -> void:
 	over_note.size_flags_vertical = Control.SIZE_SHRINK_END
 	weight_bar = _add(weight_box, Inventory2Bar.new(), "Inv2WeightBar") as Inventory2Bar
 	weight_bar.custom_minimum_size = Vector2(0.0, WEIGHT_BAR_PX)
+	weight_bar.track_color = Inventory2Theme.COLOR_BORDER
 	capacity = _label(line, "Inv2Capacity", &"")
 	capacity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var purse: HBoxContainer = _add(line, HBoxContainer.new(), "Inv2Purse") as HBoxContainer

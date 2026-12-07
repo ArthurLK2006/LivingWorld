@@ -10,6 +10,8 @@ const NO_TICK: float = -1.0
 ## Acima desta fração do limite, o enchimento passa de normal a aviso [HIP].
 const NEAR_LIMIT: float = 0.8
 
+## A cor da trilha (a parte vazia): quem põe a barra sobre um fundo igual a ela escolhe outra, senão a parte vazia some.
+var track_color: Color = Inventory2Theme.COLOR_BACK
 ## (fim do enchimento, fim do excesso, posição da marca), cada um de 0 a 1 da largura.
 var _fractions: Vector3 = Vector3(0.0, 0.0, NO_TICK)
 var _fill: Color = Inventory2Theme.COLOR_ACCENT
@@ -55,7 +57,7 @@ static func fractions(value: float, limit: float) -> Vector3:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Inventory2Theme.COLOR_BACK)
+	draw_rect(Rect2(Vector2.ZERO, size), track_color)
 	draw_rect(Rect2(0.0, 0.0, size.x * _fractions.x, size.y), _fill)
 	if _fractions.y > _fractions.x:
 		draw_rect(Rect2(size.x * _fractions.x, 0.0, size.x * (_fractions.y - _fractions.x), size.y), Inventory2Theme.COLOR_WARN)
