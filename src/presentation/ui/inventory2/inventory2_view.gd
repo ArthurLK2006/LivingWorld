@@ -8,7 +8,8 @@ const KEY: String = "ui.inventory2.%s"
 const EMPTY_SLOT_ICONS: Dictionary[String, String] = {"weapon": "item_sword", "armor": "item_armor_light"}
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.35)
 const ACTION_NEXT: StringName = &"ui_focus_next"
-const ACTION_ACCEPT: StringName = &"ui_accept"
+## A tecla que equipa a entrada em foco: só o Enter (o `ui_text_submit` do Godot). O `ui_accept` inclui o Espaço, que no mundo é o pulo: nas entradas ele só escolhe, como um clique.
+const ACTION_EQUIP: StringName = &"ui_text_submit"
 const CATEGORY_KEYS: Array[String] = ["category.equipment", "category.consumables", "category.resources", "category.mission"]
 const SUBFILTER_KEYS: Array[String] = ["filter.all", "filter.weapons", "filter.armors", "filter.accessories", "filter.others"]
 const ORDER_KEYS: Array[String] = ["sort.name", "sort.weight", "sort.quality", "sort.quantity"]
@@ -51,7 +52,7 @@ func open() -> void:
 	var was_open: bool = is_open()
 	super()
 	if is_open() and not was_open:
-		_nodes.hints.text = _word("hints", {"toggle_key": _key_of(InputActions.INVENTORY_TOGGLE), "cancel_key": _key_of(ACTION_CANCEL), "next_key": _key_of(ACTION_NEXT), "accept_key": _key_of(ACTION_ACCEPT)})
+		_nodes.hints.text = _word("hints", {"toggle_key": _key_of(InputActions.INVENTORY_TOGGLE), "cancel_key": _key_of(ACTION_CANCEL), "next_key": _key_of(ACTION_NEXT), "accept_key": _key_of(ACTION_EQUIP)})
 
 
 func select_category(category: int) -> void:
@@ -106,6 +107,14 @@ func act() -> void:
 		equip(entry.item.item_id)
 
 
+## O Enter e o duplo clique numa entrada: escolhe e, sendo peça, pede para equipar. O bem só é escolhido. Peça já equipada, quebrada ou com o jogo pausado: a frase (ou o silêncio) é a do `equip` herdado.
+func activate(key: String) -> void:
+	select(key)
+	var entry: Inventory2Entries.Entry = Inventory2Entries.find(_entries, key)
+	if entry != null and entry.item != null:
+		equip(entry.item.item_id)
+
+
 ## Digitando na busca, a tecla do inventário é letra: não fecha o painel.
 func _input(event: InputEvent) -> void:
 	if is_open() and _nodes.search.is_editing() and event.is_action_pressed(InputActions.INVENTORY_TOGGLE):
@@ -127,14 +136,24 @@ func _show() -> void:
 
 func _rebuild() -> void:
 	var focus_key: String = _focused_key()
+	var was_on_action: bool = is_inside_tree() and get_viewport().gui_get_focus_owner() == _nodes.card.action
 	_show_filters()
 	_show_entries()
 	_show_slots()
 	_show_detail()
+	# O botão do cartão some e volta no redesenho e perde o foco: devolve-o (ou à entrada escolhida), para o teclado não ficar sem lugar.
+	if was_on_action:
+		if _nodes.card.action.visible and not _nodes.card.action.disabled:
+			_nodes.card.action.grab_focus()
+			return
+		focus_key = _selected
 	if not focus_key.is_empty():
 		var again: Button = _nodes.tiles.get(focus_key) as Button
 		if again != null:
+			# A entrada recém-criada ainda não tem posição: com o acompanhamento do foco ligado, a rolagem saltaria e o segundo clique de um duplo clique cairia em outra peça.
+			_nodes.scroll.follow_focus = false
 			again.grab_focus()
+			_nodes.scroll.follow_focus = true
 		else:
 			_focus_first()
 
@@ -225,6 +244,7 @@ func _connect_controls() -> void:
 	_nodes.order.item_selected.connect(set_order)
 	_nodes.mode.pressed.connect(toggle_mode)
 	_nodes.card.action.pressed.connect(act)
+	_nodes.card.action.gui_input.connect(_action_input)
 
 
 func _show_filters() -> void:
@@ -252,8 +272,25 @@ func _show_entries() -> void:
 		button.tooltip_text = entry.name
 		button.set_pressed_no_signal(entry.key == _selected)
 		button.pressed.connect(select.bind(entry.key))
+		button.gui_input.connect(_entry_input.bind(entry.key))
 	_nodes.empty.visible = listed.is_empty()
 	_nodes.empty.text = _word("empty") if _model.is_valid() else _texts.get_text(KEY_UNAVAILABLE)
+
+
+## O segundo clique de um duplo clique no botão do cartão não vale: o primeiro troca "Equipar" por "Desequipar" e o segundo desfaria sem querer.
+func _action_input(event: InputEvent) -> void:
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	if mouse != null and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+
+
+## Na entrada, o Enter (`ACTION_EQUIP`) e o duplo clique com o botão ESQUERDO a ativam; o clique simples e o Espaço só escolhem.
+func _entry_input(event: InputEvent, key: String) -> void:
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	var is_double_click: bool = mouse != null and mouse.pressed and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT
+	if event.is_action_pressed(ACTION_EQUIP, false, true) or is_double_click:
+		get_viewport().set_input_as_handled()
+		activate(key)
 
 
 ## Só os slots que a ponte lista operam; os demais ficam apagados, com cadeado e sem ação.

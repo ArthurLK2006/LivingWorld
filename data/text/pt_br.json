@@ -281,7 +281,7 @@
 	"ui.inventory2.over_note": "acima do limite",
 	"ui.inventory2.capacity": "Capacidade: {capacity}",
 	"ui.inventory2.coins": "Moedas: {coins}",
-	"ui.inventory2.hints": "{toggle_key} ou {cancel_key} fecham · {next_key} muda o foco · {accept_key} escolhe",
+	"ui.inventory2.hints": "{toggle_key} ou {cancel_key} fecham · {next_key} muda o foco · {accept_key} ou duplo clique equipa",
 	"ui.dev.quick_saved": "Jogo salvo no slot de teste.",
 	"ui.dev.quick_loaded": "Jogo carregado do slot de teste.",
 	"ui.dev.quick_save_failed": "Não foi possível salvar no slot de teste: {reason}",

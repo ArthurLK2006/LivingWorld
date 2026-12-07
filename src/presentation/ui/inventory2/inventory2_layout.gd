@@ -55,6 +55,7 @@ var subfilter_bar: HBoxContainer
 var search: LineEdit
 var order: OptionButton
 var mode: Button
+var scroll: ScrollContainer
 var grid: HFlowContainer
 var list: VBoxContainer
 var empty: Label
@@ -223,7 +224,7 @@ func _build_backpack(column: Node) -> void:
 		subfilters[value] = _toggle(subfilter_bar, "Inv2Subfilter_%d" % value)
 	var content: HBoxContainer = _add(column, HBoxContainer.new(), "Inv2Content") as HBoxContainer
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var scroll: ScrollContainer = _add(content, ScrollContainer.new(), "Inv2Scroll") as ScrollContainer
+	scroll = _add(content, ScrollContainer.new(), "Inv2Scroll") as ScrollContainer
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
