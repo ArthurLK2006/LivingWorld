@@ -6,6 +6,8 @@ const SWORD: String = "sword"
 ## Marcas do `_with`: tirar o campo (GONE) e pôr um literal cru no texto (RAW; o JSON do Godot só dá NaN e infinito por `0e999` e `1e999`).
 const GONE: String = "@gone"
 const RAW: String = "@raw"
+## Quantos casos a tabela de recusas tem (conferir ao acrescentar ou tirar um).
+const CASE_COUNT: int = 141
 
 
 ## A receita real como dicionário (novo a cada chamada: os casos o alteram à vontade) e a postura `sword` dela.
@@ -18,7 +20,7 @@ func _stance() -> Dictionary:
 
 
 ## O texto da receita real com UM campo trocado: `path` desce pelos objetos e GONE tira o campo.
-func _with(path: Array, value: Variant) -> String:
+func _with(path: Array, value: Variant) -> String:  # Variant: o valor entra no JSON como veio (número, texto, lista ou nulo)
 	var data: Dictionary = _recipe()
 	var holder: Dictionary = data
 	for key: String in path.slice(0, -1):
@@ -31,7 +33,7 @@ func _with(path: Array, value: Variant) -> String:
 
 
 ## O mesmo dentro da postura `sword`: o `field` e, se vier, a `key` dentro dele (speeds e blends).
-func _s(field: String, value: Variant, key: String = "") -> String:
+func _s(field: String, value: Variant, key: String = "") -> String:  # Variant: idem
 	return _with(["stances", SWORD, field] if key.is_empty() else ["stances", SWORD, field, key], value)
 
 
@@ -110,7 +112,7 @@ func _refusals() -> Dictionary[String, Array]:
 		var field: String = spec[0]
 		var key: String = spec[1]
 		var values: Array = spec[2]
-		for value: Variant in values:
+		for value: Variant in values:  # Variant: idem
 			cases["%s%s = %s" % [field, "" if key.is_empty() else "." + key, JSON.stringify(value)]] = [_s(field, value, key), field if key.is_empty() else key]
 	return cases
 
@@ -127,7 +129,10 @@ func test_the_delivered_recipe_loads_with_every_value_and_is_deterministic() -> 
 	var again: ArmedStance.LoadResult = ArmedStance.load_file(RECIPE_FILE, SWORD)
 	assert_true(again.result.ok, again.result.message)
 	assert_eq(_snapshot(again.stance), _snapshot(stance), "determinismo: a segunda leitura devolve o mesmo")
-	assert_true(ArmedStance.from_json(JSON.stringify(_recipe()), SWORD).result.ok, "a base de todos os casos de recusa é válida")
+	var from_text: ArmedStance.LoadResult = ArmedStance.from_json(JSON.stringify(_recipe()), SWORD)
+	assert_true(from_text.result.ok, "a base de todos os casos de recusa é válida")
+	assert_true(JSON.stringify(_recipe()).find("\"jog\":5.87") < JSON.stringify(_recipe()).find("\"walk\":0.99"), "controle: o texto traz jog antes de walk (o stringify ordena as chaves)")
+	assert_eq(from_text.stance.speeds.keys(), ["walk", "jog"], "speeds na ordem de compose, não na do texto")
 	assert_eq(_snapshot(ArmedStance.new()), ["", "", "", "", 0.0, PackedStringArray(), 0.0, PackedStringArray(), {}, 0.0, 0.0, 0.0], "a postura vazia")
 
 
@@ -140,7 +145,7 @@ func test_every_refusal_fails_naming_the_field_and_leaves_an_empty_stance() -> v
 		assert_eq(loaded.result.code, ArmedStance.CODE_INVALID, label)
 		assert_string_contains(loaded.result.message, row[1])
 		assert_eq(_snapshot(loaded.stance), _snapshot(ArmedStance.new()), "a postura da falha é vazia: " + label)
-	assert_gt(cases.size(), 130, "a tabela inteira foi percorrida")
+	assert_eq(cases.size(), CASE_COUNT, "a tabela inteira foi percorrida")
 
 
 ## No JSON do Godot `0e999` vira NaN e `1e999` e `-1e999` viram infinito; o motor avisa "Exponent too high" em cada literal, e o GUT trata aviso do motor como falha se o teste não o declarar.
@@ -176,6 +181,7 @@ func test_the_edges_of_every_range_and_other_valid_shapes_are_accepted() -> void
 		assert_true(loaded.result.ok, "%s: %s" % [label, loaded.result.message])
 	assert_eq(ArmedStance.from_json(accepted["jog antes de walk"], SWORD).stance.speeds.keys(), ["jog", "walk"], "speeds segue a ordem de compose")
 	assert_eq(ArmedStance.from_json(accepted["outro id válido"], "sword_2h").stance.key_of("attack"), "sword_2h_attack", "o id vira o prefixo das chaves")
+	assert_true(ArmedStance.from_json(_with(["stances"], {"a": _stance()}), "a").result.ok, "um id de uma letra vale")
 
 
 ## Todas as posturas do arquivo são validadas: a ruim falha o arquivo inteiro, até para quem pede a boa; as boas carregam cada uma a sua.
