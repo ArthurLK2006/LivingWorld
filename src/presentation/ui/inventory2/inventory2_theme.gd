@@ -33,6 +33,8 @@ const COLOR_SELECTED: Color = Color(0.085, 0.320, 0.360)
 ## O botão principal com o mouse em cima: um pouco mais claro que o selecionado.
 const COLOR_PRIMARY_HOVER: Color = Color(0.110, 0.400, 0.450)
 const COLOR_DISABLED_FILL: Color = Color(0.055, 0.095, 0.112, 0.70)
+## A película clara que o foco do teclado põe sobre o botão principal: a borda do foco sozinha quase não se distingue da de destaque que ele já tem, então o botão também clareia.
+const COLOR_FOCUS_TINT: Color = Color(1.0, 1.0, 1.0, 0.14)
 const COLOR_BORDER: Color = Color(0.160, 0.340, 0.390)
 const COLOR_ACCENT: Color = Color(0.380, 0.870, 0.920)
 const COLOR_TEXT: Color = Color(0.900, 0.940, 0.950)
@@ -134,9 +136,9 @@ static func _style_button(theme: Theme, type: StringName, left_px: int) -> void:
 	theme.set_color(&"font_disabled_color", type, COLOR_DISABLED)
 
 
-## O botão principal (Equipar, Desequipar): cheio na cor da seleção e com a borda de destaque; com o foco a borda é a do texto, para o foco se ver mesmo num botão que já é de destaque; desativado fica apagado.
+## O botão principal (Equipar, Desequipar): cheio na cor da seleção e com a borda de destaque; apertado escurece (o clique dá retorno); com o foco a borda é a do texto e uma película clara o clareia, para o foco se ver mesmo num botão que já é de destaque; desativado fica apagado.
 static func _style_primary(theme: Theme) -> void:
-	var fills: Dictionary[StringName, Color] = {&"normal": COLOR_SELECTED, &"hover": COLOR_PRIMARY_HOVER, &"pressed": COLOR_SELECTED, &"hover_pressed": COLOR_PRIMARY_HOVER, &"disabled": COLOR_DISABLED_FILL, &"focus": Color.TRANSPARENT}
+	var fills: Dictionary[StringName, Color] = {&"normal": COLOR_SELECTED, &"hover": COLOR_PRIMARY_HOVER, &"pressed": COLOR_HOVER, &"hover_pressed": COLOR_HOVER, &"disabled": COLOR_DISABLED_FILL, &"focus": COLOR_FOCUS_TINT}
 	for state: StringName in fills:
 		var border: Color = COLOR_BORDER if state == &"disabled" else (COLOR_TEXT if state == &"focus" else COLOR_ACCENT)
 		var box: StyleBoxFlat = _box(fills[state], border, BUTTON_PADDING_PX)

@@ -33,6 +33,7 @@ var _inventory: InventoryView
 var _texts: UiText
 var _actor_id: int = 0
 var _goods_weight: int = 0
+var _good_weights: Dictionary[String, int] = {}
 
 
 func before_each() -> void:
@@ -302,14 +303,14 @@ func test_the_card_shows_state_rarity_fields_and_button_of_a_piece_and_only_the_
 	await _settle()
 	assert_eq(state.text, _texts.get_text("ui.inventory2.state.equipped"), "Equipada: o estado muda.")
 	assert_eq(action.text, _texts.get_text("ui.inventory2.unequip"))
-	await _click("Inv2Category_1")
-	view.select("good_bread")
+	await _click("Inv2Category_2")
+	view.select("good_ore")
 	await _settle()
-	assert_eq((_node("Inv2DetailName") as Label).text, _texts.get_text("good.bread.name"))
+	assert_eq((_node("Inv2DetailName") as Label).text, _texts.get_text("good.ore.name"))
 	for node_name: String in ["Inv2DetailState", "Inv2DetailRarity", "Inv2Field_quality", "Inv2Field_durability", "Inv2Action"]:
 		assert_false(_node(node_name).visible, "O bem não tem %s." % node_name)
-	assert_eq(_field("type"), _texts.get_text("ui.inventory2.type.food"))
-	assert_true(_node("Inv2Field_quantity").visible and _node("Inv2Field_weight").visible, "O bem mostra a quantidade e o peso.")
+	assert_eq(_field("type"), _texts.get_text("ui.inventory2.type.raw_material"))
+	assert_eq([_field("quantity"), _field("weight")], ["1", str(_good_weights["ore"])], "O bem mostra a quantidade (uma unidade dada) e o peso dos dados: números diferentes, para a troca de um pelo outro aparecer.")
 
 
 func test_category_tabs_have_their_icon_inside_and_only_the_unavailable_one_is_dim() -> void:
@@ -511,6 +512,7 @@ func _give_every_good() -> void:
 			if not given and _host.economy.request_transfer_goods(market_id, _actor_id, str(good["id"]), 1).ok:
 				given = true
 				_goods_weight += int(good["weight"])
+				_good_weights[str(good["id"])] = int(good["weight"])
 		assert_true(given, "Algum mercado tem %s." % good["id"])
 
 
