@@ -263,6 +263,54 @@ func test_pose_blend_from_the_previous_clip_finishes_even_at_speed_zero() -> voi
 	assert_eq(_player(assembler).get_playing_speed(), 0.0)
 
 
+## Quem dirige o personagem pede o clipe de novo a cada quadro. O `AnimationPlayer` cortaria a mistura em andamento nesse segundo `play` (medido no Godot 4.7.2) e o personagem saltaria para o clipe novo.
+func test_repeating_play_keeps_the_blend_in_progress_and_applies_the_new_speed() -> void:
+	var assembler: CharacterAssembler = _built()
+	var player: AnimationPlayer = _player(assembler)
+	assembler.play("idle")
+	_advance(assembler, 4)
+	assert_true(assembler.play("walk", 0.4))
+	player.advance(0.1)
+	for step: int in 3:
+		assert_true(assembler.play("walk", 0.0, 1.2))
+		player.advance(0.05)
+		assert_gt(_gap(_applied(assembler), _pure(assembler, "walk", player.current_animation_position)), SAME, "a mistura continua, quadro %d" % step)
+	assert_almost_eq(player.get_playing_speed(), 1.2, 0.0001, "e a nova velocidade vale (o motor guarda a escala em float32)")
+	assert_true(assembler.play("walk", 0.4, 1.2), "pedir a mistura de novo não empilha cópia nem reinicia")
+	player.advance(0.2)
+	assert_lt(_gap(_applied(assembler), _pure(assembler, "walk", player.current_animation_position)), SAME, "passada a mistura, é a do walk")
+	assert_true(assembler.play("walk", -1.0, 0.0))
+	assert_eq(player.get_playing_speed(), 0.0, "velocidade 0 congela")
+	assert_true(assembler.play("walk"))
+	assert_eq(player.get_playing_speed(), 1.0, "e quem estava congelado volta a andar")
+	assert_true(assembler.play("interact"))
+	player.advance(assembler.clip_of("interact").length + 0.5)
+	assert_false(assembler.is_playing(), "o clipe sem laço terminou")
+	assert_true(assembler.play("interact"))
+	assert_true(assembler.is_playing(), "e pedido de novo toca de novo")
+
+
+## O golpe é um `pose` por quadro no mesmo clipe: nem ele pode cortar a mistura vinda do movimento, e o golpe seguinte reposiciona o animador que parou no fim.
+func test_repeating_pose_keeps_the_blend_in_progress_and_a_stopped_clip_can_be_posed_again() -> void:
+	var assembler: CharacterAssembler = _built()
+	var player: AnimationPlayer = _player(assembler)
+	assembler.play("idle", -1.0, 2.0)
+	assembler.play("idle", -1.0, 0.5)
+	_advance(assembler, 4)
+	assert_true(assembler.pose("walk", 0.3, 0.4))
+	for step: int in 3:
+		player.advance(0.1)
+		assert_true(assembler.pose("walk", 0.3, 0.0))
+		assert_gt(_gap(_applied(assembler), _pure(assembler, "walk", 0.3)), SAME, "a mistura continua, quadro %d" % step)
+	player.advance(0.15)
+	assert_lt(_gap(_applied(assembler), _pure(assembler, "walk", 0.3)), SAME, "passada a mistura, só o instante seguro")
+	assert_true(assembler.pose("interact", assembler.clip_of("interact").length))
+	assert_false(assembler.is_playing(), "sem laço, no fim o animador para")
+	assert_true(assembler.pose("interact", 0.5), "o golpe seguinte, no mesmo clipe, reposiciona o animador parado")
+	assert_eq(player.current_animation_position, 0.5)
+	assert_lt(_gap(_applied(assembler), _pure(assembler, "interact", 0.5)), SAME)
+
+
 func test_add_clips_passes_the_options_to_the_retarget() -> void:
 	var assembler: CharacterAssembler = _built()
 	var options: CharacterRetarget.Options = CharacterRetarget.Options.new()
