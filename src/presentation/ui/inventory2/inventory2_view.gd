@@ -52,7 +52,17 @@ func open() -> void:
 	var was_open: bool = is_open()
 	super()
 	if is_open() and not was_open:
-		_nodes.hints.text = _word("hints", {"toggle_key": _key_of(InputActions.INVENTORY_TOGGLE), "cancel_key": _key_of(ACTION_CANCEL), "next_key": _key_of(ACTION_NEXT), "accept_key": _key_of(ACTION_EQUIP)})
+		_nodes.hint_bar.show_hints(_hint_list())
+
+
+## As dicas do pé da janela: as teclas vêm do InputMap (se o jogador as trocar, a dica acompanha); o duplo clique é um gesto, não uma tecla.
+func _hint_list() -> Array[Inventory2Hints.Hint]:
+	return [
+		Inventory2Hints.Hint.new([_key_of(InputActions.INVENTORY_TOGGLE), _key_of(ACTION_CANCEL)], _word("hint.close")),
+		Inventory2Hints.Hint.new([_key_of(ACTION_NEXT)], _word("hint.focus")),
+		Inventory2Hints.Hint.new([_key_of(ACTION_EQUIP)], _word("hint.equip")),
+		Inventory2Hints.Hint.new([_word("hint.double_click")], _word("hint.equip")),
+	]
 
 
 func select_category(category: int) -> void:

@@ -103,6 +103,13 @@ func test_the_pill_is_a_thin_cut_framed_panel_with_little_room_around_its_text()
 	assert_lt(pill.content_margin_top, pill.content_margin_left)
 
 
+func test_the_keycap_is_a_framed_panel_like_a_resting_button_with_little_room_around_its_text() -> void:
+	var cap: StyleBoxFlat = _box(&"panel", Inventory2Theme.KEYCAP)
+	assert_eq(_theme.get_type_variation_base(Inventory2Theme.KEYCAP), &"PanelContainer", "A tecla é um painel.")
+	assert_eq([cap.border_color, cap.border_width_left > 0], [Inventory2Theme.COLOR_BORDER, true], "Com moldura na cor dos botões em repouso.")
+	assert_eq([cap.content_margin_left, cap.content_margin_top], [float(Inventory2Theme.KEYCAP_PADDING_X_PX), float(Inventory2Theme.PILL_PADDING_Y_PX)], "Folga maior dos lados que em cima.")
+
+
 func test_the_primary_button_is_filled_and_framed_and_its_focus_is_still_visible() -> void:
 	var normal: StyleBoxFlat = _box(&"normal", Inventory2Theme.PRIMARY)
 	assert_eq(_theme.get_type_variation_base(Inventory2Theme.PRIMARY), &"Button", "O botão principal é um botão.")

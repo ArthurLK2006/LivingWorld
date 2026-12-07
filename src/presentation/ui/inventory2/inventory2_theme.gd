@@ -20,6 +20,8 @@ const ACCENT_TEXT: StringName = &"Inv2AccentText"
 const KEY: StringName = &"Inv2Key"
 const PILL: StringName = &"Inv2Pill"
 const PRIMARY: StringName = &"Inv2Primary"
+## A tecla das dicas do pé da janela: uma plaquinha com borda que leva o nome da tecla.
+const KEYCAP: StringName = &"Inv2KeyCap"
 ## Cores e medidas [HIP] do protótipo.
 const COLOR_BACK: Color = Color(0.020, 0.055, 0.072, 1.0)
 ## O véu sobre o mundo (o mundo continua visível) e a janela por cima dele, com sombra.
@@ -73,6 +75,8 @@ const TAB_ICON_SPACE_PX: int = 28
 const PILL_RADIUS_PX: int = 8
 const PILL_PADDING_X_PX: int = 8
 const PILL_PADDING_Y_PX: int = 1
+## A tecla das dicas: a folga dos lados (a de cima e de baixo é a da pílula).
+const KEYCAP_PADDING_X_PX: int = 6
 
 
 static func build() -> Theme:
@@ -100,7 +104,9 @@ static func build() -> Theme:
 	theme.set_type_variation(INSET, &"PanelContainer")
 	theme.set_stylebox(&"panel", INSET, _box(COLOR_BACK, COLOR_BORDER, MARGIN_PX, PANEL_RADIUS_PX))
 	theme.set_type_variation(PILL, &"PanelContainer")
-	theme.set_stylebox(&"panel", PILL, _pill_box())
+	theme.set_stylebox(&"panel", PILL, _tag_box(COLOR_MUTED, PILL_PADDING_X_PX))
+	theme.set_type_variation(KEYCAP, &"PanelContainer")
+	theme.set_stylebox(&"panel", KEYCAP, _tag_box(COLOR_BORDER, KEYCAP_PADDING_X_PX))
 	for type: StringName in [&"Button", &"OptionButton"]:
 		_style_button(theme, type, BUTTON_PADDING_PX)
 	theme.set_type_variation(SLOT, &"Button")
@@ -152,11 +158,11 @@ static func _style_primary(theme: Theme) -> void:
 	theme.set_color(&"font_disabled_color", PRIMARY, COLOR_DISABLED)
 
 
-## A pílula: moldura fina e apagada, canto cortado e pouca folga em volta do texto.
-static func _pill_box() -> StyleBoxFlat:
-	var box: StyleBoxFlat = _box(COLOR_BACK, COLOR_MUTED, 0, PILL_RADIUS_PX)
-	box.content_margin_left = PILL_PADDING_X_PX
-	box.content_margin_right = PILL_PADDING_X_PX
+## A pílula e a tecla das dicas: fundo escuro, moldura fina na cor dada, canto cortado e pouca folga em volta do texto.
+static func _tag_box(border: Color, padding_x: int) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _box(COLOR_BACK, border, 0, PILL_RADIUS_PX)
+	box.content_margin_left = padding_x
+	box.content_margin_right = padding_x
 	box.content_margin_top = PILL_PADDING_Y_PX
 	box.content_margin_bottom = PILL_PADDING_Y_PX
 	return box

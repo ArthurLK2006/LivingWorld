@@ -205,7 +205,7 @@ func test_layout_fits_every_resolution_in_the_worst_case() -> void:
 		assert_eq(get_viewport().get_visible_rect().size, Vector2(size))
 		assert_eq(UiProbe.screen_rect(_node("Inv2Window")), Inventory2Window.rect_for(Vector2(size)), "A janela tem o retângulo da conta em %s: o conteúdo cabe nele." % size)
 		assert_eq(UiProbe.screen_rect(_node("Inv2Back")), Rect2(Vector2.ZERO, Vector2(size)), "O véu cobre a tela inteira em %s." % size)
-		for node_name: String in ["Inv2Close", "Inv2CloseTop", "Inv2Action", "Inv2Coins", "Inv2Coin", "Inv2WeightBar", "Inv2Slot_boots", "Inv2Slot_extra"]:
+		for node_name: String in ["Inv2Close", "Inv2CloseTop", "Inv2Action", "Inv2Coins", "Inv2Coin", "Inv2WeightBar", "Inv2Slot_boots", "Inv2Slot_extra", "Inv2Hints"]:
 			assert_true(UiProbe.is_fully_in_view(_node(node_name)), "%s inteiro em %s: %s." % [node_name, size, UiProbe.screen_rect(_node(node_name))])
 		var needed: Vector2 = _node("Inv2Window").get_combined_minimum_size()
 		assert_true(needed.x <= Inventory2Window.MIN_SIZE.x and needed.y <= Inventory2Window.MIN_SIZE.y, "O conteúdo cabe no mínimo prometido em %s: precisa de %s, o mínimo é %s." % [size, needed, Inventory2Window.MIN_SIZE])

@@ -14,6 +14,12 @@ const GRAIN: String = "grain"
 const SWORD_WEIGHT: int = 4
 const FOOD: String = "food"
 const ACCEPT: StringName = &"ui_accept"
+const CANCEL: StringName = &"ui_cancel"
+const NEXT: StringName = &"ui_focus_next"
+## A ação do Enter que equipa (sem o Espaço).
+const SUBMIT: StringName = &"ui_text_submit"
+## Teclas de apoio, para conferir que as dicas acompanham a troca (devolvidas no fim do teste).
+const OTHER_KEYS: Array[int] = [KEY_J, KEY_K, KEY_L, KEY_M]
 const VIEW_SIZE: Vector2i = Vector2i(1152, 648)
 const FRAMES_TO_SETTLE: int = 3
 
@@ -202,6 +208,28 @@ func test_the_keypad_enter_equips_too() -> void:
 	assert_eq(_slot_of(sword), "weapon", "O Enter do teclado numérico equipa.")
 
 
+func test_the_foot_of_the_window_shows_each_key_as_a_keycap_and_follows_the_input_map() -> void:
+	var view: Inventory2View = await _open_in()
+	assert_eq(_hints_shown(view), ["[I] [Escape] fecham", "[Tab] muda o foco", "[Enter] equipa", "[duplo clique] equipa"] as Array[String], "As teclas de agora, cada uma numa plaquinha.")
+	assert_false((_node(view, "Inv2HintsSink") as Label).visible, "O texto do painel atual fica escondido: o que se vê são as teclas.")
+	var actions: Array[StringName] = [InputActions.INVENTORY_TOGGLE, CANCEL, NEXT, SUBMIT]
+	var saved: Array[Array] = []
+	for index: int in actions.size():
+		saved.append(InputMap.action_get_events(actions[index]))
+		var other: InputEventKey = InputEventKey.new()
+		other.physical_keycode = OTHER_KEYS[index] as Key
+		InputMap.action_erase_events(actions[index])
+		InputMap.action_add_event(actions[index], other)
+	view.close()
+	view.open()
+	var shown: Array[String] = _hints_shown(view)
+	for index: int in actions.size():
+		InputMap.action_erase_events(actions[index])
+		for event: InputEvent in saved[index]:
+			InputMap.action_add_event(actions[index], event)
+	assert_eq(shown, ["[J] [K] fecham", "[L] muda o foco", "[M] equipa", "[duplo clique] equipa"] as Array[String], "Trocadas as teclas, as dicas acompanham na abertura seguinte.")
+
+
 func test_enter_on_a_good_only_chooses_it() -> void:
 	var view: Inventory2View = await _open_in()
 	view.select_category(Inventory2Entries.Category.CONSUMABLES)
@@ -331,6 +359,17 @@ func _break(item_id: int) -> void:
 			assert_true(_host.character.request_wear_item(_actor_id, item_id, def.durability_max).result.ok, "A peça quebrada de apoio.")
 			return
 	assert_true(false, "A definição '%s' deveria constar nos dados." % SWORD)
+
+
+## As dicas do pé da janela como texto: "[tecla]" para cada plaquinha e o que elas fazem.
+func _hints_shown(view: Inventory2View) -> Array[String]:
+	var shown: Array[String] = []
+	for group: Node in _node(view, "Inv2Hints").get_children():
+		var parts: Array[String] = []
+		for child: Node in group.get_children():
+			parts.append("[%s]" % (child.get_child(0) as Label).text if child is PanelContainer else (child as Label).text)
+		shown.append(" ".join(parts))
+	return shown
 
 
 func _sword_name() -> String:
