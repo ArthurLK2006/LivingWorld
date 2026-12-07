@@ -75,7 +75,7 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 5. Referência quebrada do original: os glTF do corpo citam `T_Eye_Normal_png.png`, que não existe no zip; usa-se `T_Eye_Normal.png` (agora em WebP).
 6. Importação do Godot, nos `.import` versionados (o cache `.godot/` não é versionado): texturas com `compress/mode=2` (VRAM Compressed; o Godot gera S3TC, aceito pelo Compatibility, pelo Mobile e pelo Forward+), `mipmaps/generate=true` e, nos mapas de normal, `compress/normal_map=1`; cenas com `meshes/generate_lods=true`, `meshes/create_shadow_meshes=true` e `meshes/ensure_tangents=true`. Depois de trazer o ramo, rode `godot --headless --path . --import`.
 
-**Tamanho final.** 118 arquivos e 19.205.370 bytes (18,3 MiB; a conversão das licenças para LF tirou 54 bytes de CR; o teto do teste é 20 MiB): 61 de conteúdo (24 texturas WebP, 12,13 MB; 33 GLB, 7,01 MB; 3 licenças e o README) e 57 `.import`. Compactado (`tar.gz` do diretório): 14.940.160 bytes (14,2 MiB). Na GPU, com S3TC, mipmaps e 1024 px, a ART-12a mediu cerca de 17 MB.
+**Tamanho final.** 118 arquivos e 19.205.370 bytes (18,3 MiB; a conversão das licenças para LF tirou 54 bytes de CR; o teto do teste é 20 MiB): 61 de conteúdo (24 texturas WebP, 12,13 MB; 33 GLB, 7,01 MB; 3 licenças e o README) e 57 `.import`. Compactado (`tar.gz` do diretório): 14.934.056 bytes (14,2 MiB). Na GPU, com S3TC, mipmaps e 1024 px, a ART-12a mediu cerca de 17 MB.
 
 **Arquivos versionados e SHA-256.** O teste confere que este manifesto cita o SHA-256 de cada um (os `.import` são gerados pelo Godot e ficam de fora). Os hashes valem para os arquivos do Git; regenerar em outro sistema pode dar WebP e GLB com bytes diferentes (bibliotecas de compressão).
 
