@@ -21,9 +21,10 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap**, não registra aceite
 
 ## 2. O que pode começar imediatamente
 1. Mostrar a demonstração do inventário e recolher o retorno.
-2. Conferir, sem janela e sem mudar código, se o teclado alcança todos os botões do mercado e da oficina (medição para as etapas F e G).
-3. Preparar, para a etapa F, a lista dos testes de mercado e contratos que o redesenho precisa manter.
-4. Enviar os pedidos abaixo.
+2. Preparar, para a etapa F, a lista dos testes de mercado e contratos que o redesenho precisa manter.
+3. Enviar os pedidos abaixo.
+
+Já feito em 07/12: a medição do teclado no mercado e na oficina (resultado no diagnóstico, 2.12); a correção da ordem do Tab entra na etapa F.
 
 Nada de tela nova nem de estudo visual concorrente antes da avaliação do inventário.
 
@@ -39,14 +40,15 @@ Nada de tela nova nem de estudo visual concorrente antes da avaliação do inven
 | M5 | ícones finais, se um dia entrarem (pela delegação, passam por ele) | etapas D a G |
 | M6 | mais tarde, só quando a tela for liberada: leitura de "meus contratos" e das perícias que faltam | etapas H e I |
 | M7 | corrigir o pulo ao fechar o inventário com o Espaço segurado (`player_body.gd`) | defeito de hoje no `main` |
+| M8 | decidir sobre a receita "id do item → arma, encaixe e postura" que a Arte propõe | etapa E |
 
 ### À Arte (`lw-arte`)
 | # | Pedido | Situação |
 |---|---|---|
 | A1 | guerreira em peças e espada separada no formato do montador | #300, espera o aceite de Arthur |
-| A2 | ligação id do item → peça visual; arma presa à mão; repouso armado | #306, #308, #317 a #321, rascunhos |
-| A3 | armaduras leve e pesada como peças trocáveis | não começadas |
-| A4 | para o quadro: figura em escala fixa, pés no chão, repouso sem e com arma | a confirmar na entrega do A1 |
+| A2 | ligação id do item → arma, encaixe e postura; arma presa à mão; repouso armado | a ligação não existe (M8); o resto em #306, #308, #317 a #321, rascunhos |
+| A3 | armaduras leve e pesada como peças trocáveis | modelos esperam a questão do teto de tamanho |
+| A4 | para o quadro: figura em escala fixa, pés no chão, repouso sem e com arma em laço | respondido em 07/12: escala fixa e laço já cabem; pés 0,4 cm abaixo da origem com a trava (rascunho), 2 cm sem ela; a guerreira ainda fora do catálogo |
 
 ### À Economia e Progressão (`lw-economia`)
 | # | Pedido | Para quê |

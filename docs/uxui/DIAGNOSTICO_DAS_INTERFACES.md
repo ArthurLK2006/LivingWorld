@@ -30,10 +30,10 @@ Pedido de Arthur. Fontes: `main` em `9e875b7`, ramos em rascunho, GDD seção 21
 - **Existe:** o montador por peças (`CharacterAssembler`: 65 ossos, troca de peça) e o catálogo (2 corpos, 4 roupas, cabelos). **Nada no jogo o usa ainda** (o mundo usa outro caminho, a figura inteira `CharacterFigure`, só para NPC fixo); não há guerreira, espada nem armadura no catálogo do `main`.
 - **Falta, nesta ordem:**
   1. aceite visual do V1 (seu; é o portão do quadro 3D);
-  2. guerreira em peças e espada separada (#300, rascunho, espera seu aceite);
-  3. ligação do id do item com a peça visual (V2a, Arte);
-  4. arma presa à mão (#306) e posturas armadas (#308, #317, #320, #321), todos em rascunho;
-  5. armaduras leve e pesada como peças trocáveis (não começadas): sem elas, trocar de armadura não muda a figura;
+  2. guerreira em peças e espada separada (#300, rascunho, espera seu aceite); ainda **fora do catálogo do jogo** (só os testes a acrescentam, informa a Arte);
+  3. ligação do id do item com a arma, o encaixe e a postura (V2a): **não existe**; a Arte propõe uma receita pequena, só de apresentação, que precisa do OK do Maestro;
+  4. arma presa à mão (#306) e posturas armadas (#308, #317, #320, #321), todos em rascunho. Segundo a Arte, o repouso desarmado e o armado já repetem em laço (o armado vem do `CharacterStateDriver`);
+  5. armaduras leve e pesada como peças trocáveis: a troca de peça já existe (`swap_part`), mas os modelos esperam a questão do teto de tamanho ir a você; sem eles, trocar de armadura não muda a figura;
   6. o quadro 3D no painel (V2c, UX): mesmo montador do mundo, gira com o mouse, segue o inventário real, sem estado próprio.
 - **A decidir depois:** o jogador não tem aparência na simulação. Na V2 vale a guerreira aprovada, local (sua decisão de 05/12); jogador visível no mundo é a V3.
 - O `PEDIDO_ARTE_PREVIA_3D.md` (05/12) ainda dá V2a a V2c ao Maestro; vale a delegação de 06/12 (V2a e V2b: Arte; V2c: UX).
@@ -84,8 +84,9 @@ Pedido de Arthur. Fontes: `main` em `9e875b7`, ramos em rascunho, GDD seção 21
 
 ### 2.12 Usabilidade e acessibilidade
 - **Defeito confirmado por experimento (já existe no `main`):** segurando o Espaço com o inventário aberto, fechar com I ou Esc faz o personagem pular (1,27 m, um pulo normal), no painel atual e no 2.0. Causa: `player_body.gd` ressincroniza o pulo na pausa da simulação, mas não quando uma tela o congela. Correção é do Maestro.
+- **Teclado nas telas de hoje (medido sem janela em 07/12):** nos contratos, na venda e na oficina o Tab alcança todos os controles. Na aba principal do mercado o Tab dá a volta sem passar pelas três abas (alcança 5 de 8); o Shift+Tab alcança as 8.
 - **Já ajuda:** textos por chave; dicas leem as teclas do `InputMap`; estados com cor e palavra (inventário 2.0 e combate); confirmação ao vender equipamento e abandonar contrato; pausado não envia ações; o teclado alcança o inventário 2.0 (testado).
-- **Falta:** escala em telas grandes (P43); tamanho de texto; remapear teclas pela tela; conferir o teclado nas demais telas; um só estilo (hoje são três). O GDD põe acessibilidade em P2; não há tarefa no roadmap.
+- **Falta:** escala em telas grandes (P43); tamanho de texto; remapear teclas pela tela; a ordem do Tab no mercado; medir o teclado da coleta e do HUD; um só estilo (hoje são três). O GDD põe acessibilidade em P2; não há tarefa no roadmap.
 
 ## 3. Avaliação do HUD de combate (pelo código; a conferir na tela)
 
