@@ -12,8 +12,8 @@ const AIR_M: float = 0.05
 const FILE_TOLERANCE: float = 0.0001
 const RATE: float = 60.0
 ## Os clipes travados; nos de `PLANTED` os DOIS pés ficam no chão o clipe inteiro (no andar e no golpe um pé sai de propósito).
-const LOCKED: PackedStringArray = ["idle", "walk", "talk", "interact", "pick_up", "sword_attack"]
-const PLANTED: PackedStringArray = ["idle", "talk", "interact", "pick_up"]
+const LOCKED: PackedStringArray = ["idle", "walk", "talk", "interact", "pick_up", "sword_idle", "sword_attack"]
+const PLANTED: PackedStringArray = ["idle", "talk", "interact", "pick_up", "sword_idle"]
 
 var _catalog: CharacterCatalog
 var _stance: ArmedStance
@@ -230,8 +230,11 @@ func test_with_the_lock_the_boots_stay_on_the_floor() -> void:
 				assert_true(absf(low.x) <= RANGE_M and absf(low.y) <= RANGE_M, "%s: os dois pés plantados %s" % [key, low])
 
 
+## Sem a folga de `RANGE_M`: sem a trava a sola já fica dentro dela (o controle), então só o "nunca abaixo do chão" prova a trava de piso e as 60 amostras por segundo.
 func test_the_jog_never_sinks_and_keeps_the_air_phase() -> void:
+	var free: Vector2 = _span(_soles(_armed(false), "jog"))
 	var span: Vector2 = _span(_soles(_armed(true), "jog"))
-	gut.p("com a trava jog: sola de %.4f a %.4f m" % [span.x, span.y])
-	assert_gt(span.x, -RANGE_M)
+	gut.p("jog: sola de %.4f a %.4f m sem a trava e de %.4f a %.4f m com ela" % [free.x, free.y, span.x, span.y])
+	assert_lt(free.x, 0.0, "controle: sem a trava a sola passa do chão")
+	assert_gt(span.x, 0.0, "com a trava a sola nunca passa do chão")
 	assert_gt(span.y, AIR_M)
