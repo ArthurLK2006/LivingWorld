@@ -215,6 +215,32 @@ func test_a_site_that_runs_again_leaves_the_idle_count() -> void:
 	assert_eq([ninth[IDLE_MAX], ninth[IDLE_OVER]] as Array[int], [9, total - 1] as Array[int], "Os outros locais seguem parados (9 linhas); o que voltou a rodar saiu da conta.")
 
 
+## Um local que volta a rodar e para DE NOVO começa a contar outra vez do 1: só volta a passar do limite na oitava linha em que é visto parado depois da nova parada (e não direto, como se a parada antiga continuasse).
+func test_a_site_that_stops_again_restarts_its_sequence_at_one() -> void:
+	var rig: Rig = _rig(MORNING)
+	var total: int = _site_count(rig)
+	rig.runner.run_days(1)
+	_numbers(rig, 1)
+	rig.runner.run_days(7)
+	assert_eq(_numbers(rig, 8)[IDLE_OVER], total, "No dia 8 todos passam do limite: a base da prova.")
+	_staff(rig, FARMER, SITE_PLACE, FARM_TEAM)
+	rig.runner.run_steps(MINUTES_PER_HOUR)
+	assert_true(rig.economy.peek_site_at(SITE_PLACE).running, "Com a equipe inteira o local de produção roda de novo.")
+	assert_eq(_numbers(rig, 9)[IDLE_OVER], total - 1, "Visto rodando, ele sai da conta e a memória dele se apaga.")
+	var stopped_day: int = 9
+	while rig.economy.peek_site_at(SITE_PLACE).running and stopped_day < 12:
+		rig.runner.run_days(1)
+		stopped_day += 1
+	var farm: EconomyReplies.SiteQuery = rig.economy.peek_site_at(SITE_PLACE)
+	assert_false(farm.running, "Em poucos dias o local para outra vez (motivo: '%s')." % farm.reason)
+	assert_eq(_numbers(rig, stopped_day)[IDLE_OVER], total - 1, "A sequência dele recomeça: não volta direto para os que passaram do limite.")
+	rig.runner.run_days(6)
+	assert_eq(_numbers(rig, stopped_day + 6)[IDLE_OVER], total - 1, "Na sétima linha parado (sequência 7) ainda não passou do limite.")
+	rig.runner.run_days(1)
+	assert_eq(_numbers(rig, stopped_day + 7)[IDLE_OVER], total, "Na oitava linha parado (sequência 8) volta a passar: a sequência recomeçou do 1.")
+	assert_false(rig.economy.peek_site_at(SITE_PLACE).running, "E ele seguia parado no fim: a contagem não veio de uma leitura rodando.")
+
+
 func test_posts_paid_hours_count_the_post_payroll_every_hour_and_not_the_one_of_production_sites() -> void:
 	var rig: Rig = _rig(MORNING)
 	_staff(rig, GUARD, POST_PLACE, GUARDS)
