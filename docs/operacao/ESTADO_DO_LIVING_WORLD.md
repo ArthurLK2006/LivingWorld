@@ -1,4 +1,4 @@
-# ESTADO DO LIVING WORLD — 06/12/2026 (tarde)
+# ESTADO DO LIVING WORLD — 06/12/2026 (noite)
 
 Relatório central e único: atualizado a cada marco, neste arquivo. As quatro sessões avisam o Maestro e ele consolida aqui ([MAESTRO.md](MAESTRO.md) §9; a fila em [FILA.md](FILA.md); as suas orientações de 06/12 em [DECISOES_ARTHUR_06-12.md](DECISOES_ARTHUR_06-12.md)). **Nenhum aceite foi registrado em seu nome além do visual do ferreiro (06/12), que não é tarefa do roadmap; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.**
 
@@ -10,26 +10,26 @@ Relatório central e único: atualizado a cada marco, neste arquivo. As quatro s
 **3 e 4. Trabalho atual e próxima entrega de cada frente**
 | Frente | Trabalho atual | Próxima entrega | Depende de | Bloqueio |
 |---|---|---|---|---|
-| `lw-maestro` (gameplay e coordenação) | Prova 1 do combate: C-3a (#298) e C-3b (#299) revisadas; C-4 (controles e boneco) e C-5 (HUD) prontas, em revisão independente | C-6: cópia jogável com roteiro (inclui o ferreiro no NPC 24) | as revisões | nenhum |
-| `lw-arte` | ART-13b: guerreira em 6 peças e espada separada (#300); ART-14a (arma na mão) e 14b (clipes de espada) em implementação | ART-14c (animação por estado), trava de chão, depois armaduras e mago | o seu aceite visual do #300 | o seu aceite do #300 |
-| `lw-economia` | sessão aberta há pouco; recebeu a delegação e responde com o resumo e o plano | a régua da "economia sustentável" (P29) e a medição reproduzível | a resposta dela | nenhum |
-| `lw-uxui` | Inventário 2.0 V1 sobre o #280: atualizando o ramo (46 commits atrás) e planejando UX-1 a UX-4 | V1 pronto para o seu aceite (uma demonstração e um roteiro) | o merge do `main` no ramo | o seu aceite visual |
+| `lw-maestro` (gameplay e coordenação) | Prova 1 do combate: C-3a (#298), C-3b (#299), C-4a (#302), C-4b (#303) e C-5 ([#309](https://github.com/ArthurLK2006/LivingWorld/pull/309)) revisadas, em rascunho; C-6a ([#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) liga o controlador ao HUD e prova na cena principal real, sem janela | você abre a cópia jogável e testa a Prova 1 (roteiro no [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) | o seu teste | só você abre a janela |
+| `lw-arte` | ART-13b: guerreira em 6 peças e espada separada (#300); ART-14a (arma na mão, #306 em rascunho) e 14b (clipes de espada, #308 em rascunho) | ART-14c (animação por estado), trava de chão, depois armaduras e mago | o seu aceite visual do #300 | o seu aceite do #300 |
+| `lw-economia` | respondeu: a régua tem 9 itens medidos; o jogo atual falha 6 deles e a combinação testada das regras antigas (V3: A, B, F, G e H) falha 8, ou seja, as experiências de 05/12 não resolvem; a régua está no #304 (proposta, só documentos); o medidor oficial reproduz a rodada de 05/12 exatamente (E0) e as 6 rodadas de 90 dias do E1 estão rodando (só `--headless`) | a régua e a medição reproduzível (P29: você valida a régua) | nada | nenhum |
+| `lw-uxui` | Inventário 2.0 V1 sobre o #280: ramo atualizado com o `main`; segundo ela, você escolheu o estudo B (janela do inventário centralizada, de tamanho máximo), o que não é aceite visual; UX-1 em rascunho (#305, base `inventario-2-v1`) e UX-2a em rascunho (#307, base `ux-1-janela-b`: peças com raridade, selo de equipado, barra de qualidade, abas com ícone); segue com a UX-2b (rodapé de peso e moeda) e a UX-2c (cartão do item) | V1 pronto para o seu aceite (uma demonstração e um roteiro) | UX-1 | o seu aceite visual |
 
 **5. Dependências entre elas.** A prévia 3D do inventário (V2) espera o seu aceite do V1 e as peças e o encaixe da arte; o jogador visível espera a V2; a leitura do item equipado no adaptador da arte espera a Prova 1; a economia não depende de ninguém agora, mas só chega ao jogo pelos portões (você decide).
 
-**6. Bloqueios reais.** Nenhum impede o trabalho em curso. Esperam por você: aceite visual do V1 e do #300, a Prova 1, P42 (trocar de arma), P37 e P38 (derrota e esquiva, antes das Provas 2 e 3) e P43 (escala das telas).
+**6. Bloqueios reais.** Nenhum impede o trabalho em curso. Esperam por você: aceite visual do V1 e do #300, a Prova 1, P42 (trocar de arma), P37 e P38 (derrota e esquiva, antes das Provas 2 e 3), P43 (escala das telas) e P44 (teto de tamanho dos modelos, sem pressa).
 
 **7. Próximo marco integrado: a Prova 1 do combate jogável** (seção 10): selecionar o boneco de treino, ligar o ataque automático, usar as habilidades 1 a 4, ver vida, estamina e alvo, salvar e carregar no meio da luta. Depois: Inventário 2.0 aceito, jogador visível, equipamento visível, economia sustentável mínima.
 
 **8. Decisões e testes que dependem de você** (agrupados; nenhum vale como aceite automático)
-- **Hoje nada bloqueia a Prova 1.** Quando a cópia jogável estiver pronta eu aviso com o comando e o roteiro (cerca de 10 minutos).
+- **A cópia jogável da Prova 1 está pronta** (só você abre a janela; comando e roteiro no PR [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310) e na minha resposta; cerca de 10 minutos). Nenhum aceite é registrado por mim.
 - **Para ver agora (opcional, uma vez):** o inventário novo (V1) com a mochila cheia; o ferreiro 3D. Os comandos estão na seção 11.
 - **Decisões que virão:** depois da Prova 1 (integrar o combate; P42; P37 e P38); depois de ver o ferreiro no NPC 24 (ativação definitiva, que mexe em arquivo protegido); depois do V1 (escala global das telas, P43); e as da economia, quando a frente tiver a régua e o primeiro experimento.
 
 ## Sistemas (sem percentual inventado)
 | Sistema | Formal (roadmap) | Funcional hoje | Visual | Próximo passo |
 |---|---|---|---|---|
-| Combate | LW-150 a 157: nenhuma aceita | módulo, save e ponte em rascunho; controles e HUD prontos em ramo | boneco e HUD feitos em código; nada visto por você | Prova 1 (C-6) |
+| Combate | LW-150 a 157: nenhuma aceita | módulo, save, ponte, controles, boneco e HUD em rascunho (#293 a #295, #298, #299, #302, #303 e [#309](https://github.com/ArthurLK2006/LivingWorld/pull/309)); a cena real foi provada sem janela ([#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) | boneco e HUD feitos em código; nada visto por você | a sua Prova 1 |
 | Economia | Fase 3 em andamento (aceites até 14/11) | roda e conserva moeda; só a comida tem demanda; locais parados | painel de leitura (Shift+Tab) | régua e experimentos (`lw-economia`) |
 | Inventário e equipamento | LW-148 parcial, aceite pendente | painel atual no jogo (I); V1 novo só em rascunho | V1 aguarda o seu aceite | UX-1 a UX-4, depois V2 |
 | Profissões e progressão | parcial | forja e coleta com habilidades; instrutor bloqueado; longe do ritmo de 6 a 10 h | sem tela própria | `lw-economia` |
@@ -37,7 +37,7 @@ Relatório central e único: atualizado a cada marco, neste arquivo. As quatro s
 | Criaturas, facções, política, militar | Fases 4 e 5, não iniciadas | — | — | só depois da Prova 1 |
 | Finalização (menus, salvar e carregar na tela, desempenho, exportar) | LW-175 a 188, não iniciadas | F5 e F9 de desenvolvimento | — | quando o roadmap liberar |
 
-**Eficiência e retrabalho (06/12, sem percentual):** nenhuma entrega jogável nova ainda desde 05/12 (a Prova 1 será a primeira). Retrabalho: as revisões da C-2b e da C-3b acharam e corrigiram um defeito importante cada (recuperação cortada ao trocar de arma, que virou P42; arma atrasada na pausa). Conflito: o NPC do ferreiro (24 ou 29), resolvido em uma mensagem. Cota semanal em 7%. A C-3b (475 linhas), a C-4 (698) e a C-5 (741) passaram da meta de 450 linhas e a C-4 e a C-5 também do limite de chamadas dos agentes (57 e 58 contra 40); tudo registrado em `REGISTRO_DE_ESCOLHAS.md`, e a revisão julga.
+**Eficiência e retrabalho (06/12, sem percentual):** nenhuma entrega jogável nova ainda desde 05/12 (a Prova 1 será a primeira). Retrabalho: as revisões da C-2b e da C-3b acharam e corrigiram um defeito importante cada (recuperação cortada ao trocar de arma, que virou P42; arma atrasada na pausa). Conflito: o NPC do ferreiro (24 ou 29), resolvido em uma mensagem. Cota semanal em 7%. A C-3b (475 linhas) e a C-5 (1.073 com as correções e a prova na cena real; coesa) passaram da meta de 450 linhas e a C-4 (698) foi dividida em C-4a e C-4b (cerca de 410 cada) por ordem da revisão; a C-4, a C-5 e a correção da C-5 também passaram do limite de chamadas dos agentes (57, 58 e 66 contra 40); tudo registrado em `REGISTRO_DE_ESCOLHAS.md`, e a revisão julga.
 
 ---
 ## Detalhes (o relatório anterior segue abaixo)
@@ -79,7 +79,7 @@ LW-095, 098, 100, 101, 107, 108, 117, 118, 147, 149. Pacote único com recomenda
 LW-094 (sustentabilidade), 099 (caravana visível), 146 (falta o Contrato 2), 148 (falta o instrutor), 160 (coleta: partes feitas), 176 (mochila e venda: partes feitas). Fora da conta das 192, no `main` e sem aceite: LW-148b, 148c, 160b a 160e.
 
 ## 5. `main` e CI
-`main` em `3f7b365` (até [#297](https://github.com/ArthurLK2006/LivingWorld/pull/297), os documentos do ferreiro). **`check_all` verde** nas quatro últimas execuções (`072ff07`, `5bd1e9e`, `7a9e504`, `3f7b365`). **Nada do combate nem do inventário novo entrou no `main`; da arte entrou só o ferreiro, desligado (`character_area.json` segue vazio, nenhum NPC muda).** Rascunhos que **não** se integram sem você: [#207](https://github.com/ArthurLK2006/LivingWorld/pull/207) (contrato), #284, #285, #288, #289, #291 a #295 (combate), #280 (inventário), #257 e #272.
+`main` em `54d7716` (até [#301](https://github.com/ArthurLK2006/LivingWorld/pull/301), os documentos desta organização em quatro frentes). **`check_all` verde** nas últimas execuções (`072ff07`, `5bd1e9e`, `7a9e504` e `3f7b365`; o #301 passou no PR). **Nada do combate nem do inventário novo entrou no `main`; da arte entrou só o ferreiro, desligado (`character_area.json` segue vazio, nenhum NPC muda).** Rascunhos que **não** se integram sem você: [#207](https://github.com/ArthurLK2006/LivingWorld/pull/207) (contrato), #284, #285, #288, #289, #291 a #295, #298, #299, #302, #303, [#309](https://github.com/ArthurLK2006/LivingWorld/pull/309) e [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310) (combate), #280 (inventário), #300 (arte), #257 e #272.
 
 ## 6. Efetivamente jogável hoje (janela)
 Andar e correr pelos 3 povoados, câmera; NPCs com rotinas (cápsulas); mercado (comprar e vender bens); coletar madeira e minério; fabricar na oficina (**só a espada**: as armaduras estão travadas pelo instrutor); mochila e equipamento (I); vender peça; limite de peso; F5 e F9 (de desenvolvimento); painel econômico (Shift+Tab). O quadro de encomendas fica **vazio** no jogo real (postador desligado; a cópia de validação liga só localmente).
@@ -90,12 +90,13 @@ Andar e correr pelos 3 povoados, câmera; NPCs com rotinas (cápsulas); mercado 
 - Módulo de combate com save (C-2b) em três rascunhos (#293 a #295) e prova com o seu save real.
 - Controles ajustados no contrato (#207) e no ramo experimental (#292), com um teste que trava o botão direito na câmera.
 - Diagnóstico dos locais parados da economia (anexo A).
+- Combate: C-3a e C-3b revisadas; C-4 revisada e dividida em #302 (regras e boneco) e #303 (controlador e fiação, com os testes da revisão); C-5 revisada e corrigida ([#309](https://github.com/ArthurLK2006/LivingWorld/pull/309)); C-6a ([#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)): o clique de verdade, pela interface e pela câmera real, seleciona o boneco, e a recusa chega ao HUD (provado sem janela).
 
 ## 8. Sistemas relevantes que faltam (v0.1)
 Combate, ferimento e derrota; criaturas; instrutor; crime; 8 eventos; casa do jogador; facções, política e militar (Fase 4); mapa e câmera contínua; menus; salvamento completo; otimização; executável. **Fora do v0.1** (depois): magia, chefe, comando de tropas, bloqueio avançado, clima, outras propriedades.
 
 ## 9. Bloqueios reais
-1. **Combate:** falta construir a ponte (C-3), ligar os controles (C-4) e a tela (C-5); a integração no `main` espera o seu teste jogando.
+1. **Combate:** a ponte, os controles e a tela estão em rascunho e provados sem janela; falta o seu teste jogando (a janela é sua); a integração no `main` espera esse teste e os portões.
 2. **Economia:** o dinheiro sai dos mercados e não volta. Na regra atual ele acaba com os NPCs; com as regras testadas, parte se acumula nos locais de produção. Hoje a fundição do povoado C só produz no primeiro dia.
 3. **Progressão:** metal e dinheiro não permitem chegar a Profissional (anexo B).
 4. **Instrutor:** a aula exige nível que ninguém alcança hoje; segue bloqueado, como você mandou.
@@ -110,19 +111,20 @@ Você seleciona um alvo de treino, liga o ataque automático, usa as habilidades
 | C-1 | dados de combate e validação | LW-150 | rascunho #285 (achado da revisão corrigido) |
 | C-2 | regras sem tela, estamina, especial (C-2a); módulo, save e registro (C-2b) | LW-150 | rascunhos #288, #289, #291 e #293 a #295 |
 | C-3 | intenções pela ponte e host (C-3a); leitura para a tela (C-3b) | LW-151 | rascunhos #298 e #299, **revisados** (59 de 60 mutantes mortos na C-3b) |
-| C-4 | controles (clique, 1 a 4, Esc), boneco de treino | LW-153 | **pronta** no ramo `combat-c4-controlador`; guardas verdes; em revisão independente |
-| C-5 | vida, estamina, habilidades e alvo na tela; textos | LW-153b | **pronta** no ramo `combat-c5-hud`; guardas verdes; em revisão independente |
-| C-6 | cópia jogável e roteiro para você jogar (com o ferreiro no NPC 24) | — | **próxima**, depois das revisões |
+| C-4a | regras de entrada e boneco de treino visível | LW-153 | rascunho #302, **revisado** |
+| C-4b | controlador (clique, 1 a 4, Esc) e fiação com os painéis | LW-153 | rascunho #303, **revisado** (7 mutantes do controlador e 6 da fiação mortos) |
+| C-5 | vida, estamina, habilidades e alvo na tela; textos | LW-153b | rascunho [#309](https://github.com/ArthurLK2006/LivingWorld/pull/309), **revisado e corrigido** (aviso x barra, bloqueio sob painéis, textos de armadura, prova na cena real) |
+| C-6a | cópia jogável (`.worktrees/jogar-combate`), fiação da recusa no HUD e prova na cena real | — | rascunho [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310); **pronta para você jogar** (o ferreiro vai no NPC 24, só nesta cópia) |
 
 Cada PR: até 300 linhas mais teste, revisão independente e CI. Prova 2 (criatura que reage, derrota) e Prova 3 (esquiva) ganham plano depois do aceite da anterior.
 
 ## 11. Decisões pendentes (suas)
 | # | Decisão | Recomendação | Se não decidir |
 |---|---|---|---|
-| V1 | Aceite visual do inventário novo | ver a demonstração (abaixo) | o painel atual segue no jogo |
+| V1 | Aceite visual do inventário novo (a `lw-uxui` entrega o V1 sobre o estudo B, a janela centralizada) | ver a demonstração (abaixo) quando ela avisar | o painel atual segue no jogo |
 | **P41** | Ferreiro como NPC (#287): **visual aceito (06/12) e integrado ao `main` (`7a9e504`), desligado**; **o contrato (`bind_pose` opcional) você confirmou em 06/12**; falta a ativação definitiva (proponho o NPC 24, só na cópia jogável; mexer no arquivo protegido pede a sua autorização) | manter desligado no `main`; ver o ferreiro no NPC 24 na cópia jogável e então decidir | o ferreiro segue fora do jogo; reverter é um PR sem efeito no jogo |
 | P42 | Trocar de arma no meio do golpe e estamina entre lutas | decidir antes da Prova 2 | não trava a Prova 1 |
-| P43 | Escala das telas em janela grande (`stretch` no `project.godot`, arquivo protegido) | aprovar depois do aceite do V1, em um PR | sem isso as telas ficam pequenas em janela grande; nada muda em 1152x648 |
+| P43 | Escala das telas em janela grande (`stretch` no `project.godot`, arquivo protegido) | **menos urgente** com o estudo B (janela do inventário centralizada); decidir depois do aceite do V1, em um PR | sem isso o HUD e as telas ficam pequenos em janela grande; nada muda em 1152x648 |
 | P37, P38 | Números da derrota e da esquiva; comportamento das criaturas | decidir antes das Provas 2 e 3 | não trava a Prova 1 |
 | P5 e outras | Aceites das 10 tarefas | roteiro curto | placar em 98 |
 
