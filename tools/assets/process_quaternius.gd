@@ -25,6 +25,10 @@ const HEAD_BONES: PackedStringArray = ["Head", "neck_01"]
 ## Só o que o material usa: o Blender exportou camadas de UV e de cor sem uso (TEXCOORD_1 a 4, COLOR_1 a 3), que só pesam.
 const KEEP_ATTRIBUTES: PackedStringArray = ["POSITION", "NORMAL", "TEXCOORD_0", "COLOR_0", "JOINTS_0", "WEIGHTS_0"]
 const TEXTURE_SIZE: int = 1024
+## O WebP sem perdas sai no esforço máximo do compressor (o padrão do Godot é método 2 e fator 25): o arquivo encolhe e os pixels são os mesmos.
+## Vale só enquanto esta ferramenta roda: nada é gravado no project.godot.
+const WEBP_METHOD: int = 6
+const WEBP_FACTOR: float = 100.0
 const TEXTURE_IMPORT: String = "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\n\n[params]\n\ncompress/mode=2\ncompress/normal_map=%d\nmipmaps/generate=true\n"
 const GLB_IMPORT: String = "[remap]\n\nimporter=\"scene\"\ntype=\"PackedScene\"\n\n[params]\n\nmeshes/ensure_tangents=true\nmeshes/generate_lods=true\nmeshes/create_shadow_meshes=true\n"
 
@@ -285,6 +289,8 @@ func _texture(index: int) -> int:
 				img.resize(TEXTURE_SIZE, TEXTURE_SIZE, Image.INTERPOLATE_LANCZOS)
 			if img.get_format() == Image.FORMAT_RGBA8 and img.detect_alpha() == Image.ALPHA_NONE:
 				img.convert(Image.FORMAT_RGB8)
+			ProjectSettings.set_setting("rendering/textures/webp_compression/compression_method", WEBP_METHOD)
+			ProjectSettings.set_setting("rendering/textures/webp_compression/lossless_compression_factor", WEBP_FACTOR)
 			_write(rel, img.save_webp_to_buffer(false, 1.0))
 		t["source"] = _images.size()
 		_images.append({"uri": "textures/" + file, "name": file.get_basename(), "mimeType": "image/webp"})

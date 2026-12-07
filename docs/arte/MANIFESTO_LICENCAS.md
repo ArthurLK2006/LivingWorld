@@ -68,14 +68,14 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 - Animações (1 arquivo, `animations/UAL1_Standard_Subset.glb`): 6 das 43, da versão sem movimento de raiz (quem move o NPC é a simulação): `Idle_Loop` e `Walk_Loop` (o mínimo: ações `wait` e `go_to_place`), `Jog_Fwd_Loop` (pressa e `flee`), `Idle_Talking_Loop` (`talk` e `talk_player`), `PickUp_Table` (`buy` e `sell`) e `Interact` (`work`). O Godot as importa como `Idle`, `Walk`, `Jog_Fwd`, `Idle_Talking` (repetem) e `PickUp_Table`, `Interact` (não repetem). Ficaram de fora: combate, magia, arma de fogo, natação, direção, pulo, rolamento, agachar, sentar, dança, morte, T-pose e `Fixing_Kneeling` (5,2 s, cerca de 0,45 MB e sem ação de NPC que a use hoje), a versão `_RM` (repetida) e a malha-manequim do arquivo (só o esqueleto é necessário).
 
 **Transformações (todas em `tools/assets/process_quaternius`; só o Godot, sem ferramenta externa).**
-1. Texturas: 4096 e 2048 px viram 1024 px (filtro Lanczos do `Image.resize`); os olhos (256 px) ficam como estão. Formato **WebP SEM perdas**, e não PNG: os mesmos pixels e 3,6 MB a menos (13,66 MB contra 17,27 MB em PNG de 1024 px). O Godot lê WebP direto (os glTF apontam para o arquivo por caminho relativo, `textures/...`); um visualizador de glTF que não conheça WebP não mostraria as texturas, o que não afeta o jogo. O canal alfa, todo opaco nos mapas de normal, foi descartado. Cada textura existe UMA vez por pasta, compartilhada pelas peças (os originais a repetem em várias pastas). As três licenças (`License_*.txt`) tiveram os fins de linha convertidos de CRLF para LF, como o `.gitattributes` (`* text=auto eol=lf`) as guarda: o SHA-256 do manifesto é o do arquivo versionado. Regenerar o subconjunto por cima troca os `uid` dos 57 `.import` (o molde do script não os traz): nada referencia por `uid` (o catálogo usa caminhos `res://`), mas o diff fica sujo; regenere só se for preciso.
+1. Texturas: 4096 e 2048 px viram 1024 px (filtro Lanczos do `Image.resize`); os olhos (256 px) ficam como estão. Formato **WebP SEM perdas**, e não PNG: os mesmos pixels e 5,1 MB a menos (12,13 MB contra 17,27 MB em PNG de 1024 px), no esforço máximo do compressor (método 6, fator 100; em 07/12/2026, P44: 1.538.958 bytes a menos que o padrão do Godot, método 2 e fator 25, com os pixels decodificados e a textura importada idênticos). O Godot lê WebP direto (os glTF apontam para o arquivo por caminho relativo, `textures/...`); um visualizador de glTF que não conheça WebP não mostraria as texturas, o que não afeta o jogo. O canal alfa, todo opaco nos mapas de normal, foi descartado. Cada textura existe UMA vez por pasta, compartilhada pelas peças (os originais a repetem em várias pastas). As três licenças (`License_*.txt`) tiveram os fins de linha convertidos de CRLF para LF, como o `.gitattributes` (`* text=auto eol=lf`) as guarda: o SHA-256 do manifesto é o do arquivo versionado. Regenerar o subconjunto por cima troca os `uid` dos 57 `.import` (o molde do script não os traz): nada referencia por `uid` (o catálogo usa caminhos `res://`), mas o diff fica sujo; regenere só se for preciso.
 2. Modelos: cada peça virou um GLB com o esqueleto de 65 ossos inteiro (nomes de ossos, nós, malhas e materiais inalterados) e só as malhas da peça, com os dados copiados byte a byte para buffers novos e compactos. As camadas de UV e de cor sem uso (`TEXCOORD_1` a `4` e `COLOR_1` a `3`) foram removidas: os materiais só usam `TEXCOORD_0` (`COLOR_0` foi mantida).
 3. Cabeça: ficam os triângulos cujos 3 vértices têm como osso de maior peso `Head` ou `neck_01` (a regra do protótipo da ART-12); vértices e índices recompactados, `min` e `max` de `POSITION` recalculados.
 4. Animações: dados das trilhas copiados sem alteração; ficam só o esqueleto, o `skin` e as 6 animações.
 5. Referência quebrada do original: os glTF do corpo citam `T_Eye_Normal_png.png`, que não existe no zip; usa-se `T_Eye_Normal.png` (agora em WebP).
 6. Importação do Godot, nos `.import` versionados (o cache `.godot/` não é versionado): texturas com `compress/mode=2` (VRAM Compressed; o Godot gera S3TC, aceito pelo Compatibility, pelo Mobile e pelo Forward+), `mipmaps/generate=true` e, nos mapas de normal, `compress/normal_map=1`; cenas com `meshes/generate_lods=true`, `meshes/create_shadow_meshes=true` e `meshes/ensure_tangents=true`. Depois de trazer o ramo, rode `godot --headless --path . --import`.
 
-**Tamanho final.** 118 arquivos e 20.744.328 bytes (19,8 MiB; a conversão das licenças para LF tirou 54 bytes de CR; o teto do teste é 20 MiB): 61 de conteúdo (24 texturas WebP, 13,66 MB; 33 GLB, 7,01 MB; 3 licenças e o README) e 57 `.import`. Compactado (`tar.gz` do diretório): 16.231.145 bytes (15,5 MiB). Na GPU, com S3TC, mipmaps e 1024 px, a ART-12a mediu cerca de 17 MB.
+**Tamanho final.** 118 arquivos e 19.205.370 bytes (18,3 MiB; a conversão das licenças para LF tirou 54 bytes de CR; o teto do teste é 20 MiB): 61 de conteúdo (24 texturas WebP, 12,13 MB; 33 GLB, 7,01 MB; 3 licenças e o README) e 57 `.import`. Compactado (`tar.gz` do diretório): 14.940.160 bytes (14,2 MiB). Na GPU, com S3TC, mipmaps e 1024 px, a ART-12a mediu cerca de 17 MB.
 
 **Arquivos versionados e SHA-256.** O teste confere que este manifesto cita o SHA-256 de cada um (os `.import` são gerados pelo Godot e ficam de fora). Os hashes valem para os arquivos do Git; regenerar em outro sistema pode dar WebP e GLB com bytes diferentes (bibliotecas de compressão).
 
@@ -88,14 +88,14 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 | `animations/UAL1_Standard_Subset.glb` | 1111172 | `f2d72a837477931922f74c32e40af62588eddda415a90cf2fa06646ae0dad7f3` |
 | `base/Superhero_Female_Head.glb` | 171040 | `ae3fd5c00632f1753fd1f9903e30d069836a9ff356f0f789033f0d35a8b7f6d5` |
 | `base/Superhero_Male_Head.glb` | 163472 | `45c08c2ef19f467d13748cd64fe6807c5742d0f0715ba64964a08a3e28c0a660` |
-| `base/textures/T_Eye_Brown.webp` | 23812 | `5d5d919cbe033297543d6886f1429c4d41c4157ed47cf2529ec0d1daaaf85a8f` |
-| `base/textures/T_Eye_Normal.webp` | 10714 | `44629285a260d4b0c4d35c415450a8e67c88d81ddbfd22b4e151d6cf3d2c552c` |
-| `base/textures/T_Superhero_Female_Dark_BaseColor.webp` | 394988 | `0cbdcc1ca4c8ef7a80dfc6ee1758e019973b80d969208dc6dbd8d437222b0d5c` |
-| `base/textures/T_Superhero_Female_Normal.webp` | 654538 | `4ec9b0d5c7fa21a210d17e584ca1a45829448f6c13de8569e1dbd1a2cf401bb8` |
-| `base/textures/T_Superhero_Female_Roughness.webp` | 517962 | `9bd8d7a858a5294ca31d2516d27a12f46b3a470bddc6650e45e81d28921f146f` |
-| `base/textures/T_Superhero_Male_Dark.webp` | 410142 | `26cc0b99722c4259844c71e7ae6638f21c1244f47f9244734acf4afc1ee41d3e` |
-| `base/textures/T_Superhero_Male_Normal.webp` | 742354 | `43dfcb9cdd41eed7adac8e20bdf0fcfae0689131e8c9469f481a8eb4985740f9` |
-| `base/textures/T_Superhero_Male_Roughness.webp` | 498054 | `27235769772c0e5a1f4a56d868e0e51e49d3e6de407ad4de42e46a2eda881121` |
+| `base/textures/T_Eye_Brown.webp` | 20792 | `d59e2920dc9cd6529b324b1d1bb55c24a597ddddf8df6e8f2e4f11d3fd4ef879` |
+| `base/textures/T_Eye_Normal.webp` | 9056 | `465e0998ae887ae3799d061a6a9f867478e280bba66ba76d1738c5f668f5f29a` |
+| `base/textures/T_Superhero_Female_Dark_BaseColor.webp` | 327468 | `c84c5dd47b10122c48eb56e074fc17ef7d4fcc6a4c23460f5b3989577b33f1ac` |
+| `base/textures/T_Superhero_Female_Normal.webp` | 568218 | `a94e3864dcfc4ddfd2d202119abe079c01a930056e4134304b7eb9955da5f998` |
+| `base/textures/T_Superhero_Female_Roughness.webp` | 475908 | `53197b39a2451013126442ab530a9a819a1e29eecb55061ed346c582eb330d38` |
+| `base/textures/T_Superhero_Male_Dark.webp` | 339022 | `5332c6fff68103070b8c374b0c52d6ec9b5db917a9383e2b4e40b3d1de59e000` |
+| `base/textures/T_Superhero_Male_Normal.webp` | 672016 | `257e4f2beb2a4dcb94092cdbda161fb76a07346d6b4215a9f69c011b8f2cc7e9` |
+| `base/textures/T_Superhero_Male_Roughness.webp` | 453724 | `2ada6fac9d1817a6748ef1eb007078f8646205a3255cab154b5b2e2497e8b8a6` |
 | `hair/Eyebrows_Female.glb` | 81636 | `19e8c400d1e3a5b70807fdcc00cd71b0fb9f9d95538dc6b888eac8567b91d318` |
 | `hair/Eyebrows_Regular.glb` | 60312 | `8c99ab8eea1d9a832ec64ba60c49ced36c4ede4552401eb8cc7c958807c8d12f` |
 | `hair/Hair_Beard.glb` | 58008 | `88456f81b3f35f81658dae3451912a77614f30567d516be051ad095eee4e74cf` |
@@ -104,10 +104,10 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 | `hair/Hair_BuzzedFemale.glb` | 50700 | `8aa69cb631554892e357007c43d3ea1258a6f8c12005d7a0b5b50ed9401e4c4d` |
 | `hair/Hair_Long.glb` | 199116 | `77987c7e28db57f76ce97092bfa765cb704530b2032dad4ab83e0a0f0fa79919` |
 | `hair/Hair_SimpleParted.glb` | 67984 | `40c07b5e03ab498a3f0a3b1e22d4ebf8549977c530b96e4b6e038622e02f8231` |
-| `hair/textures/T_Hair_1_BaseColor.webp` | 538734 | `84b18384f974dc43e1d694f723be03879498a99adc38d786eb1e725863f77c66` |
-| `hair/textures/T_Hair_1_Normal.webp` | 937786 | `66cad20f29ae5f34876fcf358c49b63c3e7d4396f14e8f45da2ac3007adf81a1` |
-| `hair/textures/T_Hair_2_BaseColor.webp` | 629312 | `0427e988db1e14b1169f4886fdb80839a39acd24702e98f364d55755d491c5a3` |
-| `hair/textures/T_Hair_2_Normal.webp` | 1124152 | `97ce14a107de7ea0fe925d7ee9b33fe29de5d791e5ce7124797985f0b165421f` |
+| `hair/textures/T_Hair_1_BaseColor.webp` | 486292 | `41bed36d951f3be06a464b426a5732482a5c16c7f42cfef21d93c3ffd4819d5e` |
+| `hair/textures/T_Hair_1_Normal.webp` | 820154 | `d6fc8d690bea6e60041ddc01770305382e048e641998a0bae26fd2c9f72c62f7` |
+| `hair/textures/T_Hair_2_BaseColor.webp` | 571868 | `4ba4be65327870f9953c965eef3622393c5d26fec6814ce9873570bedcc4d1db` |
+| `hair/textures/T_Hair_2_Normal.webp` | 1017646 | `1835c2b58a21f46495ab31b0ccdc2dbae70d8daae22caa4d62df46078829c54e` |
 | `outfits/Female_Peasant_Body_Arms.glb` | 456700 | `251b48e200c721c4c600fe1c1f7c3cdaef9f64b3e484a09c06cdb07134d83f44` |
 | `outfits/Female_Peasant_Feet.glb` | 143280 | `e7038d1152be44a0d067d62556280228040f80ecd7538998af4833c6519d0cf7` |
 | `outfits/Female_Peasant_Legs.glb` | 91852 | `e3bf8106d1682d8a607bb6a8860c6a70392ea536425f5f64eae2220515d3ecc0` |
@@ -130,18 +130,18 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 | `outfits/Male_Ranger_Feet_Boots.glb` | 645932 | `68f41e55a523f36d934e9f8dd2f53e8c28a442691a09772a5ee590b9c1ec9f5a` |
 | `outfits/Male_Ranger_Head_Hood.glb` | 103384 | `228491bd20f3ccd1135038aac0b6b6cf960b503516cb811eb967e8c4c86147dc` |
 | `outfits/Male_Ranger_Legs.glb` | 63940 | `e78afb4801b250787be1d29baa9e63b78f5d32cb22da6185640a89c272d1ea8f` |
-| `outfits/textures/T_Peasant_BaseColor.webp` | 548980 | `cf138a458b41af2fa177598dcc07e2f4cc13f1a2e4bc67afa6374735e3945a0b` |
-| `outfits/textures/T_Peasant_Normal.webp` | 754750 | `5770ba0c6f3fa453585b8b8c5c4f657a4849473192642a655a1fdefdb65341b3` |
-| `outfits/textures/T_Peasant_ORM.webp` | 503870 | `476bd6b2eca103822b107d709d21e15582420e5698be28768df272583925dca4` |
-| `outfits/textures/T_Ranger_BaseColor.webp` | 709160 | `b27422bf14d2e629e22be2ac37c793546181a64e591ab383ce9ab5f267b8bf3f` |
-| `outfits/textures/T_Ranger_Normal.webp` | 833634 | `6dca9f67c05644215b22bc7ad14ba5727487b73ef0f706b7418c233ed75879dc` |
-| `outfits/textures/T_Ranger_ORM.webp` | 685232 | `aaa2561cdaee1b15b4598f0aca37490eba9d3c9477085435ee3f276978c7556f` |
-| `outfits/textures/T_Regular_Female_Dark_BaseColor.webp` | 401858 | `20fdc337eb10eff5b9b3efe4fee3bd220e06a52b02bdcf54ccdf8f84affed0e5` |
-| `outfits/textures/T_Regular_Female_Normal.webp` | 651912 | `a9e6b314a0abc53836994e5d82f599080edceafd0f87bf3c0558fedda3cef16e` |
-| `outfits/textures/T_Regular_Female_Roughness.webp` | 518684 | `22d185d5ff44d0ab8cf0c3151181c91d764aafe5432a542347cb823675614b91` |
-| `outfits/textures/T_Regular_Male_Dark_BaseColor.webp` | 392590 | `870c066328550b268b10cd155c9c4ba3a7c0d5d482ef0bbf978843499a631bb6` |
-| `outfits/textures/T_Regular_Male_Normal.webp` | 683466 | `a7bc7720bb0afae2f6382214956978695f0ddfd9d63f2d6d3bf0b5b1339f75c8` |
-| `outfits/textures/T_Regular_Male_Roughness.webp` | 497542 | `40aac91808fc54c252d9dc5594a4a83b7c620ab233365803b03abd459f90268e` |
+| `outfits/textures/T_Peasant_BaseColor.webp` | 482756 | `bd10d30e7cad2f5808f86880be314c223769258edcb384166453d3f7bdf0d87c` |
+| `outfits/textures/T_Peasant_Normal.webp` | 667032 | `9af374558ea1cd0e36cb538ebd0d70d64e2d76ecacf858035584f9ebc6aad97a` |
+| `outfits/textures/T_Peasant_ORM.webp` | 464286 | `0c475cddfe7ae684cbfc391f8233ba525e2d624233535d8735fd41289185d0f2` |
+| `outfits/textures/T_Ranger_BaseColor.webp` | 629872 | `7aff9b74133260a614da71f8743d8502327038690f3d5da6b072758a2565e500` |
+| `outfits/textures/T_Ranger_Normal.webp` | 745522 | `d01a6ded6dedbc2668ce9fd34adc274e3e8f900208d246c140e25f6d886b6d6f` |
+| `outfits/textures/T_Ranger_ORM.webp` | 613644 | `921d50ff2da136a66c9dba1049295f8333338c0ce0fce857e4d056b0ae122e24` |
+| `outfits/textures/T_Regular_Female_Dark_BaseColor.webp` | 335046 | `58941de9827389375f435e6c191d85f24681a85fa9c0178860733cad3df5b7e6` |
+| `outfits/textures/T_Regular_Female_Normal.webp` | 568598 | `b00bde6aed40149a75dc0605fa069e45f62935ec9035026de52055c6557d2611` |
+| `outfits/textures/T_Regular_Female_Roughness.webp` | 472712 | `b879d67dece8ddbae30e2295180bbb62400548272b6672c111f4908f9d28ea01` |
+| `outfits/textures/T_Regular_Male_Dark_BaseColor.webp` | 325386 | `05f069e8c670f9b8ef3e8cfe036daa2417b31c3e3d455fe5ac1c00875293bf26` |
+| `outfits/textures/T_Regular_Male_Normal.webp` | 604896 | `5d84de3c762ee2dc08cfb14bd1f81fc5f7ead964cc10a528c89d642790212321` |
+| `outfits/textures/T_Regular_Male_Roughness.webp` | 453354 | `539c23f974f7f7fda6b8a1fa2940f40ca9815222b5b171e3095afe4404281af7` |
 
 ## 8. Obra própria do projeto
 
