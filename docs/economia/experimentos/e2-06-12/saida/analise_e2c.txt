@@ -1,0 +1,53 @@
+1) Itens da régua: em quantas sementes cada braço passa (o item 3 usa as horas-posto devidas do braço)
+Item da régua                                     V3 sem F + K1  V3 (com F)     V3 + K1
+1 Integridade (conservação, 0 mortes)             3/3            3/3            3/3
+2 Mercados (>= 600 do dia 10, inclinação >= 0)    0/3            0/3            0/3
+3 Postos pagos (>= 95% das horas)                 0/3            0/3            0/3
+4 Comerciantes (caixa não cai)                    0/3            0/3            0/3
+5 Locais (nenhum parado > 7 dias)                 0/3            0/3            0/3
+6 Fundição (lote em >= 50% dos dias)              0/3            0/3            0/3
+7 Circulação (>= 10%/dia, últimos 30 dias)        0/3            0/3            0/3
+8 Dinheiro parado (deriva <= 5%, locais <= 25%)   0/3            0/3            0/3
+9 Refeições pagas (>= 90%)                        0/3            0/3            0/3
+Passa os itens 2 E 3 juntos (aceite do E2)        0/3            0/3            0/3
+Reprovados (média dos 9 itens)                    8.0            8.0            8.0
+
+2) Folha dos postos e o que falta entrar nos mercados (moedas por dia, média das sementes; janelas de 30 dias)
+braço            janela   devida   paga   compras dos moradores (volta)   queda do caixa   entrada externa que faltaria
+V3 sem F + K1     1-30      330    330       779 ( 236% da paga)              -114             0
+V3 sem F + K1    31-60      330    311       426 ( 137% da paga)               +50            69
+V3 sem F + K1    61-90      330    242       349 ( 144% da paga)               +41           129
+V3 (com F)        1-30      720    624       944 ( 151% da paga)               +89           185
+V3 (com F)       31-60      720    367       525 ( 143% da paga)               +66           419
+V3 (com F)       61-90      720    293       379 ( 130% da paga)               +78           505
+V3 + K1           1-30      330    330       779 ( 236% da paga)              -114             0
+V3 + K1          31-60      330    278       394 ( 142% da paga)               +43            95
+V3 + K1          61-90      330    242       346 ( 143% da paga)               +41           129
+
+3) Medidas da semente 1 de cada braço (formato da régua)
+  V3 sem F + K1 (hash 41cccce90338): mercado A/B/C mínimo 1922/6180/1, fim 1922/7918/1, inclinação/dia -40/-1/+0; locais parados 10/14 (lote em 31% dos dias-local); circulação 18.0% -> 4.1%; fundição 0%; refeições pagas 32%; postos sem fundo 33%; comerciantes -1796; locais 53% do dinheiro; deriva máx. 7.9%; moradores 313
+  V3 (com F) (hash bbff16df5541): mercado A/B/C mínimo 521/783/492, fim 586/783/492, inclinação/dia -0/-78/+0; locais parados 10/14 (lote em 31% dos dias-local); circulação 21.7% -> 4.8%; fundição 0%; refeições pagas 34%; postos sem fundo 52%; comerciantes -1794; locais 64% do dinheiro; deriva máx. 11.0%; moradores 5855
+  V3 + K1 (hash 5b857d78ed14): mercado A/B/C mínimo 2012/6180/601, fim 2012/7288/601, inclinação/dia -35/-10/+0; locais parados 10/14 (lote em 30% dos dias-local); circulação 18.0% -> 4.0%; fundição 0%; refeições pagas 31%; postos sem fundo 33%; comerciantes -1799; locais 52% do dinheiro; deriva máx. 7.5%; moradores 321
+
+4) Horizontes: em quantas sementes passam os itens 2, 3, 4, 7 e 8 e o 2 E 3 juntos (30, 60 e 90 dias)
+braço            dias  item 2  item 3  item 4  item 7  item 8  2 e 3
+V3 sem F + K1      30  0/3     3/3     0/3     3/3     0/3     0/3
+V3 sem F + K1      60  0/3     0/3     0/3     0/3     0/3     0/3
+V3 sem F + K1      90  0/3     0/3     0/3     0/3     0/3     0/3
+V3 (com F)         30  0/3     0/3     0/3     3/3     0/3     0/3
+V3 (com F)         60  0/3     0/3     0/3     0/3     0/3     0/3
+V3 (com F)         90  0/3     0/3     0/3     0/3     0/3     0/3
+V3 + K1            30  0/3     3/3     0/3     3/3     0/3     0/3
+V3 + K1            60  0/3     0/3     0/3     0/3     0/3     0/3
+V3 + K1            90  0/3     0/3     0/3     0/3     0/3     0/3
+
+5) Cadeias que ainda produzem em cada janela (receitas com algum lote; mínimo e máximo entre as sementes) e as paradas na semente 1
+V3 sem F + K1     1-30   8 de 10   paradas: mill_flour, saw_plank
+V3 sem F + K1    31-60   2 de 10   paradas: cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
+V3 sem F + K1    61-90   1 de 10   paradas: bake_bread, cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
+V3 (com F)        1-30   8 de 10   paradas: mill_flour, saw_plank
+V3 (com F)       31-60   1 a 2 de 10   paradas: bake_bread, cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
+V3 (com F)       61-90   1 a 2 de 10   paradas: cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
+V3 + K1           1-30   8 de 10   paradas: mill_flour, saw_plank
+V3 + K1          31-60   2 de 10   paradas: cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
+V3 + K1          61-90   1 de 10   paradas: bake_bread, cut_wood, forge_tool, mill_flour, mine_ore, saw_plank, shear_wool, smelt_metal, weave_fabric
