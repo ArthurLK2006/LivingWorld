@@ -28,7 +28,7 @@ func _use(method: int, factor: float) -> void:
 	ProjectSettings.set_setting(Tool.WEBP_FACTOR_KEY, factor)
 
 
-func test_the_tool_and_the_versioned_files_use_the_maximum_effort() -> void:
+func test_the_tool_uses_the_maximum_effort_and_the_versioned_files_are_lossless() -> void:
 	assert_eq([Tool.WEBP_METHOD, Tool.WEBP_FACTOR], [6, 100.0], "método 6, fator 100")
 	for path: String in EYES:
 		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
