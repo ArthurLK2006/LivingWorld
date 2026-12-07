@@ -25,7 +25,7 @@ var _slots: Dictionary[String, Array] = {}
 var _paint: Callable = Callable()
 ## O encaixe da arma presa (filho do esqueleto, com a cena da arma dentro); null = sem arma. Some com o `clear()`.
 var _weapon: BoneAttachment3D = null
-## A velocidade passada ao último `_player.play` (0 enquanto um clipe é segurado por `pose`); o `speed_scale` do animador é a velocidade pedida dividida por ela.
+## A velocidade passada ao último `_player.play` (0 enquanto um clipe é segurado por `pose`).
 var _rate: float = 0.0
 
 
@@ -75,25 +75,22 @@ func swap_part(slot: String, scene_path: String) -> bool:
 	return fits
 
 
-## Toca o clipe de chave `clip` do catálogo ("idle", "walk", ...) em laço. O clipe que já toca NÃO é tocado de novo (o `AnimationPlayer` cortaria a mistura em andamento: medido): pedi-lo outra vez, como faz quem dirige o personagem a cada quadro, não o reinicia nem corta a mistura e só aplica a nova `speed` (pelo `speed_scale`). `blend` = a mistura com o clipe anterior em segundos (-1 = o padrão do AnimationPlayer) e `speed` = a escala de reprodução; só com `clip` o resultado é o de sempre. Falso se não há personagem montado, a chave não existe ou `blend` ou `speed` não é número finito.
+## Toca o clipe de chave `clip` do catálogo ("idle", "walk", ...) em laço. `blend` = a mistura com o clipe anterior em segundos (-1 = o padrão do AnimationPlayer) e `speed` = a escala de reprodução; só com `clip` o resultado é o de sempre. Pedir de novo o clipe que já toca na MESMA velocidade não faz nada (o `AnimationPlayer` cortaria a mistura em andamento: medido no Godot 4.7.2), então quem dirige o personagem pode pedi-lo a cada quadro; com outra velocidade, o clipe segue de onde está na nova, mas uma mistura em andamento é cortada: quem muda a velocidade espera a mistura acabar. Falso se não há personagem montado, a chave não existe ou `blend` ou `speed` não é número finito.
 func play(clip: String, blend: float = -1.0, speed: float = 1.0) -> bool:
 	if _player == null or not _player.has_animation(clip) or not is_finite(blend) or not is_finite(speed):
 		return false
-	if _rate != 0.0 and _player.is_playing() and _player.assigned_animation == clip:
-		_player.speed_scale = speed / _rate
+	if speed == _rate and _player.is_playing() and _player.assigned_animation == clip:
 		return true
-	_player.speed_scale = 1.0
 	_player.play(clip, _blend_for(clip, blend), speed)
 	_rate = speed
 	return true
 
 
-## Segura o clipe `clip` no instante `time` (segundos, limitado a [0, comprimento]) com velocidade 0 e aplica o quadro na hora, para os clipes que o ESTADO do combate dirige quadro a quadro: chamar de novo com o mesmo clipe só reposiciona (sem reiniciar nem cortar a mistura em andamento; o `blend` das chamadas seguintes é ignorado). Se o clipe muda e `blend` > 0, a mistura vinda do anterior termina normalmente: a velocidade 0 é a do `play` (medido no Godot 4.7.2: `speed_scale` = 0 congelaria a mistura, `custom_speed` = 0 não). Num clipe sem laço, no instante final o animador PARA (`is_playing()` fica falso), a pose segue aplicada, outro `pose` do mesmo clipe a reposiciona e o `play` seguinte mistura a partir dela (medido). Falso, sem exceção e sem mudar nada, se não há personagem montado, o clipe não existe ou `time` ou `blend` não é número finito.
+## Segura o clipe `clip` no instante `time` (segundos, limitado a [0, comprimento]) com velocidade 0 e aplica o quadro na hora, para os clipes que o ESTADO do combate dirige quadro a quadro: chamar de novo com o mesmo clipe segurado só reposiciona (sem reiniciar nem cortar a mistura em andamento; o `blend` das chamadas seguintes é ignorado). Passar o MESMO clipe de `play` para `pose`, ou o contrário, no meio da mistura a corta. Se o clipe muda e `blend` > 0, a mistura vinda do anterior termina normalmente: a velocidade 0 é a do `play` (medido no Godot 4.7.2: `speed_scale` = 0 congelaria a mistura, `custom_speed` = 0 não). Num clipe sem laço, no instante final o animador PARA (`is_playing()` fica falso), a pose segue aplicada, outro `pose` do mesmo clipe a reposiciona e o `play` seguinte mistura a partir dela (medido). Falso, sem exceção e sem mudar nada, se não há personagem montado, o clipe não existe ou `time` ou `blend` não é número finito.
 func pose(clip: String, time: float, blend: float = -1.0) -> bool:
 	if _player == null or not _player.has_animation(clip) or not is_finite(time) or not is_finite(blend):
 		return false
 	if _rate != 0.0 or _player.assigned_animation != clip:
-		_player.speed_scale = 1.0
 		_player.play(clip, _blend_for(clip, blend), 0.0)
 		_rate = 0.0
 	_player.seek(clampf(time, 0.0, _player.get_animation(clip).length), true)

@@ -221,6 +221,9 @@ func test_pose_holds_the_instant_at_speed_zero_clamps_the_time_and_refuses_bad_i
 	assert_true(assembler.play("walk"))
 	assert_eq(player.get_playing_speed(), 1.0, "play devolve a velocidade normal")
 	assert_eq(player.current_animation_position, 0.9, "e segue do instante, sem reiniciar")
+	assert_true(assembler.pose("walk", 0.4))
+	player.advance(0.2)
+	assert_eq(player.current_animation_position, 0.4, "segurar o clipe que `play` tocava para o tempo")
 	var loop_length: float = assembler.clip_of("walk").length
 	assert_true(assembler.pose("walk", loop_length + 0.5))
 	assert_lt(_gap(_applied(assembler), _pure(assembler, "walk", 0.0)), SAME, "em laço, passar do fim limita ao fim (sem dar a volta)")
@@ -263,44 +266,57 @@ func test_pose_blend_from_the_previous_clip_finishes_even_at_speed_zero() -> voi
 	assert_eq(_player(assembler).get_playing_speed(), 0.0)
 
 
-## Quem dirige o personagem pede o clipe de novo a cada quadro. O `AnimationPlayer` cortaria a mistura em andamento nesse segundo `play` (medido no Godot 4.7.2) e o personagem saltaria para o clipe novo.
-func test_repeating_play_keeps_the_blend_in_progress_and_applies_the_new_speed() -> void:
+## Quem dirige o personagem pede o clipe a cada quadro. O `AnimationPlayer` cortaria a mistura nesse segundo `play` (medido no Godot 4.7.2): na mesma velocidade o montador não toca de novo, e a mistura dura o pedido em qualquer velocidade.
+func test_repeating_play_at_the_same_speed_keeps_the_blend_and_its_duration() -> void:
+	for speed: float in [1.0, 2.0, 0.5, 0.05]:
+		var assembler: CharacterAssembler = _built()
+		var player: AnimationPlayer = _player(assembler)
+		assembler.play("idle")
+		_advance(assembler, 4)
+		assert_true(assembler.play("walk", 0.4, speed))
+		for frame: int in 7:
+			player.advance(0.05)
+			assert_true(assembler.play("walk", [0.4, 0.0, -1.0][frame % 3], speed), "repetir com a mistura da troca, com 0 ou com o padrão")
+		assert_gt(_gap(_applied(assembler), _pure(assembler, "walk", player.current_animation_position)), SAME, "a %s: aos 0,35 s ainda mistura" % speed)
+		player.advance(0.1)
+		assert_lt(_gap(_applied(assembler), _pure(assembler, "walk", player.current_animation_position)), SAME, "a %s: aos 0,45 s acabou" % speed)
+
+
+func test_a_new_speed_keeps_the_position_a_finished_clip_plays_again_and_a_change_mid_blend_cuts_it() -> void:
 	var assembler: CharacterAssembler = _built()
 	var player: AnimationPlayer = _player(assembler)
-	assembler.play("idle")
-	_advance(assembler, 4)
-	assert_true(assembler.play("walk", 0.4))
+	assembler.play("walk")
+	player.advance(0.3)
+	var at: float = player.current_animation_position
+	assert_true(assembler.play("walk", 0.0, 1.5))
+	assert_eq(player.get_playing_speed(), 1.5)
+	assert_eq(player.current_animation_position, at, "segue de onde está")
 	player.advance(0.1)
-	for step: int in 3:
-		assert_true(assembler.play("walk", 0.0, 1.2))
-		player.advance(0.05)
-		assert_gt(_gap(_applied(assembler), _pure(assembler, "walk", player.current_animation_position)), SAME, "a mistura continua, quadro %d" % step)
-	assert_almost_eq(player.get_playing_speed(), 1.2, 0.0001, "e a nova velocidade vale (o motor guarda a escala em float32)")
-	assert_true(assembler.play("walk", 0.4, 1.2), "pedir a mistura de novo não empilha cópia nem reinicia")
-	player.advance(0.2)
-	assert_lt(_gap(_applied(assembler), _pure(assembler, "walk", player.current_animation_position)), SAME, "passada a mistura, é a do walk")
-	assert_true(assembler.play("walk", -1.0, 0.0))
-	assert_eq(player.get_playing_speed(), 0.0, "velocidade 0 congela")
-	assert_true(assembler.play("walk"))
-	assert_eq(player.get_playing_speed(), 1.0, "e quem estava congelado volta a andar")
+	assert_almost_eq(player.current_animation_position, at + 0.15, 0.0001, "na velocidade nova")
 	assert_true(assembler.play("interact"))
 	player.advance(assembler.clip_of("interact").length + 0.5)
 	assert_false(assembler.is_playing(), "o clipe sem laço terminou")
 	assert_true(assembler.play("interact"))
 	assert_true(assembler.is_playing(), "e pedido de novo toca de novo")
+	assembler.play("idle")
+	_advance(assembler, 4)
+	assert_true(assembler.play("walk", 0.4))
+	player.advance(0.1)
+	assert_true(assembler.play("walk", 0.0, 1.2))
+	player.advance(0.001)
+	assert_lt(_gap(_applied(assembler), _pure(assembler, "walk", player.current_animation_position)), SAME, "mudar a velocidade no meio corta a mistura (o motor): por isso quem dirige espera")
 
 
 ## O golpe é um `pose` por quadro no mesmo clipe: nem ele pode cortar a mistura vinda do movimento, e o golpe seguinte reposiciona o animador que parou no fim.
 func test_repeating_pose_keeps_the_blend_in_progress_and_a_stopped_clip_can_be_posed_again() -> void:
 	var assembler: CharacterAssembler = _built()
 	var player: AnimationPlayer = _player(assembler)
-	assembler.play("idle", -1.0, 2.0)
-	assembler.play("idle", -1.0, 0.5)
+	assembler.play("idle")
 	_advance(assembler, 4)
 	assert_true(assembler.pose("walk", 0.3, 0.4))
 	for step: int in 3:
 		player.advance(0.1)
-		assert_true(assembler.pose("walk", 0.3, 0.0))
+		assert_true(assembler.pose("walk", 0.3, [0.4, 0.0, -1.0][step]))
 		assert_gt(_gap(_applied(assembler), _pure(assembler, "walk", 0.3)), SAME, "a mistura continua, quadro %d" % step)
 	player.advance(0.15)
 	assert_lt(_gap(_applied(assembler), _pure(assembler, "walk", 0.3)), SAME, "passada a mistura, só o instante seguro")
