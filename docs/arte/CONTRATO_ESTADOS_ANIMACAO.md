@@ -13,11 +13,12 @@ No `CharacterAssembler` (nada existente muda; `play` ganha um parâmetro opciona
 - `play(clip: String, blend: float = -1.0, speed: float = 1.0) -> bool`: o clipe em laço com mistura (segundos; -1 = padrão do `AnimationPlayer`) e escala de reprodução.
 - `pose(clip: String, time: float, blend: float = -1.0) -> bool`: segura o clipe no instante `time` (velocidade 0), para os clipes que o ESTADO do combate dirige (o golpe).
 
-`ClipCompose.hold_bones(base: Animation, pose: Animation, bones: PackedStringArray, at_time: float) -> Animation` (estática, sem Node): cópia de `base` em que a trilha de rotação de cada osso de `bones` vira uma trilha constante com o valor de `pose` em `at_time`; todas as outras trilhas ficam como estavam. Nulo se faltar a trilha de um dos ossos em `base` ou em `pose`.
+`ClipCompose.hold_bones(base: Animation, pose: Animation, bones: PackedStringArray, at_time: float) -> Animation` (estática, sem Node): cópia de `base` em que a trilha de rotação de cada osso de `bones` vira uma trilha constante com o valor de `pose` em `at_time`; todas as outras trilhas ficam como estavam. Nulo se faltar a trilha de um dos ossos em `base` ou em `pose` (ou se a de `pose` não tiver chaves).
 
 Como ficou (medido no Godot 4.7.2, detalhes que o texto acima não fixava):
 - `play`: pedir de novo o clipe que já toca NÃO o reinicia e aplica a nova velocidade; com `blend` > 0 o clipe atual não se mistura consigo mesmo (o motor empilharia uma cópia dele na velocidade antiga e o quadro mostrado atrasaria); `blend` ou `speed` não finito = falso.
 - `pose`: toca com velocidade personalizada 0 (a escala 0 do animador congelaria a mistura vinda do clipe anterior, a personalizada não) e aplica o quadro na hora; o instante é limitado a [0, comprimento] à força, porque o `seek` do motor dá a volta nos clipes em laço.
+- `pose` no instante final de um clipe SEM laço (o fim do RECOVERING): o animador PARA (`is_playing()` fica falso), mas a pose segue aplicada e o `play` seguinte mistura a partir dela (medido; o driver da 14c-2c não pode tratar "parou" como "voltou ao normal").
 - `add_clips`: `loop` `true` liga `LOOP_LINEAR`, `false` liga `LOOP_NONE` e ausente deixa o da fonte; só caminhos `res://`; chave vazia ou com `/`, `:`, `,` ou `[` é recusada (o motor logaria erro e quebraria o "tudo ou nada").
 - `hold_bones` usa `Animation.duplicate()`: o tempo das chaves da cópia fica em float32 (erro de cerca de 1e-7 s) e os valores saem exatos.
 

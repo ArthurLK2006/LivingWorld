@@ -81,7 +81,7 @@ func play(clip: String, blend: float = -1.0, speed: float = 1.0) -> bool:
 	return true
 
 
-## Segura o clipe `clip` no instante `time` (segundos, limitado a [0, comprimento]) com velocidade 0 e aplica o quadro na hora, para os clipes que o ESTADO do combate dirige quadro a quadro: chamar de novo com o mesmo clipe e outro `time` só reposiciona, sem reiniciar. Se o clipe muda e `blend` > 0, a mistura vinda do anterior termina normalmente: a velocidade 0 é a do `play` (medido no Godot 4.7.2: `speed_scale` = 0 congelaria a mistura, `custom_speed` = 0 não). Falso, sem exceção e sem mudar nada, se não há personagem montado, o clipe não existe ou `time` ou `blend` não é número finito.
+## Segura o clipe `clip` no instante `time` (segundos, limitado a [0, comprimento]) com velocidade 0 e aplica o quadro na hora, para os clipes que o ESTADO do combate dirige quadro a quadro: chamar de novo com o mesmo clipe e outro `time` só reposiciona, sem reiniciar. Se o clipe muda e `blend` > 0, a mistura vinda do anterior termina normalmente: a velocidade 0 é a do `play` (medido no Godot 4.7.2: `speed_scale` = 0 congelaria a mistura, `custom_speed` = 0 não). Num clipe sem laço, no instante final o animador PARA (`is_playing()` fica falso), a pose segue aplicada e o `play` seguinte mistura a partir dela (medido). Falso, sem exceção e sem mudar nada, se não há personagem montado, o clipe não existe ou `time` ou `blend` não é número finito.
 func pose(clip: String, time: float, blend: float = -1.0) -> bool:
 	if _player == null or not _player.has_animation(clip) or not is_finite(time) or not is_finite(blend):
 		return false
@@ -284,7 +284,7 @@ func _blend_for(clip: String, blend: float) -> float:
 
 
 ## Uma chave nova para a biblioteca: String não vazia, sem os caracteres que a `AnimationLibrary` recusa com um erro no log ("/", ":", "," e "[") e que ainda não existe.
-func _is_free_key(key: Variant) -> bool:
+func _is_free_key(key: Variant) -> bool:  # Variant: a chave vem de um Dictionary sem tipo, conferida na linha seguinte
 	if typeof(key) != TYPE_STRING:
 		return false
 	var text: String = key
@@ -292,10 +292,10 @@ func _is_free_key(key: Variant) -> bool:
 
 
 ## A forma de uma entrada de `add_clips`: Dictionary com "path" (String `res://`), "name" (String não vazia) e, se houver, "loop" bool.
-static func _is_clip_spec(spec: Variant) -> bool:
+static func _is_clip_spec(spec: Variant) -> bool:  # Variant: a entrada vem de um Dictionary sem tipo, conferida na linha seguinte
 	if typeof(spec) != TYPE_DICTIONARY:
 		return false
 	var row: Dictionary = spec
-	var path: Variant = row.get("path")
-	var clip_name: Variant = row.get("name")
+	var path: Variant = row.get("path")  # Variant: fronteira com o Dictionary sem tipo, conferido logo abaixo
+	var clip_name: Variant = row.get("name")  # Variant: idem
 	return typeof(path) == TYPE_STRING and String(path).begins_with(RES_PREFIX) and typeof(clip_name) == TYPE_STRING and not String(clip_name).is_empty() and (not row.has("loop") or typeof(row["loop"]) == TYPE_BOOL)

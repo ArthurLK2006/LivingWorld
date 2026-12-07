@@ -1,5 +1,5 @@
 extends GutTest
-## ART-14c-1: a API de clipes do CharacterAssembler (`add_clips`, `add_clip`, `has_clip`, `clip_of`, `play` com mistura e velocidade e `pose`) com ativos REAIS: a guerreira montada (catálogo real mais as linhas dela, como em test_weapon_attach.gd) e os clipes da UAL com os nomes do motor (o importador tira o `_Loop`: Idle, Walk, Jog_Fwd, Idle_Talking, Interact, PickUp_Table). Sem janela: o animador anda só por `advance`.
+## ART-14c-1: a API de clipes do CharacterAssembler (`add_clips`, `add_clip`, `has_clip`, `clip_of`, `play` com mistura e velocidade e `pose`) com ativos REAIS: a guerreira montada (catálogo real mais as linhas dela, como em test_weapon_attach.gd) e os clipes da UAL com os nomes do motor (o importador tira o `_Loop`: Idle, Walk, Jog_Fwd, Idle_Talking, Interact). Sem janela: o animador anda só por `advance`.
 
 const BASE: String = "res://assets/characters/lwae/guerreira/"
 const UAL: String = "res://assets/characters/quaternius/animations/UAL1_Standard_Subset.glb"
@@ -102,11 +102,12 @@ func test_add_clips_retargets_exactly_like_build_and_keeps_what_was_there() -> v
 
 func test_add_clips_loop_flag_sets_the_mode_and_absent_keeps_the_source() -> void:
 	var assembler: CharacterAssembler = _built()
-	assert_true(assembler.add_clips({"talk_once": {"path": UAL, "name": "Idle_Talking", "loop": false}, "interact_loop": {"path": UAL, "name": "Interact", "loop": true}, "interact_b": {"path": UAL, "name": "Interact"}, "walk_b": WALK}))
+	assert_true(assembler.add_clips({"talk_once": {"path": UAL, "name": "Idle_Talking", "loop": false}, "interact_loop": {"path": UAL, "name": "Interact", "loop": true}, "interact_b": {"path": UAL, "name": "Interact"}, "talk_src": {"path": UAL, "name": "Idle_Talking"}, "walk_b": WALK}))
 	assert_eq(assembler.clip_of("talk_once").loop_mode, Animation.LOOP_NONE, "a fonte repete e loop=false desliga")
 	assert_eq(assembler.clip_of("interact_loop").loop_mode, Animation.LOOP_LINEAR, "a fonte não repete e loop=true liga")
 	assert_eq(assembler.clip_of("interact_b").loop_mode, Animation.LOOP_NONE, "ausente: a fonte, sem laço")
 	assert_eq(assembler.clip_of("walk_b").loop_mode, Animation.LOOP_LINEAR, "ausente: a fonte, em laço")
+	assert_eq(assembler.clip_of("talk_src").loop_mode, Animation.LOOP_LINEAR, "controle: a fonte do talk_once repete, então loop=false é que a desliga")
 
 
 func test_add_clips_refuses_every_bad_input_and_changes_nothing() -> void:
@@ -126,6 +127,11 @@ func test_add_clips_refuses_a_valid_file_served_from_outside_res() -> void:
 	var served: PackedScene = (load(UAL) as PackedScene).duplicate() as PackedScene
 	served.take_over_path("user://memory_only_ual.tscn")
 	assert_true(ResourceLoader.exists("user://memory_only_ual.tscn"), "servida pela memória")
+	var probe: Node = CharacterSceneLoader.instantiate("user://memory_only_ual.tscn")
+	assert_not_null(probe, "controle: a cópia em memória se instancia, então só o guarda a barra")
+	if probe != null:
+		assert_not_null(CharacterSceneLoader.skeleton_of(probe), "controle: com esqueleto")
+		probe.free()
 	assert_false(assembler.add_clips({"x": {"path": "user://memory_only_ual.tscn", "name": "Walk"}}))
 	assert_eq(_keys(assembler), before)
 
@@ -229,6 +235,22 @@ func test_pose_holds_the_instant_at_speed_zero_clamps_the_time_and_refuses_bad_i
 	assert_eq(assembler.current_clip(), "interact", "recusado: nada mudou")
 
 
+func test_pose_at_the_end_of_a_clip_without_loop_stops_the_player_but_keeps_the_pose() -> void:
+	var assembler: CharacterAssembler = _built()
+	var player: AnimationPlayer = _player(assembler)
+	var length: float = assembler.clip_of("interact").length
+	assert_true(assembler.pose("interact", length))
+	assert_false(assembler.is_playing(), "sem laço, no instante final o animador para")
+	player.advance(0.5)
+	assert_lt(_gap(_applied(assembler), _pure(assembler, "interact", length)), SAME, "a pose do fim segue aplicada")
+	assert_true(assembler.play("walk", 0.4))
+	assert_true(assembler.is_playing())
+	_advance(assembler, 1)
+	assert_gt(_gap(_applied(assembler), _pure(assembler, "walk", player.current_animation_position)), APART, "o play seguinte mistura a partir da pose do fim")
+	_advance(assembler, 4)
+	assert_lt(_gap(_applied(assembler), _pure(assembler, "walk", player.current_animation_position)), SAME, "e termina no walk")
+
+
 func test_pose_blend_from_the_previous_clip_finishes_even_at_speed_zero() -> void:
 	var assembler: CharacterAssembler = _built()
 	assembler.play("idle")
@@ -246,4 +268,10 @@ func test_add_clips_passes_the_options_to_the_retarget() -> void:
 	var options: CharacterRetarget.Options = CharacterRetarget.Options.new()
 	options.samples_per_second = 60.0
 	assert_true(assembler.add_clips({"walk_60": WALK}, options))
-	assert_gt(assembler.clip_of("walk_60").track_get_key_count(2), assembler.clip_of("walk").track_get_key_count(2) * 1.5, "60 por segundo: cerca do dobro de chaves")
+	var path: NodePath = NodePath("%s:%s" % [CharacterRetarget.SKELETON_NODE, BONE])
+	var dense: Animation = assembler.clip_of("walk_60")
+	var sparse: Animation = assembler.clip_of("walk")
+	var dense_keys: int = dense.track_get_key_count(dense.find_track(path, Animation.TYPE_ROTATION_3D))
+	var sparse_keys: int = sparse.track_get_key_count(sparse.find_track(path, Animation.TYPE_ROTATION_3D))
+	assert_gt(sparse_keys, 2, "a trilha medida existe e é amostrada")
+	assert_gt(float(dense_keys), float(sparse_keys) * 1.5, "60 por segundo: cerca do dobro de chaves")

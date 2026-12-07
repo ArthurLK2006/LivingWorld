@@ -83,7 +83,11 @@ func test_every_refusal_returns_null() -> void:
 	var idle: Animation = _clip("idle")
 	var without_hand: Animation = idle.duplicate() as Animation
 	without_hand.remove_track(without_hand.find_track(_path("hand_r"), Animation.TYPE_ROTATION_3D))
-	var cases: Array[Array] = [[null, idle, ARM, AT], [walk, null, ARM, AT], [walk, idle, PackedStringArray(), AT], [walk, idle, ARM, NAN], [walk, idle, ARM, INF], [walk, idle, ARM, -INF], [walk, without_hand, ARM, AT], [without_hand, idle, ARM, AT], [walk, idle, PackedStringArray(["hand_r", "no_such_bone"]), AT], [walk, idle, PackedStringArray([""]), AT]]
+	var keyless: Animation = idle.duplicate() as Animation
+	var keyless_hand: int = keyless.find_track(_path("hand_r"), Animation.TYPE_ROTATION_3D)
+	while keyless.track_get_key_count(keyless_hand) > 0:
+		keyless.track_remove_key(keyless_hand, 0)
+	var cases: Array[Array] = [[walk, keyless, ARM, AT], [null, idle, ARM, AT], [walk, null, ARM, AT], [walk, idle, PackedStringArray(), AT], [walk, idle, ARM, NAN], [walk, idle, ARM, INF], [walk, idle, ARM, -INF], [walk, without_hand, ARM, AT], [without_hand, idle, ARM, AT], [walk, idle, PackedStringArray(["hand_r", "no_such_bone"]), AT], [walk, idle, PackedStringArray([""]), AT]]
 	for index: int in cases.size():
 		assert_null(ClipCompose.hold_bones(cases[index][0], cases[index][1], cases[index][2], cases[index][3]), "recusa o caso %d" % index)
 
