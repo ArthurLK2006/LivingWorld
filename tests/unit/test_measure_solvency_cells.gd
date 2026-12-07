@@ -216,6 +216,7 @@ func test_a_site_that_runs_again_leaves_the_idle_count() -> void:
 
 
 ## Um local que volta a rodar e para DE NOVO começa a contar outra vez do 1: só volta a passar do limite na oitava linha em que é visto parado depois da nova parada (e não direto, como se a parada antiga continuasse).
+## Conta com a calibração de hoje (a fazenda para sozinha em poucos dias): se a economia mudar, o teste falha à vista na linha da segunda parada. Os dias sem chamada de `_numbers` são dias em que nada volta a rodar.
 func test_a_site_that_stops_again_restarts_its_sequence_at_one() -> void:
 	var rig: Rig = _rig(MORNING)
 	var total: int = _site_count(rig)

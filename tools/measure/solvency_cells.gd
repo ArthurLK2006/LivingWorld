@@ -15,7 +15,7 @@ const COLUMN_POSTS_PAID: String = "posts_paid_hours"
 
 var _economy: EconomyModule
 var _settlements: Array[String] = []
-## Os IDs dos postos de serviço (lidos uma vez): é por eles que o `WagesPaid` de posto se distingue o de local de produção.
+## Os IDs dos postos de serviço (lidos uma vez): é por eles que o `WagesPaid` de posto se distingue do de local de produção.
 var _post_ids: Dictionary[int, bool] = {}
 ## Local de produção parado agora: o dia da primeira linha em que foi visto parado. Quem volta a rodar sai daqui.
 var _stopped_since: Dictionary[int, int] = {}
@@ -41,7 +41,7 @@ func columns() -> PackedStringArray:
 	return names
 
 
-## As células do dia `day` (o dia da linha, que só cresce de uma chamada para a outra). Chamar duas vezes no mesmo dia, sem passo no meio, dá o mesmo resultado.
+## As células do dia `day` (o dia da linha). A parada de um local é `day` menos o primeiro dia em que a linha o viu parado, mais 1: para a conta ser exata, chame uma vez por dia (como o medidor faz), porque uma retomada entre duas chamadas passa despercebida. Chamar duas vezes no mesmo dia, sem passo no meio, dá o mesmo resultado.
 func row(day: int) -> PackedStringArray:
 	var cells: PackedStringArray = PackedStringArray()
 	for settlement_id: String in _settlements:
