@@ -72,4 +72,23 @@ if "$runner" --verbose < /dev/null > "$output" 2>&1; then
     echo 'FALHA: opção desconhecida deveria falhar'; exit 1
 fi
 echo 'OK: argumento inválido, dias negativos e opção desconhecida rejeitados'
-echo 'measure_economy: aprovado em 7 casos válidos e 3 inválidos.'
+# Colunas de solvência (régua P29, flag --solvency; opcional porque o cabeçalho sem ela termina em goods_ok,merchants_*): com a flag o cabeçalho é o de antes mais os 6 nomes NO FIM, as colunas antigas de cada linha ficam idênticas às da
+# execução sem a flag, toda linha tem o mesmo número de colunas e as contas fecham (os 3 caixas somam o money_market; locais parados há mais de 7 dias cabem nos locais; a maior parada fica entre 0 e o dia; as horas de folha de posto
+# começam em 0, nunca descem e cabem em postos x 24 x dia).
+solvency_names='money_market_a,money_market_b,money_market_c,sites_idle_max_days,sites_idle_over_7d,posts_paid_hours'
+"$runner" --days 3 --seed 1 --solvency < /dev/null > "$output" 2>&1 || { echo 'FALHA: measure_economy --days 3 --seed 1 --solvency deveria terminar com código 0'; cat "$output"; exit 1; }
+table_of "$output" > "$second.solvency"
+solvency_header=$(head -n 1 "$second.solvency")
+[ "$solvency_header" = "$header,$solvency_names" ] || { rm -f "$second.solvency"; echo "FALHA: o cabeçalho com --solvency deveria ser o sem a flag mais '$solvency_names'"; echo "$solvency_header"; exit 1; }
+awk -F, -v n="$columns" '{ line = $1; for (i = 2; i <= n; i++) line = line "," $i; print line }' "$second.solvency" | cmp -s - "$second" || { rm -f "$second.solvency"; echo 'FALHA: com --solvency as colunas antigas deveriam ser idênticas às da execução sem a flag'; exit 1; }
+bad=$(awk -F, -v n="$((columns + 6))" 'NF != n { count += 1 } END { print count + 0 }' "$second.solvency")
+[ "$bad" -eq 0 ] || { rm -f "$second.solvency"; echo "FALHA: $bad linha(s) com --solvency com número de colunas diferente de $((columns + 6))"; exit 1; }
+awk -F, -v header="$solvency_header" 'BEGIN { n = split(header, names, ",") ; for (i = 1; i <= n; i++) col[names[i]] = i }
+    NR > 1 { day = $col["day"]; idle = $col["sites_idle_max_days"]; paid = $col["posts_paid_hours"]
+             if ($col["money_market_a"] + $col["money_market_b"] + $col["money_market_c"] != $col["money_market"] || $col["sites_idle_over_7d"] > $col["sites"] || idle < 0 || idle > day || paid < last_paid || paid > $col["posts"] * 24 * day) { bad += 1 }
+             if (NR == 2 && paid != 0) { bad += 1 }
+             last_paid = paid }
+    END { exit (bad > 0) }' "$second.solvency" || { rm -f "$second.solvency"; echo 'FALHA: colunas de solvência incoerentes (caixas, paradas ou folha de postos)'; exit 1; }
+rm -f "$second.solvency"
+echo 'OK: --solvency acrescenta as 6 colunas no fim, as antigas ficam idênticas e as contas fecham em todo dia'
+echo 'measure_economy: aprovado em 8 casos válidos e 3 inválidos.'

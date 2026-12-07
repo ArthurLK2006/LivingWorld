@@ -1,5 +1,5 @@
 extends SceneTree
-## Medidor da economia, sem janela: `tools/measure_economy --days N [--seed S] [--markets]`.
+## Medidor da economia, sem janela: `tools/measure_economy --days N [--seed S] [--markets] [--solvency]`.
 ## Joga o jogo REAL (o mesmo `GameAppNode.start_default_game` do jogo) por N dias simulados e imprime UMA linha CSV por dia
 ## (mais o cabeçalho): o dia 0 é o estado de partida; as demais amostras saem às 05:45, a hora em que o jogo novo começa.
 ## Colunas: vivos e mortos; dinheiro MOVIDO acumulado por motivo do livro-razão (`led_*`, o `moved` de `peek_ledger_totals`),
@@ -8,7 +8,8 @@ extends SceneTree
 ## comida por povoado (no mercado e nos inventários dos NPCs vivos); maior e menor preço de tabela por bem entre os mercados;
 ## e a conferência do dia (`validate`, conservação do dinheiro e dos bens). No FIM vêm as colunas de comerciantes (`merchants_*`,
 ## `MerchantCells`, LW-098h4: vivos, em viagem, `held`, viagens concluídas, lucro realizado e a maior fome; valem 0 sem comerciante e
-## nenhuma coluna antiga muda). Com `--markets`, depois da tabela vêm linhas que
+## nenhuma coluna antiga muda). Com `--solvency` (opcional, porque o contrato da LW-098h4 manda o cabeçalho terminar em `merchants_*`), as colunas de solvência
+## (`SolvencyCells`) vêm DEPOIS das de comerciantes: o caixa de cada mercado, a maior parada de local de produção em dias, quantos passam do limite e as horas de folha de posto pagas; sem a flag a saída não muda. Com `--markets`, depois da tabela vêm linhas que
 ## começam com `#`: o estado dos mercados no último dia, que serve para calcular a melhor viagem de um comerciante.
 ## Não grava nada em disco: tudo sai pelo stdout. Sai com 0 se todos os dias fecharam sem problema; com 1 se não ou se o
 ## argumento for inválido. A semente só é aceita por `SimulationHostNode.start_new_game`: o `start_default_game` usa sempre
@@ -26,6 +27,8 @@ var _goods: Array[String] = []
 var _food_goods: Array[String] = []
 ## As colunas de comerciantes (LW-098h4): criada logo depois de o jogo começar, antes do primeiro passo, para ouvir todos os `CaravanArrived`.
 var _merchants: MerchantCells
+## As colunas de solvência: só existem com `--solvency` (nascem logo depois das de comerciantes, antes do primeiro passo, para ouvir todos os `WagesPaid`); sem a flag ficam `null` e a saída não muda.
+var _solvency: SolvencyCells
 
 
 func _initialize() -> void:
@@ -33,6 +36,7 @@ func _initialize() -> void:
 	var world_seed: int = 0
 	var has_seed: bool = false
 	var wants_markets: bool = false
+	var wants_solvency: bool = false
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	var index: int = 0
 	while index < arguments.size():
@@ -41,9 +45,13 @@ func _initialize() -> void:
 			wants_markets = true
 			index += 1
 			continue
+		if flag == "--solvency":
+			wants_solvency = true
+			index += 1
+			continue
 		var value: String = arguments[index + 1] if index + 1 < arguments.size() else ""
 		if (flag != "--days" and flag != "--seed") or not value.is_valid_int():
-			_fail("argumento inválido: '%s %s'. Uso: tools/measure_economy --days N [--seed S] [--markets]" % [flag, value])
+			_fail("argumento inválido: '%s %s'. Uso: tools/measure_economy --days N [--seed S] [--markets] [--solvency]" % [flag, value])
 			return
 		if flag == "--days":
 			days = value.to_int()
@@ -63,6 +71,8 @@ func _initialize() -> void:
 		return
 	_discover_names()
 	_merchants = MerchantCells.new(_host.npc, _host.economy, _host.runner.world.context.events)
+	if wants_solvency:
+		_solvency = SolvencyCells.new(_host.economy, _settlements, _host.runner.world.context.events)
 	var header: PackedStringArray = _header()
 	print(COLUMN_SEPARATOR.join(header))
 	var is_valid: bool = true
@@ -139,6 +149,8 @@ func _header() -> PackedStringArray:
 		cells.append("used_" + good_id)
 	cells.append_array(PackedStringArray(["problems", "money_ok", "goods_ok"]))
 	cells.append_array(PackedStringArray(MerchantCells.COLUMNS))
+	if _solvency != null:
+		cells.append_array(_solvency.columns())
 	return cells
 
 
@@ -165,6 +177,8 @@ func _row(day: int) -> PackedStringArray:
 	var conservation: EconomyReplies.ConservationQuery = _host.economy.peek_conservation()
 	cells.append_array(PackedStringArray([str(_host.runner.world.validate().size()), "1" if conservation.ok else "0", "1" if _host.economy.peek_goods_conservation().ok else "0"]))
 	cells.append_array(_merchants.row())
+	if _solvency != null:
+		cells.append_array(_solvency.row(day))
 	return cells
 
 
