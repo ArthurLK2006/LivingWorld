@@ -1,14 +1,15 @@
 class_name Inventory2View
 extends InventoryView
 ## PROTÓTIPO visual V1 do Inventário 2.0 (ligado só por `LW_INVENTORY_V2=1`; o painel do jogo continua sendo a `InventoryView`). Herda dela o comportamento (tecla, Esc, congelar, bloqueio, pausa, `equip` e `unequip` pela ponte e o mesmo `InventoryViewModel`) e troca só o que se vê.
-## Para o `open` herdado servir sem mudar o painel atual, o `_layout` herdado recebe o nó que ele usa: o Fechar.
+## Para o `open` herdado servir sem mudar o painel atual, o `_layout` herdado recebe os dois nós que ele usa: as dicas e o Fechar.
 
 const KEY: String = "ui.inventory2.%s"
 ## O desenho apagado de um slot que opera e está vazio.
 const EMPTY_SLOT_ICONS: Dictionary[String, String] = {"weapon": "item_sword", "armor": "item_armor_light"}
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.35)
 const ACTION_NEXT: StringName = &"ui_focus_next"
-const ACTION_ACCEPT: StringName = &"ui_accept"
+## A tecla que equipa a entrada em foco: só o Enter (o `ui_text_submit` do Godot). O `ui_accept` inclui o Espaço, que no mundo é o pulo: nas entradas ele só escolhe, como um clique.
+const ACTION_EQUIP: StringName = &"ui_text_submit"
 const CATEGORY_KEYS: Array[String] = ["category.equipment", "category.consumables", "category.resources", "category.mission"]
 const SUBFILTER_KEYS: Array[String] = ["filter.all", "filter.weapons", "filter.armors", "filter.accessories", "filter.others"]
 const ORDER_KEYS: Array[String] = ["sort.name", "sort.weight", "sort.quality", "sort.quantity"]
@@ -37,6 +38,7 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	root.theme = Inventory2Theme.build()
 	add_child(root)
 	_nodes.build(root)
+	_layout.hints = _nodes.hints
 	_layout.close_button = _nodes.close_button
 	root.resized.connect(_fit_window.bind(root))
 	_fit_window(root)
@@ -46,9 +48,11 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	return true
 
 
-## No lugar do texto do painel atual, as dicas desta tela são teclas desenhadas (chamado pelo `open` herdado).
-func _show_key_hints() -> void:
-	_nodes.hint_bar.show_hints(_hint_list())
+func open() -> void:
+	var was_open: bool = is_open()
+	super()
+	if is_open() and not was_open:
+		_nodes.hint_bar.show_hints(_hint_list())
 
 
 ## As dicas do pé da janela: as teclas vêm do InputMap (se o jogador as trocar, a dica acompanha); o duplo clique é um gesto, não uma tecla.
@@ -56,7 +60,7 @@ func _hint_list() -> Array[Inventory2Hints.Hint]:
 	return [
 		Inventory2Hints.Hint.new([_key_of(InputActions.INVENTORY_TOGGLE), _key_of(ACTION_CANCEL)], _word("hint.close")),
 		Inventory2Hints.Hint.new([_key_of(ACTION_NEXT)], _word("hint.focus")),
-		Inventory2Hints.Hint.new([_key_of(ACTION_ACCEPT)], _word("hint.equip")),
+		Inventory2Hints.Hint.new([_key_of(ACTION_EQUIP)], _word("hint.equip")),
 		Inventory2Hints.Hint.new([_word("hint.double_click")], _word("hint.equip")),
 	]
 
@@ -142,10 +146,17 @@ func _show() -> void:
 
 func _rebuild() -> void:
 	var focus_key: String = _focused_key()
+	var was_on_action: bool = is_inside_tree() and get_viewport().gui_get_focus_owner() == _nodes.card.action
 	_show_filters()
 	_show_entries()
 	_show_slots()
 	_show_detail()
+	# O botão do cartão some e volta no redesenho e perde o foco: devolve-o (ou à entrada escolhida), para o teclado não ficar sem lugar.
+	if was_on_action:
+		if _nodes.card.action.visible and not _nodes.card.action.disabled:
+			_nodes.card.action.grab_focus()
+			return
+		focus_key = _selected
 	if not focus_key.is_empty():
 		var again: Button = _nodes.tiles.get(focus_key) as Button
 		if again != null:
@@ -243,6 +254,7 @@ func _connect_controls() -> void:
 	_nodes.order.item_selected.connect(set_order)
 	_nodes.mode.pressed.connect(toggle_mode)
 	_nodes.card.action.pressed.connect(act)
+	_nodes.card.action.gui_input.connect(_action_input)
 
 
 func _show_filters() -> void:
@@ -275,11 +287,18 @@ func _show_entries() -> void:
 	_nodes.empty.text = _word("empty") if _model.is_valid() else _texts.get_text(KEY_UNAVAILABLE)
 
 
-## Na entrada, o Enter (a ação de aceitar) e o duplo clique com o botão ESQUERDO a ativam; o clique simples só escolhe.
+## O segundo clique de um duplo clique no botão do cartão não vale: o primeiro troca "Equipar" por "Desequipar" e o segundo desfaria sem querer.
+func _action_input(event: InputEvent) -> void:
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	if mouse != null and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+
+
+## Na entrada, o Enter (`ACTION_EQUIP`) e o duplo clique com o botão ESQUERDO a ativam; o clique simples e o Espaço só escolhem.
 func _entry_input(event: InputEvent, key: String) -> void:
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	var is_double_click: bool = mouse != null and mouse.pressed and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT
-	if event.is_action_pressed(ACTION_ACCEPT, false, true) or is_double_click:
+	if event.is_action_pressed(ACTION_EQUIP, false, true) or is_double_click:
 		get_viewport().set_input_as_handled()
 		activate(key)
 

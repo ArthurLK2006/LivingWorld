@@ -361,8 +361,7 @@ func test_keyboard_reaches_every_area_and_accept_chooses_and_equips_an_entry() -
 	for node_name: String in [tile_name, "Inv2Action", "Inv2Close", "Inv2Search", "Inv2Order", "Inv2Mode", "Inv2Slot_weapon", "Inv2Category_1"]:
 		assert_true(reached.has(node_name), "O Tab alcança %s." % node_name)
 	(_node(tile_name) as Button).grab_focus()
-	var accept: InputEventAction = InputEventAction.new()
-	accept.action = &"ui_accept"
+	var accept: InputEventKey = InputMap.action_get_events(&"ui_text_submit")[0].duplicate() as InputEventKey
 	for pressed: bool in [true, false]:
 		accept.pressed = pressed
 		get_viewport().push_input(accept.duplicate() as InputEvent)
