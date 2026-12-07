@@ -142,7 +142,10 @@ func _rebuild() -> void:
 	if not focus_key.is_empty():
 		var again: Button = _nodes.tiles.get(focus_key) as Button
 		if again != null:
+			# A entrada recém-criada ainda não tem posição: com o acompanhamento do foco ligado, a rolagem saltaria e o segundo clique de um duplo clique cairia em outra peça.
+			_nodes.scroll.follow_focus = false
 			again.grab_focus()
+			_nodes.scroll.follow_focus = true
 		else:
 			_focus_first()
 
@@ -269,7 +272,7 @@ func _show_entries() -> void:
 func _entry_input(event: InputEvent, key: String) -> void:
 	var mouse: InputEventMouseButton = event as InputEventMouseButton
 	var is_double_click: bool = mouse != null and mouse.pressed and mouse.double_click and mouse.button_index == MOUSE_BUTTON_LEFT
-	if event.is_action_pressed(ACTION_ACCEPT) or is_double_click:
+	if event.is_action_pressed(ACTION_ACCEPT, false, true) or is_double_click:
 		get_viewport().set_input_as_handled()
 		activate(key)
 

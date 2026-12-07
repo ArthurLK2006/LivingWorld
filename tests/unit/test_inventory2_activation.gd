@@ -9,6 +9,9 @@ const SWORD: String = "item_sword"
 const QUALITY: int = 60
 const BREAD: String = "bread"
 const BREAD_UNITS: int = 3
+## Um segundo bem, que vem antes do pão na ordem por nome (a entrada escolhida ao abrir não é o pão).
+const GRAIN: String = "grain"
+const SWORD_WEIGHT: int = 4
 const FOOD: String = "food"
 const ACCEPT: StringName = &"ui_accept"
 const VIEW_SIZE: Vector2i = Vector2i(1152, 648)
@@ -32,6 +35,7 @@ class GoodsBridge:
 	func peek_inventory_view(actor_id: int) -> BridgePlayerEquipmentReplies.InventoryViewReply:
 		var reply: BridgePlayerEquipmentReplies.InventoryViewReply = super(actor_id)
 		reply.goods.append(BridgePlayerEquipmentReplies.InventoryGoodEntry.new(BREAD, BREAD_UNITS, BREAD_UNITS, FOOD))
+		reply.goods.append(BridgePlayerEquipmentReplies.InventoryGoodEntry.new(GRAIN, 1, 2, FOOD))
 		return reply
 
 
@@ -77,6 +81,9 @@ func test_enter_on_the_focused_piece_chooses_and_equips_it_and_says_so() -> void
 	var view: Inventory2View = await _open_in()
 	var other: int = _item(SWORD, 1)
 	_entry(view, Inventory2Entries.ITEM_KEY % other).grab_focus()
+	_press(view, ACCEPT, true)
+	await _settle()
+	assert_eq(_slot_of(other), "", "Com o Alt junto não é o Enter: não equipa.")
 	_press(view, ACCEPT)
 	await _settle()
 	assert_eq(_slot_of(other), "weapon", "O Enter equipa a peça que tem o foco.")
@@ -110,12 +117,40 @@ func test_a_single_click_only_chooses_and_the_double_click_equips_but_only_with_
 	_double_click(_entry(view, key), MOUSE_BUTTON_LEFT)
 	await _settle()
 	assert_eq(_slot_of(sword), "weapon", "O duplo clique com o botão esquerdo equipa.")
+	assert_eq(_result(view), _texts.get_text("ui.inventory.equipped", {"item": _sword_name()}), "E uma vez só: a soltura não pede de novo.")
+
+
+func test_in_a_scrolled_list_choosing_keeps_the_scroll_and_the_double_click_equips_the_piece_under_the_pointer() -> void:
+	while _bridge.peek_inventory_view(_actor_id).total_weight + SWORD_WEIGHT <= _bridge.peek_inventory_view(_actor_id).capacity:
+		assert_true(_host.character.request_create_item(_actor_id, SWORD, QUALITY).result.ok, "Mochila cheia de espadas.")
+	var view: Inventory2View = await _open_in()
+	view.toggle_mode()
+	await _settle()
+	var scroll: ScrollContainer = _node(view, "Inv2Scroll") as ScrollContainer
+	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+	await _settle()
+	var bottom: int = scroll.scroll_vertical
+	assert_gt(bottom, 0, "A lista tem de rolar para o teste valer.")
+	var last: Button = _node(view, "Inv2List").get_children().back() as Button
+	var item_id: int = int(String(last.name).get_slice("_", 2))
+	var point: Vector2 = _center(last)
+	_click_at(view.get_viewport(), point, MOUSE_BUTTON_LEFT, false)
+	await _settle()
+	assert_eq(scroll.scroll_vertical, bottom, "Escolher não faz a rolagem saltar.")
+	_click_at(view.get_viewport(), point, MOUSE_BUTTON_LEFT, true)
+	await _settle()
+	assert_eq(_slot_of(item_id), "weapon", "O duplo clique equipa a peça que estava sob o ponteiro, não outra.")
+	assert_eq(scroll.scroll_vertical, bottom, "E equipar também não faz a rolagem saltar.")
+	(_node(view, "Inv2List").get_child(0) as Button).grab_focus()
+	await _settle()
+	assert_lt(scroll.scroll_vertical, bottom, "Depois disso a rolagem volta a acompanhar o foco do teclado.")
 
 
 func test_enter_on_a_good_only_chooses_it() -> void:
 	var view: Inventory2View = await _open_in()
 	view.select_category(Inventory2Entries.Category.CONSUMABLES)
 	await _settle()
+	assert_ne((_node(view, "Inv2DetailName") as Label).text, _texts.get_text("good.%s.name" % BREAD), "Antes do Enter outro bem está escolhido.")
 	_entry(view, Inventory2Entries.GOOD_KEY % BREAD).grab_focus()
 	_press(view, ACCEPT)
 	await _settle()
@@ -161,17 +196,28 @@ func _open_in() -> Inventory2View:
 	return view
 
 
-## A tecla da ação, apertada no viewport da tela (a primeira do InputMap).
-func _press(view: Node, action: StringName) -> void:
-	var event: InputEventKey = InputMap.action_get_events(action)[0].duplicate() as InputEventKey
-	event.pressed = true
-	view.get_viewport().push_input(event)
+## A tecla da ação (a primeira do InputMap) como o sistema a entrega: o aperto, um eco (tecla segurada) e a soltura.
+func _press(view: Node, action: StringName, with_alt: bool = false) -> void:
+	for state: Array[bool] in [[true, false], [true, true], [false, false]] as Array[Array]:
+		var event: InputEventKey = InputMap.action_get_events(action)[0].duplicate() as InputEventKey
+		event.pressed = state[0]
+		event.echo = state[1]
+		event.alt_pressed = with_alt
+		view.get_viewport().push_input(event)
 
 
-## O duplo clique no centro do controle: mexer, apertar com `double_click` e soltar, como o sistema entrega.
+## O duplo clique no centro do controle.
 func _double_click(control: Control, button: MouseButton) -> void:
-	var point: Vector2 = control.get_global_transform_with_canvas() * (control.size * 0.5)
-	var viewport: Viewport = control.get_viewport()
+	_click_at(control.get_viewport(), _center(control), button, true)
+
+
+## O centro do controle nas coordenadas do viewport dele.
+func _center(control: Control) -> Vector2:
+	return control.get_global_transform_with_canvas() * (control.size * 0.5)
+
+
+## Um clique num ponto da tela: mexer, apertar (com `double_click` no duplo) e soltar, como o sistema entrega.
+func _click_at(viewport: Viewport, point: Vector2, button: MouseButton, is_double: bool) -> void:
 	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point
@@ -180,7 +226,7 @@ func _double_click(control: Control, button: MouseButton) -> void:
 		var click: InputEventMouseButton = InputEventMouseButton.new()
 		click.button_index = button
 		click.pressed = is_press
-		click.double_click = is_press
+		click.double_click = is_press and is_double
 		click.position = point
 		click.global_position = point
 		viewport.push_input(click, true)
