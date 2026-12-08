@@ -1,28 +1,29 @@
-# Plano da frente de UX/UI: roteiro, o que anda já e dependências (08/12/2026)
+# Plano da frente de UX/UI: roteiro, linhas de trabalho e dependências (08/12/2026, atualizado à tarde)
 
-Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não registra aceite e não libera tela nenhuma. Segue o direcionamento de Arthur de 08/12 (nove frentes, nesta ordem) e os portões da delegação. Complementos: `DIAGNOSTICO_DAS_INTERFACES.md` e `KIT_DE_INTERFACE.md`.
+Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não registra aceite e não libera tela nenhuma. Segue o direcionamento de Arthur de 08/12 (nove frentes, nesta ordem) e os portões da delegação. Complementos: `DIAGNOSTICO_DAS_INTERFACES.md`, `KIT_DE_INTERFACE.md`, `MERCADO_2.md`, `OFICINA_E_COLETA.md` e `PREVIA_3D.md`.
 
 ## 1. Roteiro
 
 | # | Frente | Situação em 08/12 | O que a UX entrega | Abre quando |
 |---|---|---|---|---|
-| 01 | Inventário 2.0 | visual aprovado; integração pendente | #333 a #335 prontas; as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
+| 01 | Inventário 2.0 | visual aprovado; #333 a #335 aguardam a confirmação de Arthur ao Maestro; o resto depois do combate | as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
 | 02 | Biblioteca visual | padrões levantados | o kit; `ui/common/` nasce quando a segunda tela usar | junto com o mercado |
 | 03 | Mercado e comerciantes | proposta A: telas desenhadas aprovadas (08/12) e especificadas (`MERCADO_2.md`) | implementar em fatias | inventário integrado |
-| 04 | Prévia 3D e equipamentos | peças da guerreira no `main` | quadro 3D no inventário | catálogo e ligação item → peça (Maestro e Arte) |
+| 04 | Prévia 3D e equipamentos | peças da guerreira no `main`; encaminhamento em `PREVIA_3D.md` | quadro 3D no inventário | catálogo sem entrar no sorteio das NPCs e ligação item → peça (Maestro e Arte) |
 | 05 | HUD de combate | em rascunho (#309, #310), do Maestro | avaliação e acabamento; **sem HUD concorrente** | combate integrado e retorno da Prova 1 |
-| 06 | Fabricação e profissões | oficina e coleta funcionam, estilo antigo | as duas com a base comum e o "cancelar"; depois perícias | base comum; perícias: leituras novas e roadmap (LW-149, LW-172) |
+| 06 | Fabricação e profissões | auditadas; três propostas de oficina e três de coleta no Canvas | implementar a escolhida; depois perícias | escolha de Arthur e liberação do Maestro; perícias: leituras novas e roadmap (LW-149, LW-172) |
 | 07 | NPCs, contratos e diário | uma frase por conversa; sem diário; sem contrato publicado | telas quando houver dado | contratos de dados do Maestro |
 | 08 | Mapa e exploração | não existe | tela de mapa | LW-170, LW-172, LW-173 |
 | 09 | Menus, configurações e estratégicas | só pausa e salvar rápido | menus, opções, salvar, ajuda, acessibilidade | LW-175, LW-176, LW-186 |
 
 Se uma frente estiver parada por dependência (04 ou 05), a UX segue na próxima que não dependa dela.
 
-## 2. O que anda já, sem atrapalhar o combate
-1. Integrar o inventário até onde não há arquivo compartilhado: #333 a #335 e, depois, as peças novas (a forma, em fatias ou num PR único, é do Maestro).
-2. Feito em 08/12: a proposta de mercado escolhida detalhada em maquete (aprovada por Arthur) e em `MERCADO_2.md`, sem código de jogo.
+## 2. Duas linhas de trabalho
+**Linha 1: transformar em jogo o que já foi aprovado.** Inventário 2.0 primeiro (#333 a #335 e, depois, as peças novas), mercado em seguida. O Maestro liberou antecipar peças novas do inventário que não toquem o combate, o `pt_br.json` nem a cena, em rascunho e dentro do teto; peça comum só nasce com o primeiro uso real.
 
-Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data/text/pt_br.json` são do combate) e qualquer código do mercado novo.
+**Linha 2: preparar o próximo desenho.** Oficina e coleta entregues em maquete. **No máximo uma grande etapa de desenho à frente do código** (Arthur, 08/12): hoje o mercado já está à frente, então, depois da escolha da oficina e da coleta, não preparo desenho novo até o inventário e o mercado avançarem. Sem novas rodadas de inventário ou mercado, salvo defeito concreto.
+
+Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data/text/pt_br.json` são do combate) e código do mercado, da oficina ou da coleta.
 
 ## 3. Dependências e pedidos
 
@@ -30,12 +31,13 @@ Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data
 | # | Pedido | Para quê |
 |---|---|---|
 | M1 | integrar o 2.0 (sequência no #331), incluindo as leituras de categoria e moedas, e torná-lo o padrão com o antigo de alternativa | frente 01 |
-| M2 | peso unitário de cada bem negociado, na leitura do mercado | frente 03 ("peso depois" e "peso demais" antes de apertar) |
-| M3 | guerreira no catálogo e a ligação id do item → arma e armadura | frente 04 |
+| M2 | peso unitário de cada bem negociado, na leitura do mercado (o Maestro fará junto da implementação do mercado) | frente 03 ("peso depois" e "peso demais" antes de apertar) |
+| M3 | guerreira num catálogo sem entrar no sorteio das NPCs e a ligação id do item → arma e armadura (`PREVIA_3D.md`) | frente 04 |
 | M4 | vida atual e máxima do jogador em `CombatHudReply` | HUD antes da Prova 2 (derrota) |
 | M5 | corrigir o pulo ao fechar o inventário com o Espaço segurado | defeito de hoje no `main` |
-| M6 | decisão P43 (escala das telas) | frentes 02 em diante |
+| M6 | decisão P43 (escala das telas); o Maestro vai apresentar a mudança e os testes | frentes 02 em diante |
 | M7 | mais tarde: leitura de "meus contratos" e das perícias que faltam | frentes 06 e 07 |
+| M8 | oficina e coleta: instrutor, leituras antes de coletar, tipo no cancelar e clique na tela do mundo (O1 a O4 do `OFICINA_E_COLETA.md`) | frente 06 |
 
 ### À Arte (`lw-arte`)
 | # | Pedido | Situação |
@@ -53,8 +55,10 @@ Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data
 | E4 | contratos: postador desligado até a decisão de Arthur (LW-107c3); o texto da aba vazia diz outra coisa | respondido em 08/12; a tela nova usa um texto que vale com o postador ligado ou desligado |
 
 ### A Arthur
-1. Decidir se a tela pode mostrar preços de outros povoados (é decisão de jogo, não de layout; a especificação atual não mostra).
-2. Quando quiser conferir os ajustes de 08/12 na tela: autorizar uma execução com janela.
+1. Escolher o formato da oficina (A, B ou C) e o da coleta (1, 2 ou 3).
+2. O texto da oficina promete aprender com instrutor, o que o jogo ainda não faz: ligar o aprendizado (tarefa do roadmap) ou tirar a promessa.
+
+Respondido em 08/12: a tela **não** mostra preços de outros povoados por enquanto.
 
 ## 4. Registro
 Os pedidos vão por mensagem curta a cada frente (`MAESTRO.md` §9); a fila e as pendências oficiais são do Maestro, que decide o que entra nelas. Custo adicional: **zero** em todas as etapas.

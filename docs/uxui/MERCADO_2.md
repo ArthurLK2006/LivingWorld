@@ -5,6 +5,7 @@ Arthur escolheu a A em 08/12/2026 e, no mesmo dia, aprovou as telas desenhadas d
 ## 1. Escopo
 - Nova apresentação das três abas que já existem, com as mesmas regras, ações e teclas (Esc ou E fecham; setas escolhem; Tab muda de campo; Enter confirma).
 - Fica fora: comerciante com nome, pechincha, compra de equipamento, preços de outros povoados, histórico, carrinho, descartar e qualquer mudança de regra.
+- Preços de outros povoados: **por enquanto não** (Arthur, 08/12: a descoberta pela exploração tem valor). Se um dia entrar, é decisão de jogo, tratada com a Economia e o Maestro.
 - Tamanho de referência: 1152×648 (janela padrão do jogo).
 
 ## 2. Estrutura

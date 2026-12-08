@@ -1,16 +1,16 @@
 # Diagnóstico das interfaces do Living World (07/12, atualizado em 08/12/2026)
 
-Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332), ramos em rascunho, GDD seção 21, roadmap, delegação da frente e decisões de 05 a 08/12. **Lista só o que existe; não cria funcionalidade, atributo nem regra.** O Inventário 2.0 foi visto em 7 fotos numa janela (08/12, antes dos últimos ajustes); o mercado foi auditado por leitura de código e por uma sonda sem janela; as demais telas, só por código e documentos.
+Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332; oficina, coleta e prévia 3D revistas em `52b90f59`), ramos em rascunho, GDD seção 21, roadmap, delegação da frente e decisões de 05 a 08/12. **Lista só o que existe; não cria funcionalidade, atributo nem regra.** O Inventário 2.0 foi visto em 7 fotos numa janela (08/12, antes dos últimos ajustes); o mercado foi auditado por leitura de código e por uma sonda sem janela; as demais telas, só por código e documentos. Detalhes novos em `OFICINA_E_COLETA.md` e `PREVIA_3D.md`.
 
 ## 1. Panorama
 
 | Interface | Hoje | De quem | Dá para avançar? |
 |---|---|---|---|
 | Inventário e equipamento | funciona; 2.0 com visual aprovado, integração pendente | UX (integra o Maestro) | sim: fatias sem conflito com o combate |
-| Prévia 3D | não existe; peças da guerreira no `main` | UX (quadro) e Arte (peças) | não: faltam catálogo e ligação item → peça |
+| Prévia 3D | não existe; peças da guerreira no `main` | UX (quadro) e Arte (peças) | não: faltam catálogo e ligação item → peça (`PREVIA_3D.md`) |
 | HUD de combate e habilidades | em rascunho (#309, #310) | Maestro; passa à UX depois da Prova 1 | só avaliação (seção 3) |
 | Mercado, venda e contratos | no `main`, funcionam; auditado | UX | desenho da proposta A aprovado (08/12); código depois do inventário |
-| Oficina e coleta | no `main`, funcionam | UX | depois do mercado |
+| Oficina e coleta | no `main`, funcionam; auditadas | UX | propostas no Canvas, aguardando a escolha de Arthur; código depois |
 | Perícias e aprendizado | só dois números dentro de outras telas | UX quando o roadmap liberar | não |
 | Diário e Crônica | não existe | roadmap | não |
 | NPCs e diálogo | uma frase por conversa | Maestro (contrato); UX depois | não |
@@ -31,7 +31,7 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332), ramos em rascunho, 
 ### 2.2 Prévia 3D do personagem
 - **Existe no `main` (#332):** guerreira em peças e espada (`assets/characters/lwae/guerreira/`), encaixe de arma, posturas armadas, trava de chão e o montador (`CharacterAssembler`). Segundo a Arte, uma tela já consegue montar a figura num quadro próprio (`SubViewport`); **não rodei isso**. Fora do módulo de personagens, nada no jogo usa o montador.
 - **Falta:**
-  1. a guerreira no catálogo do jogo (`data/presentation/character_catalog.json`, do Maestro);
+  1. a guerreira num catálogo que o jogo carregue, **sem entrar no sorteio de roupa das NPCs** (`PREVIA_3D.md`, P1);
   2. a ligação do id do item com os arquivos de arma e armadura (**não existe**; receita pequena, só de apresentação, precisa do OK do Maestro);
   3. outras armaduras: hoje só o conjunto aprovado (a leve). A pesada foi rejeitada e a Arte refaz por material, com e sem capacete (direção de 08/12);
   4. o quadro 3D no painel (UX): mesmo montador do mundo, gira com o mouse, segue o inventário real, sem estado próprio.
@@ -76,14 +76,15 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332), ramos em rascunho, 
 | C. Banca e balança | banca com etiquetas e balança com o antes e depois | imersão e clareza do negócio | mais arte nova e mais passos |
 
 ### 2.5 Oficina (fabricação) e coleta
-- **Funciona:** receitas e matérias, iniciar e concluir com barra de progresso; coleta na floresta e na mina com barra; perícia mostrada nas duas.
-- **Provisório:** a coleta usa o visual padrão do Godot e uma lista temporária da mochila (comentário no código).
-- **Falta:** botão de cancelar. A ponte tem `request_cancel_craft` e `request_cancel_gather`, mas nenhuma tela os usa.
-- **Dados:** `peek_recipes`, `peek_craft`, `request_*_craft`, `peek_gather`, `peek_gather_nodes`, `request_*_gather`.
+- **Funciona:** três receitas de um só material (metal), iniciar e concluir com barra; coleta de madeira e minério com barra e entrega automática; perícia mostrada nas duas.
+- **Provisório:** a coleta usa o visual padrão do Godot e fica sempre na tela.
+- **Falta:** botão de cancelar (os comandos existem na ponte); avisar a falta de material antes do clique; dizer quanto foi coletado; o instrutor prometido no texto não existe na tela.
+- **Detalhes, dados, três propostas de oficina e três de coleta:** `OFICINA_E_COLETA.md`.
+- **Dados:** `peek_recipes`, `peek_craft`, `peek_craft_skill`, `request_*_craft`, `peek_gather`, `peek_gather_nodes`, `peek_gather_skill`, `request_*_gather`.
 
 ### 2.6 Perícias, profissões e aprendizado
 - **Existe:** 6 perícias nos dados (`melee`, `bow`, `stealth`, `trade`, `gathering`, `forging`). Na tela aparecem só **forja** e **coleta** (grau, nível, pontos).
-- **Falta:** tela própria; leitura das outras 4 (pedido de dado, quando a tela for liberada); nomes em português (as chaves `skill.*.name` dos dados não existem no `pt_br.json`). Não achei regra de aprender com mestre: não desenhar.
+- **Falta:** tela própria; leitura das outras 4 (pedido de dado, quando a tela for liberada); nomes em português (as chaves `skill.*.name` dos dados não existem no `pt_br.json`). Aprender receita com instrutor tem regra na simulação (`request_learn_recipe`), mas não tem método na ponte nem tela: não desenhar como se funcionasse.
 - **Dados:** `peek_craft_skill`, `peek_gather_skill`.
 - **Bloqueio:** a delegação condiciona a tela ao roadmap (LW-149, LW-172) e à frente de Economia e Progressão.
 
