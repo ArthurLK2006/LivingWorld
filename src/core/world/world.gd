@@ -74,11 +74,13 @@ func tick_module(module_name: String, elapsed_minutes: int) -> Result:
 	return Result.success()
 
 
-## Núcleo e módulos, cada módulo sob o nome com que foi registrado.
+## Núcleo e módulos, cada módulo sob o nome com que foi registrado. Módulo que omite estado vazio, se vazio, fica de fora.
 func serialize() -> Dictionary:
 	var modules_data: Dictionary = {}
 	for index: int in _modules.size():
-		modules_data[_module_names[index]] = _modules[index].serialize()
+		var module_data: Dictionary = _modules[index].serialize()
+		if not _is_omitted(index, module_data):
+			modules_data[_module_names[index]] = module_data
 	var core_data: Dictionary = {
 		KEY_CLOCK: context.clock.serialize(),
 		KEY_RNG: context.rng.serialize(),
@@ -95,8 +97,16 @@ func state_hash() -> String:
 	return JSON.stringify(serialize(), "", true, true).sha256_text()
 
 
+## Verdadeiro se o módulo omite estado vazio e está vazio agora (o bloco dele não vai para o save).
+## O agendador usa para aceitar um save sem a entrada dele.
+func is_state_omitted(module_name: String) -> bool:
+	var index: int = _module_names.find(module_name)
+	return index >= 0 and _is_omitted(index, _modules[index].serialize())
+
+
 ## Restaura núcleo e módulos. O formato é conferido antes de qualquer alteração (todos os módulos
-## registrados precisam ter dados e não pode sobrar dado de módulo desconhecido). Cada parte
+## registrados precisam ter dados, menos os que omitem estado vazio, que recebem {} se o bloco faltar,
+## e não pode sobrar dado de módulo desconhecido). Cada parte
 ## é atômica; se uma falhar no meio, este World deve ser descartado, não reaproveitado: quem
 ## carrega um save usa um World novo e só troca o antigo depois do sucesso (AGENTS 12.6).
 func on_load(data: Dictionary) -> Result:
@@ -106,7 +116,10 @@ func on_load(data: Dictionary) -> Result:
 		return Result.failure("WORLD_INVALID_SAVE", "World.on_load: '%s' e '%s' devem ser objetos." % [KEY_CORE, KEY_MODULES])
 	var core_data: Dictionary = core_variant
 	var modules_data: Dictionary = modules_variant
-	for module_name: String in _module_names:
+	for index: int in _modules.size():
+		var module_name: String = _module_names[index]
+		if not modules_data.has(module_name) and _modules[index].omits_empty_state():
+			continue
 		if not modules_data.has(module_name) or typeof(modules_data[module_name]) != TYPE_DICTIONARY:
 			return Result.failure("WORLD_MODULE_DATA_MISSING", "World.on_load: dados do módulo '%s' ausentes ou inválidos." % module_name)
 	for key: Variant in modules_data.keys():
@@ -116,7 +129,8 @@ func on_load(data: Dictionary) -> Result:
 	if not core_result.ok:
 		return core_result
 	for index: int in _modules.size():
-		var module_data: Dictionary = modules_data[_module_names[index]]
+		# Aqui só falta o bloco de quem omite estado vazio (conferido acima): ele volta ao estado vazio.
+		var module_data: Dictionary = modules_data.get(_module_names[index], {})
 		var result: Result = _modules[index].on_load(module_data)
 		if not result.ok:
 			return Result.failure(result.code, "módulo '%s': %s" % [_module_names[index], result.message])
@@ -162,6 +176,10 @@ func teardown() -> void:
 			_modules[index].teardown()
 	context.events.teardown()
 	_phase = Phase.TORN_DOWN
+
+
+func _is_omitted(index: int, module_data: Dictionary) -> bool:
+	return module_data.is_empty() and _modules[index].omits_empty_state()
 
 
 func _load_core(core_data: Dictionary) -> Result:
