@@ -55,7 +55,7 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332), ramos em rascunho, 
 
 **Achados:**
 1. **A coluna "Venda" mostra mais do que o jogador recebe**, nos 10 bens do Povoado A no primeiro dia (pão 9 → 8, grão 3 → 2, metal 15 → 13, ferramenta 24 → 23). A compra confere. A regra calcula a venda já com a unidade no estoque do mercado: **a regra não muda**; a tela nova deve mostrar a cotação real (`peek_trade_quote`) antes de confirmar.
-2. **Nenhum contrato é publicado hoje:** `data/economy/contract_templates.json` está vazio. A aba diz "Nenhum contrato agora: os mercados estão abastecidos", o que pode ser falso.
+2. **Nenhum contrato é publicado hoje, de propósito:** o postador está desligado (`data/economy/contract_templates.json` vazio) até Arthur decidir ativar ou descartar (`docs/backlog.md`, LW-107c3). A aba diz "Nenhum contrato agora: os mercados estão abastecidos", que é outra coisa; sugestão para a tela nova (dada pela Economia): dizer que as encomendas ainda não estão disponíveis.
 3. O total só aparece depois da compra. "Mercado cheio" e "mercado sem dinheiro" só se descobrem tentando, embora a cotação e o caixa permitam avisar antes.
 4. Na aba principal o Tab não chega às três abas (ver 2.12).
 

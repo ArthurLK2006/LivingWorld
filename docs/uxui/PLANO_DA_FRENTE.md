@@ -51,7 +51,7 @@ Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data
 | E1 | avisar antes de mudar leituras de mercado, venda, contratos, oficina ou coleta | vale sempre |
 | E2 | avisar antes de criar bem ou item novo (precisa de nome e imagem) | vale sempre |
 | E3 | tela dizer quando nenhum mercado compra a carga (pedido deles, #336) | espera decisão |
-| E4 | contratos: hoje não há modelo publicado e o texto da aba pode ser falso | avisado em 08/12 |
+| E4 | contratos: postador desligado até a decisão de Arthur (LW-107c3); o texto da aba vazia diz outra coisa | respondido em 08/12; a tela nova deve dizer que as encomendas ainda não estão disponíveis |
 
 ### A Arthur
 1. Escolher a proposta de mercado (A, B ou C, ou a mistura).
