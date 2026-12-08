@@ -13,7 +13,7 @@ Pedido de Arthur: dizer exatamente o que falta para usar o `CharacterAssembler` 
 
 | # | Falta | Detalhe | De quem |
 |---|---|---|---|
-| P1 | a guerreira num catálogo que o jogo carregue | 4 linhas, como no teste: corpo (`head_scene`), roupa (`torso_arms`, `legs`, `boots`, `extras`), cabelo e sobrancelhas. **Não basta acrescentar ao catálogo público:** o teste registra que acrescentar linhas à tabela de roupas mudaria a roupa sorteada para as NPCs mulheres. Precisa de um jeito de registrar sem entrar no sorteio | Maestro decide a forma |
+| P1 | a guerreira num catálogo que o jogo carregue | 4 linhas, como no teste: corpo (`head_scene`), roupa (`torso_arms`, `legs`, `boots`, `extras`), cabelo e sobrancelhas. **Não basta acrescentar ao catálogo público:** o teste registra que acrescentar linhas à tabela de roupas mudaria a roupa sorteada para as NPCs mulheres. Precisa de um jeito de registrar sem entrar no sorteio | Maestro (anotado em 08/12; entra com a prévia) |
 | P2 | ligação id do item → arquivos | `item_sword` → `espada_larga`; `item_armor_light` → o conjunto aprovado. Não existe nos dados | Arte e Maestro (o dado fica em `data/`) |
 | P3 | o que mostrar sem armadura equipada | não há peça sem armadura da guerreira | Arte e Arthur |
 | P4 | armadura pesada | `item_armor_heavy` não tem peça aprovada | Arte (em produção) |

@@ -37,7 +37,7 @@ Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data
 | M5 | corrigir o pulo ao fechar o inventário com o Espaço segurado | defeito de hoje no `main` |
 | M6 | decisão P43 (escala das telas); o Maestro vai apresentar a mudança e os testes | frentes 02 em diante |
 | M7 | mais tarde: leitura de "meus contratos" e das perícias que faltam | frentes 06 e 07 |
-| M8 | oficina e coleta: instrutor, leituras antes de coletar, tipo no cancelar e clique na tela do mundo (O1 a O4 do `OFICINA_E_COLETA.md`) | frente 06 |
+| M8 | oficina e coleta (`OFICINA_E_COLETA.md`): ponte do instrutor se Arthur aprovar, leituras antes de coletar e tipo no cancelar (já na fila do Maestro); o clique na tela do mundo foi respondido | frente 06 |
 
 ### À Arte (`lw-arte`)
 | # | Pedido | Situação |

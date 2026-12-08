@@ -37,7 +37,7 @@ Maquetes: Canvas privado https://claude.ai/artifact/BNpikemTxLfofDtU6Ji8Ye (vers
 2. Não há botão de cancelar, embora a ponte tenha `request_cancel_craft` e `request_cancel_gather`. Hoje só se afastando. Cancelar não gasta nada.
 3. O texto promete "ou instrutor por 400 moedas", mas **o jogo não tem como aprender com instrutor**: `request_learn_recipe` existe na simulação, sem método na ponte nem tela.
 4. O painel de coleta fica na tela o tempo todo; o resultado ("Coleta concluída.") não diz quanto veio, embora a resposta informe; o estoque do ponto é lido e não é mostrado; a ferramenta exigida não é avisada antes.
-5. `request_cancel_gather` não confere o tipo da atividade: se chamado durante uma fabricação, cancela a fabricação (o cancelar da fabricação confere). Aviso ao Maestro; a tela nova só oferece cada botão na própria atividade.
+5. `request_cancel_gather` não confere o tipo da atividade: se chamado durante uma fabricação, cancela a fabricação (o cancelar da fabricação confere). Confirmado pelo Maestro (08/12), na fila dele; a tela nova só oferece cada botão na própria atividade.
 6. Não chegam à tela: atributos do produto, pontos para o próximo nível e, antes de começar a coletar, tempo, rendimento e ferramenta.
 
 ## 3. Propostas para a oficina
@@ -85,9 +85,11 @@ Nas três: imagem da peça, "você tem" ao lado do necessário, motivo escrito a
 |---|---|---|---|
 | O1 | decidir o destino do texto do instrutor (ligar o aprendizado ou tirar a promessa) | Arthur e Maestro | a tela nova mostra só o patamar |
 | O2 | leitura de tempo, rendimento e ferramenta do ponto antes de coletar | Maestro (opcional) | o aviso mostra só o bem e o estoque |
-| O3 | conferir o tipo no cancelar da coleta | Maestro | a tela se protege sozinha |
-| O4 | confirmar que um botão clicável na tela do mundo não conflita com o clique do combate | Maestro | os botões de parar e cancelar esperam |
+| O3 | conferir o tipo no cancelar da coleta | Maestro: confirmado, na fila dele (ponte e teste) | a tela se protege sozinha |
+| O4 | botão clicável na tela do mundo junto do combate | respondido pelo Maestro: não conflita, com as exigências abaixo | |
 | O5 | miniaturas oficiais e, na A, arte da bancada | Arte (depois da escolha) | seguem as provisórias |
+
+**Botões na tela do mundo (Parar, Cancelar):** o clique do combate usa `_unhandled_input`, e um botão o consome antes. Exigências do Maestro: botão **sem foco de teclado** (`focus_mode = NONE`, porque o Espaço é o pulo e acionaria o botão focado), contêineres em volta com `mouse_filter = IGNORE` e o botão direito só da câmera. Por isso são botões de mouse; no teclado, afastar-se continua cancelando.
 
 Usar o Esc para parar uma atividade no mundo seria mudar os controles aprovados: **não está em nenhuma proposta**.
 
