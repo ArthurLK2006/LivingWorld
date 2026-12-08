@@ -6,6 +6,16 @@ Frente Economia e Progressão. **Proposta: nada abaixo está implementado no jog
 
 **Perguntas antigas que esta proposta retoma:** P23 (regras de oferta; só uma, só na fundição, junto com uma fonte de procura), P29 (a fonte de procura voltaria como pergunta nova: é a entrega 2) e P22 (números da forja; condicionados em 04 e 05/12 a metal abastecido e a medir o tempo ativo antes).
 
+## Correção de 08/12, depois do seu aceite (ler primeiro)
+- **A entrega 2 contraria duas decisões aprovadas.** A DEC-153 e a DEC-163 dizem que, na Fase 3, o morador **só consome comida**, e queimar lenha é outro consumo. Esta proposta não avisou, e você aceitou sem essa informação. Pelo AGENTS 3.1 a decisão nova precisa ser registrada em `DECISIONS.md` **antes** de eu escrever o código: a entrega 2 está parada, sem nenhuma linha escrita. A demonstração (3) depende dela.
+- **Encomendas hoje não existem no jogo:** o postador está desligado (`contract_templates.json` vazio; a ativação, LW-107c3, está em `docs/backlog.md`). Onde esta proposta fala em encomendas, leia como possibilidade futura.
+- **Onde a entrega 2 moraria mudou** (alinhado com o Maestro): a compra e a quantidade nos parâmetros do `npc`; bem, preço e mercado continuam na economia. Não há arquivo novo `household_demand.json`.
+
+**Minuta da decisão nova** (para você aprovar, ajustar ou recusar):
+> **Os moradores também consomem lenha.** Além da comida, o morador compra no mercado do povoado e queima cerca de 2 lenhas por semana, só se continuar com dinheiro para 2 dias de comida. Nenhuma moeda nem bem é criado. Roupa e ferramenta pessoal continuam fora. Os números são hipóteses, guardadas em dados. Ajusta somente este ponto da DEC-153 e da DEC-163.
+
+Se a resposta for não, o coletor continua sem comprador depois dos primeiros dias. Outra saída possível, **não medida**, seria os locais de produção gastarem mais tábua.
+
 ## O que muda em relação ao que eu esperava
 - As entregas 1 e 2 fazem o ciclo funcionar por **cerca de 30 dias de jogo (15 horas reais)**. Depois os mercados ficam sem dinheiro e a fundição quase para. (Medido em 3 sementes com duas regras na fundição; só com a principal, em 1.)
 - O motivo é anterior a elas e o E1 de 06/12 já o apontava: o salário dos postos vai para os moradores, que comem de graça mesmo tendo moedas, e quase não volta. No jogo de hoje, em 40 dias os mercados pagam aos moradores 7,4 a 8,0 mil moedas a mais do que recebem deles, e terminam com 0 a 6 moedas.
@@ -16,7 +26,7 @@ Frente Economia e Progressão. **Proposta: nada abaixo está implementado no jog
 | # | Entrega | Resolve | Muda o mundo sem jogador? | Depende de |
 |---|---|---|---|---|
 | 1 | Fundição que não quebra | metal | sim | sua autorização; entra junto com a 2; Maestro (fila e valores de referência) |
-| 2 | Moradores consomem lenha | renda inicial | sim | sua autorização; Maestro (módulo dono) |
+| 2 | Moradores consomem lenha | renda inicial | sim | **decisão nova (DEC-153 e 163)**; Maestro (fila) |
 | 3 | Demonstração jogável do primeiro ciclo | sentir o ciclo | não (ramo próprio) | 1 e 2; sua decisão sobre a forja na demonstração |
 | 4 | A volta do dinheiro aos mercados (estudo) | sustentabilidade | — (só bancada) | seu OK |
 | 5 | Forja no jogo | prejuízo do aprendiz | não | 4 |
