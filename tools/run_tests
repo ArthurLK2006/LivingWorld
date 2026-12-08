@@ -6,8 +6,14 @@ if [ ! -x "$godot_bin" ]; then
     echo "ERRO: Godot não encontrado; defina GODOT_BIN." >&2
     exit 1
 fi
-panel_hook=-gpre_run_script=res://tests/unit/support/gut_hide_runner_panel.gd
-if [ "$#" -gt 0 ]; then
-    exec "$godot_bin" --headless --path "$project_dir" -s res://addons/gut/gut_cmdln.gd "-gtest=$1" "$panel_hook" -gexit
+panel_hook=res://tests/unit/support/gut_hide_runner_panel.gd
+# Se o gancho não carrega, o GUT desiste sem encerrar o processo e a bateria fica muda: conferir antes.
+# O Godot sai com 0 mesmo no erro, por isso a leitura da saída.
+if "$godot_bin" --headless --path "$project_dir" --check-only -s "$panel_hook" 2>&1 < /dev/null | grep -q "ERROR.*$panel_hook"; then
+    echo "ERRO: $panel_hook não carrega; os testes de clique dependem dele." >&2
+    exit 1
 fi
-exec "$godot_bin" --headless --path "$project_dir" -s res://addons/gut/gut_cmdln.gd -gdir=res://tests/unit,res://tests/integration,res://tests/soak -ginclude_subdirs "$panel_hook" -gexit
+if [ "$#" -gt 0 ]; then
+    exec "$godot_bin" --headless --path "$project_dir" -s res://addons/gut/gut_cmdln.gd "-gtest=$1" "-gpre_run_script=$panel_hook" -gexit
+fi
+exec "$godot_bin" --headless --path "$project_dir" -s res://addons/gut/gut_cmdln.gd -gdir=res://tests/unit,res://tests/integration,res://tests/soak -ginclude_subdirs "-gpre_run_script=$panel_hook" -gexit
