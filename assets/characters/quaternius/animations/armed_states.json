@@ -1,0 +1,16 @@
+{
+	"version": 1,
+	"stances": {
+		"sword": {
+			"file": "res://assets/characters/quaternius/animations/UAL1_Armed_Subset.glb",
+			"idle": "Sword_Idle",
+			"attack": "Sword_Attack",
+			"contact_s": 0.4333,
+			"hold_bones": ["clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"],
+			"hold_time_s": 0.0,
+			"compose": ["walk", "jog"],
+			"speeds": {"walk": 0.99, "jog": 5.87},
+			"blends": {"move": 0.2, "draw": 0.25, "strike": 0.1}
+		}
+	}
+}
