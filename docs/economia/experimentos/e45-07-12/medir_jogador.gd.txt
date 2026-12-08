@@ -1,0 +1,722 @@
+extends "res://tests/manual/diag_locais.gd"
+## E4/E5 (herda o diagnóstico por local: motivo de cada hora parada, contas e caixa de cada local, para o E4)
+## E4/E5 (07/12/2026), SÓ na bancada experimental (NUNCA vai para o `main`): jogador roteirizado do CICLO de progressão no jogo real, sem janela. Uso:
+## `godot --headless --path <worktree> -s res://tests/manual/medir_jogador.gd -- --days 30 --seed 1 --strategy ferreiro|coletor|nenhum --shock 0 --out /caminho.csv [--shock-day 10]`
+## As regras da economia saem de `LW_FLAGS`, como na `medir_comida`. O jogador NÃO recebe dinheiro de teste: só o que o jogo dá (bolsa de 100 moedas e o kit).
+## HIPÓTESES (saem em `meta`): anda a 4 m/s em linha reta; cada compra ou venda custa 8 minutos de jogo (10 s reais); 1 minuto de jogo = 1,25 s reais; o jogador joga sem parar e sabe os preços dos três mercados.
+
+const WALK_M_PER_S: float = 4.0
+const REAL_S_PER_MINUTE: float = 1.25
+const TRADE_MINUTES: int = 8
+const WAIT_MINUTES: int = 60
+const MIN_ITEM_PRICE: int = 30
+const CRAFT_BATCH: int = 3
+## Quanto vale um minuto de jogo andando, em moedas, na escolha de mercado (perto do que a coleta rende por minuto).
+const COIN_PER_WALK_MINUTE: float = 0.5
+const CATEGORIES: Array[String] = ["andar", "coletar", "fabricar", "negociar", "esperar"]
+const NODE_SPOTS: Dictionary[String, String] = {"wood": "poi_wood_a", "ore": "poi_ore_b"}
+const MARKS: Array = [["forja20", "forging", 20], ["forja25", "forging", 25], ["forja45", "forging", 45], ["coleta20", "gathering", 20], ["coleta25", "gathering", 25]]
+
+var _strategy: String = "ferreiro"
+var _start: int = 0
+var _days: int = 30
+var _shock_day: int = 0
+var _day: int = 1
+var _next_hour: int = 0
+var _here: Vector3 = Vector3.ZERO
+var _spots: Dictionary[String, Vector3] = {}
+var _time_used: Dictionary[String, int] = {}
+var _totals: Dictionary[String, int] = {}
+var _marks: Dictionary[String, int] = {}
+var _kit: Array[int] = []
+var _weights: Dictionary[String, int] = {}
+var _nodes_data: Dictionary[String, Dictionary] = {}
+var _item_values: Dictionary[String, int] = {}
+var _quality_bands: Array = []
+var _buyback_bp: int = 5000
+## `settlement_id:good_id` -> teto de compra do mercado em pontos-base do alvo.
+var _cap_bp: Dictionary[String, int] = {}
+
+
+func _initialize() -> void:
+	var options: Dictionary[String, String] = {"days": "30", "seed": "1", "strategy": "ferreiro", "shock": "0", "shock-day": "10", "out": ""}
+	var arguments: PackedStringArray = OS.get_cmdline_user_args()
+	for index: int in range(0, arguments.size() - 1, 2):
+		var option: String = arguments[index].trim_prefix("--")
+		if not options.has(option):
+			_fail("opção desconhecida: %s" % arguments[index])
+			return
+		options[option] = arguments[index + 1]
+	if arguments.size() % 2 != 0 or options["out"].is_empty() or not ["ferreiro", "coletor", "mercador", "nenhum"].has(options["strategy"]):
+		_fail("uso: --days N --seed N --strategy ferreiro|coletor|mercador|nenhum --shock 0|1 --out ARQUIVO [--shock-day N]")
+		return
+	_days = int(options["days"])
+	_strategy = options["strategy"]
+	_shock_day = int(options["shock-day"]) if options["shock"] == "1" else 0
+	ExpFlags.counting = true
+	ExpFlags.diag = true
+	_game = SeededGame.open_seed("e5_jogador", int(options["seed"]))
+	if _game.problems.is_empty() and _strategy != "nenhum":
+		_game.open_player()
+	if not _game.problems.is_empty():
+		_fail("montagem: %s" % [_game.problems])
+		return
+	_game.economy()._state.ledger._record_history = true
+	_discover_sites()
+	_lines.append("day,metric,key,value")
+	_load_data()
+	_emit(0, "meta", "flags", OS.get_environment("LW_FLAGS").replace(",", "+"))
+	for key: String in ["seed", "days", "strategy", "shock", "shock-day"]:
+		_emit(0, "meta", key, options[key])
+	_emit(0, "meta", "hipoteses", "andar 4 m/s; 8 min de jogo por compra ou venda; 1 min de jogo = 1.25 s reais; conhece os precos")
+	var ledger: Ledger = _game.economy()._state.ledger
+	_previous = [ledger.sum_of_balances(), ledger.total_created(), ledger.total_destroyed()]
+	_start = _game.minute()
+	_next_hour = _start + 60
+	if _strategy != "nenhum":
+		for entry: BridgePlayerItemsReplies.PlayerItemEntry in _game.bridge().peek_player_items(_game.player).items:
+			_kit.append(entry.item_id)
+		_snapshot_player()
+	_record_day(0)
+	var finish: int = _start + _days * DAY_MINUTES
+	var began: int = Time.get_ticks_msec()
+	while _game.minute() < finish:
+		var before: int = _game.minute()
+		if _strategy == "ferreiro":
+			_step_ferreiro()
+		elif _strategy == "coletor":
+			_step_coletor()
+		elif _strategy == "mercador":
+			_step_mercador()
+		else:
+			_pass(60, "esperar")
+		if _game.minute() == before:
+			_pass(WAIT_MINUTES, "esperar")
+	var state_hash: String = _game.world_hash()
+	for name: String in _marks:
+		_emit(_days, "marco", name, _marks[name])
+	_emit(_days, "end", "state_hash", state_hash)
+	var world_problems: Array = _game.host.runner.world.validate()
+	_emit(_days, "end", "world_problems", world_problems.size())
+	_emit(_days, "end", "harness_problems", _game.problems.size())
+	var file: FileAccess = FileAccess.open(options["out"], FileAccess.WRITE)
+	if file == null:
+		_fail("não consegui gravar %s (%s)" % [options["out"], error_string(FileAccess.get_open_error())])
+		return
+	file.store_string("\n".join(_lines) + "\n")
+	file.close()
+	print("FIM dias=%d ms=%d hash=%s marcos=%s" % [_days, Time.get_ticks_msec() - began, state_hash, _marks])
+	_game.release()
+	quit(0)
+
+
+func _load_data() -> void:
+	for row: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/economy/goods.json")):
+		_weights[str(row["id"])] = int(row["weight"])
+	for row: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/economy/resource_nodes.json")):
+		_nodes_data[str(row["good_id"])] = row
+	for row: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/character/items.json")):
+		_item_values[str(row["id"])] = int(row["base_value"])
+	_quality_bands = JSON.parse_string(FileAccess.get_file_as_string("res://data/character/quality_tiers.json"))
+	for row: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/economy/buyback_params.json")):
+		_buyback_bp = int(row["buyback_bp"])
+	for row: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/economy/market_targets.json")):
+		_cap_bp["%s:%s" % [row["settlement_id"], row["good_id"]]] = int(row["buy_cap_bp"])
+	for settlement: String in SETTLEMENTS:
+		_spots[settlement] = _game.market_positions[settlement]
+	_spots["wood"] = _game.wood
+	_spots["workshop"] = _game.workshop
+	for point: BridgeReplies.PointReply in _game.bridge().peek_points_of_interest().points:
+		if point.id == NODE_SPOTS["ore"]:
+			_spots["ore"] = Vector3(point.x, point.y, point.z)
+	_here = _game.bridge().peek_spawn_point().point
+	for name: String in _spots:
+		_emit(0, "distancia_spawn_m", name, roundi(_flat(_here, _spots[name])))
+	for settlement: String in SETTLEMENTS:
+		_emit(0, "distancia_oficina_m", _tag(settlement), roundi(_flat(_spots["workshop"], _spots[settlement])))
+	for good: String in NODE_SPOTS:
+		for settlement: String in SETTLEMENTS:
+			_emit(0, "distancia_no_m", good + ":" + _tag(settlement), roundi(_flat(_spots[good], _spots[settlement])))
+
+
+# --- Relógio ---
+
+func _flat(from: Vector3, to: Vector3) -> float:
+	return Vector2(to.x - from.x, to.z - from.z).length()
+
+
+func _walk_minutes(spot: String) -> int:
+	return _minutes_between(_here, _spots[spot])
+
+
+func _minutes_between(from: Vector3, to: Vector3) -> int:
+	return ceili(_flat(from, to) / WALK_M_PER_S / REAL_S_PER_MINUTE)
+
+
+func _pass(minutes: int, category: String) -> void:
+	if minutes <= 0:
+		return
+	_time_used[category] = int(_time_used.get(category, 0)) + minutes
+	var target: int = _game.minute() + minutes
+	while _game.minute() < target:
+		_game.advance_to(mini(target, _next_hour))
+		if _game.minute() >= _next_hour:
+			_sample_workplaces()
+			if (_next_hour - _start) % DAY_MINUTES == 0 and _day <= _days:
+				_close_day()
+			_next_hour += 60
+
+
+func _close_day() -> void:
+	if _strategy != "nenhum":
+		_snapshot_player()
+	_record_day(_day)
+	_day += 1
+	if _day == _shock_day:
+		_apply_shock(_day)
+
+
+func _go(spot: String) -> void:
+	_pass(_walk_minutes(spot), "andar")
+	_here = _spots[spot]
+	var offset: float = 0.0 if SETTLEMENTS.has(spot) else -SaleAppGame.BESIDE_M
+	_game.move_to(_spots[spot] + Vector3(offset, 0.0, 0.0))
+	if SETTLEMENTS.has(spot):
+		_try_contracts(spot)
+
+
+# --- Leituras ---
+
+func _add(key: String, amount: int = 1) -> void:
+	_totals[key] = int(_totals.get(key, 0)) + amount
+
+
+func _funds() -> int:
+	return _game.funds()
+
+
+func _held(good: String) -> int:
+	return _game.held(good)
+
+
+func _free_weight() -> int:
+	var player: BridgePlayerEconomyReplies.PlayerEconomyReply = _game.bridge().peek_player_economy(_game.player)
+	return player.capacity - player.carried_weight
+
+
+func _row(settlement: String, good: String) -> Dictionary:
+	for row: Dictionary in _game.economy().peek_market(_game.market_of(settlement)).rows:
+		if str(row["good_id"]) == good:
+			return row
+	return {}
+
+
+## Onde comprar `units`: o preço vezes a quantidade que há, mais a caminhada (até lá e de lá à oficina).
+func _cheapest(good: String, units: int = 1) -> String:
+	var best: String = ""
+	var best_cost: float = 1.0e9
+	for settlement: String in SETTLEMENTS:
+		var row: Dictionary = _row(settlement, good)
+		if row.is_empty() or int(row["stock"]) <= 0:
+			continue
+		var walk: int = _walk_minutes(settlement) + _minutes_between(_spots[settlement], _spots["workshop"])
+		var cost: float = float(int(row["ask"]) * units) + COIN_PER_WALK_MINUTE * walk + (units - mini(units, int(row["stock"]))) * int(row["ask"])
+		if cost < best_cost:
+			best = settlement
+			best_cost = cost
+	return best
+
+
+## Quantas unidades o mercado ainda aceita comprar (o teto do alvo) e pode pagar.
+func _room(settlement: String, good: String) -> int:
+	var row: Dictionary = _row(settlement, good)
+	if row.is_empty():
+		return 0
+	var cap: int = floori(float(int(row["target_stock"]) * _cap_bp.get("%s:%s" % [settlement, good], 10000)) / 10000.0)
+	return maxi(0, mini(cap - int(row["stock"]), floori(float(_game.balance_of(settlement)) / maxi(1, int(row["bid"])))))
+
+
+## Por que ninguém compra: "teto" (os três no teto de estoque), "caixa" (algum tem espaço mas nenhum tem dinheiro).
+func _why_no_buyer(good: String) -> String:
+	for settlement: String in SETTLEMENTS:
+		var row: Dictionary = _row(settlement, good)
+		if row.is_empty():
+			continue
+		var cap: int = floori(float(int(row["target_stock"]) * _cap_bp.get("%s:%s" % [settlement, good], 10000)) / 10000.0)
+		if cap > int(row["stock"]):
+			return "caixa"
+	return "teto"
+
+
+## O melhor lugar para vender `quantity` saindo de `from`: o que paga menos a caminhada. Vazio se ninguém compra.
+func _best_sale(good: String, quantity: int, from: Vector3) -> Dictionary:
+	var best: Dictionary = {}
+	var best_score: float = -1.0e9
+	for settlement: String in SETTLEMENTS:
+		var units: int = mini(quantity, _room(settlement, good))
+		if units <= 0:
+			continue
+		var value: int = units * int(_row(settlement, good)["bid"])
+		var minutes: int = _minutes_between(from, _spots[settlement])
+		var score: float = value - COIN_PER_WALK_MINUTE * minutes
+		if score > best_score:
+			best = {"settlement": settlement, "units": units, "value": value, "minutes": minutes}
+			best_score = score
+	return best
+
+
+func _best_bid(good: String) -> int:
+	var best: int = 0
+	for settlement: String in SETTLEMENTS:
+		var row: Dictionary = _row(settlement, good)
+		if not row.is_empty() and _game.balance_of(settlement) >= int(row["bid"]):
+			best = maxi(best, int(row["bid"]))
+	return best
+
+
+func _by_distance() -> Array[String]:
+	var order: Array[String] = SETTLEMENTS.duplicate()
+	order.sort_custom(func(a: String, b: String) -> bool: return _flat(_here, _spots[a]) < _flat(_here, _spots[b]))
+	return order
+
+
+func _item_value(item_def_id: String, quality: int) -> int:
+	var value_bp: int = 10000
+	for band: Dictionary in _quality_bands:
+		if quality >= int(band["min_quality"]):
+			value_bp = int(band["value_bp"])
+	return floori(float(_item_values.get(item_def_id, 0) * value_bp) / 10000.0)
+
+
+func _paid_for(value: int) -> int:
+	return maxi(1, floori(float(value * _buyback_bp) / 10000.0))
+
+
+func _pending_items() -> Array[BridgePlayerItemsReplies.PlayerItemEntry]:
+	var list: Array[BridgePlayerItemsReplies.PlayerItemEntry] = []
+	for entry: BridgePlayerItemsReplies.PlayerItemEntry in _game.bridge().peek_player_items(_game.player).items:
+		if CRAFTED.has(entry.def_id) and entry.equipped_slot.is_empty() and not _kit.has(entry.item_id):
+			list.append(entry)
+	return list
+
+
+func _skill_level(skill: String) -> int:
+	if skill == "forging":
+		return _game.bridge().peek_craft_skill(_game.player).level
+	return _game.bridge().peek_gather_skill(_game.player).level
+
+
+func _check_marks() -> void:
+	for mark: Array in MARKS:
+		if not _marks.has(mark[0]) and _skill_level(mark[1]) >= int(mark[2]):
+			_marks[mark[0]] = _game.minute() - _start
+
+
+# --- Ações ---
+
+func _try_contracts(settlement: String) -> void:
+	var board: BridgePlayerContractsReplies.ContractBoardReply = _game.bridge().peek_contract_board(_game.player, _game.market_of(settlement))
+	if not board.result.ok:
+		return
+	for row: BridgePlayerContractsReplies.ContractBoardRow in board.rows:
+		if row.kind != "delivery" or row.quantity <= 0 or _held(row.good_id) < row.quantity:
+			continue
+		if not _game.bridge().request_contract_accept(_game.player, row.contract_id).result.ok:
+			continue
+		var done: BridgePlayerContractsReplies.ContractActionReply = _game.bridge().request_contract_deliver(_game.player, row.contract_id)
+		if done.result.ok:
+			_add("encomendas")
+			_add("renda_encomendas", done.reward)
+		else:
+			_add("encomenda_recusada_" + done.result.code)
+
+
+func _buy(settlement: String, good: String, units: int) -> int:
+	_go(settlement)
+	var bought: int = 0
+	while bought < units and _free_weight() >= _weights[good]:
+		var quote: BridgePlayerEconomyReplies.TradeQuoteReply = _game.quote(settlement, 1, good)
+		if not quote.result.ok or _funds() < quote.total:
+			break
+		var trade: BridgePlayerEconomyReplies.PlayerTradeReply = _game.buy(settlement, 1, good)
+		if not trade.result.ok:
+			_add("compra_recusada_" + trade.result.code)
+			break
+		bought += 1
+		_add("comprado_" + good)
+		_add("gasto_" + good, trade.total)
+	if bought > 0:
+		_pass(TRADE_MINUTES, "negociar")
+	return bought
+
+
+func _buy_tool() -> bool:
+	var pick: String = _cheapest("tool")
+	if pick.is_empty():
+		_add("sem_ferramenta_a_venda")
+		return false
+	if _funds() < int(_row(pick, "tool")["ask"]):
+		_add("sem_dinheiro_para_ferramenta")
+		return false
+	return _buy(pick, "tool", 1) == 1
+
+
+## Vende um recurso no melhor mercado (o que paga menos a caminhada). Devolve o que recebeu.
+func _sell_good(good: String) -> int:
+	var quantity: int = _held(good)
+	if quantity <= 0:
+		return 0
+	var sale: Dictionary = _best_sale(good, quantity, _here)
+	if sale.is_empty():
+		_add("sem_comprador_%s_%s" % [good, _why_no_buyer(good)])
+		return 0
+	var settlement: String = sale["settlement"]
+	_go(settlement)
+	var before: int = _funds()
+	_sell_at(settlement, good)
+	var got: int = _funds() - before
+	_add("renda_recursos", got)
+	return got
+
+
+## Vende tudo o que o mercado de `settlement` (onde o jogador já está) aceitar de `good`.
+func _sell_at(settlement: String, good: String) -> void:
+	var attempt: int = mini(_held(good), maxi(1, _room(settlement, good)))
+	var refused: int = 0
+	while attempt > 0 and _held(good) > 0 and refused < 4:
+		var trade: BridgePlayerEconomyReplies.PlayerTradeReply = _game.bridge().request_trade(_game.player, _game.market_of(settlement), good, mini(attempt, _held(good)), BridgePlayerEconomyReplies.SIDE_SELL)
+		if not trade.result.ok:
+			_add("venda_recusada_" + trade.result.code)
+			refused += 1
+			attempt = floori(attempt / 2.0)
+		else:
+			_add("venda_ok")
+			_add("vendido_" + good, trade.quantity)
+			attempt = mini(_held(good), _room(settlement, good))
+	_pass(TRADE_MINUTES, "negociar")
+
+
+func _sell_goods() -> int:
+	return _sell_good("wood") + _sell_good("ore")
+
+
+func _sell_items() -> int:
+	var sold: int = 0
+	for settlement: String in _by_distance():
+		var items: Array[BridgePlayerItemsReplies.PlayerItemEntry] = _pending_items()
+		if items.is_empty():
+			break
+		if _game.balance_of(settlement) < MIN_ITEM_PRICE:
+			_add("mercado_sem_caixa_para_peca_" + _tag(settlement))
+			continue
+		_go(settlement)
+		var before: int = _funds()
+		var here: int = 0
+		for entry: BridgePlayerItemsReplies.PlayerItemEntry in items:
+			_add("peca_tentativas")
+			var reply: BridgePlayerSalesReplies.SellItemReply = _game.bridge().request_sell_item(_game.player, _game.market_of(settlement), entry.item_id)
+			if reply.result.ok:
+				here += 1
+			else:
+				_add("peca_recusada_" + reply.result.code)
+		if here > 0:
+			_pass(TRADE_MINUTES, "negociar")
+		_add("pecas_vendidas", here)
+		_add("renda_pecas", _funds() - before)
+		sold += here
+	return sold
+
+
+## O nó com melhor valor por minuto numa viagem inteira (ir, encher a mochila ou esvaziar o nó, vender); "" se nenhum tem estoque, a mochila não leva ou ninguém compra.
+func _best_node() -> String:
+	var stocks: Dictionary[String, int] = {}
+	for node: BridgePlayerGatheringReplies.GatherNodeEntry in _game.bridge().peek_gather_nodes().nodes:
+		stocks[node.good_id] = node.stock
+	var best: String = ""
+	var best_score: float = 0.0
+	for good: String in NODE_SPOTS:
+		var data: Dictionary = _nodes_data[good]
+		var free_units: int = floori(float(_free_weight()) / _weights[good])
+		if stocks.get(good, 0) <= 0 or free_units <= 0:
+			continue
+		var units: int = mini(free_units, stocks[good])
+		var sale: Dictionary = _best_sale(good, _held(good) + units, _spots[good])
+		if sale.is_empty():
+			continue
+		var gathers: int = ceili(float(units) / float(int(data["yield_units"])))
+		var minutes: int = _walk_minutes(good) + gathers * int(data["duration_minutes"]) + int(sale["minutes"]) + TRADE_MINUTES
+		var score: float = float(sale["value"]) / float(minutes)
+		if score > best_score:
+			best = good
+			best_score = score
+	return best
+
+
+func _gather(good: String) -> bool:
+	_go(good)
+	var started: BridgePlayerGatheringReplies.StartReply = _game.bridge().request_start_gather(_game.player, NODE_SPOTS[good])
+	if not started.result.ok:
+		_add("coleta_recusada_" + started.result.code)
+		return false
+	_pass(started.ends_minute - _game.minute(), "coletar")
+	var done: BridgePlayerGatheringReplies.FinishReply = _game.bridge().request_finish_gather(_game.player)
+	if not done.result.ok:
+		_add("coleta_recusada_" + done.result.code)
+		_game.bridge().request_cancel_gather(_game.player)
+		return false
+	_add("coletas")
+	_add("coletado_" + done.good_id, done.quantity)
+	_check_marks()
+	return true
+
+
+func _best_recipe() -> BridgePlayerCraftingReplies.RecipeEntry:
+	var best: BridgePlayerCraftingReplies.RecipeEntry = null
+	var best_margin: int = -1000000
+	var pick: String = _cheapest("metal")
+	var metal_price: int = 16 if pick.is_empty() else int(_row(pick, "metal")["ask"])
+	for entry: BridgePlayerCraftingReplies.RecipeEntry in _game.bridge().peek_recipes(_game.player).recipes:
+		if not entry.known:
+			continue
+		var margin: int = _paid_for(_item_value(entry.item_def_id, entry.quality_preview)) - entry.quantity * metal_price
+		if margin > best_margin:
+			best = entry
+			best_margin = margin
+	return best
+
+
+func _craft(recipe: BridgePlayerCraftingReplies.RecipeEntry) -> bool:
+	_go("workshop")
+	var started: BridgePlayerCraftingReplies.StartCraftReply = _game.bridge().request_start_craft(_game.player, recipe.recipe_id)
+	if not started.result.ok:
+		_add("fabricar_recusado_" + started.result.code)
+		return false
+	_pass(started.ends_minute - _game.minute(), "fabricar")
+	var done: BridgePlayerCraftingReplies.FinishCraftReply = _game.bridge().request_finish_craft(_game.player)
+	if not done.result.ok:
+		_add("fabricar_recusado_" + done.result.code)
+		_game.bridge().request_cancel_craft(_game.player)
+		return false
+	_add("fabricadas")
+	_add("fabricada_" + recipe.item_def_id)
+	_check_marks()
+	return true
+
+
+# --- Estratégias ---
+
+func _earn() -> void:
+	var node: String = _best_node()
+	var carrying: bool = _held("wood") + _held("ore") > 0
+	if carrying and (node.is_empty() or _free_weight() < 6):
+		if _sell_goods() > 0:
+			return
+		node = _best_node()
+	if not node.is_empty() and _gather(node):
+		return
+	if carrying and _sell_goods() > 0:
+		return
+	_add("esperas")
+	_pass(WAIT_MINUTES, "esperar")
+
+
+func _step_coletor() -> void:
+	if _held("tool") == 0 and not _buy_tool():
+		_pass(WAIT_MINUTES, "esperar")
+		return
+	_earn()
+
+
+## O ferreiro: ferramenta; vende o que fabricou; fabrica com o metal que tem; compra metal para até 3 peças quando o dinheiro dá; senão coleta e vende para juntar.
+func _step_ferreiro() -> void:
+	if _held("tool") == 0 and not _buy_tool():
+		_pass(WAIT_MINUTES, "esperar")
+		return
+	if not _pending_items().is_empty() and _sell_items() > 0:
+		return
+	var recipe: BridgePlayerCraftingReplies.RecipeEntry = _best_recipe()
+	if recipe != null and _pending_items().size() < CRAFT_BATCH:
+		var need: int = recipe.quantity - _held("metal")
+		if need <= 0:
+			if _craft(recipe):
+				return
+		else:
+			var pick: String = _cheapest("metal", need)
+			if pick.is_empty():
+				_add("passos_sem_metal_no_mundo")
+			else:
+				var price: int = int(_row(pick, "metal")["ask"])
+				var units: int = mini(CRAFT_BATCH * recipe.quantity - _held("metal"), mini(floori(float(_funds()) / maxi(1, price)), floori(float(_free_weight()) / _weights["metal"])))
+				if units >= need and _buy(pick, "metal", units) > 0:
+					return
+	_earn()
+
+
+## O mercador: não coleta nem forja. Primeiro desova o que sobrou; senão faz a viagem que mais rende; senão espera.
+func _step_mercador() -> void:
+	for good: String in _weights:
+		if _held(good) > 0 and not _best_sale(good, _held(good), _here).is_empty():
+			var before_leftover: int = _funds()
+			if _sell_good(good) > 0:
+				_add("renda_comercio", _funds() - before_leftover)
+				return
+	var trip: Dictionary = _best_trip()
+	if trip.is_empty():
+		_add("esperas")
+		_pass(WAIT_MINUTES, "esperar")
+		return
+	var chosen: String = trip["good"]
+	var source: String = trip["source"]
+	var target: String = trip["target"]
+	var before: int = _funds()
+	if _buy(source, chosen, int(trip["units"])) == 0:
+		_pass(WAIT_MINUTES, "esperar")
+		return
+	_add("gasto_comercio", before - _funds())
+	_go(target)
+	_try_contracts(target)
+	before = _funds()
+	if _held(chosen) > 0:
+		_sell_at(target, chosen)
+	_add("renda_comercio", _funds() - before)
+	_add("viagens")
+	_add("viagem_%s_%s%s" % [chosen, _tag(source), _tag(target)])
+
+
+## A viagem de maior lucro por minuto (andando e negociando): comprar um bem num mercado e vender noutro, na quantidade de maior lucro pelas COTAÇÕES (a mesma conta da ordem). {} se nenhuma dá lucro.
+## O mercador não tem outra ocupação, então qualquer lucro vale a caminhada.
+func _best_trip() -> Dictionary:
+	var best: Dictionary = {}
+	var best_score: float = 0.0
+	var best_cash_bound: bool = false
+	for good: String in _weights:
+		for source: String in SETTLEMENTS:
+			var buy_row: Dictionary = _row(source, good)
+			if buy_row.is_empty() or int(buy_row["stock"]) <= 0:
+				continue
+			var most: int = mini(int(buy_row["stock"]), floori(float(_free_weight()) / _weights[good]))
+			for target: String in SETTLEMENTS:
+				if target == source or _row(target, good).is_empty():
+					continue
+				var plan: Array = _best_quantity(good, source, target, most)
+				if plan[2]:
+					_add("cotacoes_limitadas_por_caixa")
+				if int(plan[0]) < 1:
+					continue
+				var minutes: int = _minutes_between(_here, _spots[source]) + _minutes_between(_spots[source], _spots[target])
+				var score: float = float(plan[1]) / float(minutes + 2 * TRADE_MINUTES)
+				if score > best_score:
+					best = {"good": good, "source": source, "target": target, "units": plan[0]}
+					best_score = score
+					best_cash_bound = plan[2]
+	if best_cash_bound:
+		_add("viagem_limitada_por_caixa")
+	return best
+
+
+## `[quantidade, lucro, limitado_pelo_caixa]` da melhor quantidade de 1 a `most`; para no teto de compra, no dinheiro do jogador e no caixa de quem compra.
+func _best_quantity(good: String, source: String, target: String, most: int) -> Array:
+	var quantity: int = 0
+	var profit: int = 0
+	for units: int in range(1, most + 1):
+		var cost: BridgePlayerEconomyReplies.TradeQuoteReply = _game.bridge().peek_trade_quote(_game.player, _game.market_of(source), good, units, BridgePlayerEconomyReplies.SIDE_BUY)
+		if not cost.result.ok or cost.total > _funds():
+			break
+		var revenue: BridgePlayerEconomyReplies.TradeQuoteReply = _game.bridge().peek_trade_quote(_game.player, _game.market_of(target), good, units, BridgePlayerEconomyReplies.SIDE_SELL)
+		if not revenue.result.ok:
+			break
+		if revenue.total > _game.balance_of(target):
+			return [quantity, profit, true]
+		if revenue.total - cost.total > profit:
+			profit = revenue.total - cost.total
+			quantity = units
+	return [quantity, profit, false]
+
+
+# --- Registro ---
+
+func _record_day(day: int) -> void:
+	super(day)
+	_record_merchants(day)
+
+
+## Comerciantes: dinheiro, mercadoria ao melhor preço de compra e a parte que algum mercado ainda aceita (comercializável).
+func _record_merchants(day: int) -> void:
+	var book: OwnerBook = _game.economy()._state.book
+	var goods: GoodsStore = _game.economy()._state.goods
+	var coins: int = 0
+	var value: int = 0
+	var tradeable: int = 0
+	var merchants: int = 0
+	for owner_id: int in _game.economy()._state.ledger._balances:
+		if book.kind_of(owner_id) != "merchant":
+			continue
+		merchants += 1
+		coins += _game.economy()._state.ledger._balances[owner_id]
+		for good: String in _weights:
+			var quantity: int = goods.quantity_of(owner_id, good)
+			if quantity <= 0:
+				continue
+			var bid: int = 0
+			var open_bid: int = 0
+			for settlement: String in SETTLEMENTS:
+				var row: Dictionary = _row(settlement, good)
+				if row.is_empty():
+					continue
+				bid = maxi(bid, int(row["bid"]))
+				if _room(settlement, good) > 0:
+					open_bid = maxi(open_bid, int(row["bid"]))
+			value += quantity * bid
+			tradeable += quantity * open_bid
+	_emit(day, "comerciantes", "quantos", merchants)
+	_emit(day, "comerciantes", "moedas", coins)
+	_emit(day, "comerciantes", "mercadoria", value)
+	_emit(day, "comerciantes", "comercializavel", tradeable)
+
+
+func _snapshot_player() -> void:
+	var funds: int = _funds()
+	var worth: int = funds
+	for good: String in _weights:
+		worth += _held(good) * _best_bid(good)
+	for entry: BridgePlayerItemsReplies.PlayerItemEntry in _pending_items():
+		worth += _paid_for(_item_value(entry.def_id, entry.quality))
+	_player_day_stats["funds"] = funds
+	_player_day_stats["patrimonio"] = worth
+	_player_day_stats["pecas_paradas"] = _pending_items().size()
+	_player_day_stats["forja_nivel"] = _skill_level("forging")
+	_player_day_stats["coleta_nivel"] = _skill_level("gathering")
+	for key: String in _totals:
+		_player_day_stats[key] = _totals[key]
+	for category: String in CATEGORIES:
+		_player_day_stats["min_" + category] = int(_time_used.get(category, 0))
+	var metal: int = 0
+	for settlement: String in SETTLEMENTS:
+		metal += int(_row(settlement, "metal").get("stock", 0))
+	_player_day_stats["metal_nos_mercados"] = metal
+	_record_arbitrage()
+
+
+## O maior lucro de uma viagem comprando num mercado e vendendo noutro, com a mochila livre e o caixa de quem compra (diagnóstico de dinheiro fácil).
+func _record_arbitrage() -> void:
+	var best: int = 0
+	var what: String = "-"
+	var capacity: int = _game.bridge().peek_player_economy(_game.player).capacity
+	for good: String in _weights:
+		for source: String in SETTLEMENTS:
+			var buy_row: Dictionary = _row(source, good)
+			if buy_row.is_empty() or int(buy_row["stock"]) <= 0:
+				continue
+			for target: String in SETTLEMENTS:
+				var sell_row: Dictionary = _row(target, good)
+				if target == source or sell_row.is_empty():
+					continue
+				var margin: int = int(sell_row["bid"]) - int(buy_row["ask"])
+				if margin <= 0:
+					continue
+				var units: int = mini(floori(float(capacity) / _weights[good]), mini(int(buy_row["stock"]), floori(float(_game.balance_of(target)) / maxi(1, int(sell_row["bid"])))))
+				if margin * units > best:
+					best = margin * units
+					what = "%s %s>%s %d x %d" % [good, _tag(source), _tag(target), units, margin]
+	_player_day_stats["arbitragem_lucro"] = best
+	_player_day_stats["arbitragem_" + what.replace(" ", "_").replace(">", "-")] = 1

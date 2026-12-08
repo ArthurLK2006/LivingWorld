@@ -1,0 +1,148 @@
+
+=== estratégia coletor | choque 0 | 40 dias (faixa das sementes) ===
+                                                    hoje [V0] | reserva [F] | lenha, sem reserva [J] | reserva + lenha [FJ]
+forja: nível dia 5 / 10 / 20 / fim                  0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0
+coleta: nível dia 10 / 20 / fim                     11 / 11 / 11 | 11 / 11 / 11 | 12 / 14 / 18 | 12 / 15 / 20
+horas reais até forja 20 (nº sementes)              - (0) | - (0) | - (0) | - (0)
+horas reais até forja 25 (nº sementes)              - (0) | - (0) | - (0) | - (0)
+horas reais até coleta 20 (nº sementes)             - (0) | - (0) | - (0) | 19.8 a 20.0 (3)
+peças fabricadas / vendidas                         0 / 0 | 0 / 0 | 0 / 0 | 0 / 0
+último dia fabricando                               0 | 0 | 0 | 0
+metal comprado                                      0 | 0 | 0 | 0
+coletas                                             48 a 49 | 48 a 49 | 318 a 330 | 406 a 409
+renda: peças / recursos                             0 / 219 a 220 | 0 / 219 a 220 | 0 / 2132 a 2755 | 0 / 1373 a 1475
+último dia com renda de recursos                    2 a 11 | 2 a 11 | 40 | 40
+dinheiro do jogador dia 5 / 10 / 20 / fim           291 / 291 / 291 a 292 / 291 a 292 | 291 / 291 / 291 a 292 / 291 a 292 | 348 a 351 / 438 a 441 / 860 a 979 / 2204 a 2827 | 348 a 351 / 438 a 441 / 775 a 791 / 1445 a 1547
+peça recusada ou mercado pulado por falta de caixa  0 / 0 | 0 / 0 | 0 / 0 | 0 / 0
+sem comprador de recurso: teto / caixa              1828 a 3215 / 0 | 1828 a 3215 / 0 | 663 a 703 / 64 a 94 | 637 a 655 / 0
+tempo %: andar / esperar                            4 / 95 | 4 / 95 | 68 a 70 / 19 a 22 | 72 a 73 / 14 a 16
+teto teórico de 1 viagem (preço da 1ª unidade)      420 | 420 | 420 | 420
+metal nos mercados dia 10 / 20 / fim                68 / 68 / 68 | 68 / 68 / 68 | 78 / 64 a 66 / 64 a 66 | 78 / 64 a 66 / 64 a 66
+fundição: lotes (todos / depois do dia 10)          22 / 0 | 22 / 0 | 22 / 0 | 22 / 0
+caixa mínimo A / B / C                              0 / 0 a 2 / 0 a 1 | 476 a 598 / 404 a 601 / 601 | 0 / 0 / 0 | 564 a 565 / 453 a 569 / 587 a 589
+dias com mercado < 100 A / B / C (%)                82 / 22 a 25 / 28 a 30 | 0 / 0 / 0 | 72 / 8 a 10 / 25 a 28 | 0 / 0 / 0
+salário dos postos por dia (3 janelas)              648 a 650 / 402 a 420 / 200 a 205 | 588 a 602 / 402 a 419 / 143 a 152 | 672 a 674 / 448 a 449 / 326 a 349 | 612 a 614 / 440 a 443 / 237 a 248
+pão nos mercados no fim                             128 a 138 | 128 a 138 | 124 a 138 | 132 a 138
+moedas dos moradores no fim                         18969 a 19098 | 17171 a 17440 | 16236 a 16617 | 15999 a 16136
+comerciantes: moedas / mercadoria vendável          2067 a 2212 / 0 | 2136 a 2212 / 0 | 2345 a 2660 / 0 | 2163 a 2223 / 0
+comerciantes: negócios nos últimos 10 dias          0 | 0 a 6 | 4 a 25 | 0 a 6
+mortos                                              0 | 0 | 0 | 0
+hashes: V0 61d8015f0128/a059c9e7ff61/458bc7ac8dbe; F 760c7296c490/a8a6d0a3aa49/3613a5694c36; J 86bc9e4b458b/8b03523cc684/197df34b9d4f; FJ 8979a1960605/bb4ffbf2fccd/c9b0025627d3
+
+=== estratégia ferreiro | choque 0 | 40 dias (faixa das sementes) ===
+                                                    hoje [V0] | reserva [F] | lenha, sem reserva [J] | lenha + regras na fundição, sem reserva [JAGS] | reserva + lenha [FJ] | regras só na fundição [AGS] | reserva + lenha + regras na fundição [FJAGS]
+forja: nível dia 5 / 10 / 20 / fim                  8 / 8 / 8 / 8 | 8 / 8 / 8 / 8 | 9 / 10 / 12 a 13 / 13 | 9 / 13 / 20 / 22 a 23 | 9 / 10 / 12 / 13 | 6 / 7 / 7 / 7 | 9 / 11 a 14 / 20 / 23
+coleta: nível dia 10 / 20 / fim                     9 / 9 / 9 | 9 / 9 / 9 | 10 / 13 / 18 | 11 / 15 / 18 | 10 a 11 / 14 / 19 | 8 / 8 / 8 | 10 a 12 / 15 a 16 / 21
+horas reais até forja 20 (nº sementes)              - (0) | - (0) | - (0) | 9.2 a 10.0 (3) | - (0) | - (0) | 9.1 a 10.0 (3)
+horas reais até forja 25 (nº sementes)              - (0) | - (0) | - (0) | - (0) | - (0) | - (0) | - (0)
+horas reais até coleta 20 (nº sementes)             - (0) | - (0) | - (0) | - (0) | - (0) | - (0) | 16.5 a 17.4 (3)
+peças fabricadas / vendidas                         8 / 8 | 8 / 8 | 20 / 20 | 97 a 122 / 96 a 121 | 20 / 20 | 6 / 6 | 147 a 156 / 147 a 155
+último dia fabricando                               10 | 10 | 22 a 30 | 40 | 29 a 30 | 6 | 40
+metal comprado                                      24 | 24 | 62 | 291 a 366 | 62 | 18 | 441 a 468
+coletas                                             32 | 32 | 356 a 367 | 319 a 358 | 399 a 400 | 28 a 29 | 470 a 504
+renda: peças / recursos                             240 / 146 | 240 / 146 | 600 / 1709 a 2652 | 2880 a 3630 / 1904 a 3316 | 600 / 1321 a 1355 | 180 / 122 a 127 | 4410 a 4650 / 3408 a 4076
+último dia com renda de recursos                    10 | 10 | 40 | 40 | 40 | 10 a 11 | 40
+dinheiro do jogador dia 5 / 10 / 20 / fim           25 / 8 / 38 / 38 | 25 / 38 / 38 / 38 | 39 a 42 / 24 a 68 / 68 a 114 / 692 a 1725 | 34 a 35 / 0 a 66 / 0 a 74 / 6 a 49 | 39 a 42 / 2 a 31 / 83 a 112 / 299 a 351 | 42 / 37 a 39 / 37 a 42 / 37 a 42 | 34 a 35 / 1 a 57 / 4 a 13 / 25 a 54
+peça recusada ou mercado pulado por falta de caixa  0 / 1 | 0 / 0 | 0 / 3 a 6 | 1 a 5 / 87 a 146 | 0 / 0 | 0 / 0 | 0 / 38 a 55
+sem comprador de recurso: teto / caixa              1438 / 0 | 1442 / 0 | 0 / 42 a 204 | 0 / 211 a 477 | 0 / 0 | 0 a 1444 / 0 | 0 / 0
+tempo %: andar / esperar                            4 / 95 | 3 / 95 | 37 a 47 / 42 a 53 | 55 a 61 / 22 a 31 | 37 a 39 / 50 a 52 | 3 / 96 | 59 a 65 / 12 a 19
+teto teórico de 1 viagem (preço da 1ª unidade)      420 | 420 | 420 | 360 a 480 | 420 | 360 a 480 | 360 a 480
+metal nos mercados dia 10 / 20 / fim                36 / 36 / 36 | 36 / 36 / 36 | 24 a 26 / 5 a 11 / 0 | 45 a 48 / 30 a 42 / 12 a 24 | 23 a 24 / 11 / 0 | 48 / 48 / 48 | 48 / 36 a 45 / 20 a 27
+fundição: lotes (todos / depois do dia 10)          16 / 0 | 16 / 0 | 16 / 0 | 95 a 118 / 68 a 90 | 16 / 0 | 14 / 0 | 147 a 157 / 123 a 127
+caixa mínimo A / B / C                              0 / 0 a 2 / 0 a 1 | 569 a 571 / 509 a 601 / 601 | 0 / 0 a 169 / 0 | 0 / 0 / 0 | 526 a 531 / 506 a 566 / 588 a 589 | 0 a 1 / 1 a 2 / 0 a 2 | 0 / 460 a 538 / 506 a 838
+dias com mercado < 100 A / B / C (%)                82 / 18 a 22 / 28 a 30 | 0 / 0 / 0 | 72 a 80 / 0 a 10 / 15 a 18 | 80 / 8 a 15 / 28 a 42 | 0 / 0 / 0 | 82 / 18 a 22 / 28 a 45 | 40 a 55 / 0 / 0
+salário dos postos por dia (3 janelas)              643 a 646 / 399 a 416 / 212 a 241 | 583 a 586 / 396 a 413 / 154 a 186 | 656 a 660 / 438 a 447 / 367 a 384 | 649 a 650 / 440 a 460 / 263 a 315 | 596 a 599 / 424 a 441 / 297 a 325 | 637 a 641 / 384 a 400 / 148 a 239 | 581 a 585 / 384 a 397 / 278 a 356
+pão nos mercados no fim                             133 a 137 | 133 a 137 | 131 a 143 | 120 a 222 | 131 a 143 | 132 a 230 | 114 a 220
+moedas dos moradores no fim                         19274 a 19341 | 17533 a 17596 | 17557 a 18661 | 18421 a 18764 | 17272 a 17295 | 19028 a 19202 | 16820 a 16973
+comerciantes: moedas / mercadoria vendável          2103 a 2170 / 0 | 2103 a 2200 / 0 | 2138 a 2304 / 0 | 2086 a 2465 / 0 | 2079 a 2148 / 0 | 2016 a 2168 / 0 | 2226 a 2471 / 0
+comerciantes: negócios nos últimos 10 dias          0 | 0 a 3 | 12 a 14 | 2 a 17 | 0 a 3 | 0 | 3 a 16
+mortos                                              0 | 0 | 0 | 0 | 0 | 0 | 0
+hashes: V0 1ba1f46381b2/1f5b4f847a00/781d3c76d532; F 51c7394e3c60/b43a992d2042/408e1a678745; J 22fe933fe095/ccc0b0d7d6f5/1e28f17f2871; JAGS 6321a8b34441/d3c63504f8c2/62c0c6d41172; FJ 61f21298721e/a4f4c1f84418/57140a082b2c; AGS 339d95a8e6aa/70f9f74a398a/c9ab2d83e8a1; FJAGS 48d652f29f1a/40882e3df634/88f69cdf66e3
+
+=== estratégia ferreiro | choque 1 | 60 dias (faixa das sementes) ===
+                                                    hoje [V0] | reserva [F]
+forja: nível dia 5 / 10 / 20 / fim                  8 / 9 / 12 / 12 | 8 / 9 / 12 / 12
+coleta: nível dia 10 / 20 / fim                     10 / 12 a 13 / 12 a 13 | 10 / 13 / 13 a 14
+horas reais até forja 20 (nº sementes)              - (0) | - (0)
+horas reais até forja 25 (nº sementes)              - (0) | - (0)
+horas reais até coleta 20 (nº sementes)             - (0) | - (0)
+peças fabricadas / vendidas                         15 / 15 | 16 / 16
+último dia fabricando                               15 | 21 a 29
+metal comprado                                      45 a 47 | 48
+coletas                                             125 a 134 | 141 a 154
+renda: peças / recursos                             450 / 449 a 471 | 480 / 496 a 548
+último dia com renda de recursos                    16 | 23 a 33
+dinheiro do jogador dia 5 / 10 / 20 / fim           25 / 11 a 35 / 26 a 74 / 26 a 74 | 25 / 20 a 37 / 33 a 104 / 44 a 78
+peça recusada ou mercado pulado por falta de caixa  0 / 8 | 0 / 8 a 9
+sem comprador de recurso: teto / caixa              0 / 0 a 1863 | 0 / 0 a 1853
+tempo %: andar / esperar                            10 a 11 / 87 | 11 a 13 / 83 a 85
+teto teórico de 1 viagem (preço da 1ª unidade)      420 | 420
+metal nos mercados dia 10 / 20 / fim                30 a 31 / 13 a 15 / 13 a 15 | 30 a 31 / 13 a 15 / 12
+fundição: lotes (todos / depois do dia 10)          16 / 0 | 16 / 0
+caixa mínimo A / B / C                              0 / 0 / 0 a 1 | 0 / 512 a 600 / 542 a 599
+dias com mercado < 100 A / B / C (%)                88 / 57 a 60 / 68 a 72 | 85 / 0 / 0
+salário dos postos por dia (3 janelas)              376 a 380 / 10 | 318 a 321 / 7 a 10
+pão nos mercados no fim                             0 | 0
+moedas dos moradores no fim                         19247 a 19371 | 18043 a 18148
+comerciantes: moedas / mercadoria vendável          2167 a 2248 / 0 | 2136 a 2284 / 0
+comerciantes: negócios nos últimos 10 dias          0 | 0
+mortos                                              0 | 0
+hashes: V0 955965d54682/16715de32f2f/62e3235f102d; F 3a371725078c/db751bc94e99/ec7c46887e7f
+
+=== estratégia mercador | choque 0 | 40 dias (faixa das sementes) ===
+                                                    hoje [V0] | reserva [F]
+forja: nível dia 5 / 10 / 20 / fim                  0 / 0 / 0 / 0 | 0 / 0 / 0 / 0
+coleta: nível dia 10 / 20 / fim                     0 / 0 / 0 | 0 / 0 / 0
+horas reais até forja 20 (nº sementes)              - (0) | - (0)
+horas reais até forja 25 (nº sementes)              - (0) | - (0)
+horas reais até coleta 20 (nº sementes)             - (0) | - (0)
+peças fabricadas / vendidas                         0 / 0 | 0 / 0
+último dia fabricando                               0 | 0
+metal comprado                                      0 | 0
+coletas                                             0 | 0
+renda: peças / recursos                             0 / 0 a 6 | 0 / 0
+último dia com renda de recursos                    0 a 11 | 0
+dinheiro do jogador dia 5 / 10 / 20 / fim           478 a 622 / 637 a 816 / 697 a 835 / 687 a 844 | 478 a 622 / 637 a 816 / 707 a 837 / 715 a 845
+peça recusada ou mercado pulado por falta de caixa  0 / 0 | 0 / 0
+sem comprador de recurso: teto / caixa              0 / 0 | 0 / 0
+tempo %: andar / esperar                            15 a 16 / 82 a 83 | 16 a 17 / 81 a 82
+teto teórico de 1 viagem (preço da 1ª unidade)      180 | 180
+metal nos mercados dia 10 / 20 / fim                48 / 48 / 48 | 48 / 48 / 48
+fundição: lotes (todos / depois do dia 10)          16 / 0 | 16 / 0
+caixa mínimo A / B / C                              0 a 1 / 0 a 1 / 0 a 2 | 532 a 590 / 597 / 600 a 601
+dias com mercado < 100 A / B / C (%)                82 a 85 / 28 a 30 / 42 a 45 | 0 / 0 / 0
+salário dos postos por dia (3 janelas)              630 a 643 / 387 a 397 / 121 a 127 | 573 a 583 / 381 a 398 / 61 a 75
+pão nos mercados no fim                             265 a 269 | 253 a 267
+moedas dos moradores no fim                         19078 a 19420 | 17276 a 17625
+comerciantes: moedas / mercadoria vendável          1284 a 1554 / 0 | 1284 a 1554 / 0
+comerciantes: negócios nos últimos 10 dias          0 | 0
+mortos                                              0 | 0
+hashes: V0 8926d85b7f18/6e6fb1e670cf/5daab52d9bec; F addee7abbbee/e1067a6f1f6a/3b181873d83c
+
+=== estratégia nenhum | choque 0 | 90 dias (faixa das sementes) ===
+                                                    hoje [V0] | reserva [F] | reserva + lenha [FJ]
+metal nos mercados dia 10 / 20 / fim                60 / 60 / 60 | 60 / 60 / 60 | 60 / 60 / 60
+fundição: lotes (todos / depois do dia 10)          16 / 0 | 16 / 0 | 16 / 0
+caixa mínimo A / B / C                              0 / 0 / 0 | 293 / 436 / 600 | 375 / 355 / 600
+dias com mercado < 100 A / B / C (%)                91 / 66 / 76 | 0 / 0 / 0 | 0 / 0 / 0
+salário dos postos por dia (3 janelas)              433 / 16 / 1 | 396 / 2 / 0 | 477 / 72 / 18
+pão nos mercados no fim                             246 | 248 | 248
+moedas dos moradores no fim                         19379 | 17823 | 17102
+comerciantes: moedas / mercadoria vendável          2107 / 0 | 2144 / 0 | 2827 / 0
+comerciantes: negócios nos últimos 10 dias          0 | 0 | 0
+mortos                                              0 | 0 | 0
+hashes: V0 e68923f92ff7; F dd7c19e72913; FJ 9a50e7da5321
+
+=== estratégia nenhum | choque 1 | 60 dias (faixa das sementes) ===
+                                                    hoje [V0] | reserva [F]
+metal nos mercados dia 10 / 20 / fim                60 / 60 / 60 | 60 / 60 / 60
+fundição: lotes (todos / depois do dia 10)          16 / 0 | 16 / 0
+caixa mínimo A / B / C                              0 a 1 / 0 / 1 a 2 | 0 a 12 / 414 a 597 / 601
+dias com mercado < 100 A / B / C (%)                87 / 53 a 57 / 58 a 67 | 68 / 0 / 0
+salário dos postos por dia (3 janelas)              419 a 446 / 9 a 12 | 368 a 388 / 7 a 12
+pão nos mercados no fim                             0 | 0
+moedas dos moradores no fim                         19371 a 19386 | 17958 a 18247
+comerciantes: moedas / mercadoria vendável          2093 a 2107 / 0 | 2059 a 2270 / 0
+comerciantes: negócios nos últimos 10 dias          0 | 0 a 6
+mortos                                              0 | 0
+hashes: V0 59c0225de083/3c0457c1161a/cea4ffb48007; F 210b4524f4ad/ed7b940b6193/5bb5e24e3d93
