@@ -1,43 +1,61 @@
-# Componentes de interface que podem ser compartilhados (levantamento, 07/12/2026)
+# Biblioteca visual da interface (levantamento, atualizado em 08/12/2026)
 
-Pedido de Arthur: base visual comum do Living World, sem arquitetura exagerada nem motor paralelo. **Isto é levantamento e proposta, não implementação.** O tema compartilhado só se aplica depois do aceite visual do Inventário 2.0, tela a tela (delegação da frente, seção 3). A identidade final segue o estudo B e o resultado da demonstração.
+Pedido de Arthur: base visual comum, prática e reutilizável, sem motor de interface paralelo. Identidade: **"Livro do mercador"**, aprovada por Arthur em 08/12/2026 (variantes B1 grade e B2 livro-razão). Nem toda tela precisa ser um livro: o que se compartilha são letras, cores, materiais e peças.
 
-Referências: o `main` em `9e875b7`; o Inventário 2.0 nos ramos em rascunho (#280, #305, #307, #313, #314, #316 e a UX-3b); o HUD de combate no ramo do #309.
+**Isto é levantamento, não implementação.** O código está no PR #331 (rascunho, ramo `ux-inv2-livro`); as letras e imagens, nos PRs #333 a #335. Regra do Maestro: componente comum **nasce com o primeiro uso** (o mercado será o primeiro).
 
-## 1. Como está hoje
+## 1. Fundamentos
 
-| Estilo | Onde vale | Corpo, título, margem |
+| Item | Valor aprovado | Onde está |
 |---|---|---|
-| `MarketTheme` (cinza-azulado escuro, destaque azul) | mercado (compra, venda, contratos), oficina, painel atual do inventário | 16, 24, 16 px |
-| `Inventory2Theme` (estudo B: petróleo escuro, destaque ciano, âmbar e dourado) | só o Inventário 2.0 | 14, 22, 8 px |
-| Padrão do Godot, sem tema | HUD base, avisos de interação, coleta, HUD de combate (#309) | do motor |
+| Letra de título | IM Fell English SC (OFL) | `assets/ui/fontes/IMFeENsc28P.ttf` |
+| Letra de texto | EB Garamond, peso 500 e 700, e itálico (OFL) | `assets/ui/fontes/EBGaramond*.ttf` |
+| Tamanhos | título 25, nome 19, corpo 15, pequeno 13, carimbo 21 | `Inventory2Theme` |
+| Superfícies | pergaminho (`e9dab4`, fundo `d9c696`) e couro (`3a2314`, borda `8d6c34`) | `assets/ui/texturas/` |
+| Texto | `2b2116`; título `3a2415`; apagado `5a4630` | idem |
+| Destaque e avisos | vinho `7a2a1a`; aviso `8e2416`; âmbar `a8620f`; ouro `80520a` | idem |
+| Qualidade e raridade | comum `5a4630`, bem-feito `2f5e2a`, excelente `80520a`; raro `2d5a8e` | idem |
+| Cantos | chanfrados: botão 4, painel 5, janela 12 (px) | idem |
+| Espaços | margem 8, separação 6, justo 4; página 16 x 10 (px) | idem |
+| Véu | `Color(0.09, 0.055, 0.03, 0.55)`: o mundo continua visível | idem |
 
-Não há `.tres`: tudo é montado em código. Texto sempre por chave (`UiText`). Teclas das dicas lidas do `InputMap`.
+## 2. Estados de interação
 
-## 2. Inventário de componentes
+| Estado | Como aparece | Não depende só de cor? |
+|---|---|---|
+| Repouso / apontado / apertado | fundo do botão (`d9c596`, `e6d6ae`, `8e3320`) | n/a |
+| Selecionado | fundo vinho ou claro e borda de 2 px | sim (borda) |
+| Foco do teclado | película clara e borda | sim |
+| Equipada | selo redondo com marca | sim (forma) |
+| Quebrada | palavra **quebrada** e imagem apagada (grade, lista, boneco, "Vestindo agora"; cartão com a frase "Quebrada") | sim (palavra) |
+| Indisponível | apagado, com "em breve" ou dica | sim (texto) |
+| Pausado | ações desligadas | parcial |
+| Aviso (peso acima do limite) | texto em vermelho com frase; barra com excesso depois da marca | sim (frase e marca) |
 
-"Pronto" = já funciona e pode ser levado a outra tela com pouca mudança.
+## 3. Peças reutilizáveis
 
-| Área | O que existe | Pronto? | Observação |
-|---|---|---|---|
-| **Janelas e painéis** | `Inventory2Window.rect_for`: janela centralizada, fração da tela entre 900×570 e 1400×820, sempre dentro dela; painéis com variações de tema (janela, rebaixo) | sim | mercado, oficina e painel atual usam painel centralizado de tamanho mínimo, sem acompanhar a janela |
-| **Botões e abas** | abas com ícone, pílulas de subfiltro e botão principal (`Inventory2Theme`); botões do `MarketTheme`; abas do mercado | sim | falta um só desenho de aba |
-| **Tipografia** | título, seção, corpo, pequeno e apagado, por variação de tema | sim | duas escalas diferentes (tabela acima): escolher uma |
-| **Cores e estados** | normal, foco, apontado, apertado, selecionado, indisponível, aviso | sim | as cores estão repetidas em dois temas |
-| **Ícones** | `Inventory2Icon`: polígonos próprios em código para os 3 itens, os 10 bens, moeda, cadeado e espaços | provisório | nenhuma outra tela tem ícone; arte final, se vier, passa pelo Maestro |
-| **Barras e indicadores** | `Inventory2Bar` (carga com marca de limite e excesso em outra cor; modo proporção) | sim | coleta, oficina e HUD de combate usam a `ProgressBar` padrão |
-| **Cartões de informação** | `Inventory2Card` (ícone, nome, estado, raridade, linhas chave/valor, botão) | sim, com pouca adaptação | serve a oferta de mercado, peça à venda e receita |
-| **Seleção e foco** | o foco sobrevive ao redesenho; a rolagem não salta ao escolher; foco inicial definido; selecionado, focado e equipado têm marcas diferentes | sim (como regra) | levar as regras junto com os testes, não só o desenho |
-| **Atalhos** | `Inventory2Hints` (teclas desenhadas como tecla, quebram em linhas); mercado e oficina usam uma frase com as teclas | sim | regra provisória: Enter e duplo clique agem na entrada; Espaço só no botão focado |
-| **Avisos e confirmações** | `AbandonConfirm` e `SaleConfirm` (mesmo molde: véu que bloqueia cliques, foco preso, Esc cancela); linha de resultado; recusa temporizada no HUD de combate | parcial | são duas cópias do mesmo molde: candidata clara a um componente só |
-| **Indisponível e vazio** | espaço ou aba apagado com cadeado e dica; frase de lista vazia; frase de leitura indisponível; pausado desliga as ações e explica | sim (como padrão) | mercado e oficina têm frases próprias |
-| **Espaçamento e resolução** | constantes de margem e separação em cada tema; layout do Inventário 2.0 testado em quatro tamanhos, de 920×590 a 1920×1080 | parcial | o projeto não tem `[display]`: em tela grande a interface fica pequena (pendência **P43**, sua) |
+"Pronta" = pode servir a outra tela como está ou com troca pequena de parâmetros.
 
-## 3. Proposta (para depois do aceite)
+| Peça | O que faz | Para o mercado |
+|---|---|---|
+| `Inventory2Theme` | papéis de letra, botão e painel | pronta; renomear só ao mover para pasta comum |
+| `Inventory2Window` | janela centralizada entre 900x570 e 1400x820 | pronta |
+| `Inventory2Icon` | imagem do item por id (`assets/ui/itens/`), com forma de reserva; moeda, cadeado, selo | pronta (bens e moeda já têm imagem) |
+| `Inventory2Tiles` | quadro de grade: imagem, nome, quantidade, selo, quebrada | adaptar: precisa de preço no quadro |
+| `Inventory2Ledger` | linha de livro-razão com cabeçalho de colunas | adaptar: colunas de preço e estoque |
+| `Inventory2Card` | ficha: imagem, nome, estado, linhas chave/valor, comparação, botão (compacta e grande) | pronta para bem e peça; falta o campo de quantidade da ordem |
+| `Inventory2Bar` | barra com marca de limite e excesso | pronta (carga depois da compra) |
+| `Inventory2Hints` | teclas desenhadas como tecla | pronta |
+| Abas e filtros | marcadores de categoria e pílulas (`Inventory2Layout`) | extrair: hoje estão dentro do layout |
+| `Inventory2Preview` / `Inventory2Stage` | imagem do personagem; placa grande com carimbo | só a placa serve ao mercado |
+| `Inventory2HiddenLayers` | esconde os textos da tela atrás de uma janela | pronta para qualquer tela cheia |
+| Confirmação | `SaleConfirm` e `AbandonConfirm` (mercado atual): mesmo molde duplicado | candidata a uma peça só, no mercado novo |
 
-1. **Uma pasta `src/presentation/ui/common/`** só com o que tiver pelo menos duas telas usando: tema (cores, tamanhos e variações do estudo B), barra de dicas, retângulo de janela, barra, cartão e confirmação. Sem classe-base de tela e sem "framework".
-2. **Uma tela por PR**, nesta ordem: mercado (maior uso e três abas), oficina e coleta, HUD de combate, HUD base. O painel atual do inventário sai quando o novo virar o padrão.
-3. **Nada muda de comportamento** na troca de visual: cada PR leva os testes existentes sem alterá-los e acrescenta o do teclado e o das resoluções.
-4. O `MarketTheme` só é apagado quando a última tela sair dele.
+Ainda **não existe**: controle de quantidade no estilo do livro (o mercado atual usa o `SpinBox` padrão), selo de preço, tabela com várias colunas ordenáveis, balança de comparação.
 
-**Decisão sua (depois de ver a demonstração):** a identidade do estudo B (cores, cantos, densidade) vale para o jogo inteiro? Recomendo sim, com uma só escala de letras.
+## 4. Como compartilhar (sem motor)
+
+1. Pasta `src/presentation/ui/common/` só com o que **duas telas** já usem. Sem classe-base de tela.
+2. Mover cada peça no PR que traz o segundo uso (Mercado 2.0), com os testes dela.
+3. O `MarketTheme` (cinza-azulado) sai quando a última tela deixar de usá-lo.
+4. Ordem sugerida: mercado, oficina e coleta, diálogos de confirmação; HUD e HUD de combate só em acordo com o Maestro.

@@ -1,62 +1,62 @@
-# Plano da frente de UX/UI: sequência, o que começa já e dependências (07/12/2026)
+# Plano da frente de UX/UI: roteiro, o que anda já e dependências (08/12/2026)
 
-Proposta da frente `lw-uxui`. **Não substitui o roadmap**, não registra aceite e não libera tela nenhuma. Parte da ordem que Arthur deu para depois da Prova 1 (07/12, item 7) e dos portões da delegação. Complementos: `DIAGNOSTICO_DAS_INTERFACES.md` e `KIT_DE_INTERFACE.md`.
+Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não registra aceite e não libera tela nenhuma. Segue o direcionamento de Arthur de 08/12 (nove frentes, nesta ordem) e os portões da delegação. Complementos: `DIAGNOSTICO_DAS_INTERFACES.md` e `KIT_DE_INTERFACE.md`.
 
-## 1. Sequência proposta
+## 1. Roteiro
 
-| Etapa | O que a UX entrega | Abre quando | Ordem sugerida por Arthur |
-|---|---|---|---|
-| **A. Agora** | demonstração única do Inventário 2.0; kit e diagnóstico (documentos); avaliação do HUD de combate | já | 1, 2 e 3 (só avaliação) |
-| **B. Combate** | correções de tela que Arthur pedir na Prova 1; vida do jogador no HUD antes da Prova 2 | retorno da Prova 1 | 3 |
-| **C. Inventário pronto** | ajustes do aceite; entrega ao Maestro para virar o padrão | demonstração avaliada | 1 |
-| **D. Base comum** | `ui/common/` com o tema do estudo B e os componentes; escala das telas (P43), se aprovada | aceite do V1 | 2 |
-| **E. Prévia 3D (V2c)** | quadro 3D no inventário | aceite do V1 e peças da Arte | 1 |
-| **F. Mercado** | mercado, contratos e venda com a base comum, um PR por aba | etapa D | 4 |
-| **G. Fabricação** | oficina e coleta, com cancelar | etapa D | 5 |
-| **H. Perícias** | tela de perícias | roadmap liberar e leituras das 4 que faltam | 5 |
-| **I. Exploração** | contratos fora do mercado, diário, diálogo | contratos de dados do Maestro | 6 |
-| **J. Estratégicas e acabamento** | mapa, painéis, menus, salvar, ajuda, acessibilidade | LW-170 a 176 e 186 | 7 |
+| # | Frente | Situação em 08/12 | O que a UX entrega | Abre quando |
+|---|---|---|---|---|
+| 01 | Inventário 2.0 | visual aprovado; integração pendente | #333 a #335 prontas; as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
+| 02 | Biblioteca visual | padrões levantados | o kit; `ui/common/` nasce quando a segunda tela usar | junto com o mercado |
+| 03 | Mercado e comerciantes | auditado; três propostas no Canvas | detalhar a escolhida; depois, um PR por aba | escolha de Arthur e inventário integrado |
+| 04 | Prévia 3D e equipamentos | peças da guerreira no `main` | quadro 3D no inventário | catálogo e ligação item → peça (Maestro e Arte) |
+| 05 | HUD de combate | em rascunho (#309, #310), do Maestro | avaliação e acabamento; **sem HUD concorrente** | combate integrado e retorno da Prova 1 |
+| 06 | Fabricação e profissões | oficina e coleta funcionam, estilo antigo | as duas com a base comum e o "cancelar"; depois perícias | base comum; perícias: leituras novas e roadmap (LW-149, LW-172) |
+| 07 | NPCs, contratos e diário | uma frase por conversa; sem diário; sem contrato publicado | telas quando houver dado | contratos de dados do Maestro |
+| 08 | Mapa e exploração | não existe | tela de mapa | LW-170, LW-172, LW-173 |
+| 09 | Menus, configurações e estratégicas | só pausa e salvar rápido | menus, opções, salvar, ajuda, acessibilidade | LW-175, LW-176, LW-186 |
 
-**Diferenças em relação à ordem sugerida, e por quê:** a prévia 3D entra cedo, como na ordem que Arthur deu para o jogo (depende da Arte); o HUD de combate só muda depois do retorno da Prova 1; perícias ficam depois da fabricação porque faltam dados; estratégicas e menus dependem de tarefas ainda não começadas.
+Se uma frente estiver parada por dependência (04 ou 05), a UX segue na próxima que não dependa dela.
 
-## 2. O que pode começar imediatamente
-1. Mostrar a demonstração do inventário e recolher o retorno.
-2. Preparar, para a etapa F, a lista dos testes de mercado e contratos que o redesenho precisa manter.
-3. Enviar os pedidos abaixo.
+## 2. O que anda já, sem atrapalhar o combate
+1. Integrar o inventário até onde não há arquivo compartilhado: #333 a #335 e, depois, as peças novas (a forma, em fatias ou num PR único, é do Maestro).
+2. Detalhar a proposta de mercado que Arthur escolher, em maquete, sem código de jogo.
+3. Listar os testes de mercado e contratos que o redesenho precisa manter.
 
-Já feito em 07/12: a medição do teclado no mercado e na oficina (resultado no diagnóstico, 2.12); a correção da ordem do Tab entra na etapa F.
+Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data/text/pt_br.json` são do combate) e qualquer código do mercado novo.
 
-Nada de tela nova nem de estudo visual concorrente antes da avaliação do inventário.
-
-## 3. Dependências
+## 3. Dependências e pedidos
 
 ### Ao Maestro
 | # | Pedido | Para quê |
 |---|---|---|
-| M1 | autorização de Arthur para **uma** captura real do Inventário 2.0 | demonstração da etapa A |
-| M2 | vida atual e máxima do jogador em `CombatHudReply` | HUD antes da Prova 2 (derrota) |
-| M3 | integração do 2.0 como padrão, depois do aceite | etapa C |
-| M4 | decisão P43 (escala), quando o V1 for aceito | etapa D |
-| M5 | ícones finais, se um dia entrarem (pela delegação, passam por ele) | etapas D a G |
-| M6 | mais tarde, só quando a tela for liberada: leitura de "meus contratos" e das perícias que faltam | etapas H e I |
-| M7 | corrigir o pulo ao fechar o inventário com o Espaço segurado (`player_body.gd`) | defeito de hoje no `main` |
-| M8 | decidir sobre a receita "id do item → arma, encaixe e postura" que a Arte propõe | etapa E |
+| M1 | integrar o 2.0 (sequência no #331), incluindo as leituras de categoria e moedas, e torná-lo o padrão com o antigo de alternativa | frente 01 |
+| M2 | peso de um bem que o jogador não tem, na leitura do mercado | frente 03 ("carga depois da compra") |
+| M3 | guerreira no catálogo e a ligação id do item → arma e armadura | frente 04 |
+| M4 | vida atual e máxima do jogador em `CombatHudReply` | HUD antes da Prova 2 (derrota) |
+| M5 | corrigir o pulo ao fechar o inventário com o Espaço segurado | defeito de hoje no `main` |
+| M6 | decisão P43 (escala das telas) | frentes 02 em diante |
+| M7 | mais tarde: leitura de "meus contratos" e das perícias que faltam | frentes 06 e 07 |
 
 ### À Arte (`lw-arte`)
 | # | Pedido | Situação |
 |---|---|---|
-| A1 | guerreira em peças e espada separada no formato do montador | #300, espera o aceite de Arthur |
-| A2 | ligação id do item → arma, encaixe e postura; arma presa à mão; repouso armado | a ligação não existe (M8); o resto em #306, #308, #317 a #321, rascunhos |
-| A3 | armaduras leve e pesada como peças trocáveis | modelos esperam a questão do teto de tamanho |
-| A4 | para o quadro: figura em escala fixa, pés no chão, repouso sem e com arma em laço | respondido em 07/12: escala fixa e laço já cabem; pés 0,4 cm abaixo da origem com a trava (rascunho), 2 cm sem ela; a guerreira ainda fora do catálogo |
+| A1 | miniaturas oficiais dos itens e dos bens | as de hoje são provisórias |
+| A2 | armaduras por material como peças trocáveis, com e sem capacete | em produção; fora do jogo |
+| A3 | se a proposta C vencer: banca e balança | só depois da escolha |
 
 ### À Economia e Progressão (`lw-economia`)
-| # | Pedido | Para quê |
+| # | Pedido | Situação |
 |---|---|---|
-| E1 | avisar antes de mudar leituras de mercado, venda, contratos, oficina ou coleta | etapas F e G |
-| E2 | avisar antes de criar bem ou item novo (precisa de nome e ícone) | inventário e mercado |
+| E1 | avisar antes de mudar leituras de mercado, venda, contratos, oficina ou coleta | vale sempre |
+| E2 | avisar antes de criar bem ou item novo (precisa de nome e imagem) | vale sempre |
+| E3 | tela dizer quando nenhum mercado compra a carga (pedido deles, #336) | espera decisão |
+| E4 | contratos: hoje não há modelo publicado e o texto da aba pode ser falso | avisado em 08/12 |
 
-**Interfaces econômicas que já têm contrato** (podem ser redesenhadas assim que a base comum existir, sem pedir nada à simulação): mercado, venda de equipamento, contratos, oficina e coleta.
+### A Arthur
+1. Escolher a proposta de mercado (A, B ou C, ou a mistura).
+2. Decidir se a tela pode mostrar preços de outros povoados (é decisão de jogo, não de layout).
+3. Quando quiser conferir os ajustes de 08/12 na tela: autorizar uma execução com janela.
 
 ## 4. Registro
 Os pedidos vão por mensagem curta a cada frente (`MAESTRO.md` §9); a fila e as pendências oficiais são do Maestro, que decide o que entra nelas. Custo adicional: **zero** em todas as etapas.
