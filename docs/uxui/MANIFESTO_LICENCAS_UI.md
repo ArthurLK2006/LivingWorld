@@ -59,3 +59,11 @@ SHA-256 das peças de origem (iguais aos do manifesto da Arte):
 - `legs.glb` `b0d7f5234a0c80eb39fdefe9347fd604edeb5485f2df84fdce04f7d04ac8fda9`
 - `boots.glb` `2655c74c219ca3a4cc83c8a9dc3ea16b037fda0df27be11d2d17d1dcc1ead3f3`
 - `espada_larga.glb` `bb5b4ce1d121990076edbdab8a328db3eff02c4cbb2026e6256f74d3fcecff13`
+
+## 3. Como refazer as imagens
+
+```
+Blender -b --factory-startup -P tools/uxui/render_inventory_art.py -- assets/ui <pasta das peças da guerreira> [texturas bens espada armaduras personagem]
+```
+
+Refazer pode mudar os bytes: atualizar as tabelas (o teste avisa).
