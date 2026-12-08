@@ -2,6 +2,7 @@ class_name CharacterAssembler
 extends Node3D
 ## Monta UM personagem animado a partir de uma ficha de aparência e do catálogo (ART-12, entrega 4a; só apresentação): um Skeleton3D compartilhado e uma MeshInstance3D por malha de cada peça (cabeça do corpo com olhos, roupa, cabelo, barba opcional, sobrancelha), todas ligadas ao MESMO esqueleto, cada uma com a própria pele (que liga por NOME de osso). Monta QUALQUER conjunto de peças que compartilhe o esqueleto do catálogo: o visual vem só dos caminhos do catálogo e da ficha. Origem NOS PÉS; `scale_permille` vira escala uniforme. Falha (peça ou animação ausente, ficha vazia) devolve falso, sem exceção e sem log, e não deixa nada pela metade. A paleta (4b) não é daqui: o `CharacterPainter` pinta as malhas montadas e deixa uma chamada em `set_paint`, que o montador repete a cada peça montada ou trocada depois. Sem normais planas nem LOD (entregas seguintes). Depois da montagem, `attach_weapon` prende UMA arma rígida (cena separada, sem esqueleto) a um osso do esqueleto (ART-14a, só aditivo: nada do que já existe muda; contrato do encaixe: docs/arte/CONTRATO_ATTACH_WEAPON.md). Contrato: docs/modules/presentation.md.
 ## Clipes (ART-14c-1, só aditivo): `add_clips` e `add_clip` juntam à biblioteca clipes de OUTROS arquivos (retargetados como no `build`) ou já prontos (compostos pelo `ClipCompose`), `has_clip` e `clip_of` os consultam, e `play` (com mistura e velocidade) e `pose` (instante fixo, velocidade 0) os tocam. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md.
+## Trava de chão (ART-14d, só aditivo): `set_ground_contacts` antes do `build` trava os pés no plano do próprio personagem (idle, walk, talk, interact e pick_up com a trava completa; jog só de piso); sem a chamada nada muda. `add_clips` sem `options` e o driver armado (`ground_options`) usam a mesma trava. `swap_part` não refaz clipes: trocar a bota exige `clear()`, `set_ground_contacts` e `build`.
 ## O esqueleto vem da PRIMEIRA peça do plano (o tronco da roupa), não da cabeça: a cabeça-base masculina da Quaternius tem braços e pernas ligeiramente diferentes (até 3,4 cm e 13° nos polegares, medido nos ativos), mas os ossos da cabeça e do pescoço são iguais, então ela se encaixa no esqueleto das roupas.
 
 const SLOT_TORSO: String = "torso_arms"
@@ -17,6 +18,9 @@ const PERMILLE: float = 1000.0
 ## O nome do nó do encaixe da arma (filho do esqueleto) e o único prefixo de caminho aceito para a cena dela (AGENTS 4.16: nada de cena de pasta do usuário).
 const WEAPON_NODE: String = "WeaponAttachment"
 const RES_PREFIX: String = "res://"
+## Os clipes do catálogo que a trava de chão (ART-14d) mantém no chão; os de `FLOOR_ONLY_CLIPS` só não afundam (a fase aérea fica) e os demais saem sem trava.
+const LOCKED_CLIPS: PackedStringArray = ["idle", "walk", "talk", "interact", "pick_up"]
+const FLOOR_ONLY_CLIPS: PackedStringArray = ["jog"]
 
 var _skeleton: Skeleton3D = null
 var _player: AnimationPlayer = null
@@ -27,20 +31,42 @@ var _paint: Callable = Callable()
 var _weapon: BoneAttachment3D = null
 ## A velocidade passada ao último `_player.play` (0 enquanto um clipe é segurado por `pose`).
 var _rate: float = 0.0
+## Os contatos de chão à espera do PRÓXIMO `build` e os do personagem montado; null = sem trava.
+var _next_ground: GroundContacts = null
+var _ground: GroundContacts = null
+
+
+## Guarda os contatos de chão do arquivo (`GroundContacts`) para o PRÓXIMO `build`, que os consome mesmo se falhar. Falso, com um aviso que diz o motivo e sem mudar nada, se já há personagem montado ou o arquivo falta ou é inválido.
+func set_ground_contacts(path: String) -> bool:
+	var loaded: GroundContacts.LoadResult = GroundContacts.load_file(path) if _player == null else null
+	if loaded == null or not loaded.result.ok:
+		var reason: String = "há um personagem montado (chame antes do build; clear() o desmonta)" if loaded == null else loaded.result.message
+		push_warning("CharacterAssembler.set_ground_contacts recusou %s: %s" % [path, reason])
+		return false
+	_next_ground = loaded.contacts
+	return true
+
+
+## Uma `Options` NOVA com a trava completa e os contatos do personagem montado; null se ele foi montado sem contatos.
+func ground_options() -> CharacterRetarget.Options:
+	return _ground.options() if _ground != null else null
 
 
 ## Monta o personagem sob este nó. O conteúdo anterior só é trocado se TUDO der certo.
 func build(appearance: CharacterAppearance, catalog: CharacterCatalog) -> bool:
+	var ground: GroundContacts = _next_ground
+	_next_ground = null
 	var plan: Dictionary[String, String] = _plan(appearance, catalog)
 	var scenes: Dictionary[String, Node] = _instantiate_all(plan)
 	if scenes.is_empty():
 		return false
 	var donor: Skeleton3D = CharacterSceneLoader.skeleton_of(scenes[plan.keys()[0]])
-	var library: AnimationLibrary = CharacterRetarget.library_for(donor, catalog.animations()) if donor != null else null
+	var library: AnimationLibrary = _library_of(donor, catalog.animations(), ground) if donor != null else null
 	if library == null or donor.get_bone_count() != catalog.skeleton_bones or not _all_fit(scenes, donor):
 		_free_all(scenes)
 		return false
 	clear()
+	_ground = ground
 	_skeleton = donor
 	for slot: String in scenes:
 		_mount(slot, CharacterSceneLoader.meshes_of(scenes[slot]))
@@ -97,11 +123,11 @@ func pose(clip: String, time: float, blend: float = -1.0) -> bool:
 	return true
 
 
-## Retargeta clipes de OUTROS arquivos para o esqueleto montado, com o mesmo `CharacterRetarget` do `build`, e os junta à biblioteca (ART-14c-1). `clips` = {chave: {"path": cena `res://`, "name": animação, "loop": bool opcional}}, o formato de `CharacterCatalog.animations()` mais `loop`: `true` liga `Animation.LOOP_LINEAR` no clipe retargetado, `false` liga `LOOP_NONE` e ausente deixa o modo da fonte. `options` vale como em `CharacterRetarget.library_for` (com `bind_pose`, a chave de `options.reference_key` tem de estar em `clips`). TUDO OU NADA: falso, sem exceção, sem log e sem mudar nada, se não há personagem montado, `clips` está vazio, uma chave é inválida ou já existe, uma entrada não tem a forma acima ou o retarget falha (arquivo ou clipe ausente).
+## Retargeta clipes de OUTROS arquivos para o esqueleto montado, com o mesmo `CharacterRetarget` do `build`, e os junta à biblioteca (ART-14c-1). Sem `options`, um personagem montado com contatos de chão recebe os clipes com a trava completa (`ground_options`); para outro modo (corrida com fase aérea, ou sem trava), passe as `options`, que têm prioridade. `clips` = {chave: {"path": cena `res://`, "name": animação, "loop": bool opcional}}, o formato de `CharacterCatalog.animations()` mais `loop`: `true` liga `Animation.LOOP_LINEAR` no clipe retargetado, `false` liga `LOOP_NONE` e ausente deixa o modo da fonte. `options` vale como em `CharacterRetarget.library_for` (com `bind_pose`, a chave de `options.reference_key` tem de estar em `clips`). TUDO OU NADA: falso, sem exceção, sem log e sem mudar nada, se não há personagem montado, `clips` está vazio, uma chave é inválida ou já existe, uma entrada não tem a forma acima ou o retarget falha (arquivo ou clipe ausente).
 func add_clips(clips: Dictionary, options: CharacterRetarget.Options = null) -> bool:
 	if _player == null or clips.is_empty() or not clips.keys().all(_is_free_key) or not clips.values().all(_is_clip_spec):
 		return false
-	var library: AnimationLibrary = CharacterRetarget.library_for(_skeleton, clips, options)
+	var library: AnimationLibrary = CharacterRetarget.library_for(_skeleton, clips, options if options != null else ground_options())
 	if library == null or library.get_animation_list().size() != clips.size():
 		return false
 	for key: String in clips:
@@ -150,6 +176,8 @@ func clear() -> void:
 	_skeleton = null
 	_weapon = null
 	_paint = Callable()
+	_next_ground = null
+	_ground = null
 
 
 ## Guarda a pintura (uma chamada que recebe `Array[MeshInstance3D]`) para as peças montadas ou trocadas daqui em diante; chamada vazia a tira. Não pinta o que já está montado (isso é do `CharacterPainter.apply`).
@@ -189,6 +217,29 @@ func detach_weapon() -> void:
 
 func has_weapon() -> bool:
 	return _weapon != null
+
+
+## A biblioteca do `build`: sem contatos, a de sempre; com eles, uma chamada de `library_for` por modo (sem trava, trava completa e só de piso, esta com a taxa do jog da figura). Null se o retarget falha.
+static func _library_of(donor: Skeleton3D, clips: Dictionary, ground: GroundContacts) -> AnimationLibrary:
+	if ground == null:
+		return CharacterRetarget.library_for(donor, clips)
+	var plain: Dictionary = {}
+	var locked: Dictionary = {}
+	var floored: Dictionary = {}
+	for key: String in clips:
+		var group: Dictionary = floored if FLOOR_ONLY_CLIPS.has(key) else (locked if LOCKED_CLIPS.has(key) else plain)
+		group[key] = clips[key]
+	var floor_only: CharacterRetarget.Options = ground.options()
+	floor_only.ground_floor_only = true
+	floor_only.samples_per_second = CharacterFigure.JOG_SAMPLES_PER_SECOND
+	var library: AnimationLibrary = CharacterRetarget.library_for(donor, plain)
+	for part: Array in [[locked, ground.options()], [floored, floor_only]]:
+		var made: AnimationLibrary = CharacterRetarget.library_for(donor, part[0], part[1])
+		if library == null or made == null:
+			return null
+		for key: StringName in made.get_animation_list():
+			library.add_animation(key, made.get_animation(key))
+	return library
 
 
 ## Encaixe -> caminho da cena, com o tronco da roupa primeiro (dele vem o esqueleto). Vazio se a ficha ou uma peça não existe no catálogo; cabelo, barba e sobrancelha vazios na ficha significam "sem a peça"; cada um sai da lista do catálogo para o gênero do corpo (a sobrancelha cai em todas se o catálogo não tem nenhuma para o gênero, como a ficha).

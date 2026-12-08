@@ -1,9 +1,11 @@
 class_name CharacterStateDriver
 extends Node
-## O driver dos estados do personagem (ART-14c-2c; só apresentação): liga a `CharacterStateMachine` a um `CharacterAssembler` MONTADO. `bind` junta ao personagem, TUDO OU NADA, as chaves da postura: `idle` (em laço) e `attack` (sem laço), retargetados do arquivo da receita, e os clipes de movimento de `compose` com a cadeia da arma travada na pose do idle armado (`ClipCompose.hold_bones`). Um `bind` recusado não muda nada: a ligação anterior, se houver, segue valendo e com a arma; um aceito a troca, soltando antes a arma do personagem antigo, e deixa o novo sem arma, mesmo a que outro caminho tenha prendido (a arma passa a ser do driver). A ligação vale enquanto o personagem tem o idle armado que o `bind` juntou: depois de um `build` novo, `update` dá falso e não mexe em nada até um `bind` novo. `update` passa a máquina, aplica a escolha (`play`, ou `pose` no golpe), prende a arma ao sacar e a solta `blend_draw_s` depois do pedido de guarda (a UAL não tem clipe de sacar nem de guardar). Não lê a ponte nem o relógio: quem chama entrega a intenção e o `delta`. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md (14c-2).
+## O driver dos estados do personagem (ART-14c-2c; só apresentação): liga a `CharacterStateMachine` a um `CharacterAssembler` MONTADO. `bind` junta ao personagem, TUDO OU NADA, as chaves da postura: `idle` (em laço) e `attack` (sem laço), retargetados do arquivo da receita (com a trava de chão do personagem, `ground_options`, quando ele a tem), e os clipes de movimento de `compose` com a cadeia da arma travada na pose do idle armado (`ClipCompose.hold_bones`). Um `bind` recusado não muda nada: a ligação anterior, se houver, segue valendo e com a arma; um aceito a troca, soltando antes a arma do personagem antigo, e deixa o novo sem arma, mesmo a que outro caminho tenha prendido (a arma passa a ser do driver). A ligação vale enquanto o personagem tem o idle armado que o `bind` juntou: depois de um `build` novo, `update` dá falso e não mexe em nada até um `bind` novo. `update` passa a máquina, aplica a escolha (`play`, ou `pose` no golpe), prende a arma ao sacar e a solta `blend_draw_s` depois do pedido de guarda (a UAL não tem clipe de sacar nem de guardar). Não lê a ponte nem o relógio: quem chama entrega a intenção e o `delta`. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md (14c-2).
 
 ## O `_sheath_s` de quem não tem guarda pendente.
 const NO_SHEATH: float = -1.0
+## [HIP] Chaves por segundo dos clipes armados com a trava de chão: a 30, o golpe afundava a sola 1,07 cm entre duas chaves; a 60, 0,55 (medido a 480 amostras por segundo).
+const GROUND_SAMPLES_PER_SECOND: float = 60.0
 
 ## O que o último `bind` aceito guardou; `_machine` nula = nunca ligado.
 var _assembler: CharacterAssembler = null
@@ -106,7 +108,10 @@ static func _prepare(assembler: CharacterAssembler, stance: ArmedStance, weapon_
 	for clip: String in stance.compose:
 		if not assembler.has_clip(clip) or assembler.has_clip(stance.key_of(clip)):
 			return none
-	var library: AnimationLibrary = CharacterRetarget.library_for(skeleton, {idle_key: {"path": stance.file, "name": stance.idle_clip}, attack_key: {"path": stance.file, "name": stance.attack_clip}})
+	var ground: CharacterRetarget.Options = assembler.ground_options()
+	if ground != null:
+		ground.samples_per_second = GROUND_SAMPLES_PER_SECOND
+	var library: AnimationLibrary = CharacterRetarget.library_for(skeleton, {idle_key: {"path": stance.file, "name": stance.idle_clip}, attack_key: {"path": stance.file, "name": stance.attack_clip}}, ground)
 	if library == null:
 		return none
 	var idle: Animation = library.get_animation(idle_key)

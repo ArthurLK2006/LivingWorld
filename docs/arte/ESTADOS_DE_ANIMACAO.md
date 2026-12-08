@@ -12,7 +12,7 @@ Guia curto do sistema da ART-14c. O contrato (o que cada peça garante) é `docs
 | `.attach.json` (`WeaponAttach`) | Onde a arma fica no osso (um por arma). |
 
 ## Usar num personagem
-1. Monte o personagem (`CharacterAssembler.build`).
+1. Monte o personagem (`CharacterAssembler.build`). Para a trava de chão, chame antes `montador.set_ground_contacts("res://assets/characters/lwae/guerreira/boots.ground.json")`; ela vale para esse `build` e para o `bind` seguinte.
 2. Carregue a postura (`ArmedStance.load_file(caminho, "sword").stance`) e o encaixe (`WeaponAttach.load_file(caminho).attach`).
 3. `driver.bind(montador, postura, cena_da_arma, encaixe)`: falso se algo faltar, sem mudar nada. Um `bind` aceito deixa o personagem sem arma: a arma passa a ser do driver.
 4. A cada quadro, `driver.update(intent, delta)`, com `intent` = arma na mão, velocidade do corpo (m/s), fase do golpe, decorrido e duração da fase (s).
@@ -36,4 +36,4 @@ A partir do combate (mapa combinado com o Maestro; quem liga ao jogo é ele; os 
 - A lâmina fica fora do corpo nos quatro clipes armados (prova em `tests/unit/test_character_armed_states_geometry.gd`, na guerreira; outro corpo ou arma pede a prova de novo). Nas PASSAGENS entre desarmado e armado a lâmina toca o corpo por pouco tempo (medido em 8 fases do ciclo, a 60 quadros por segundo): correndo, até 4 quadros (67 ms) ao sacar e 4 ao guardar; andando, até 2 ao sacar; parado, até 1 ao sacar; ao guardar parado ou andando, nenhum.
 - No fim do golpe a lâmina entra no chão (até 13,9 cm na medição da demonstração).
 - Sem golpe recebido, morte, rolamento, agachar nem magia.
-- A trava de chão do pé ainda não está ligada no montador (a sola afunda 2,0 cm parado e 3,4 cm andando).
+- A trava de chão é opcional (só com `set_ground_contacts`; sem ela a sola afunda 2,0 cm parado e 3,6 cm andando) e firma o pé no plano do próprio personagem, não no terreno inclinado. No golpe a sola fica entre -0,6 e +0,9 cm.
