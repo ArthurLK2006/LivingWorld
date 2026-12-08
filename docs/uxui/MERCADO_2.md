@@ -1,6 +1,6 @@
 # Mercado 2.0: especificação da proposta A, "balcão de duas páginas"
 
-Arthur escolheu a A em 08/12/2026. **Nada está implementado.** O código só começa depois de o Inventário 2.0 estar integrado (ordem do Maestro), e o aceite visual da tela pronta é de Arthur. As telas desenhadas (mercado, venda, contratos e estados) estão no Canvas privado entregue a ele.
+Arthur escolheu a A em 08/12/2026 e, no mesmo dia, aprovou as telas desenhadas dela ("Telas aprovadas"): mercado, venda, contratos e estados, no Canvas privado entregue a ele (versão `1796742169-73cb`). A aprovação é do **desenho**. **Nada está implementado:** o código só começa depois de o Inventário 2.0 estar integrado (ordem do Maestro), o aceite visual da tela pronta continua sendo de Arthur e o registro oficial é do Maestro.
 
 ## 1. Escopo
 - Nova apresentação das três abas que já existem, com as mesmas regras, ações e teclas (Esc ou E fecham; setas escolhem; Tab muda de campo; Enter confirma).

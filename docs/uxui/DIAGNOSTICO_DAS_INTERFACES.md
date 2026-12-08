@@ -9,7 +9,7 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332), ramos em rascunho, 
 | Inventário e equipamento | funciona; 2.0 com visual aprovado, integração pendente | UX (integra o Maestro) | sim: fatias sem conflito com o combate |
 | Prévia 3D | não existe; peças da guerreira no `main` | UX (quadro) e Arte (peças) | não: faltam catálogo e ligação item → peça |
 | HUD de combate e habilidades | em rascunho (#309, #310) | Maestro; passa à UX depois da Prova 1 | só avaliação (seção 3) |
-| Mercado, venda e contratos | no `main`, funcionam; auditado | UX | proposta A especificada; código depois do inventário |
+| Mercado, venda e contratos | no `main`, funcionam; auditado | UX | desenho da proposta A aprovado (08/12); código depois do inventário |
 | Oficina e coleta | no `main`, funcionam | UX | depois do mercado |
 | Perícias e aprendizado | só dois números dentro de outras telas | UX quando o roadmap liberar | não |
 | Diário e Crônica | não existe | roadmap | não |
@@ -67,7 +67,7 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332), ramos em rascunho, 
 
 **Dados:** `peek_market_in_reach`, `peek_economy_markets`, `peek_player_economy`, `peek_trade_quote`, `request_trade`, `peek_sale_offers`, `request_sell_item`, `peek_contract_board`, `request_contract_accept`, `request_contract_deliver`, `request_contract_abandon`.
 
-**Propostas para o Mercado 2.0** (maquetes num Canvas privado, entregue a Arthur). **Arthur escolheu a A em 08/12**; especificação em `MERCADO_2.md`; nada implementado:
+**Propostas para o Mercado 2.0** (maquetes num Canvas privado, entregue a Arthur). **Arthur escolheu a A em 08/12 e aprovou as telas desenhadas dela**; especificação em `MERCADO_2.md`; nada implementado:
 
 | Proposta | Ideia | Forte em | Custa mais |
 |---|---|---|---|

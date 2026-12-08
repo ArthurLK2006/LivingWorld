@@ -8,7 +8,7 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 |---|---|---|---|---|
 | 01 | Inventário 2.0 | visual aprovado; integração pendente | #333 a #335 prontas; as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
 | 02 | Biblioteca visual | padrões levantados | o kit; `ui/common/` nasce quando a segunda tela usar | junto com o mercado |
-| 03 | Mercado e comerciantes | proposta A escolhida (08/12) e especificada (`MERCADO_2.md`) | implementar em fatias | inventário integrado |
+| 03 | Mercado e comerciantes | proposta A: telas desenhadas aprovadas (08/12) e especificadas (`MERCADO_2.md`) | implementar em fatias | inventário integrado |
 | 04 | Prévia 3D e equipamentos | peças da guerreira no `main` | quadro 3D no inventário | catálogo e ligação item → peça (Maestro e Arte) |
 | 05 | HUD de combate | em rascunho (#309, #310), do Maestro | avaliação e acabamento; **sem HUD concorrente** | combate integrado e retorno da Prova 1 |
 | 06 | Fabricação e profissões | oficina e coleta funcionam, estilo antigo | as duas com a base comum e o "cancelar"; depois perícias | base comum; perícias: leituras novas e roadmap (LW-149, LW-172) |
@@ -20,7 +20,7 @@ Se uma frente estiver parada por dependência (04 ou 05), a UX segue na próxima
 
 ## 2. O que anda já, sem atrapalhar o combate
 1. Integrar o inventário até onde não há arquivo compartilhado: #333 a #335 e, depois, as peças novas (a forma, em fatias ou num PR único, é do Maestro).
-2. Feito em 08/12: a proposta de mercado escolhida detalhada em maquete e em `MERCADO_2.md`, sem código de jogo.
+2. Feito em 08/12: a proposta de mercado escolhida detalhada em maquete (aprovada por Arthur) e em `MERCADO_2.md`, sem código de jogo.
 
 Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data/text/pt_br.json` são do combate) e qualquer código do mercado novo.
 
