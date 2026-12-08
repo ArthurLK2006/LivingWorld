@@ -72,6 +72,30 @@ def main(pastas):
             if all(c == "0" or c == "0.0" for c in celulas):
                 continue
             print(f"| {rotulo} | " + " | ".join(celulas) + " |")
+    # Até a forja 20: o total vem do minuto exato do marco; o resto é o acumulado no fim daquele dia de jogo.
+    ate = [(b, [d for d in corridas[("ferreiro", b)].values() if d.get(("marco", "forja20"))]) for b in ("JAGS", "P22") if ("ferreiro", b) in corridas]
+    ate = [(b, g) for b, g in ate if g]
+    if ate:
+        def minuto(d):
+            return next(iter(d[("marco", "forja20")].values()))
+
+        def no_fim(d, chave):
+            return ultimo(d, chave, (minuto(d) + 1439) // 1440)
+
+        ativos = ("min_andar", "min_coletar", "min_fabricar", "min_negociar")
+        medidas = [
+            ("horas até chegar (total)", lambda d: base.horas_reais(minuto(d)), "{:.1f}"),
+            ("horas ativas até o fim desse dia", lambda d: base.horas_reais(sum(no_fim(d, k) for k in ativos)), "{:.1f}"),
+            ("  das quais andando", lambda d: base.horas_reais(no_fim(d, "min_andar")), "{:.1f}"),
+            ("horas esperando até o fim desse dia", lambda d: base.horas_reais(no_fim(d, "min_esperar")), "{:.1f}"),
+            ("coletas até o fim desse dia", lambda d: no_fim(d, "coletas"), "{:.0f}"),
+            ("moedas no fim desse dia", lambda d: no_fim(d, "funds"), "{:.0f}"),
+        ]
+        print("\n## ferreiro: até a forja 20 (58 espadas pela fórmula do jogo)")
+        print("| medida | " + " | ".join(f"{ROTULO.get(b, b)} ({len(g)})" for b, g in ate) + " |")
+        print("|" + "---|" * (len(ate) + 1))
+        for rotulo, medida, formato in medidas:
+            print(f"| {rotulo} | " + " | ".join(faixa([medida(d) for d in g], formato) for _, g in ate) + " |")
     print("\nEntre parênteses: número de sementes. Habilidades: nada se desbloqueia antes do Profissional (coleta e forja).")
 
 

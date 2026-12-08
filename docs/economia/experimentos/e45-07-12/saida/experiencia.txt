@@ -45,4 +45,14 @@
 | gastou em mercadoria (comércio) | 3804 a 3843 | 3809 a 3899 |
 | dinheiro no fim (começa com 100) | 687 a 844 | 715 a 845 |
 
+## ferreiro: até a forja 20 (58 espadas pela fórmula do jogo)
+| medida | lenha + fundição (3) | lenha + fundição + P22 (2) |
+|---|---|---|
+| horas até chegar (total) | 9.2 a 10.0 | 3.3 a 3.5 |
+| horas ativas até o fim desse dia | 7.1 a 7.3 | 3.5 a 4.0 |
+|   das quais andando | 5.3 a 5.5 | 2.6 a 3.0 |
+| horas esperando até o fim desse dia | 2.4 a 2.7 | 0.0 |
+| coletas até o fim desse dia | 185 a 203 | 43 a 45 |
+| moedas no fim desse dia | 3 a 77 | 28 a 257 |
+
 Entre parênteses: número de sementes. Habilidades: nada se desbloqueia antes do Profissional (coleta e forja).

@@ -1,20 +1,4 @@
-
-=== AGS | ferreiro | choque 0 | 40 dias ===
- s1: lotes por janela [13, 0, 0, 0]; caixa do local nos dias 1/3/10/20/fim [240, 241, 241, 241, 241]
-     conta por hora com equipe: receita 18.7 - insumos 22.2 = ganho -3.5; folha 12.0; manutenção 0.30
-     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): a_block:negative_margin 59/168/240/64; a_block:MARKET_NO_FUNDS 0/0/0/416; ran 13/0/0/0
-     metal nos mercados 1/3/10/20/fim [48, 48, 48, 48, 48]; jogador comprou 15 e ficou sem metal à venda 0 vezes; forja 10/20/fim [6, 6, 6]
-     metal por dono (unidades): {'merchant comprou': 4, 'merchant vendeu': 4, 'player comprou': 15, 'site comprou': 26, 'site vendeu': 39}
- s2: lotes por janela [13, 0, 0, 0]; caixa do local nos dias 1/3/10/20/fim [240, 241, 241, 241, 241]
-     conta por hora com equipe: receita 23.9 - insumos 22.2 = ganho 1.7; folha 12.0; manutenção 0.29
-     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): a_block:negative_margin 59/168/240/215; a_block:MARKET_NO_FUNDS 0/0/0/265; ran 13/0/0/0
-     metal nos mercados 1/3/10/20/fim [48, 48, 48, 48, 48]; jogador comprou 15 e ficou sem metal à venda 0 vezes; forja 10/20/fim [6, 6, 6]
-     metal por dono (unidades): {'merchant comprou': 4, 'merchant vendeu': 4, 'player comprou': 15, 'site comprou': 26, 'site vendeu': 39}
- s3: lotes por janela [13, 0, 0, 0]; caixa do local nos dias 1/3/10/20/fim [240, 241, 241, 241, 241]
-     conta por hora com equipe: receita 24.3 - insumos 22.2 = ganho 2.1; folha 12.0; manutenção 0.29
-     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): a_block:negative_margin 59/168/240/227; a_block:MARKET_NO_FUNDS 0/0/0/253; ran 13/0/0/0
-     metal nos mercados 1/3/10/20/fim [48, 48, 48, 48, 48]; jogador comprou 15 e ficou sem metal à venda 0 vezes; forja 10/20/fim [6, 6, 6]
-     metal por dono (unidades): {'merchant comprou': 4, 'merchant vendeu': 4, 'player comprou': 15, 'site comprou': 26, 'site vendeu': 39}
+E4, variantes SÓ DE DADOS (1 semente cada). M1 a M5 e M5FJ: roteiro ANTERIOR à correção da coleta; terminadas em H: corrigido.
 
 === B0FJH | ferreiro | choque 0 | 40 dias ===
  s1: lotes por janela [16, 0, 0, 0]; caixa do local nos dias 1/3/10/20/fim [5, 5, 5, 5, 5]
@@ -22,23 +6,6 @@
      horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_wage_funds 56/168/240/480; ran 16/0/0/0
      metal nos mercados 1/3/10/20/fim [46, 41, 23, 11, 0]; jogador comprou 62 e ficou sem metal à venda 185 vezes; forja 10/20/fim [10, 12, 13]
      metal por dono (unidades): {'player comprou': 62, 'site comprou': 36, 'site vendeu': 48}
-
-=== FJAGS | ferreiro | choque 0 | 40 dias ===
- s1: lotes por janela [13, 19, 26, 88]; caixa do local nos dias 1/3/10/20/fim [240, 241, 304, 362, 638]
-     conta por hora com equipe: receita 37.3 - insumos 26.2 = ganho 10.6; folha 12.0; manutenção 0.30
-     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): a_block:negative_margin 59/149/214/385; ran 13/19/26/95
-     metal nos mercados 1/3/10/20/fim [48, 48, 60, 37, 30]; jogador comprou 432 e ficou sem metal à venda 0 vezes; forja 10/20/fim [13, 19, 23]
-     metal por dono (unidades): {'merchant comprou': 48, 'merchant vendeu': 48, 'player comprou': 432, 'site comprou': 26, 'site vendeu': 438}
- s2: lotes por janela [13, 15, 0, 0]; caixa do local nos dias 1/3/10/20/fim [240, 241, 285, 285, 285]
-     conta por hora com equipe: receita 32.3 - insumos 25.6 = ganho 6.7; folha 12.0; manutenção 0.29
-     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): a_block:negative_margin 59/153/240/480; ran 13/15/0/0
-     metal nos mercados 1/3/10/20/fim [48, 48, 60, 60, 60]; jogador comprou 48 e ficou sem metal à venda 0 vezes; forja 10/20/fim [12, 12, 12]
-     metal por dono (unidades): {'merchant comprou': 35, 'merchant vendeu': 35, 'player comprou': 48, 'site comprou': 26, 'site vendeu': 84}
- s3: lotes por janela [13, 16, 34, 93]; caixa do local nos dias 1/3/10/20/fim [240, 241, 295, 376, 670]
-     conta por hora com equipe: receita 35.0 - insumos 24.0 = ganho 10.9; folha 12.0; manutenção 0.30
-     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): a_block:negative_margin 59/152/206/386; ran 13/16/34/94
-     metal nos mercados 1/3/10/20/fim [48, 48, 60, 42, 41]; jogador comprou 451 e ficou sem metal à venda 0 vezes; forja 10/20/fim [12, 19, 23]
-     metal por dono (unidades): {'merchant comprou': 57, 'merchant vendeu': 57, 'player comprou': 451, 'site comprou': 26, 'site vendeu': 468}
 
 === M1 | ferreiro | choque 0 | 40 dias ===
  s1: lotes por janela [12, 0, 0, 0]; caixa do local nos dias 1/3/10/20/fim [30, 30, 1, 1, 1]

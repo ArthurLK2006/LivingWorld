@@ -7,9 +7,9 @@ Frente Economia e Progressão. **Proposta: nada abaixo está implementado no jog
 **Perguntas antigas que esta proposta retoma:** P23 (regras de oferta; só uma, só na fundição, junto com uma fonte de procura), P29 (a fonte de procura voltaria como pergunta nova: é a entrega 2) e P22 (números da forja; condicionados em 04 e 05/12 a metal abastecido e a medir o tempo ativo antes).
 
 ## O que muda em relação ao que eu esperava
-- As entregas 1 e 2 fazem o ciclo funcionar por **cerca de 30 dias de jogo (15 horas reais)**. Depois os mercados ficam sem dinheiro e a fundição quase para.
-- O motivo é anterior a elas e o E1 de 06/12 já o apontava: o dinheiro vai para os moradores e não volta (comem de graça mesmo tendo moedas; e ninguém compra dos mercados as peças que eles compram). Hoje os mercados já chegam a 0 a 6 moedas no 40º dia.
-- A reserva de caixa adia o efeito para o ferreiro (até pelo menos o 40º dia), mas tira salário de posto e renda do coletor e não resolve o motivo. Não peço para integrá-la.
+- As entregas 1 e 2 fazem o ciclo funcionar por **cerca de 30 dias de jogo (15 horas reais)**. Depois os mercados ficam sem dinheiro e a fundição quase para. (Medido em 3 sementes com duas regras na fundição; só com a principal, em 1.)
+- O motivo é anterior a elas e o E1 de 06/12 já o apontava: o salário dos postos vai para os moradores, que comem de graça mesmo tendo moedas, e quase não volta. No jogo de hoje, em 40 dias os mercados pagam aos moradores 7,4 a 8,0 mil moedas a mais do que recebem deles, e terminam com 0 a 6 moedas.
+- Sem choque, a reserva de caixa adia o efeito para o ferreiro (até pelo menos o 40º dia), mas tira salário de posto e renda do coletor e não resolve o motivo. Não peço para integrá-la.
 - Por isso proponho **olhar a volta do dinheiro antes de mexer na forja do jogo**. É uma mudança na ordem das suas prioridades (a sustentabilidade sobe), e a decisão é sua.
 
 ## Ordem e dependências
@@ -27,10 +27,10 @@ Frente Economia e Progressão. **Proposta: nada abaixo está implementado no jog
 - **Problema (comprovado):** no 1º dia a fundição gasta o caixa em salários e nunca mais produz; o metal do jogador acaba.
 - **Menor solução:** uma regra **só na fundição**, ligada por um campo nos dados: só produzir na hora em que a venda paga insumos, salários e manutenção.
 - **Por que não só dados:** salário menor, mais rendimento, mais lotes, mercado comprando menos metal e fundição sem manutenção foram testados (1 semente cada) e nenhum a sustentou.
-- **Evidência:** com a procura por lenha, essa regra deu 93 lotes e metal sem falta nos 40 dias (1 semente); somada à segunda regra testada ("parada não gasta peças"), 95 a 118 lotes (3 sementes). A segunda sozinha não faz nada. Fica de reserva: entra só se a validação em 3 sementes mostrar que a primeira não basta.
+- **Evidência:** com a procura por lenha, essa regra deu 93 lotes e metal sem falta nos 40 dias (1 semente); somada à segunda regra testada ("se termina o dia parada, não gasta peças, e o prazo de manutenção e a eficiência ficam congelados"), 95 a 118 lotes (3 sementes). A segunda sozinha não faz nada. Fica de reserva: entra só se a validação em 3 sementes mostrar que a primeira não basta.
 - **Arquivos:** `data/economy/recipes.json` (campo novo, opcional); em `src/sim/economy/production/`: `recipe_def.gd`, `production_loader.gd` e `production_book.gd`; `docs/modules/economy.md`; testes.
 - **Impacto:** muda a simulação do mundo, então os valores oficiais de referência de partida longa mudam e precisam ser regravados com o seu OK escrito (DEC-175), em PR separado. Saves não mudam (a regra não guarda estado).
-- **Aceite (junto com a 2, 3 sementes):** sem o campo, resultado idêntico ao `main` em 30 dias; com o campo, do 11º ao 30º dia a fundição faz pelo menos 6 metais por dia, o jogador não fica sem metal em 40 dias, os outros locais não produzem menos de 95% de hoje, dinheiro e bens conservados, mesma semente dá o mesmo resultado, bateria verde. A queda depois do 30º dia fica registrada e é tratada na entrega 4.
+- **Aceite (junto com a 2, 3 sementes):** sem o campo, resultado idêntico ao `main` em 30 dias; com o campo, em cada dezena do 11º ao 30º dia a fundição faz em média pelo menos 6 metais por dia, o jogador não fica sem metal em 40 dias, os outros locais não produzem menos de 95% de hoje, dinheiro e bens conservados, mesma semente dá o mesmo resultado, bateria verde. A queda depois do 30º dia fica registrada e é tratada na entrega 4.
 
 ## 2. Moradores consomem lenha
 - **Problema (comprovado):** ninguém consome lenha nem minério; entre o 2º e o 11º dia os mercados param de comprar e o coletor fica parado 95% do tempo. A espera é toda por falta de comprador: nada de recurso esgotado, mochila ou roteiro (1 semente).
@@ -39,28 +39,31 @@ Frente Economia e Progressão. **Proposta: nada abaixo está implementado no jog
 - **Fora desta solução:** o minério continua só com a fundição como comprador. Encomendas pagam o jogador, mas não consomem nada (o bem fica no mercado): complementam, não substituem.
 - **Arquivos:** novo arquivo opcional `data/economy/household_demand.json` e leitor; a compra depois da refeição (a bancada a faz no módulo `npc`, em `npc_trade.gd`; o módulo dono é decisão do Maestro); `docs/modules/economy.md`; testes.
 - **Sem estado novo no save:** a cota sai do número do dia e do morador. A bancada acumulava um crédito em memória, então o desenho oficial precisa ser medido de novo.
-- **Impacto:** o mesmo da entrega 1 sobre os valores de referência. Os moradores terminam com menos dinheiro (ele passa aos mercados).
+- **Impacto:** o mesmo da entrega 1 sobre os valores de referência. Os moradores terminam com menos dinheiro (ele passa aos mercados e dali ao jogador que vende lenha).
 - **Aceite (3 sementes):** sem o arquivo, idêntico ao `main`; com ele, em 40 dias o coletor espera menos de 30% do tempo, nenhum morador gasta abaixo da reserva de comida, nenhuma morte a mais, conservação, determinismo, bateria verde.
 
 ## 3. Demonstração jogável do primeiro ciclo
 - **O que você faria:** começar com 100 moedas, coletar, vender, comprar metal, fabricar, vender, aprender e subir de nível, num ramo próprio para abrir e jogar. Não abro janela no seu Mac sem autorização para aquela vez.
 - **Com a forja de hoje**, fabricar dá prejuízo (18 a 28 por espada): a demonstração mostraria o ciclo, mas não o lucro.
-- **Com os números da P22 só no ramo da demonstração**, há lucro e se chega ao Profissional em cerca de 3,5 horas do roteiro; o metal só acaba por volta do 15º dia (7 horas de jogo), o que basta para demonstrar. Não é integrar a P22.
+- **Com os números da P22 só no ramo da demonstração**, o aprendiz perde pouco por espada (a coleta cobre), o Profissional lucra e se chega lá em cerca de 3,5 horas do roteiro; o metal acaba por volta do 15º dia (7,5 horas de jogo), o que basta para demonstrar. É o único caminho viável de fabricação que medi. Não é integrar a P22.
 - **Aceite:** uma sessão sua completa o ciclo sem travar; o que você achar chato ou confuso vira a próxima lista.
 
 ## 4. A volta do dinheiro aos mercados (estudo na bancada)
-- **Problema (comprovado):** mercados em 0 a 6 moedas no 40º dia; os moradores com cerca de 90% das moedas; 9 em cada 10 refeições do fim são de graça para quem podia pagar; os mercados compram peças sem limite e ninguém as compra deles. É o que derruba o metal, os salários dos postos e as vendas depois do 30º dia.
+- **Problema (comprovado):** mercados em 0 a 6 moedas no 40º dia; os moradores com cerca de 90% das moedas. A saída é o salário dos postos, pago a moradores que depois comem de graça: 9 em cada 10 refeições do fim são de graça para quem podia pagar. É o que derruba o metal, os salários dos postos e as vendas depois do 30º dia.
 - **Que decisão o estudo resolve:** qual é a menor regra que mantém os mercados pagando, sem criar moeda.
-- **Candidatos, com testes curtos primeiro:** (a) cobrar a refeição de quem pode pagar, junto com as entregas 1 e 2 (no E1, com as quatro regras antigas, o dinheiro passou a parar nos locais de produção; e a padaria também para, no 7º ou 8º dia); (b) um limite de peças iguais que cada mercado compra, ou alguém que as compre; (c) a reserva como complemento, já medida.
+- **Candidatos, com testes curtos primeiro:**
+  - (a) cobrar a refeição de quem pode pagar, junto com as entregas 1 e 2 (no E1, com as quatro regras antigas, o dinheiro passou a parar nos locais de produção; e a padaria também para, no 7º ou 8º dia);
+  - (b) pagar o posto só nas horas de trabalho (opção B da P16): sozinho só adia. Com a comida paga e as regras antigas foi o melhor arranjo já medido sem jogador, mas o mercado da fundição só não esvazia com a reserva junto, e depois de um choque quase zera mesmo com ela, com os comerciantes quebrados (`PLANO_ECONOMIA_PROGRESSAO_07-12.md`);
+  - (c) a reserva como complemento, já medida.
 - **Aceite do estudo:** em 60 dias e 3 sementes, os mercados ainda pagam e os postos ainda recebem, sem moeda criada; ou a conclusão de que nenhum candidato basta.
 
 ## 5. Forja no jogo (depois da 4)
 - **Problema (comprovado):** a espada do aprendiz leva 48 a 58 moedas de metal e vende por 30; o Profissional (nível 25) pede 228 espadas e, mesmo lá, quase não ganha (2 a 12 por espada).
 - **O que foi medido:**
   - Números da P22 completos (Profissional no 20, Mestre no 45; metal 2, 2 e 4): o prejuízo cai a cerca de 3 por espada, mas fica mais rápida que a meta e acelera o fim do metal (2 sementes). **Não recomendo integrar como está.**
-  - Só os níveis 20 e 45, mantendo o metal: chegar a 20 leva 6,8 a 7,3 horas ativas (dentro da sua meta), mas o aprendiz continua no prejuízo e sem dinheiro.
+  - Só os níveis 20 e 45, mantendo o metal: chegar a 20 leva 7,1 a 7,3 horas ativas (dentro da sua meta), mas o aprendiz continua no prejuízo e quase sem dinheiro (3 a 77 moedas ao chegar).
 
-Por peça, com o metal ao preço normal (cerca de 18 a unidade; conta, não medida):
+Por peça, com o metal ao preço normal (cerca de 18 a unidade; conta, não medida; ao preço medido no começo, 16,5, a perda da espada com a P22 é de cerca de 3):
 
 | Peça (quem pode) | Hoje: aprendiz / profissional / mestre | Com a P22 |
 |---|---|---|
@@ -68,10 +71,10 @@ Por peça, com o metal ao preço normal (cerca de 18 a unidade; conta, não medi
 | Armadura leve (profissional) | — / −2 / +15 | — / +34 / +51 |
 | Armadura pesada (mestre) | — / — / +31 | — / — / +103 |
 
-- **Direção que recomendo:** decidir os números depois de saber quem compra as peças (entrega 4). Candidato a medir de novo então: níveis 20 e 45 com a espada a 2 de metal.
+- **Direção que recomendo:** decidir os números depois da entrega 4. Com a forja lucrativa o jogador passa a tirar 2,6 a 3,3 mil moedas dos mercados, que compram peças sem limite e não têm quem as compre deles. Candidato a medir de novo então: níveis 20 e 45 com a espada a 2 de metal (as armaduras decididas à parte).
 - **Arquivos:** `data/character/skills.json` (linha da forja), `data/character/forge_recipes.json` e os testes que fixam os números atuais (`craft_app_game.gd`, `sale_cycle_game.gd`, `test_workshop_view.gd`, `test_bridge_player_crafting.gd`, `test_bridge_player_items.gd`, `test_craft_interruption.gd`, `test_recipe_knowledge.gd` e os que fixam 25 e 60).
 - **Impacto:** só o jogador; os valores de referência sem jogador não mudam (confirmar por teste).
-- **Aceite (medição com o roteiro, 3 sementes):** com o metal abastecido, o aprendiz perde no máximo 8 moedas por espada; Profissional na forja em 6 a 10 horas ativas; ao chegar lá o ferreiro tem pelo menos as 100 moedas com que começou; do Profissional em diante cada peça rende pelo menos 20; o mercado da fundição não zera em 30 dias.
+- **Aceite (medição com o roteiro, 3 sementes):** com o metal abastecido, o aprendiz perde no máximo 8 moedas por espada; Profissional na forja em 6 a 10 horas ativas; ao chegar lá o ferreiro tem pelo menos as 100 moedas com que começou; do Profissional em diante cada espada rende pelo menos 20; o jogador não fica sem metal nos primeiros 30 dias.
 
 ## 6. Ritmo da coleta (decidir depois da demonstração)
 - Hoje são 748 coletas de lenha até o nível 25, e os dois pontos repõem no máximo 28 coletas por dia de jogo.
