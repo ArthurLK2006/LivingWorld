@@ -5,7 +5,7 @@ import random
 import bmesh
 import bpy
 
-from arte_cena import V, flat_material
+from art_scene import V, flat_material
 
 rng = random.Random(7)
 

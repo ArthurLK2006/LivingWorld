@@ -8,7 +8,7 @@ Fontes: os bens e as texturas são feitos só por este script; a espada, as arma
 docs/arte/MANIFESTO_LICENCAS.md). Registro de cada arquivo gerado: docs/uxui/MANIFESTO_LICENCAS_UI.md.
 Troca por miniatura oficial da Arte: mesmo nome sem o sufixo `_provisorio` e atualização do manifesto.
 
-Divisão: `arte_cena.py` (câmera, luz, materiais), `arte_bens.py` (bens), `arte_texturas.py` (pergaminho e couro);
+Divisão: `art_scene.py` (câmera, luz, materiais), `art_goods.py` (bens), `art_textures.py` (pergaminho e couro);
 este arquivo recorta as peças da guerreira e manda desenhar."""
 import math
 import pathlib
@@ -21,24 +21,24 @@ import mathutils
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from arte_bens import bread, coin, fabric, flour, grain, metal, ore, plank, rng, tool, wood, wool  # noqa: E402
-from arte_cena import camera, import_glb, render, reset, setup, use_vcol  # noqa: E402
-from arte_texturas import gerar_texturas  # noqa: E402
+from art_goods import bread, coin, fabric, flour, grain, metal, ore, plank, rng, tool, wood, wool  # noqa: E402
+from art_scene import camera, import_glb, render, reset, setup, use_vcol  # noqa: E402
+from art_textures import generate_textures  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
-SAIDA = pathlib.Path(ARGS[0]).resolve()
-PECAS = pathlib.Path(ARGS[1]).resolve()
-ITENS, PERSONAGEM, TEXTURAS = SAIDA / "itens", SAIDA / "personagem", SAIDA / "texturas"
-for pasta in (ITENS, PERSONAGEM, TEXTURAS):
-    pasta.mkdir(parents=True, exist_ok=True)
-OUT = str(ITENS) + "/"
-NOMES = {"coin": "moeda"}
+OUTPUT_DIR = pathlib.Path(ARGS[0]).resolve()
+PIECES_DIR = pathlib.Path(ARGS[1]).resolve()
+ITEMS_DIR, CHARACTER_DIR, TEXTURES_DIR = OUTPUT_DIR / "itens", OUTPUT_DIR / "personagem", OUTPUT_DIR / "texturas"
+for folder in (ITEMS_DIR, CHARACTER_DIR, TEXTURES_DIR):
+    folder.mkdir(parents=True, exist_ok=True)
+OUT = str(ITEMS_DIR) + "/"
+FILE_NAMES = {"coin": "moeda"}
 
 
 def shot(name, az=28, el=26, margin=0.07):
     setup(256, 256, samples=64, key=3.0, fill=1.0, rim=2.4, ambient=0.6)
     camera(azimuth=az, elevation=el, margin=margin)
-    render(OUT + NOMES.get(name, name) + "_provisorio.png")
+    render(OUT + FILE_NAMES.get(name, name) + "_provisorio.png")
 
 
 # ------------------------------------------------------------------ recorte das peças
@@ -64,7 +64,7 @@ def center(g, mw):
     pts=[mw @ v.co for f in g for v in f.verts]
     xs=[p.x for p in pts]; zs=[p.z for p in pts]
     return (sum(xs)/len(xs), min(zs), max(zs), min(xs), max(xs))
-def aparar(o, light=False):
+def trim_armor(o, light=False):
     bm,isl=islands(o); mw=o.matrix_world; dead=[]
     for g in isl:
         cx,zmin,zmax,xmin,xmax=center(g,mw)
@@ -76,7 +76,7 @@ def aparar(o, light=False):
         dead+=[f for f in bm.faces if (mw @ f.calc_center_median()).z<0.86]
     bmesh.ops.delete(bm, geom=list(set(dead)), context="FACES")
     bm.to_mesh(o.data); bm.free()
-def recolorir_couro(o):
+def recolor_leather(o):
     me=o.data; ca=me.color_attributes["Color"]
     dark=(0.17,0.10,0.06); tan=(0.66,0.47,0.30)
     for d in ca.data:
@@ -89,14 +89,14 @@ def recolorir_couro(o):
 
 
 # ------------------------------------------------------------------ programa
-PECAS_DA_PERSONAGEM = ["head", "hair", "eyebrow", "torso_arms", "legs", "boots"]
+CHARACTER_PIECES = ["head", "hair", "eyebrow", "torso_arms", "legs", "boots"]
 
 
-def peca(nome):
-    return str(PECAS / (nome + ".glb"))
+def piece_path(piece_name):
+    return str(PIECES_DIR / (piece_name + ".glb"))
 
 
-def render_bens():
+def render_goods():
     for name, build, args in (("bread", bread, {}), ("grain", grain, {"el": 14, "az": 12}), ("flour", flour, {"el": 18}),
                               ("wood", wood, {"el": 24, "az": 38}), ("plank", plank, {"el": 28, "az": 34}), ("ore", ore, {}),
                               ("metal", metal, {"el": 32, "az": 36}), ("tool", tool, {"el": 12, "az": 14}),
@@ -108,9 +108,9 @@ def render_bens():
         shot(name, **args)
 
 
-def render_espada():
+def render_sword():
     reset()
-    objs = import_glb(peca("espada_larga"))
+    objs = import_glb(piece_path("espada_larga"))
     use_vcol(objs, rough=0.35, metal=0.45)
     for o in objs:
         if o.type == "MESH":
@@ -119,75 +119,75 @@ def render_espada():
     bpy.context.view_layer.update()
     setup(256, 256, samples=64)
     camera(azimuth=12, elevation=8, margin=0.06)
-    render(str(ITENS / "item_sword_provisorio.png"))
+    render(str(ITEMS_DIR / "item_sword_provisorio.png"))
 
 
-def render_armaduras():
-    for arquivo, leve in (("item_armor_heavy", False), ("item_armor_light", True)):
+def render_armors():
+    for file_name, is_light in (("item_armor_heavy", False), ("item_armor_light", True)):
         reset()
-        objs = [o for o in import_glb(peca("torso_arms")) if o.type == "MESH"]
+        objs = [o for o in import_glb(piece_path("torso_arms")) if o.type == "MESH"]
         for o in objs:
-            aparar(o, leve)
-            if leve:
-                recolorir_couro(o)
-        use_vcol(objs, rough=0.7 if leve else 0.45, metal=0.0 if leve else 0.35)
+            trim_armor(o, is_light)
+            if is_light:
+                recolor_leather(o)
+        use_vcol(objs, rough=0.7 if is_light else 0.45, metal=0.0 if is_light else 0.35)
         setup(256, 256, samples=64)
         camera(azimuth=22, elevation=10, margin=0.05)
-        render(str(ITENS / (arquivo + "_provisorio.png")))
+        render(str(ITEMS_DIR / (file_name + "_provisorio.png")))
 
 
-def girar(armadura, nome_osso, angulo, eixo):
+def turn_bone(armature, bone_name, angle, axis):
     """Gira um osso em torno do próprio começo, num eixo do MUNDO."""
     bpy.context.view_layer.update()
-    osso = armadura.pose.bones[nome_osso]
-    mundo = armadura.matrix_world @ osso.matrix
-    pivo = mundo.translation.copy()
-    giro = mathutils.Matrix.Translation(pivo) @ mathutils.Matrix.Rotation(angulo, 4, eixo) @ mathutils.Matrix.Translation(-pivo)
-    osso.matrix = armadura.matrix_world.inverted() @ giro @ mundo
+    bone = armature.pose.bones[bone_name]
+    world_matrix = armature.matrix_world @ bone.matrix
+    pivot = world_matrix.translation.copy()
+    rotation = mathutils.Matrix.Translation(pivot) @ mathutils.Matrix.Rotation(angle, 4, axis) @ mathutils.Matrix.Translation(-pivot)
+    bone.matrix = armature.matrix_world.inverted() @ rotation @ world_matrix
     bpy.context.view_layer.update()
 
 
-def posar(armadura):
+def pose_arms(armature):
     """Pose de descanso: braços caídos, um pouco afastados do corpo, cotovelos levemente à frente."""
-    for lado in ("l", "r"):
-        mao = armadura.matrix_world @ armadura.pose.bones["hand_" + lado].head
-        sinal = 1.0 if mao.x > 0 else -1.0
-        girar(armadura, "upperarm_" + lado, sinal * math.radians(66), "Y")
-        girar(armadura, "lowerarm_" + lado, math.radians(-16), "X")
-        depois = armadura.matrix_world @ armadura.pose.bones["hand_" + lado].head
-        print("MAO", lado, "antes z %.2f depois x %.2f y %.2f z %.2f" % (mao.z, depois.x, depois.y, depois.z))
+    for side in ("l", "r"):
+        hand = armature.matrix_world @ armature.pose.bones["hand_" + side].head
+        sign = 1.0 if hand.x > 0 else -1.0
+        turn_bone(armature, "upperarm_" + side, sign * math.radians(66), "Y")
+        turn_bone(armature, "lowerarm_" + side, math.radians(-16), "X")
+        after = armature.matrix_world @ armature.pose.bones["hand_" + side].head
+        print("MAO", side, "antes z %.2f depois x %.2f y %.2f z %.2f" % (hand.z, after.x, after.y, after.z))
 
 
-def render_personagem():
+def render_character():
     reset()
-    corpo, maos = [], {}
-    for nome in PECAS_DA_PERSONAGEM:
-        for o in import_glb(peca(nome)):
-            corpo.append(o)
+    body, hands = [], {}
+    for piece_name in CHARACTER_PIECES:
+        for o in import_glb(piece_path(piece_name)):
+            body.append(o)
             if o.type == "ARMATURE":
-                posar(o)
-                osso = o.pose.bones["hand_r"]
-                maos["r"] = o.matrix_world @ ((osso.head + osso.tail) * 0.5)
-    use_vcol([o for o in corpo if o.type == "MESH"], rough=0.55, metal=0.12)
-    arma = import_glb(peca("espada_larga"))
-    use_vcol(arma, rough=0.35, metal=0.45)
-    sinal = 1.0 if maos["r"].x > 0 else -1.0
-    ponta = mathutils.Vector((sinal * 0.40, -0.45, -0.80)).normalized()
-    for o in arma:
+                pose_arms(o)
+                bone = o.pose.bones["hand_r"]
+                hands["r"] = o.matrix_world @ ((bone.head + bone.tail) * 0.5)
+    use_vcol([o for o in body if o.type == "MESH"], rough=0.55, metal=0.12)
+    weapon = import_glb(piece_path("espada_larga"))
+    use_vcol(weapon, rough=0.35, metal=0.45)
+    sign = 1.0 if hands["r"].x > 0 else -1.0
+    tip = mathutils.Vector((sign * 0.40, -0.45, -0.80)).normalized()
+    for o in weapon:
         if o.type == "MESH":
             o.rotation_mode = "QUATERNION"
-            o.rotation_quaternion = mathutils.Vector((0.0, 0.0, 1.0)).rotation_difference(ponta)
-            o.location = maos["r"]
+            o.rotation_quaternion = mathutils.Vector((0.0, 0.0, 1.0)).rotation_difference(tip)
+            o.location = hands["r"]
     bpy.context.view_layer.update()
     setup(400, 620, samples=96)
     camera(azimuth=18, elevation=5, margin=0.02)
-    render(str(PERSONAGEM / "guerreira_com_espada_provisorio.png"))
-    for o in arma:
+    render(str(CHARACTER_DIR / "guerreira_com_espada_provisorio.png"))
+    for o in weapon:
         bpy.data.objects.remove(o, do_unlink=True)
-    render(str(PERSONAGEM / "guerreira_sem_espada_provisorio.png"))
+    render(str(CHARACTER_DIR / "guerreira_sem_espada_provisorio.png"))
 
 
-PARTES = {"texturas": lambda: gerar_texturas(TEXTURAS), "bens": render_bens, "espada": render_espada, "armaduras": render_armaduras, "personagem": render_personagem}
-for parte in ARGS[2:] or list(PARTES):
-    PARTES[parte]()
+PARTS = {"texturas": lambda: generate_textures(TEXTURES_DIR), "bens": render_goods, "espada": render_sword, "armaduras": render_armors, "personagem": render_character}
+for part in ARGS[2:] or list(PARTS):
+    PARTS[part]()
 print("PRONTO")
