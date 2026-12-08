@@ -5,10 +5,12 @@ extends SceneTree
 ## ART-14b, modo `--armed`: só o zip da UAL e só o subconjunto armado (`animations/UAL1_Armed_Subset.glb`), sem os outros dois zips. Chama-se
 ## o Godot direto, com o zip em caminho absoluto (o Godot roda dentro da pasta do projeto):
 ## godot --headless --path . -s res://tools/assets/process_quaternius.gd -- --armed <ual.zip> [pasta_de_saida]
+## ART-14e, modo `--jump`: o mesmo, para o subconjunto do salto (`animations/UAL1_Jump_Subset.glb`).
 
 const OUT_DEFAULT: String = "res://assets/characters/quaternius"
-const USAGE: String = "uso: tools/assets/process_quaternius <fantasy.zip> <ubc.zip> <ual.zip> [pasta_de_saida]  ou, só com o zip da UAL: --armed <ual.zip> [pasta_de_saida]"
+const USAGE: String = "uso: tools/assets/process_quaternius <fantasy.zip> <ubc.zip> <ual.zip> [pasta_de_saida]  ou, só com o zip da UAL: --armed|--jump <ual.zip> [pasta_de_saida]"
 const ARMED_FLAG: String = "--armed"
+const JUMP_FLAG: String = "--jump"
 const ZIP_SHA256: PackedStringArray = [
 	"c3468b18871cc8c8f05ab14df7712baf22cb9f389cbd870babf130e595187f70",
 	"fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
@@ -28,6 +30,9 @@ const ANIMATIONS: PackedStringArray = ["Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop",
 ## ART-14b: o estado armado (espada em guarda e golpe de espada), em arquivo à parte; hit, morte, rolamento, agachar e magia ficam para quando houver inimigos e magias.
 const ARMED_ANIMATIONS: PackedStringArray = ["Sword_Idle", "Sword_Attack"]
 const ARMED_FILE: String = "animations/UAL1_Armed_Subset.glb"
+## ART-14e: o salto (saída do chão, no ar em laço e aterrissagem), em arquivo à parte, com o mesmo filtro de trilhas do armado.
+const JUMP_ANIMATIONS: PackedStringArray = ["Jump_Start", "Jump_Loop", "Jump_Land"]
+const JUMP_FILE: String = "animations/UAL1_Jump_Subset.glb"
 ## ART-14b: no arquivo armado entram só as trilhas que o `CharacterRetarget` lê: a rotação de todo osso e a translação dos ossos que se movem (`CharacterRetarget.MOVING_BONES`; o teste do armado confere os dois). A escala e a translação dos demais ossos ele ignora, e são 60% dos dados do clipe da UAL.
 const READ_MOVING: PackedStringArray = ["root", "pelvis"]
 const LICENSES: Array[Array] = [[0, FANTASY_ROOT + "License_Standard.txt", "License_Fantasy_Standard.txt"], [1, UBC_ROOT + "License_Standard.txt", "License_UBC_Standard.txt"], [2, UAL_ROOT + "License.txt", "License_UAL.txt"]]
@@ -68,7 +73,10 @@ var _done: Dictionary = {}
 func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if not args.is_empty() and args[0] == ARMED_FLAG:
-		_armed(args)
+		_only_ual(args, ARMED_FILE, ARMED_ANIMATIONS)
+		return
+	if not args.is_empty() and args[0] == JUMP_FLAG:
+		_only_ual(args, JUMP_FILE, JUMP_ANIMATIONS)
 		return
 	if args.size() < 3:
 		push_error(USAGE)
@@ -90,15 +98,16 @@ func _init() -> void:
 	_open(zips[2], UAL_FILE, "animations")
 	_write("animations/UAL1_Standard_Subset.glb", _extract(PackedStringArray(), ANIMATIONS, ""))
 	_write(ARMED_FILE, _extract(PackedStringArray(), ARMED_ANIMATIONS, "", true))
+	_write(JUMP_FILE, _extract(PackedStringArray(), JUMP_ANIMATIONS, "", true))
 	for entry: Array in LICENSES:
 		_write(String(entry[2]), (zips[int(entry[0])] as ZIPReader).read_file(String(entry[1])).get_string_from_utf8().replace("\r\n", "\n").to_utf8_buffer())  # fins de linha em LF, como o .gitattributes guarda
 	print("process_quaternius: %d arquivos escritos em %s" % [_written, _out])
 	quit(1 if _failed else 0)
 
 
-## Modo `--armed <ual.zip> [pasta_de_saida]`: confere só o SHA-256 do zip da UAL (o terceiro da lista) e escreve só o subconjunto armado;
-## não toca nos outros arquivos (nem exige os zips do Fantasy e do UBC).
-func _armed(args: PackedStringArray) -> void:
+## Modos `--armed` e `--jump <ual.zip> [pasta_de_saida]`: conferem só o SHA-256 do zip da UAL (o terceiro da lista) e escrevem só o
+## subconjunto pedido; não tocam nos outros arquivos (nem exigem os zips do Fantasy e do UBC).
+func _only_ual(args: PackedStringArray, file: String, anims: PackedStringArray) -> void:
 	if args.size() < 2:
 		push_error(USAGE)
 		quit(2)
@@ -111,8 +120,8 @@ func _armed(args: PackedStringArray) -> void:
 		quit(1)
 		return
 	_open(reader, UAL_FILE, "animations")
-	_write(ARMED_FILE, _extract(PackedStringArray(), ARMED_ANIMATIONS, "", true))
-	print("process_quaternius --armed: %d arquivo escrito em %s" % [_written, _out])
+	_write(file, _extract(PackedStringArray(), anims, "", true))
+	print("process_quaternius %s: %d arquivo escrito em %s" % [args[0], _written, _out])
 	quit(1 if _failed else 0)
 
 

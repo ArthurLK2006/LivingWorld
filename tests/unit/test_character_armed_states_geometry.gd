@@ -33,8 +33,8 @@ func before_all() -> void:
 	assert_true(_catalog != null and _stance != null and _attach != null, "catálogo, receita e encaixe carregados")
 
 
-## A guerreira com os clipes armados preparados pelo driver (o caminho que o jogo vai usar).
-func _armed() -> CharacterAssembler:
+## A guerreira com os clipes armados preparados pelo driver (o caminho que o jogo vai usar); com `jumping`, com a trava de chão e o salto.
+func _armed(jumping: bool = false) -> CharacterAssembler:
 	var look: CharacterAppearance = CharacterAppearance.new()
 	look.body_id = "lwae_guerreira"
 	look.outfit_id = "guerreira"
@@ -42,9 +42,11 @@ func _armed() -> CharacterAssembler:
 	look.eyebrow_id = "guerreira_sobrancelhas"
 	look.scale_permille = 1000
 	var assembler: CharacterAssembler = add_child_autofree(CharacterAssembler.new())
+	if jumping:
+		assembler.set_ground_contacts(BASE + "boots.ground.json")
 	assert_true(assembler.build(look, _catalog), "montou")
 	var driver: CharacterStateDriver = add_child_autofree(CharacterStateDriver.new())
-	assert_true(driver.bind(assembler, _stance, SWORD, _attach), "o driver preparou os clipes")
+	assert_true(driver.bind(assembler, _stance, SWORD, _attach, _stance.jump if jumping else null), "o driver preparou os clipes")
 	return assembler
 
 
@@ -219,3 +221,48 @@ func test_the_support_foot_of_the_composed_clips_moves_at_the_speed_of_the_recip
 		gut.p("%s: composto %.3f m/s, cru %.3f m/s, receita %.3f m/s" % [base, composed, plain, _stance.speeds[base]])
 		assert_almost_eq(composed, plain, 0.001, "%s: travar o braço não mexe nas pernas" % base)
 		assert_almost_eq(composed, _stance.speeds[base], _stance.speeds[base] * SPEED_TOLERANCE, "%s: a velocidade da receita" % base)
+
+
+## O ponto mais baixo da sola (`points`: os contatos da bota) na pose atual.
+func _sole_low(assembler: CharacterAssembler, points: Dictionary[String, PackedVector3Array]) -> float:
+	var skeleton: Skeleton3D = _skeleton(assembler)
+	var low: float = INF
+	for bone: String in points:
+		var pose: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone))
+		for point: Vector3 in points[bone]:
+			low = minf(low, (pose * point).y)
+	return low
+
+
+## O ponto mais baixo da guarda e da lâmina na pose atual.
+func _blade_low(assembler: CharacterAssembler, edges: Array[PackedVector3Array]) -> float:
+	var skeleton: Skeleton3D = _skeleton(assembler)
+	var hand: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(_attach.bone)) * _attach.transform
+	var low: float = INF
+	for edge: PackedVector3Array in edges:
+		low = minf(low, minf((hand * edge[0]).y, (hand * edge[1]).y))
+	return low
+
+
+## ART-14e: nos três clipes armados do salto a sola não passa abaixo da origem (a base do corpo físico) e a lâmina não atravessa o corpo. Só na aterrissagem parada a ponta passa do chão, menos de 6 cm (medido 4,9 cm no fundo do agachamento; registrado na entrega). `jump_start` é medido a partir de `start_s`, que é onde o jogo o começa.
+func test_the_jump_clips_keep_the_soles_up_and_the_blade_out_of_the_body() -> void:
+	var assembler: CharacterAssembler = _armed(true)
+	var points: Dictionary[String, PackedVector3Array] = assembler.ground_options().ground_points
+	var edges: Array[PackedVector3Array] = _blade_edges()
+	for suffix: String in ["jump_start", "jump_air", "jump_land"]:
+		var key: String = _stance.key_of(suffix)
+		var from: float = _stance.jump.start_s if suffix == "jump_start" else 0.0
+		var span: float = assembler.clip_of(key).length - from
+		var samples: int = ceili(span * RATE)
+		var sole: float = INF
+		var blade: float = INF
+		var crossed: int = 0
+		for sample: int in samples + 1:
+			_pose(assembler, key, from + span * sample / samples)
+			sole = minf(sole, _sole_low(assembler, points))
+			blade = minf(blade, _blade_low(assembler, edges))
+			crossed += 1 if _crosses(assembler, edges) else 0
+		gut.p("%s: sola %.1f cm, lâmina %.1f cm, atravessa em %d de %d" % [key, sole * 100.0, blade * 100.0, crossed, samples + 1])
+		assert_gt(sole, -0.002, "%s: a sola não passa abaixo da origem" % key)
+		assert_eq(crossed, 0, "%s: sem a lâmina no corpo" % key)
+		assert_gt(blade, -0.06 if suffix == "jump_land" else 0.5, "%s: a lâmina e o chão" % key)
