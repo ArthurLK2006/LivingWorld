@@ -89,6 +89,7 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 | `README.md` | 1765 | `27ef174a8e033952e54add3244b765d931bc743fbb89790dc9d16d8b4be81307` |
 | `animations/UAL1_Armed_Subset.glb` | 153788 | `d95d523db0bd3415003203563781f342d47af49e2fe9f3352bd1a1477a1395fa` |
 | `animations/UAL1_Standard_Subset.glb` | 1111172 | `f2d72a837477931922f74c32e40af62588eddda415a90cf2fa06646ae0dad7f3` |
+| `animations/armed_states.json` | 436 | `a29db820ee7eeb333ec1d70805a0f84c030ad3de01a780181c1e86ed4ed6aaa9` |
 | `base/Superhero_Female_Head.glb` | 171040 | `ae3fd5c00632f1753fd1f9903e30d069836a9ff356f0f789033f0d35a8b7f6d5` |
 | `base/Superhero_Male_Head.glb` | 163472 | `45c08c2ef19f467d13748cd64fe6807c5742d0f0715ba64964a08a3e28c0a660` |
 | `base/textures/T_Eye_Brown.webp` | 20792 | `d59e2920dc9cd6529b324b1d1bb55c24a597ddddf8df6e8f2e4f11d3fd4ef879` |
