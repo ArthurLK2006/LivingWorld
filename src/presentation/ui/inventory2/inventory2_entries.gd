@@ -2,7 +2,8 @@ class_name Inventory2Entries
 extends RefCounted
 ## A lista que o Inventário 2.0 mostra: transforma as linhas do `InventoryViewModel` (a MESMA leitura do painel atual; não há segundo inventário) em entradas e aplica categoria, subfiltro, busca e ordem. Sem nó.
 
-enum Category { EQUIPMENT, CONSUMABLES, RESOURCES, MISSION }
+## `ALL` entrou depois (marcador "Tudo" do livro, 07/12): os números das outras não mudaram.
+enum Category { EQUIPMENT, CONSUMABLES, RESOURCES, MISSION, ALL }
 enum Subfilter { ALL, WEAPONS, ARMORS, ACCESSORIES, OTHERS }
 enum Order { NAME, WEIGHT, QUALITY, QUANTITY }
 
@@ -79,6 +80,8 @@ static func _entry(key: String, icon_id: String, name: String, weight: int) -> E
 
 static func _in_category(entry: Entry, category: int, subfilter: int) -> bool:
 	match category:
+		Category.ALL:
+			return true
 		Category.EQUIPMENT:
 			return entry.item != null and (subfilter == Subfilter.ALL or entry.item.slot == SUBFILTER_SLOTS.get(subfilter, ""))
 		Category.CONSUMABLES:

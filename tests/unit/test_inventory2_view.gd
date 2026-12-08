@@ -232,8 +232,9 @@ func test_the_row_labels_are_the_field_texts_and_every_text_the_card_can_show_ex
 	view.select(Inventory2Entries.ITEM_KEY % _first_item(SWORD))
 	await _settle()
 	for field: String in ["type", "quality", "durability", "weight"]:
-		assert_eq((_node(view, "Inv2Field_" + field).find_child("Inv2FieldKey", true, false) as Label).text, _texts.get_text("ui.inventory2.field." + field), "O rótulo da linha %s." % field)
-	var keys: Array[String] = ["detail.none", "equip", "unequip", "value.quality", "value.durability", "rarity.common", "rarity.rare", "state.equipped", "state.backpack", "state.broken_equipped", "state.broken_backpack", "field.type", "field.quality", "field.durability", "field.quantity", "field.weight"]
+		var label_key: String = "column.durability" if field == "durability" else "field." + field
+		assert_eq((_node(view, "Inv2Field_" + field).find_child("Inv2FieldKey", true, false) as Label).text, _texts.get_text("ui.inventory2." + label_key), "O rótulo da linha %s." % field)
+	var keys: Array[String] = ["detail.none", "equip", "unequip", "value.quality", "value.durability", "rarity.common", "rarity.rare", "state.equipped", "state.backpack", "state.broken_equipped", "state.broken_backpack", "field.type", "field.quality", "field.durability", "field.quantity", "field.weight", "column.durability"]
 	for def: ItemDef in _character_setup.items.items:
 		keys.append_array(["type." + def.slot, "rarity." + def.rarity])
 	for good: GoodDef in _economy_setup.definitions.goods:

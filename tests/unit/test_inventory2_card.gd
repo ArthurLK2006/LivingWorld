@@ -8,16 +8,16 @@ const LONGEST_NAME: String = "Armadura pesada"
 ## Um nome de mais de 46 letras: tem de quebrar em linhas sem alargar o cartão.
 const VERY_LONG_NAME: String = "Armadura pesada de placas reforçadas do capitão da guarda real"
 const FRAMES_TO_SETTLE: int = 3
-## A largura prometida do cartão (px), escrita aqui de propósito: o teste não lê a constante que ele confere.
-const CARD_WIDTH_PX: float = 200.0
+## A largura que o cartão tem de caber (px): a da página da direita na janela mínima, escrita aqui de propósito.
+const CARD_WIDTH_PX: float = 400.0
 ## O cartão mais alto que o conteúdo: a folga que o botão do pé empurra para baixo.
 const TALL_CARD_PX: float = 600.0
 ## No cartão cheio há bem mais controles visíveis que isto; se não houver, a conferência não conferiu nada.
 const MIN_CONTROLS: int = 10
 ## As linhas, na ordem em que o cartão as mostra (escrita aqui, não lida de `Inventory2Card.FIELDS`).
-const FIELD_ORDER: Array[String] = ["type", "quality", "durability", "quantity", "weight"]
-## Os blocos do cartão de cima para baixo: ícone, nome, estado, raridade, as linhas, a folga que empurra o botão e o botão.
-const COLUMN_ORDER: Array[String] = ["Inv2DetailIcon", "Inv2DetailName", "Inv2DetailState", "Inv2DetailRarity", "Inv2Field_type", "Inv2Field_quality", "Inv2Field_durability", "Inv2Field_quantity", "Inv2Field_weight", "Inv2CardSpacer", "Inv2Action"]
+const FIELD_ORDER: Array[String] = ["type", "weight", "quality", "durability", "quantity"]
+## Os blocos da coluna ao lado da imagem, de cima para baixo: nome, estado, as linhas, a folga que empurra o pé e o pé.
+const COLUMN_ORDER: Array[String] = ["Inv2DetailName", "Inv2DetailStateLine", "Inv2Fields", "Inv2CardSpacer", "Inv2CardFoot"]
 
 var _card: Inventory2Card
 
@@ -82,7 +82,11 @@ func test_a_field_shows_its_key_and_value_and_the_blocks_and_rows_keep_their_ord
 	var order: Array[String] = []
 	for child: Node in _node("Inv2CardColumn").get_children():
 		order.append(String(child.name))
-	assert_eq(order, COLUMN_ORDER, "Os blocos e as linhas ficam sempre na ordem do cartão, não na ordem em que foram ligados.")
+	assert_eq(order, COLUMN_ORDER, "Os blocos ficam sempre na ordem do cartão, não na ordem em que foram ligados.")
+	var rows: Array[String] = []
+	for child: Node in _node("Inv2Fields").get_children():
+		rows.append(String(child.name).trim_prefix("Inv2Field_"))
+	assert_eq(rows, FIELD_ORDER, "E as linhas também.")
 
 
 func test_the_action_is_the_primary_button_with_its_text_and_can_be_disabled() -> void:
@@ -96,6 +100,7 @@ func test_the_action_is_the_primary_button_with_its_text_and_can_be_disabled() -
 func test_the_longest_texts_fit_the_card_without_widening_it_or_cutting_anything() -> void:
 	for entry_name: String in [LONGEST_NAME, VERY_LONG_NAME]:
 		_fill_everything(entry_name)
+		_card.size = Vector2(CARD_WIDTH_PX, 0.0)
 		await _settle()
 		assert_lte(_card.get_combined_minimum_size().x, CARD_WIDTH_PX, "O conteúdo não alarga o cartão (%s): precisa de %s." % [entry_name, _card.get_combined_minimum_size()])
 		assert_almost_eq(_card.size.x, CARD_WIDTH_PX, UiProbe.SLACK_PX, "O cartão tem a largura combinada (%s)." % entry_name)
@@ -105,8 +110,8 @@ func test_the_longest_texts_fit_the_card_without_widening_it_or_cutting_anything
 		assert_eq(problems.size(), 0, "Texto cortado, sobreposição ou fora do cartão (%s): %s" % [entry_name, "; ".join(problems)])
 
 
-## As linhas e o pé do cartão no lugar: a chave (apagada) encosta na esquerda da linha e o valor (à direita) na borda direita, o nome e o estado vão no meio e o botão fica no pé mesmo com o cartão mais alto que o conteúdo.
-func test_key_and_value_hug_the_row_edges_the_texts_are_centred_and_the_button_sits_at_the_foot() -> void:
+## As linhas e o pé do cartão no lugar: a chave (apagada) encosta na esquerda da linha e o valor (à direita) na borda direita, o nome e o estado começam ao lado da imagem e o botão fica no pé mesmo com o cartão mais alto que o conteúdo.
+func test_key_and_value_hug_the_row_edges_the_texts_start_beside_the_picture_and_the_button_sits_at_the_foot() -> void:
 	_fill_everything(LONGEST_NAME)
 	_card.size = Vector2(CARD_WIDTH_PX, TALL_CARD_PX)
 	await _settle()
@@ -115,7 +120,9 @@ func test_key_and_value_hug_the_row_edges_the_texts_are_centred_and_the_button_s
 		assert_almost_eq(UiProbe.screen_rect(_part(field, "Inv2FieldKey")).position.x, row.position.x, UiProbe.SLACK_PX, "%s: a chave encosta na esquerda da linha." % field)
 		assert_almost_eq(UiProbe.screen_rect(_part(field, "Inv2FieldValue")).end.x, row.end.x, UiProbe.SLACK_PX, "%s: o valor encosta na direita da linha." % field)
 		assert_eq([(_part(field, "Inv2FieldKey") as Label).theme_type_variation, (_part(field, "Inv2FieldValue") as Label).horizontal_alignment], [Inventory2Theme.KEY, HORIZONTAL_ALIGNMENT_RIGHT], "%s: a chave apagada e o valor alinhado à direita." % field)
-	assert_eq([(_node("Inv2DetailName") as Label).horizontal_alignment, (_node("Inv2DetailState") as Label).horizontal_alignment, (_node("Inv2DetailPillText") as Label).theme_type_variation], [HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_CENTER, Inventory2Theme.SMALL], "O nome e o estado vão no meio; o nome da raridade, em letra pequena.")
+	assert_eq([(_node("Inv2DetailName") as Label).horizontal_alignment, (_node("Inv2DetailState") as Label).horizontal_alignment, (_node("Inv2DetailPillText") as Label).theme_type_variation], [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_LEFT, Inventory2Theme.SMALL], "O nome e o estado alinhados à esquerda; o nome da raridade, em letra pequena.")
+	assert_lte(UiProbe.screen_rect(_node("Inv2DetailIcon")).end.x, UiProbe.screen_rect(_node("Inv2DetailName")).position.x, "A imagem à esquerda do nome.")
+	assert_gte(UiProbe.screen_rect(_card.action).position.x, UiProbe.screen_rect(_node("Inv2Compare")).end.x, "O botão à direita da comparação.")
 	assert_almost_eq(UiProbe.screen_rect(_card.action).end.y, UiProbe.screen_rect(_card).end.y - Inventory2Theme.MARGIN_PX, UiProbe.SLACK_PX, "O botão fica no pé do cartão.")
 
 
@@ -126,15 +133,18 @@ func _fill_everything(entry_name: String) -> void:
 	_card.show_rarity("Raro", "rare")
 	_card.set_field("type", "Tipo", "Material processado")
 	_card.set_field("quality", "Qualidade", LONGEST_QUALITY)
-	_card.set_field("durability", "Durabilidade", DURABILITY)
+	_card.set_field("durability", "Durab.", DURABILITY)
 	_card.set_field("quantity", "Quantidade", "99")
 	_card.set_field("weight", "Peso", "40")
+	_card.show_comparison("Em relação ao equipado")
+	for value: String in ["Qual. +100", "Durab. −100", "Peso +40"]:
+		_card.add_comparison(value, Inventory2Theme.COLOR_WARN)
 	_card.show_action("Desequipar", true)
 
 
-## O que só aparece quando a tela liga: o estado, a raridade, as linhas e o botão.
+## O que só aparece quando a tela liga: o estado, a raridade, as linhas, a comparação e o botão.
 func _optional_parts() -> Array[String]:
-	var parts: Array[String] = ["Inv2DetailState", "Inv2DetailRarity", "Inv2Action"]
+	var parts: Array[String] = ["Inv2DetailState", "Inv2DetailRarity", "Inv2Compare", "Inv2Action"]
 	for field: String in FIELD_ORDER:
 		parts.append("Inv2Field_" + field)
 	return parts

@@ -36,7 +36,7 @@ func show_hints(hints: Array[Hint]) -> void:
 			var cap: PanelContainer = _put(group, PanelContainer.new(), "Inv2KeyCap") as PanelContainer
 			cap.theme_type_variation = Inventory2Theme.KEYCAP
 			_text(cap, "Inv2KeyCapText", Inventory2Theme.SMALL).text = key
-		_text(group, "Inv2HintText", Inventory2Theme.MUTED).text = hint.action_text
+		_text(group, "Inv2HintText", Inventory2Theme.ON_COVER).text = hint.action_text
 
 
 static func _put(parent: Node, node: Node, node_name: String) -> Node:

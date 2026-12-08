@@ -1,7 +1,9 @@
 class_name Inventory2Icon
 extends Control
-## Ícones PRÓPRIOS do protótipo, desenhados em código (nenhum asset externo). Cada forma é [cor HTML, números] numa caixa de 100 x 100: três números são um círculo (x, y, raio), senão um polígono.
+## A figura de um item: a imagem de `assets/ui/itens/` (a oficial `<id>.png` quando houver, senão a `<id>_provisorio.png`) ou, sem imagem, uma forma própria desenhada em código. Os sinais da tela (cadeado, losango, selo, xis) são sempre desenhados. Cada forma é [cor HTML, números] numa caixa de 100 x 100: três números são um círculo (x, y, raio), senão um polígono.
 
+const IMAGE_PATH: String = "res://assets/ui/itens/%s.png"
+const PROVISIONAL_PATH: String = "res://assets/ui/itens/%s_provisorio.png"
 const BOX: float = 100.0
 const CIRCLE_VALUES: int = 3
 const UNKNOWN: String = "unknown"
@@ -10,8 +12,10 @@ const LOCK: String = "lock"
 const GEM: String = "gem"
 const EQUIPPED: String = "equipped"
 const CLOSE: String = "close"
-## A moeda do rodapé: aro dourado, miolo mais escuro e um botão no centro.
+## A moeda do rodapé: aro dourado, miolo mais claro e um botão no centro.
 const COIN: String = "coin"
+## O arquivo de imagem de um id, quando o nome é outro.
+const IMAGE_NAMES: Dictionary[String, String] = {COIN: "moeda"}
 const SHAPES: Dictionary[String, Array] = {
 	"item_sword": [["c9d6df", [76, 8, 92, 8, 92, 24, 44, 72, 28, 56]], ["c99a45", [18, 50, 50, 82, 43, 89, 11, 57]], ["6b4a2a", [24, 68, 32, 76, 18, 90, 10, 82]], ["c99a45", [13, 87, 7]]],
 	"item_armor_light": [["9c6b3f", [30, 12, 42, 12, 50, 24, 58, 12, 70, 12, 82, 30, 70, 38, 70, 86, 30, 86, 30, 38, 18, 30]], ["5d3d24", [30, 64, 70, 64, 70, 74, 30, 74]], ["d8b15a", [50, 69, 6]]],
@@ -26,24 +30,43 @@ const SHAPES: Dictionary[String, Array] = {
 	"tool": [["9aa8b4", [24, 14, 80, 14, 80, 38, 24, 38]], ["8b5a32", [44, 38, 58, 38, 58, 92, 44, 92]]],
 	"wool": [["e9e6dc", [34, 44, 19]], ["f6f4ee", [54, 34, 21]], ["e9e6dc", [71, 49, 19]], ["f6f4ee", [38, 66, 19]], ["e9e6dc", [60, 67, 21]]],
 	"fabric": [["3d7fb5", [12, 38, 74, 28, 74, 68, 12, 78]], ["5a9fd4", [74, 48, 20]], ["2c618e", [74, 48, 8]]],
-	LOCK: [["8aa4ad", [32, 46, 32, 28, 40, 16, 60, 16, 68, 28, 68, 46, 60, 46, 60, 30, 55, 25, 45, 25, 40, 30, 40, 46]], ["8aa4ad", [24, 46, 76, 46, 76, 86, 24, 86]], ["26404a", [50, 64, 7]]],
+	LOCK: [["8d7650", [32, 46, 32, 28, 40, 16, 60, 16, 68, 28, 68, 46, 60, 46, 60, 30, 55, 25, 45, 25, 40, 30, 40, 46]], ["8d7650", [24, 46, 76, 46, 76, 86, 24, 86]], ["e9dab4", [50, 64, 7]]],
 	GEM: [["ffffff", [50, 4, 96, 50, 50, 96, 4, 50]]],
-	EQUIPPED: [["61e0c0", [50, 50, 48]], ["0b1d24", [50, 50, 40]], ["61e0c0", [28, 51, 36, 43, 45, 52, 64, 32, 72, 40, 45, 68]]],
-	CLOSE: [["e6f0f2", [22, 8, 50, 36, 78, 8, 92, 22, 64, 50, 92, 78, 78, 92, 50, 64, 22, 92, 8, 78, 36, 50, 8, 22]]],
-	COIN: [["e0b04a", [50, 50, 46]], ["8f6b1f", [50, 50, 34]], ["e0b04a", [50, 50, 20]]],
-	UNKNOWN: [["8aa4ad", [50, 50, 34]]],
+	EQUIPPED: [["f6ecd2", [50, 50, 48]], ["7a2a1a", [50, 50, 42]], ["f6ecd2", [28, 51, 36, 43, 45, 52, 64, 32, 72, 40, 45, 68]]],
+	CLOSE: [["f6ecd2", [22, 8, 50, 36, 78, 8, 92, 22, 64, 50, 92, 78, 78, 92, 50, 64, 22, 92, 8, 78, 36, 50, 8, 22]]],
+	COIN: [["80520a", [50, 50, 46]], ["d8a53c", [50, 50, 34]], ["80520a", [50, 50, 20]]],
+	UNKNOWN: [["8d7650", [50, 50, 34]]],
 }
 
 var icon_id: String = UNKNOWN: set = set_icon
 
+var _image: Texture2D
+
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_image = _load_image(icon_id)
 
 
 func set_icon(value: String) -> void:
 	icon_id = value
+	_image = _load_image(value)
 	queue_redraw()
+
+
+## O arquivo da imagem de um id, ou vazio se não houver (a forma desenhada assume).
+static func image_path(id: String) -> String:
+	var file: String = IMAGE_NAMES.get(id, id)
+	for pattern: String in [IMAGE_PATH, PROVISIONAL_PATH]:
+		var path: String = pattern % file
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
+
+func has_image() -> bool:
+	return _image != null
 
 
 ## Os vértices de uma forma, na caixa de 100 x 100.
@@ -54,7 +77,16 @@ static func points_of(numbers: Array) -> PackedVector2Array:
 	return points
 
 
+static func _load_image(id: String) -> Texture2D:
+	var path: String = image_path(id)
+	return null if path.is_empty() else load(path) as Texture2D
+
+
 func _draw() -> void:
+	if _image != null:
+		var drawn: Vector2 = _image.get_size() * minf(size.x / _image.get_width(), size.y / _image.get_height())
+		draw_texture_rect(_image, Rect2((size - drawn) * 0.5, drawn), false)
+		return
 	var side: float = minf(size.x, size.y)
 	var unit: float = side / BOX
 	draw_set_transform((size - Vector2(side, side)) * 0.5, 0.0, Vector2(unit, unit))
