@@ -55,9 +55,9 @@ Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data
 | E4 | contratos: postador desligado até a decisão de Arthur (LW-107c3); o texto da aba vazia diz outra coisa | respondido em 08/12; a tela nova usa um texto que vale com o postador ligado ou desligado |
 
 ### A Arthur
-1. Se o tempo da coleta deve variar com ferramenta e proficiência. Hoje varia só com o material; seria regra nova, com o Maestro e a Economia (ferramentas melhores já adiadas, P45). Não bloqueia o cartão.
+Nenhuma pergunta desta frente em aberto.
 
-Respondido em 08/12: oficina no formato B (quadro de receitas); coleta no formato 2 (cartão no canto); o ensino por instrutor já tem decisão (P26), então a tela nova mostra só o patamar; a tela de mercado **não** mostra preços de outros povoados por enquanto.
+Respondido em 08/12: oficina no formato B (quadro de receitas); coleta no formato 2 (cartão no canto); o tempo da coleta passa a variar com a ferramenta e a perícia depois, junto das ferramentas melhores (P45); o ensino por instrutor já tem decisão (P26), então a tela nova mostra só o patamar; a tela de mercado **não** mostra preços de outros povoados por enquanto.
 
 ## 4. Registro
 Os pedidos vão por mensagem curta a cada frente (`MAESTRO.md` §9); a fila e as pendências oficiais são do Maestro, que decide o que entra nelas. Custo adicional: **zero** em todas as etapas.

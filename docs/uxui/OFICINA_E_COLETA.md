@@ -33,6 +33,7 @@ Maquetes: Canvas privado https://claude.ai/artifact/BNpikemTxLfofDtU6Ji8Ye (vers
 - O jogador começa sem ferramenta.
 - **O que muda o tempo:** só o material. O patamar de coleta muda só o rendimento. A ferramenta é exigida, mas não muda o tempo nem o rendimento. Nenhum outro equipamento ou habilidade entra na conta.
 - A visão aprovada (decisão 09 das 38) é que a coleta use ferramentas e proficiência; **ferramentas melhores** foram adiadas por Arthur para depois do primeiro ciclo jogável do v0.1 (07/12, P45).
+- **Decisão de Arthur (08/12):** o tempo da coleta passa a variar com a ferramenta e a perícia **depois, junto das ferramentas melhores** (P45). Fórmula e valores não estão definidos; nada muda agora.
 
 ## 2. Achados
 1. "Fabricar" fica ligado mesmo sem material; a recusa só aparece depois do clique.
