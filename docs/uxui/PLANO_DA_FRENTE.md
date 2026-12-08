@@ -6,7 +6,7 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 
 | # | Frente | Situação em 08/12 | O que a UX entrega | Abre quando |
 |---|---|---|---|---|
-| 01 | Inventário 2.0 | visual aprovado; #333 a #335 aguardam a confirmação de Arthur ao Maestro; o resto depois do combate | as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
+| 01 | Inventário 2.0 | visual aprovado; #333 a #335 aguardam a confirmação de Arthur ao Maestro; #339 (tema) em rascunho sobre elas; a ligação na cena depois do combate | as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
 | 02 | Biblioteca visual | padrões levantados | o kit; `ui/common/` nasce quando a segunda tela usar | junto com o mercado |
 | 03 | Mercado e comerciantes | proposta A: telas desenhadas aprovadas (08/12) e especificadas (`MERCADO_2.md`) | implementar em fatias | inventário integrado |
 | 04 | Prévia 3D e equipamentos | peças da guerreira no `main`; encaminhamento em `PREVIA_3D.md` | quadro 3D no inventário | catálogo sem entrar no sorteio das NPCs e ligação item → peça (Maestro e Arte) |
