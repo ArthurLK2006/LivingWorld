@@ -10,14 +10,30 @@ const ART_MARGIN_PX: int = 6
 const PLATE_FONT_PX: int = 12
 
 
-## Põe mais um lugar no fim: a placa "Inv2Slot_<id>" (com a imagem "Inv2SlotIcon_<id>") e a legenda "Inv2SlotName_<id>".
+## Põe mais um lugar no fim: a placa "Inv2Slot_<id>" (com a imagem "Inv2SlotIcon_<id>" e a palavra de peça quebrada "Inv2SlotBroken", escondida) e a legenda "Inv2SlotName_<id>".
 func add_slot(slot: String) -> void:
 	var plate: Button = Inventory2Nodes.add(self, Button.new(), "Inv2Slot_" + slot) as Button
 	plate.theme_type_variation = Inventory2Theme.SLOT
 	plate.add_theme_font_size_override(&"font_size", PLATE_FONT_PX)
 	var art: Inventory2Icon = Inventory2Nodes.icon(plate, "Inv2SlotIcon_" + slot, Inventory2Icon.UNKNOWN, 0.0)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, ART_MARGIN_PX)
+	var broken: Label = Inventory2Nodes.label(plate, "Inv2SlotBroken", Inventory2Theme.WARN_SMALL)
+	broken.add_theme_font_size_override(&"font_size", Inventory2Tiles.BROKEN_FONT_PX)
+	broken.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	broken.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	broken.offset_top = -Inventory2Tiles.BROKEN_HEIGHT_PX
+	broken.visible = false
 	Inventory2Nodes.label(self, "Inv2SlotName_" + slot, Inventory2Theme.CAPTION).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## Marca a placa de uma peça quebrada: a palavra no pé dela e a imagem apagada, acima da palavra. `word` vazia = inteira (a cor da imagem fica a que a tela deu).
+static func mark_broken(plate: Button, art: Inventory2Icon, word: String) -> void:
+	var broken: Label = plate.get_node("Inv2SlotBroken") as Label
+	broken.text = word
+	broken.visible = not word.is_empty()
+	art.offset_bottom = -(Inventory2Tiles.BROKEN_HEIGHT_PX if broken.visible else float(ART_MARGIN_PX))
+	if broken.visible:
+		art.modulate = Inventory2Tiles.BROKEN_TINT
 
 
 func _get_minimum_size() -> Vector2:

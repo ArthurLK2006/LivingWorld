@@ -108,11 +108,12 @@ func show_entry(icon_id: String, entry_name: String) -> void:
 	title.theme_type_variation = Inventory2Theme.TITLE if is_large else Inventory2Theme.HEADING
 
 
-## O estado em destaque; vermelho quando a peça está quebrada.
+## O estado em destaque; quando a peça está quebrada, em vermelho e com a imagem apagada como na grade.
 func show_state(text: String, is_warning: bool) -> void:
 	_state.text = text
 	_state.theme_type_variation = Inventory2Theme.WARN if is_warning else Inventory2Theme.ACCENT_TEXT
 	_state.visible = true
+	icon.modulate = Inventory2Tiles.BROKEN_TINT if is_warning else Color.WHITE
 
 
 ## O carimbo sobre a placa grande (no cartão compacto não aparece).
@@ -257,6 +258,7 @@ func _dress() -> void:
 ## Apaga tudo o que é opcional: cada entrada liga só o que tem.
 func _reset() -> void:
 	stamp.visible = false
+	icon.modulate = Color.WHITE
 	icon.visible = false
 	_plate.visible = false
 	_state.visible = false

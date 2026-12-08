@@ -26,6 +26,7 @@ var _query: String = ""
 var _as_list: bool = false
 var _selected: String = ""
 var _detail: Inventory2Detail
+var _hidden_layers: Inventory2HiddenLayers = Inventory2HiddenLayers.new()
 
 
 func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node]) -> bool:
@@ -49,8 +50,16 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	_fit_window(root)
 	_write_fixed()
 	_connect_controls()
+	# Com o livro aberto, os textos da tela que ficariam atrás dele somem.
+	opened.connect(_hidden_layers.hide_below.bind(self))
+	closed.connect(_hidden_layers.restore)
 	refresh()
 	return true
+
+
+## Se a tela sair de cena ainda aberta, o que ela escondeu volta.
+func _exit_tree() -> void:
+	_hidden_layers.restore()
 
 
 func open() -> void:
@@ -373,6 +382,7 @@ func _show_slots() -> void:
 		button.tooltip_text = _name_of(piece) if piece != null else _word("slot_empty")
 		icon.icon_id = piece.def_id if piece != null else EMPTY_SLOT_ICONS.get(slot, Inventory2Icon.UNKNOWN)
 		icon.modulate = Color.WHITE if piece != null else DIM
+		Inventory2Slots.mark_broken(button, icon, _word("broken_mark") if piece != null and piece.is_broken else "")
 	var has_picture: bool = _nodes.preview.show_weapon(_model.equipped_in("weapon") != null)
 	_nodes.preview_note.text = _word("preview.image" if has_picture else "preview.silhouette")
 	_show_worn()
@@ -386,6 +396,9 @@ func _show_worn() -> void:
 		var piece: InventoryViewModel.ItemRow = _model.equipped_in(slot)
 		if piece == null:
 			_nodes.worn.show_slot(slot, EMPTY_SLOT_ICONS[slot], DIM, _word("slot_empty"), Inventory2Theme.COLOR_MUTED, _word("slot_empty"))
+		elif piece.is_broken:
+			# A linha de baixo diz a palavra no lugar da qualidade (que segue no cartão e na linha da peça).
+			_nodes.worn.show_slot(slot, piece.def_id, Inventory2Tiles.BROKEN_TINT, _word("broken_mark"), Inventory2Theme.COLOR_WARN, _name_of(piece))
 		else:
 			_nodes.worn.show_slot(slot, piece.def_id, Color.WHITE, Inventory2Detail.tier_and_number(_texts, piece), Inventory2Theme.tier_color(piece.quality_tier), _name_of(piece))
 
