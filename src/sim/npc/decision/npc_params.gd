@@ -68,6 +68,11 @@ var buy_price_percent: int = 0
 var haul_value_percent: int = 0
 ## Pontos de utilidade da `sell` por moeda do total da cotação de venda da sobra de carga, em percentagem (100 = um ponto por moeda); 0 = a `sell` do comerciante não tem valor.
 var sell_value_percent: int = 0
+# Bens de casa (DEC-248).
+## Dias de compra por semana em que o morador leva 1 unidade de cada bem de casa da economia (0 a 3); 0 = desligado.
+var household_units_per_week: int = 0
+## Dias de comida (3 refeições cada) que o morador conserva em dinheiro depois de comprar um bem de casa.
+var household_reserve_days: int = 0
 
 
 ## Peso do nível de urgência (0 a 3); nível fora disso usa o do crítico.
