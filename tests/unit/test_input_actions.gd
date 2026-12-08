@@ -2,10 +2,10 @@ extends GutTest
 ## LW-044: mapa de entradas. Todas as ações existem no InputMap com as teclas de E1 (por tecla física), nenhuma tecla vale para
 ## duas ações, e a pausa do GameApp é tratada pela AÇÃO, sem tecla fixa. Sem janela.
 
-const ACTION_COUNT: int = 25
+const ACTION_COUNT: int = 30
 const GAME_APP_SOURCE: String = "res://src/app/game_app.gd"
 const UNSPECIFIED: KeyLocation = KEY_LOCATION_UNSPECIFIED
-## Teclas padrão da decisão E1 de Arthur (DEC-116): ação -> [tecla física, localização].
+## Teclas padrão da decisão E1 de Arthur (DEC-116), com a velocidade em - e = e o combate em 1 a 4 (EP11, 05/12/2026): ação -> [tecla física, localização].
 const EXPECTED_KEYS: Dictionary[StringName, Array] = {
 	InputActions.MOVE_FORWARD: [KEY_W, KEY_LOCATION_UNSPECIFIED],
 	InputActions.MOVE_BACK: [KEY_S, KEY_LOCATION_UNSPECIFIED],
@@ -19,8 +19,8 @@ const EXPECTED_KEYS: Dictionary[StringName, Array] = {
 	InputActions.LOOK_RIGHT: [KEY_RIGHT, KEY_LOCATION_UNSPECIFIED],
 	InputActions.LOOK_UP: [KEY_UP, KEY_LOCATION_UNSPECIFIED],
 	InputActions.LOOK_DOWN: [KEY_DOWN, KEY_LOCATION_UNSPECIFIED],
-	InputActions.SPEED_NORMAL: [KEY_1, KEY_LOCATION_UNSPECIFIED],
-	InputActions.SPEED_DOUBLE: [KEY_2, KEY_LOCATION_UNSPECIFIED],
+	InputActions.SPEED_NORMAL: [KEY_MINUS, KEY_LOCATION_UNSPECIFIED],
+	InputActions.SPEED_DOUBLE: [KEY_EQUAL, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INSPECTOR_TOGGLE: [KEY_F3, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INSPECTOR_TOGGLE_ALT: [KEY_TAB, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INSPECTOR_NEXT: [KEY_N, KEY_LOCATION_UNSPECIFIED],
@@ -29,13 +29,22 @@ const EXPECTED_KEYS: Dictionary[StringName, Array] = {
 	InputActions.QUICK_SAVE: [KEY_F5, KEY_LOCATION_UNSPECIFIED],
 	InputActions.QUICK_LOAD: [KEY_F9, KEY_LOCATION_UNSPECIFIED],
 	InputActions.INVENTORY_TOGGLE: [KEY_I, KEY_LOCATION_UNSPECIFIED],
+	InputActions.COMBAT_SKILL_1: [KEY_1, KEY_LOCATION_UNSPECIFIED],
+	InputActions.COMBAT_SKILL_2: [KEY_2, KEY_LOCATION_UNSPECIFIED],
+	InputActions.COMBAT_SKILL_3: [KEY_3, KEY_LOCATION_UNSPECIFIED],
+	InputActions.COMBAT_SKILL_4: [KEY_4, KEY_LOCATION_UNSPECIFIED],
 }
 ## Botões de mouse da decisão D3 do lote 3: ação -> botão (botão direito arrastado gira a câmera, a roda dá zoom).
 const MOUSE_BUTTONS: Dictionary[StringName, MouseButton] = {
 	InputActions.CAMERA_ORBIT: MOUSE_BUTTON_RIGHT,
 	InputActions.ZOOM_IN: MOUSE_BUTTON_WHEEL_UP,
 	InputActions.ZOOM_OUT: MOUSE_BUTTON_WHEEL_DOWN,
+	InputActions.COMBAT_SELECT: MOUSE_BUTTON_LEFT,
 }
+## Os únicos arquivos do jogo que podem citar a ação do botão direito.
+const CAMERA_ORBIT_SOURCES: Array[String] = [
+	"res://src/app/input_actions.gd", "res://src/presentation/camera/third_person_camera.gd",
+]
 ## Palavras que não podem aparecer no código do GameApp (tecla escrita direto).
 const FORBIDDEN_WORDS: Array[String] = ["PAUSE_KEY", "InputEventKey", "keycode", "KEY_SPACE", "is_key_pressed"]
 
@@ -75,7 +84,8 @@ func _key_events(action: StringName) -> Array[InputEventKey]:
 func test_all_actions_exist_with_snake_case_names_and_no_extra_game_action() -> void:
 	assert_eq(InputActions.ALL.size(), ACTION_COUNT)
 	var seen: Dictionary[StringName, bool] = {}
-	var name_pattern: RegEx = RegEx.create_from_string("^[a-z]+(_[a-z]+)*$")
+	# Só um número no FIM é aceito (combat_skill_1 a combat_skill_4, EP11); o resto da regra não muda.
+	var name_pattern: RegEx = RegEx.create_from_string("^[a-z]+(_[a-z]+)*(_[0-9]+)?$")
 	for action: StringName in InputActions.ALL:
 		assert_true(InputMap.has_action(action), "A ação '%s' não existe no InputMap." % action)
 		assert_not_null(name_pattern.search(String(action)), "Nome fora de snake_case: %s" % action)
@@ -168,3 +178,31 @@ func test_the_camera_actions_are_bound_to_the_mouse_buttons_of_the_decision_D3_a
 		real.pressed = true
 		for other: StringName in InputActions.ALL:
 			assert_eq(InputMap.event_is_action(real, other), other == action, "O botão de '%s' casou com '%s'." % [action, other])
+
+
+## Decisão de Arthur (05/12/2026): o botão direito do mouse é SÓ da câmera. Clique curto, clique longo ou arrasto
+## com ele não golpeia, não seleciona e não ativa habilidade: nenhuma outra ação o usa e nenhum outro código o lê.
+func test_the_right_mouse_button_belongs_only_to_the_camera() -> void:
+	var right: InputEventMouseButton = InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	for action: StringName in InputMap.get_actions():
+		assert_eq(InputMap.event_is_action(right, action), action == InputActions.CAMERA_ORBIT, "O botão direito casou com '%s'." % action)
+	var sources: Array[String] = _gd_files("res://src")
+	assert_true(sources.size() > 50, "A varredura não achou o código do jogo.")
+	for source: String in sources:
+		var text: String = FileAccess.get_file_as_string(source)
+		assert_false(text.contains("MOUSE_BUTTON_RIGHT"), "'%s' lê o botão direito direto." % source)
+		if text.contains("CAMERA_ORBIT"):
+			assert_true(source in CAMERA_ORBIT_SOURCES, "'%s' usa a ação do botão direito." % source)
+
+
+## Todos os .gd abaixo da pasta, com caminho completo.
+func _gd_files(dir_path: String) -> Array[String]:
+	var found: Array[String] = []
+	for file_name: String in DirAccess.get_files_at(dir_path):
+		if file_name.ends_with(".gd"):
+			found.append(dir_path.path_join(file_name))
+	for folder: String in DirAccess.get_directories_at(dir_path):
+		found.append_array(_gd_files(dir_path.path_join(folder)))
+	return found
