@@ -1,6 +1,6 @@
 # Oficina, fabricação e coleta: auditoria e propostas (08/12/2026)
 
-Pedido de Arthur (08/12). **Arthur escolheu a B (quadro de receitas) para a oficina em 08/12**; a coleta ainda aguarda a escolha. A escolha é do formato: o aceite do desenho e da tela pronta continua sendo dele. **Nada está implementado:** o código só começa com a liberação do Maestro. Não cria regra, atributo, receita nem profissão. Fontes: código do `main` em `52b90f59` (leitura; sem janela).
+Pedido de Arthur (08/12). **Arthur escolheu, em 08/12, a B (quadro de receitas) para a oficina e a 2 (cartão no canto) para a coleta.** A escolha é do formato: o aceite do desenho e da tela pronta continua sendo dele. **Nada está implementado:** o código só começa com a liberação do Maestro. Não cria regra, atributo, receita nem profissão. Fontes: código do `main` em `52b90f59` (leitura; sem janela).
 
 Maquetes: Canvas privado https://claude.ai/artifact/BNpikemTxLfofDtU6Ji8Ye (versão `1796743550-fefe`). O fundo é ilustrativo e as imagens são provisórias.
 
@@ -31,11 +31,13 @@ Maquetes: Canvas privado https://claude.ai/artifact/BNpikemTxLfofDtU6Ji8Ye (vers
 | Jazida (minério) | 15 min (19 s) | 2, 3, 4 | 30; +1 por hora | obrigatória, não se gasta |
 
 - O jogador começa sem ferramenta.
+- **O que muda o tempo:** só o material. O patamar de coleta muda só o rendimento. A ferramenta é exigida, mas não muda o tempo nem o rendimento. Nenhum outro equipamento ou habilidade entra na conta.
+- A visão aprovada (decisão 09 das 38) é que a coleta use ferramentas e proficiência; **ferramentas melhores** foram adiadas por Arthur para depois do primeiro ciclo jogável do v0.1 (07/12, P45).
 
 ## 2. Achados
 1. "Fabricar" fica ligado mesmo sem material; a recusa só aparece depois do clique.
 2. Não há botão de cancelar, embora a ponte tenha `request_cancel_craft` e `request_cancel_gather`. Hoje só se afastando. Cancelar não gasta nada.
-3. O texto promete "ou instrutor por 400 moedas", mas **o jogo não tem como aprender com instrutor**: `request_learn_recipe` existe na simulação, sem método na ponte nem tela.
+3. O texto promete "ou instrutor por 400 moedas", mas **o jogo não tem como aprender com instrutor**: `request_learn_recipe` existe na simulação, sem método na ponte nem tela. O instrutor está no escopo do v0.1 (DEC-243), com o escopo básico aprovado em 05/12 e a implementação pendente (P26); **o preço de 400 moedas não está aprovado**.
 4. O painel de coleta fica na tela o tempo todo; o resultado ("Coleta concluída.") não diz quanto veio, embora a resposta informe; o estoque do ponto é lido e não é mostrado; a ferramenta exigida não é avisada antes.
 5. `request_cancel_gather` não confere o tipo da atividade: se chamado durante uma fabricação, cancela a fabricação (o cancelar da fabricação confere). Confirmado pelo Maestro (08/12), na fila dele; a tela nova só oferece cada botão na própria atividade.
 6. Não chegam à tela: atributos do produto, pontos para o próximo nível e, antes de começar a coletar, tempo, rendimento e ferramenta.
@@ -81,10 +83,25 @@ Nas três: imagem da peça, "você tem" ao lado do necessário, motivo escrito a
 | Alternativa | Ideia | Forte em | Custa mais |
 |---|---|---|---|
 | 1. No próprio ponto | anel de progresso sobre a árvore ou a rocha | o olho fica no mundo | acompanhar a câmera; pode sumir atrás de algo |
-| **2. Cartão no canto** | cartão pequeno embaixo à esquerda, só enquanto coleta | claro, com imagem e estoque, sem cobrir o centro | uma peça nova |
+| **2. Cartão no canto (escolhida)** | cartão pequeno embaixo à esquerda, só enquanto coleta | claro, com imagem e estoque, sem cobrir o centro | uma peça nova |
 | 3. Painel de hoje, enxuto | o painel atual, só enquanto coleta | menor custo | continua com cara de protótipo |
 
-**Recomendação da UX: 2.** Nas três: nada na tela sem coleta, "+3 Madeira" no fim e botão de parar.
+**Arthur escolheu a 2 (08/12)**, a mesma que a UX recomendava. Nas três: nada na tela sem coleta, "+3 Madeira" no fim e botão de parar.
+
+### 4.1 O cartão de coleta, em detalhe
+
+**Posição:** embaixo à esquerda, a 16 px das bordas, com 236 px de largura, para não cobrir o aviso de interação nem o texto do centro. Sem coleta, nada na tela.
+
+| Momento | O que mostra |
+|---|---|
+| coletando | imagem e nome do material, "faltam N min · rende N", barra, "No bosque: N de M" (ou "Na jazida") e "Parar" |
+| terminou | "+N Madeira", "Você leva N · Peso: x de y" e a linha da perícia; some depois de alguns segundos |
+| parou ou se afastou | a frase de cancelamento |
+| não dá para começar | as recusas de hoje, sem mudança |
+
+**Dados:** tudo já chega pela ponte (`peek_gather`: tempo restante e quantidade travada no início; `peek_gather_nodes`: estoque do ponto; resposta da conclusão: quanto veio; `peek_gather_skill`; `peek_player_economy`: mochila e peso). **O cartão não pede leitura nova** e mostra o tempo que o jogo informar: se uma regra futura mudar o tempo, ele acompanha sem mudar a tela.
+
+**"Parar":** botão de mouse, com as exigências da seção 6. Nenhuma tecla nova.
 
 ## 5. Textos novos (chaves propostas, no padrão das de hoje)
 
@@ -106,13 +123,13 @@ Nas três: imagem da peça, "você tem" ao lado do necessário, motivo escrito a
 
 "{item}: pronta" vale para as três peças de hoje (todas femininas); peça de nome masculino pede outra frase.
 
-Coleta (dependem da escolha): `ui.gather.prompt_stock` "[{key}] Coletar {good} · restam {stock}", `ui.gather.stop` "Parar", `ui.gather.stopped` "Coleta cancelada.", `ui.gather.result` "+{quantity} {good}".
+Coleta (cartão): `ui.gather.prompt_stock` "[{key}] Coletar {good} · restam {stock}", `ui.gather.progress` "faltam {minutes} min · rende {quantity}", `ui.gather.stock_wood` "No bosque: {stock} de {max}", `ui.gather.stock_ore` "Na jazida: {stock} de {max}", `ui.gather.stop` "Parar", `ui.gather.stopped` "Coleta cancelada.", `ui.gather.result` "+{quantity} {good}", `ui.gather.carrying` "Você leva {held} · Peso: {weight} de {capacity}". Já existem e são reaproveitadas: `ui.gather.skill`, `ui.gather.tier.*` e `ui.gather.cancelled` (afastar-se).
 
 ## 6. Depende de quem
 
 | # | Pedido | De quem | Sem isso |
 |---|---|---|---|
-| O1 | decidir o destino do texto do instrutor (ligar o aprendizado ou tirar a promessa) | Arthur e Maestro | a tela nova mostra só o patamar |
+| O1 | ensino por instrutor: escopo básico já aprovado por Arthur (05/12), implementação depois de medir acesso, preço e materiais (P26) | Maestro | a tela nova mostra só o patamar, sem preço nem promessa |
 | O2 | leitura de tempo, rendimento e ferramenta do ponto antes de coletar | Maestro (opcional) | o aviso mostra só o bem e o estoque |
 | O3 | conferir o tipo no cancelar da coleta | Maestro: confirmado, na fila dele (ponte e teste) | a tela se protege sozinha |
 | O4 | botão clicável na tela do mundo junto do combate | respondido pelo Maestro: não conflita, com as exigências abaixo | |

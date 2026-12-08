@@ -10,7 +10,7 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332; oficina, coleta e pr
 | Prévia 3D | não existe; peças da guerreira no `main` | UX (quadro) e Arte (peças) | não: faltam catálogo e ligação item → peça (`PREVIA_3D.md`) |
 | HUD de combate e habilidades | em rascunho (#309, #310) | Maestro; passa à UX depois da Prova 1 | só avaliação (seção 3) |
 | Mercado, venda e contratos | no `main`, funcionam; auditado | UX | desenho da proposta A aprovado (08/12); código depois do inventário |
-| Oficina e coleta | no `main`, funcionam; auditadas | UX | oficina: formato B escolhido (08/12); coleta aguardando a escolha; código depois |
+| Oficina e coleta | no `main`, funcionam; auditadas | UX | formatos escolhidos (08/12): oficina B, coleta 2; código depois |
 | Perícias e aprendizado | só dois números dentro de outras telas | UX quando o roadmap liberar | não |
 | Diário e Crônica | não existe | roadmap | não |
 | NPCs e diálogo | uma frase por conversa | Maestro (contrato); UX depois | não |
@@ -79,7 +79,7 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332; oficina, coleta e pr
 - **Funciona:** três receitas de um só material (metal), iniciar e concluir com barra; coleta de madeira e minério com barra e entrega automática; perícia mostrada nas duas.
 - **Provisório:** a coleta usa o visual padrão do Godot e fica sempre na tela.
 - **Falta:** botão de cancelar (os comandos existem na ponte); avisar a falta de material antes do clique; dizer quanto foi coletado; o instrutor prometido no texto não existe na tela.
-- **Detalhes, dados, três propostas de oficina e três de coleta:** `OFICINA_E_COLETA.md`.
+- **Escolhidos por Arthur (08/12):** quadro de receitas na oficina e cartão no canto na coleta. Detalhes, dados e propostas: `OFICINA_E_COLETA.md`.
 - **Dados:** `peek_recipes`, `peek_craft`, `peek_craft_skill`, `request_*_craft`, `peek_gather`, `peek_gather_nodes`, `peek_gather_skill`, `request_*_gather`.
 
 ### 2.6 Perícias, profissões e aprendizado
