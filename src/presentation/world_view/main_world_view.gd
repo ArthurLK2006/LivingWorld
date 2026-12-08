@@ -17,6 +17,7 @@ const MARKET_VIEW_NAME: String = "MarketView"
 const GATHER_VIEW_NAME: String = "GatherView"
 const WORKSHOP_VIEW_NAME: String = "WorkshopView"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
+const DUMMY_VIEW_NAME: String = "TrainingDummyView"
 
 ## Viagem visível dos comerciantes (LW-099b2b): com ele ligado a cena cria a reserva e a vista dos corpos das caravanas (`CaravanBodiesView`); DESLIGADO por padrão (nada é criado nem lido) até Arthur ver o resultado na janela.
 @export var caravans_visible: bool = false
@@ -46,6 +47,8 @@ var _gather_view: GatherView
 var _workshop_view: WorkshopView
 ## A interface da mochila e do equipamento (LW-148b, parte 2), criada em código como a da oficina: só existe se o jogador nasceu; a tecla `inventory_toggle` a abre e fecha (ela mesma lê a tecla, sem passar pela `InteractionView`).
 var _inventory_view: InventoryView
+## O boneco de treino provisório (LW-151 C-4a), criado em código como as telas: só existe se o jogador nasceu e a leitura do combate responde; fica nulo se o `setup` falha.
+var _dummy_view: TrainingDummyView
 ## O painel de depuração de NPC (LW-082g): só existe em build de desenvolvimento (nulo fora dele).
 var _npc_inspector: NpcInspectorPanel
 ## O painel de depuração da economia (LW-108d): só existe em build de desenvolvimento (nulo fora dele).
@@ -87,6 +90,7 @@ func _ready() -> void:
 		_setup_gather_view(bridge)
 		_setup_workshop_view(bridge)
 		_setup_inventory_view(bridge)
+		_setup_dummy_view(bridge)
 	_setup_npc_bodies(bridge)
 	_interaction_view.set_npc_bodies(_bodies_view)
 	_setup_caravans(bridge)
@@ -190,6 +194,17 @@ func _setup_inventory_view(bridge: SimBridge) -> void:
 	if _workshop_view != null:
 		_workshop_view.opened.connect(_inventory_view.set_blocked.bind(true))
 		_workshop_view.closed.connect(_inventory_view.set_blocked.bind(false))
+
+
+## O boneco de treino provisório (LW-151 C-4a): criado em código como as telas, só lê a ponte (`peek_combat_hud`, `peek_height`) e não tem física. `setup` que falha: o boneco é descartado e a cena segue sem ele.
+func _setup_dummy_view(bridge: SimBridge) -> void:
+	var dummies: TrainingDummyView = TrainingDummyView.new()
+	dummies.name = DUMMY_VIEW_NAME
+	add_child(dummies)
+	if not dummies.setup(bridge):
+		dummies.queue_free()
+		return
+	_dummy_view = dummies
 
 
 ## Os corpos dos NPCs (LW-072f). A `NpcBodiesView` liga o interruptor de corpos da simulação ao ser ligada à ponte e o motorista é ligado logo em seguida, neste
