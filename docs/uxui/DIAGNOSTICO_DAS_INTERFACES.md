@@ -9,7 +9,7 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332), ramos em rascunho, 
 | Inventário e equipamento | funciona; 2.0 com visual aprovado, integração pendente | UX (integra o Maestro) | sim: fatias sem conflito com o combate |
 | Prévia 3D | não existe; peças da guerreira no `main` | UX (quadro) e Arte (peças) | não: faltam catálogo e ligação item → peça |
 | HUD de combate e habilidades | em rascunho (#309, #310) | Maestro; passa à UX depois da Prova 1 | só avaliação (seção 3) |
-| Mercado, venda e contratos | no `main`, funcionam; auditado | UX | desenho sim (3 propostas); código depois da escolha |
+| Mercado, venda e contratos | no `main`, funcionam; auditado | UX | proposta A especificada; código depois do inventário |
 | Oficina e coleta | no `main`, funcionam | UX | depois do mercado |
 | Perícias e aprendizado | só dois números dentro de outras telas | UX quando o roadmap liberar | não |
 | Diário e Crônica | não existe | roadmap | não |
@@ -55,19 +55,19 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332), ramos em rascunho, 
 
 **Achados:**
 1. **A coluna "Venda" mostra mais do que o jogador recebe**, nos 10 bens do Povoado A no primeiro dia (pão 9 → 8, grão 3 → 2, metal 15 → 13, ferramenta 24 → 23). A compra confere. A regra calcula a venda já com a unidade no estoque do mercado: **a regra não muda**; a tela nova deve mostrar a cotação real (`peek_trade_quote`) antes de confirmar.
-2. **Nenhum contrato é publicado hoje, de propósito:** o postador está desligado (`data/economy/contract_templates.json` vazio) até Arthur decidir ativar ou descartar (`docs/backlog.md`, LW-107c3). A aba diz "Nenhum contrato agora: os mercados estão abastecidos", que é outra coisa; sugestão para a tela nova (dada pela Economia): dizer que as encomendas ainda não estão disponíveis.
+2. **Nenhum contrato é publicado hoje, de propósito:** o postador está desligado (`data/economy/contract_templates.json` vazio) até Arthur decidir ativar ou descartar (`docs/backlog.md`, LW-107c3). A aba diz "Nenhum contrato agora: os mercados estão abastecidos", que é outra coisa (aviso da Economia); a tela nova usa um texto que vale nos dois casos (`MERCADO_2.md`, seção 5).
 3. O total só aparece depois da compra. "Mercado cheio" e "mercado sem dinheiro" só se descobrem tentando, embora a cotação e o caixa permitam avisar antes.
 4. Na aba principal o Tab não chega às três abas (ver 2.12).
 
 **Não existe:** comerciante com nome, retrato ou diálogo (o mercado é do povoado); pechincha; reputação; carrinho; histórico ou tendência de preços; comparação entre povoados na tela (os dados brutos existem; mostrá-los é decisão de jogo); descartar.
 
-**Falta dado:** o peso de um bem que o jogador não tem não chega à tela; mostrar "carga depois da compra" pede uma leitura nova pequena (Maestro).
+**Falta dado:** o peso de um bem que o jogador não tem não chega à tela; mostrar o peso depois da compra pede uma leitura nova pequena (Maestro).
 
 **Pedido da Economia (PR #336, proposta sem autorização ainda):** a tela dizer quando nenhum mercado compra a carga e por quê.
 
 **Dados:** `peek_market_in_reach`, `peek_economy_markets`, `peek_player_economy`, `peek_trade_quote`, `request_trade`, `peek_sale_offers`, `request_sell_item`, `peek_contract_board`, `request_contract_accept`, `request_contract_deliver`, `request_contract_abandon`.
 
-**Propostas para o Mercado 2.0** (maquetes num Canvas privado, entregue a Arthur; nada implementado, escolha pendente):
+**Propostas para o Mercado 2.0** (maquetes num Canvas privado, entregue a Arthur). **Arthur escolheu a A em 08/12**; especificação em `MERCADO_2.md`; nada implementado:
 
 | Proposta | Ideia | Forte em | Custa mais |
 |---|---|---|---|
