@@ -25,7 +25,7 @@ Download autorizado por Arthur em 07/12/2026 ("Autorizo"), só estes três arqui
 Todas geradas **neste projeto**, por `tools/uxui/render_inventory_art.py` (Blender em modo sem janela, custo zero, sem download). Duas origens:
 
 - **P (própria):** geometria e textura criadas pelo próprio script; não há fonte de terceiros.
-- **D (derivada):** renderização das peças da guerreira feitas pela frente de Arte (ART-13b, commit `4ec831c1`, ramo `art-13b-guerreira-pecas`, ainda fora do `main`). Aquelas peças são obra do projeto sobre o corpo **CC0** da Quaternius Universal Base Characters e estão registradas em `docs/arte/MANIFESTO_LICENCAS.md`, seção 8, daquele ramo (entra no `main` com o #300).
+- **D (derivada):** renderização das peças da guerreira feitas pela frente de Arte (ART-13b), hoje no `main` em `assets/characters/lwae/guerreira/`. As imagens foram geradas a partir do commit `4ec831c1`, cujas peças (`.glb`) são idênticas às do `main` (conferido em 08/12/2026). Aquelas peças são obra do projeto sobre o corpo **CC0** da Quaternius Universal Base Characters e estão registradas em `docs/arte/MANIFESTO_LICENCAS.md`, seção 8.
 
 As imagens com `_provisorio` no nome são provisórias: valem até a Arte entregar as miniaturas oficiais e Arthur aprovar. **Nenhuma delas é arte oficial.**
 
