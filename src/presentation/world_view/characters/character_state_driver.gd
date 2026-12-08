@@ -1,11 +1,13 @@
 class_name CharacterStateDriver
 extends Node
-## O driver dos estados do personagem (ART-14c-2c; só apresentação): liga a `CharacterStateMachine` a um `CharacterAssembler` MONTADO. `bind` junta ao personagem, TUDO OU NADA, as chaves da postura: `idle` (em laço) e `attack` (sem laço), retargetados do arquivo da receita (com a trava de chão do personagem, `ground_options`, quando ele a tem), e os clipes de movimento de `compose` com a cadeia da arma travada na pose do idle armado (`ClipCompose.hold_bones`). Um `bind` recusado não muda nada: a ligação anterior, se houver, segue valendo e com a arma; um aceito a troca, soltando antes a arma do personagem antigo, e deixa o novo sem arma, mesmo a que outro caminho tenha prendido (a arma passa a ser do driver). A ligação vale enquanto o personagem tem o idle armado que o `bind` juntou: depois de um `build` novo, `update` dá falso e não mexe em nada até um `bind` novo. `update` passa a máquina, aplica a escolha (`play`, ou `pose` no golpe), prende a arma ao sacar e a solta `blend_draw_s` depois do pedido de guarda (a UAL não tem clipe de sacar nem de guardar). Não lê a ponte nem o relógio: quem chama entrega a intenção e o `delta`. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md (14c-2).
+## O driver dos estados do personagem (ART-14c-2c; só apresentação): liga a `CharacterStateMachine` a um `CharacterAssembler` MONTADO. `bind` junta ao personagem, TUDO OU NADA, as chaves da postura: `idle` (em laço) e `attack` (sem laço), retargetados do arquivo da receita (com a trava de chão do personagem, `ground_options`, quando ele a tem), e os clipes de movimento de `compose` com a cadeia da arma travada na pose do idle armado (`ClipCompose.hold_bones`). Um `bind` recusado não muda nada: a ligação anterior, se houver, segue valendo e com a arma; um aceito a troca, soltando antes a arma do personagem antigo, e deixa o novo sem arma, mesmo a que outro caminho tenha prendido (a arma passa a ser do driver). A ligação vale enquanto o personagem tem o idle armado que o `bind` juntou: depois de um `build` novo, `update` dá falso e não mexe em nada até um `bind` novo. Com o salto (`jump`, o da receita; ART-14e) entregue ao `bind`, ele junta também `jump_start`, `jump_air` e `jump_land`, SEMPRE com a trava de piso (a completa puxaria o corpo para o chão no ar; sem nenhuma, a sola passava até 20 cm abaixo da origem), e as versões armadas deles com o mesmo braço travado. `update` passa a máquina, aplica a escolha (`play`, ou `pose` no golpe, na saída e na aterrissagem), prende a arma ao sacar e a solta `blend_draw_s` depois do pedido de guarda (a UAL não tem clipe de sacar nem de guardar). Não lê a ponte nem o relógio: quem chama entrega a intenção e o `delta`. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md (14c-2).
 
 ## O `_sheath_s` de quem não tem guarda pendente.
 const NO_SHEATH: float = -1.0
 ## [HIP] Chaves por segundo dos clipes armados com a trava de chão: a 30, o golpe afundava a sola 1,07 cm entre duas chaves; a 60, 0,55 (medido a 480 amostras por segundo).
 const GROUND_SAMPLES_PER_SECOND: float = 60.0
+## As chaves do salto no montador (a armada leva o prefixo da postura).
+const JUMP_KEYS: PackedStringArray = [CharacterStateMachine.JUMP_START, CharacterStateMachine.JUMP_AIR, CharacterStateMachine.JUMP_LAND]
 
 ## O que o último `bind` aceito guardou; `_machine` nula = nunca ligado.
 var _assembler: CharacterAssembler = null
@@ -23,9 +25,9 @@ var _blend_left_s: float = 0.0
 var _sheath_s: float = NO_SHEATH
 
 
-## Liga o driver ao personagem montado; falso, sem exceção, sem log e sem mudar nada, se algo faltar (também se as chaves já existem: só um `build` novo as libera).
-func bind(assembler: CharacterAssembler, stance: ArmedStance, weapon_path: String, attach: WeaponAttach) -> bool:
-	var clips: Dictionary[String, Animation] = _prepare(assembler, stance, weapon_path, attach)
+## Liga o driver ao personagem montado (`jump` null = sem os estados do salto, como antes); falso, sem exceção, sem log e sem mudar nada, se algo faltar (também se as chaves já existem: só um `build` novo as libera).
+func bind(assembler: CharacterAssembler, stance: ArmedStance, weapon_path: String, attach: WeaponAttach, jump: ArmedStance.Jump = null) -> bool:
+	var clips: Dictionary[String, Animation] = _prepare(assembler, stance, weapon_path, attach, jump)
 	if clips.is_empty():
 		return false
 	reset()
@@ -37,7 +39,8 @@ func bind(assembler: CharacterAssembler, stance: ArmedStance, weapon_path: Strin
 	_weapon_path = weapon_path
 	_attach = attach
 	_idle = clips[stance.key_of(CharacterLocomotion.IDLE)]
-	_machine = CharacterStateMachine.new(stance, clips[stance.key_of(CharacterStateMachine.ATTACK)].length)
+	var start: Animation = clips.get(CharacterStateMachine.JUMP_START)
+	_machine = CharacterStateMachine.new(stance, clips[stance.key_of(CharacterStateMachine.ATTACK)].length, jump, 0.0 if start == null else start.length)
 	return true
 
 
@@ -94,7 +97,7 @@ func _follow_weapon(drawn: bool, elapsed: float) -> void:
 
 
 ## Confere os argumentos e monta os clipes POR FORA do personagem, sem mudar nada; vazio = algo faltou.
-static func _prepare(assembler: CharacterAssembler, stance: ArmedStance, weapon_path: String, attach: WeaponAttach) -> Dictionary[String, Animation]:
+static func _prepare(assembler: CharacterAssembler, stance: ArmedStance, weapon_path: String, attach: WeaponAttach, jump: ArmedStance.Jump) -> Dictionary[String, Animation]:
 	var none: Dictionary[String, Animation] = {}
 	if assembler == null or stance == null or attach == null:
 		return none
@@ -108,6 +111,10 @@ static func _prepare(assembler: CharacterAssembler, stance: ArmedStance, weapon_
 	for clip: String in stance.compose:
 		if not assembler.has_clip(clip) or assembler.has_clip(stance.key_of(clip)):
 			return none
+	if jump != null:
+		for key: String in JUMP_KEYS:
+			if assembler.has_clip(key) or assembler.has_clip(stance.key_of(key)):
+				return none
 	var ground: CharacterRetarget.Options = assembler.ground_options()
 	if ground != null:
 		ground.samples_per_second = GROUND_SAMPLES_PER_SECOND
@@ -119,11 +126,43 @@ static func _prepare(assembler: CharacterAssembler, stance: ArmedStance, weapon_
 	var attack: Animation = library.get_animation(attack_key)
 	attack.loop_mode = Animation.LOOP_NONE
 	var clips: Dictionary[String, Animation] = {idle_key: idle, attack_key: attack}
+	var bases: Dictionary[String, Animation] = {}
 	for clip: String in stance.compose:
-		var composed: Animation = ClipCompose.hold_bones(assembler.clip_of(clip), idle, stance.hold_bones, stance.hold_time_s)
+		bases[clip] = assembler.clip_of(clip)
+	if jump != null:
+		var jumping: Dictionary[String, Animation] = _jump_clips(assembler, skeleton, jump)
+		if jumping.is_empty():
+			return none
+		clips.merge(jumping)
+		bases.merge(jumping)
+	for clip: String in bases:
+		var composed: Animation = ClipCompose.hold_bones(bases[clip], idle, stance.hold_bones, stance.hold_time_s)
 		if composed == null:
 			return none
 		clips[stance.key_of(clip)] = composed
+	return clips
+
+
+## Os três clipes do salto retargetados no esqueleto, com a trava de piso: ela só sobe a pélvis, então o encolhimento no ar fica e a sola não passa abaixo da origem, que é a base do corpo físico. Mede os contatos da bota quando o personagem os tem e, senão, os ossos do pé (a sola da bota ainda passa alguns centímetros, como nos outros clipes sem trava). Vazio se algo faltar.
+static func _jump_clips(assembler: CharacterAssembler, skeleton: Skeleton3D, jump: ArmedStance.Jump) -> Dictionary[String, Animation]:
+	var none: Dictionary[String, Animation] = {}
+	var floor_only: CharacterRetarget.Options = assembler.ground_options()
+	if floor_only == null:
+		floor_only = CharacterRetarget.Options.new()
+		floor_only.ground_lock = true
+	floor_only.ground_floor_only = true
+	floor_only.samples_per_second = GROUND_SAMPLES_PER_SECOND
+	var names: Dictionary[String, String] = {CharacterStateMachine.JUMP_START: jump.start_clip, CharacterStateMachine.JUMP_AIR: jump.air_clip, CharacterStateMachine.JUMP_LAND: jump.land_clip}
+	var specs: Dictionary = {}
+	for key: String in names:
+		specs[key] = {"path": jump.file, "name": names[key]}
+	var library: AnimationLibrary = CharacterRetarget.library_for(skeleton, specs, floor_only)
+	if library == null:
+		return none
+	var clips: Dictionary[String, Animation] = {}
+	for key: String in names:
+		clips[key] = library.get_animation(key)
+		clips[key].loop_mode = Animation.LOOP_LINEAR if key == CharacterStateMachine.JUMP_AIR else Animation.LOOP_NONE
 	return clips
 
 

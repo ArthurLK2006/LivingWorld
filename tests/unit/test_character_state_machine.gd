@@ -3,6 +3,8 @@ extends GutTest
 
 const RECIPE_FILE: String = "res://assets/characters/quaternius/animations/armed_states.json"
 const ATTACK_LENGTH_S: float = 1.5333
+## ART-14e: o `jump_start` dos testes é curto (s), para o `jump_air` aparecer.
+const START_LENGTH_S: float = 0.6
 ## As 4 durações de habilidade do jogo (s).
 const SKILL_DURATIONS_S: Array[float] = [0.2, 0.4, 0.8, 1.1]
 const TOLERANCE: float = 0.0001
@@ -240,3 +242,99 @@ func test_the_same_inputs_give_the_same_outputs_and_reset_forgets_everything() -
 	runner.step(_in(false, 1.0), 0.0)
 	runner.reset()
 	_expect(runner.step(_in(false, 4.0), 0.0), "jog", 0.7, 0.0, NO_TIME, "sem espera depois do reset, com o mesmo drawn")
+
+
+## ART-14e: o salto (os testes do fim do arquivo).
+func _jumper(start_length_s: float = START_LENGTH_S) -> CharacterStateMachine:
+	return CharacterStateMachine.new(_stance, ATTACK_LENGTH_S, _stance.jump, start_length_s)
+
+
+func _air(drawn: bool, speed: float, airborne: bool, vertical: float) -> CharacterStateMachine.Intent:
+	return CharacterStateMachine.Intent.new(drawn, speed, IDLE, 0.0, 0.0, airborne, vertical)
+
+
+## Roda os passos [armado, velocidade, no ar, vertical, delta, chave, mistura, instante] numa máquina nova com salto.
+func _run_jump(rows: Array, label: String) -> void:
+	var machine: CharacterStateMachine = _jumper()
+	for index: int in rows.size():
+		var row: Array = rows[index]
+		var choice: CharacterStateMachine.Choice = machine.step(_air(row[0], row[1], row[2], row[3]), row[4])
+		assert_eq(choice.clip, row[5], "%s, passo %d: a chave" % [label, index])
+		assert_almost_eq(choice.blend, row[6], TOLERANCE, "%s, passo %d: a mistura" % [label, index])
+		assert_almost_eq(choice.at, row[7], TOLERANCE, "%s, passo %d: o instante" % [label, index])
+
+
+func test_a_jump_takes_off_flies_and_lands_standing() -> void:
+	var jump: ArmedStance.Jump = _stance.jump
+	assert_eq([jump.start_s, jump.land_s, jump.land_moving_s, jump.blend_s], [0.07, 0.8, 0.06, 0.1], "o salto da receita real")
+	_run_jump([
+		[false, 0.0, false, 0.0, 0.25, "idle", 0.0, NO_TIME],
+		[false, 0.0, true, 5.0, 0.25, "jump_start", 0.1, 0.07],
+		[false, 0.0, true, 2.5, 0.25, "jump_start", 0.0, 0.32],
+		[false, 0.0, true, 0.0, 0.25, "jump_start", 0.0, 0.57],
+		[false, 0.0, true, -2.5, 0.25, "jump_air", 0.2, NO_TIME],
+		[false, 0.0, false, 0.0, 0.25, "jump_land", 0.1, 0.0],
+		[false, 0.0, false, 0.0, 0.25, "jump_land", 0.0, 0.25],
+		[false, 0.0, false, 0.0, 0.5, "jump_land", 0.0, 0.75],
+		[false, 0.0, false, 0.0, 0.25, "idle", 0.2, NO_TIME],
+	], "salto parado")
+	assert_eq(_jumper(0.0).step(_air(false, 0.0, true, 5.0), 0.0).clip, "jump_air", "sem clipe de saída (comprimento 0), direto no ar")
+
+
+func test_a_moving_landing_is_short_and_a_new_jump_interrupts_a_landing() -> void:
+	_run_jump([
+		[false, 4.0, false, 0.0, 0.0, "jog", 0.0, NO_TIME],
+		[false, 4.0, true, 5.0, 0.0625, "jump_start", 0.1, 0.07],
+		[false, 4.0, false, 0.0, 0.0625, "jump_land", 0.1, 0.0],
+		[false, 4.0, false, 0.0, 0.03125, "jump_land", 0.0, 0.03125],
+		[false, 4.0, false, 0.0, 0.03125, "jog", 0.2, NO_TIME],
+		[false, 0.0, true, 5.0, 0.0625, "jump_start", 0.1, 0.07],
+		[false, 0.0, false, 0.0, 0.0625, "jump_land", 0.1, 0.0],
+		[false, 0.0, false, 0.0, 0.25, "jump_land", 0.0, 0.25],
+		[false, 4.0, false, 0.0, 0.0625, "jog", 0.2, NO_TIME],
+		[false, 0.0, true, 5.0, 0.0625, "jump_start", 0.1, 0.07],
+		[false, 0.0, false, 0.0, 0.0625, "jump_land", 0.1, 0.0],
+		[false, 0.0, true, 5.0, 0.0625, "jump_start", 0.1, 0.07],
+	], "aterrissagens andando, interrompida e novo salto")
+
+
+func test_a_short_step_off_the_floor_is_ignored_and_a_long_fall_flies_without_a_takeoff() -> void:
+	_run_jump([
+		[false, 4.0, false, 0.0, 0.0, "jog", 0.0, NO_TIME],
+		[false, 4.0, true, 5.0, 0.0625, "jump_start", 0.1, 0.07],
+		[false, 4.0, false, 0.0, 0.0625, "jump_land", 0.1, 0.0],
+		[false, 4.0, false, 0.0, 0.0625, "jog", 0.2, NO_TIME],
+		[false, 4.0, true, -0.5, 0.0625, "jog", 0.0, NO_TIME],
+		[false, 4.0, true, -1.0, 0.0625, "jog", 0.0, NO_TIME],
+		[false, 4.0, false, 0.0, 0.0625, "jog", 0.0, NO_TIME],
+		[false, 4.0, true, -0.5, 0.0625, "jog", 0.0, NO_TIME],
+		[false, 4.0, true, 1.0, 0.0625, "jog", 0.0, NO_TIME],
+		[false, 4.0, true, -2.0, 0.0625, "jump_air", 0.2, NO_TIME],
+		[false, 4.0, false, 0.0, 0.0625, "jump_land", 0.1, 0.0],
+	], "degrau depois de um pulo e queda longa")
+	for bad: float in [NAN, INF, -INF]:
+		assert_eq(_jumper().step(_air(false, 0.0, true, bad), 0.0625).clip, "idle", "vertical %s não é um salto" % bad)
+
+
+func test_the_armed_jump_uses_the_stance_keys_and_the_strike_wins_over_it() -> void:
+	_run_jump([
+		[true, 0.0, false, 0.0, 0.0, "sword_idle", 0.0, NO_TIME],
+		[true, 0.0, true, 5.0, 0.0625, "sword_jump_start", 0.1, 0.07],
+		[false, 0.0, true, 4.0, 0.0625, "jump_start", 0.25, 0.1325],
+		[true, 0.0, false, 0.0, 0.0625, "sword_jump_land", 0.25, 0.0],
+	], "armado, guardando no ar")
+	var machine: CharacterStateMachine = _jumper()
+	machine.step(_air(true, 0.0, true, 5.0), 0.0625)
+	var strike: CharacterStateMachine.Choice = machine.step(CharacterStateMachine.Intent.new(true, 0.0, PREPARING, 0.1, 0.2, true, 3.0), 0.0625)
+	_expect(strike, STRIKE, 1.0, _stance.blend_strike_s, _stance.contact_s / 2.0, "o golpe no ar")
+	_expect(machine.step(_air(true, 0.0, true, 2.0), 0.0625), "sword_jump_start", 1.0, _stance.blend_strike_s, 0.195, "de volta ao salto, no tempo de voo")
+
+
+func test_without_a_jump_the_air_is_ignored_and_reset_forgets_the_flight() -> void:
+	var plain: CharacterStateMachine = _machine()
+	for airborne: bool in [true, true, true, false]:
+		_expect(plain.step(_air(false, 0.0, airborne, 5.0), 0.25), "idle", 1.0, 0.0, NO_TIME, "sem salto, no ar %s" % airborne)
+	var machine: CharacterStateMachine = _jumper()
+	machine.step(_air(false, 0.0, true, 5.0), 0.25)
+	machine.reset()
+	_expect(machine.step(_air(false, 0.0, false, 0.0), 0.25), "idle", 1.0, 0.0, NO_TIME, "depois do reset não aterrissa")

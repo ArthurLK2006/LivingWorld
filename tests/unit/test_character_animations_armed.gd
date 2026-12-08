@@ -21,6 +21,10 @@ const MAX_BYTES: int = 240000
 const MIN_ROTATION_TRACKS: int = 50
 ## Os ossos que a ART-14c trava na pose do `Sword_Idle` para compor o andar e o correr armados: a cadeia do braço direito.
 const ARM_CHAIN: PackedStringArray = ["clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
+## ART-14e: o subconjunto do salto (`--jump`): comprimentos depois da importação e o teto de tamanho (medido: 230.784 bytes).
+const JUMP: String = "res://assets/characters/quaternius/animations/UAL1_Jump_Subset.glb"
+const JUMP_LENGTHS: Dictionary = {"Jump": 2.5, "Jump_Land": 1.267, "Jump_Start": 1.333}
+const MAX_JUMP_BYTES: int = 300000
 
 
 func _instance(path: String) -> Node:
@@ -189,3 +193,22 @@ func test_the_file_stays_under_the_size_ceiling() -> void:
 	assert_not_null(file, "abre " + ARMED)
 	if file != null:
 		assert_between(file.get_length(), 1, MAX_BYTES, "tamanho do arquivo, em bytes")
+
+
+func test_the_jump_subset_has_exactly_the_three_jump_clips_and_no_mesh() -> void:
+	var root: Node = _instance(JUMP)
+	var player: AnimationPlayer = _player_of(root)
+	var skeleton: Skeleton3D = _skeleton_of(root)
+	var standard: Skeleton3D = _skeleton_of(_instance(STANDARD))
+	if player == null or skeleton == null or standard == null:
+		return
+	var names: PackedStringArray = player.get_animation_list()
+	names.sort()
+	assert_eq(",".join(names), "Jump,Jump_Land,Jump_Start", "só os três clipes do salto")
+	for clip_name: String in JUMP_LENGTHS:
+		assert_almost_eq(player.get_animation(clip_name).length, float(JUMP_LENGTHS[clip_name]), LENGTH_TOLERANCE, clip_name + ": comprimento")
+	assert_eq(_bone_names(skeleton), _bone_names(standard), "o esqueleto do Standard")
+	assert_eq(root.find_children("*", "MeshInstance3D", true, false).size(), 0, "nenhuma malha")
+	assert_eq(player.get_animation("Jump").loop_mode, Animation.LOOP_LINEAR, "o do ar chega em laço")
+	assert_lt(_max_loop_jump_degrees(player.get_animation("Jump")), MAX_LOOP_JUMP_DEGREES, "sem salto no laço")
+	assert_between(FileAccess.get_file_as_bytes(JUMP).size(), 1, MAX_JUMP_BYTES, "tamanho, em bytes")
