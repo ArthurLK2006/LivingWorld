@@ -29,7 +29,7 @@ def hexc(h): return np.array([int(h[i:i+2],16)/255 for i in (1,3,5)])
 def mix(a,b,t): return a[None,None,:]*(1-t[:,:,None])+b[None,None,:]*t[:,:,None]
 def clamp01(x): return np.clip(x,0,1)
 
-def save(destino, name, rgb):
+def save(target_dir, name, rgb):
     h,w,_=rgb.shape
     img=bpy.data.images.new(name,w,h,alpha=True)
     img.colorspace_settings.name="sRGB"
@@ -38,10 +38,10 @@ def save(destino, name, rgb):
     sc=bpy.context.scene
     sc.view_settings.view_transform="Standard"
     sc.render.image_settings.file_format="WEBP"; sc.render.image_settings.quality=84; sc.render.image_settings.color_mode="RGB"
-    img.save_render(str(destino / name)+".webp", scene=sc)
+    img.save_render(str(target_dir / name)+".webp", scene=sc)
     print("OK",name)
 
-def gerar_texturas(destino):
+def generate_textures(target_dir):
     # pergaminho
     S=768
     big=fbm(S,3,6,0.6); fine=noise(S,256,256); fib=noise(S,384,48)
@@ -49,11 +49,11 @@ def gerar_texturas(destino):
     p+=((fine-0.5)*0.055)[:,:,None]+((fib-0.5)*0.035)[:,:,None]
     stain=clamp01((fbm(S,5,4,0.6)-0.60)*4.0)
     p=p*(1-0.10*stain[:,:,None])
-    save(destino,"pergaminho",p)
+    save(target_dir,"pergaminho",p)
     # couro
     S=512
     g1=noise(S,96,96); g2=noise(S,190,190); big=fbm(S,4,5,0.55)
     pores=clamp01((np.abs(g1-0.5)*2-0.55)*-1.6+0.35)
     l=mix(hexc("#2c1a11"), hexc("#4a2d1c"), clamp01((big-0.3)*1.8))
     l+=((g2-0.5)*0.07)[:,:,None]-(pores*0.035)[:,:,None]
-    save(destino,"couro",l)
+    save(target_dir,"couro",l)

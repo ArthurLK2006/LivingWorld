@@ -5,6 +5,7 @@ const ASSETS: String = "res://assets/ui"
 const MANIFEST: String = "res://docs/uxui/MANIFESTO_LICENCAS_UI.md"
 const ROW_START: String = "| `assets/ui/"
 const GENERATED: Array[String] = ["import", "uid"]
+const FONT_EXTENSIONS: Array[String] = ["ttf", "otf", "woff", "woff2"]
 
 
 func test_every_ui_asset_is_registered_with_its_current_size_and_hash() -> void:
@@ -18,6 +19,7 @@ func test_every_ui_asset_is_registered_with_its_current_size_and_hash() -> void:
 		var size: int = FileAccess.open(path, FileAccess.READ).get_length()
 		assert_true(row.contains("| %d |" % size), "tamanho diferente do registrado: " + relative)
 		assert_true(row.contains(FileAccess.get_sha256(path)), "SHA-256 diferente do registrado: " + relative)
+		assert_ne(row.get_slice("|", 4).strip_edges(), "", "sem licença ou origem no manifesto: " + relative)
 
 
 func test_the_manifest_has_no_row_for_a_file_that_is_gone() -> void:
@@ -28,14 +30,16 @@ func test_the_manifest_has_no_row_for_a_file_that_is_gone() -> void:
 
 
 func test_every_font_has_its_license_text_beside_it() -> void:
-	var fonts: PackedStringArray = _files(ASSETS.path_join("fontes"))
 	var families: Dictionary = {"IMFeENsc28P": "OFL-IMFellEnglishSC.txt", "EBGaramond": "OFL-EBGaramond.txt"}
-	for path: String in fonts:
-		if path.get_extension() != "ttf":
+	var checked: int = 0
+	for path: String in _files(ASSETS):
+		if not FONT_EXTENSIONS.has(path.get_extension().to_lower()):
 			continue
+		checked += 1
 		var family: String = path.get_file().get_basename().get_slice("-", 0)
 		assert_true(families.has(family), "letra sem licença conhecida: " + path.get_file())
-		assert_true(FileAccess.file_exists(ASSETS.path_join("fontes").path_join(families.get(family, "?"))), "falta o texto da licença de " + path.get_file())
+		assert_true(FileAccess.file_exists(path.get_base_dir().path_join(families.get(family, "?"))), "falta o texto da licença de " + path.get_file())
+	assert_gt(checked, 0, "há letras para conferir")
 
 
 func _rows() -> Dictionary:
