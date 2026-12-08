@@ -1,6 +1,6 @@
 # Oficina, fabricação e coleta: auditoria e propostas (08/12/2026)
 
-Pedido de Arthur (08/12). **Arthur escolheu, em 08/12, a B (quadro de receitas) para a oficina e a 2 (cartão no canto) para a coleta.** A escolha é do formato: o aceite do desenho e da tela pronta continua sendo dele. **Nada está implementado:** o código só começa com a liberação do Maestro. Não cria regra, atributo, receita nem profissão. Fontes: código do `main` em `52b90f59` (leitura; sem janela).
+Pedido de Arthur (08/12). **Arthur escolheu, em 08/12, a B (quadro de receitas) para a oficina e a 2 (cartão no canto) para a coleta.** A escolha é do formato: o aceite do desenho e da tela pronta continua sendo dele. **Nada está implementado.** Em 08/12 o Maestro informou a direção de Arthur e liberou preparar a **oficina B em rascunho depois que o #340 (escala de tela) entrar no `main`**: sem tocar combate nem cena, avisando antes de mexer em `pt_br.json`, e com integração só com o aceite de Arthur. A coleta continua sem liberação de código. Não cria regra, atributo, receita nem profissão. Fontes: código do `main` em `52b90f59` (leitura; sem janela).
 
 Maquetes: Canvas privado https://claude.ai/artifact/BNpikemTxLfofDtU6Ji8Ye (versão `1796743550-fefe`). O fundo é ilustrativo e as imagens são provisórias.
 
@@ -40,7 +40,7 @@ Maquetes: Canvas privado https://claude.ai/artifact/BNpikemTxLfofDtU6Ji8Ye (vers
 2. Não há botão de cancelar, embora a ponte tenha `request_cancel_craft` e `request_cancel_gather`. Hoje só se afastando. Cancelar não gasta nada.
 3. O texto promete "ou instrutor por 400 moedas", mas **o jogo não tem como aprender com instrutor**: `request_learn_recipe` existe na simulação, sem método na ponte nem tela. O instrutor está no escopo do v0.1 (DEC-243), com o escopo básico aprovado em 05/12 e a implementação pendente (P26); **o preço de 400 moedas não está aprovado**.
 4. O painel de coleta fica na tela o tempo todo; o resultado ("Coleta concluída.") não diz quanto veio, embora a resposta informe; o estoque do ponto é lido e não é mostrado; a ferramenta exigida não é avisada antes.
-5. `request_cancel_gather` não confere o tipo da atividade: se chamado durante uma fabricação, cancela a fabricação (o cancelar da fabricação confere). Confirmado pelo Maestro (08/12), na fila dele; a tela nova só oferece cada botão na própria atividade.
+5. `request_cancel_gather` não confere o tipo da atividade: se chamado durante uma fabricação, cancela a fabricação (o cancelar da fabricação confere). Confirmado e já corrigido pelo Maestro num ramo dele (08/12), ainda fora do `main`; a tela nova só oferece cada botão na própria atividade.
 6. Não chegam à tela: atributos do produto, pontos para o próximo nível e, antes de começar a coletar, tempo, rendimento e ferramenta.
 
 ## 3. Propostas para a oficina
@@ -132,7 +132,7 @@ Coleta (cartão): `ui.gather.prompt_stock` "[{key}] Coletar {good} · restam {st
 |---|---|---|---|
 | O1 | ensino por instrutor: escopo básico já aprovado por Arthur (05/12), implementação depois de medir acesso, preço e materiais (P26) | Maestro | a tela nova mostra só o patamar, sem preço nem promessa |
 | O2 | leitura de tempo, rendimento e ferramenta do ponto antes de coletar | Maestro (opcional) | o aviso mostra só o bem e o estoque |
-| O3 | conferir o tipo no cancelar da coleta | Maestro: confirmado, na fila dele (ponte e teste) | a tela se protege sozinha |
+| O3 | conferir o tipo no cancelar da coleta | Maestro: corrigido num ramo dele, falta entrar no `main` | a tela se protege sozinha |
 | O4 | botão clicável na tela do mundo junto do combate | respondido pelo Maestro: não conflita, com as exigências abaixo | |
 | O5 | miniaturas oficiais das peças | Arte | seguem as provisórias |
 
