@@ -15,7 +15,7 @@ Guia curto do sistema da ART-14c. O contrato (o que cada peça garante) é `docs
 1. Monte o personagem (`CharacterAssembler.build`). Para a trava de chão, chame antes `montador.set_ground_contacts("res://assets/characters/lwae/guerreira/boots.ground.json")`; ela vale para esse `build` e para o `bind` seguinte.
 2. Carregue a postura (`ArmedStance.load_file(caminho, "sword").stance`) e o encaixe (`WeaponAttach.load_file(caminho).attach`).
 3. `driver.bind(montador, postura, cena_da_arma, encaixe)`, ou com `postura.jump` no fim para o salto (ART-14e): falso se algo faltar, sem mudar nada. Um `bind` aceito deixa o personagem sem arma: a arma passa a ser do driver.
-4. A cada quadro, `driver.update(intent, delta)`, com `intent` = arma na mão, velocidade do corpo (m/s), fase do golpe, decorrido e duração da fase (s) e, para o salto, se está fora do chão (`not corpo.is_on_floor()`) e a velocidade vertical (`corpo.velocity.y`).
+4. A cada quadro, `driver.update(intent, delta)`, com `intent` = arma na mão, velocidade do corpo (m/s), fase do golpe, decorrido e duração da fase (s) e, para o salto, se está fora do chão (`not corpo.is_on_floor()`) e a velocidade vertical (`corpo.velocity.y`); com o jogo pausado, `delta` 0.
 5. Depois de montar o personagem de novo, chame `bind` outra vez (até lá, `update` dá falso). Para trocar a arma ou voltar a um personagem já ligado, também: monte-o de novo antes do `bind` (as chaves da postura já existem nele).
 
 A partir do combate (mapa combinado com o Maestro; quem liga ao jogo é ele; os nomes são os da integração de combate, ainda fora do `main`): arma na mão = `weapon_id != "weapon_fists"`; fase = `BridgePlayerCombatReplies.PHASE_*`; duração = `prepare_ms` ou `recover_ms` da habilidade do golpe; decorrido = duração - (`phase_ends_ms` - `now_ms`); a fase especial é ignorada.
@@ -38,4 +38,4 @@ A partir do combate (mapa combinado com o Maestro; quem liga ao jogo é ele; os 
 - No fim do golpe a lâmina entra no chão (até 13,9 cm na medição da demonstração).
 - Na aterrissagem parada com a espada, a ponta passa até 4,9 cm do chão por cerca de 0,15 s.
 - Sem golpe recebido, morte, rolamento, agachar nem magia.
-- A trava de chão é opcional (só com `set_ground_contacts`; sem ela a sola afunda 2,0 cm parado e 3,6 cm andando) e firma o pé no plano do próprio personagem, não no terreno inclinado. No golpe a sola fica entre -0,6 e +0,9 cm.
+- A trava de chão é opcional (só com `set_ground_contacts`; sem ela a sola afunda 2,0 cm parado e 3,6 cm andando; os clipes do salto têm sempre a trava de piso) e firma o pé no plano do próprio personagem, não no terreno inclinado. No golpe a sola fica entre -0,6 e +0,9 cm.

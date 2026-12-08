@@ -301,6 +301,9 @@ func test_a_moving_landing_is_short_and_a_new_jump_interrupts_a_landing() -> voi
 func test_a_short_step_off_the_floor_is_ignored_and_a_long_fall_flies_without_a_takeoff() -> void:
 	_run_jump([
 		[false, 4.0, false, 0.0, 0.0, "jog", 0.0, NO_TIME],
+		[false, 4.0, true, 5.0, 0.0625, "jump_start", 0.1, 0.07],
+		[false, 4.0, false, 0.0, 0.0625, "jump_land", 0.1, 0.0],
+		[false, 4.0, false, 0.0, 0.0625, "jog", 0.2, NO_TIME],
 		[false, 4.0, true, -0.5, 0.0625, "jog", 0.0, NO_TIME],
 		[false, 4.0, true, -1.0, 0.0625, "jog", 0.0, NO_TIME],
 		[false, 4.0, false, 0.0, 0.0625, "jog", 0.0, NO_TIME],
@@ -308,7 +311,7 @@ func test_a_short_step_off_the_floor_is_ignored_and_a_long_fall_flies_without_a_
 		[false, 4.0, true, 1.0, 0.0625, "jog", 0.0, NO_TIME],
 		[false, 4.0, true, -2.0, 0.0625, "jump_air", 0.2, NO_TIME],
 		[false, 4.0, false, 0.0, 0.0625, "jump_land", 0.1, 0.0],
-	], "degrau e queda longa")
+	], "degrau depois de um pulo e queda longa")
 	for bad: float in [NAN, INF, -INF]:
 		assert_eq(_jumper().step(_air(false, 0.0, true, bad), 0.0625).clip, "idle", "vertical %s não é um salto" % bad)
 

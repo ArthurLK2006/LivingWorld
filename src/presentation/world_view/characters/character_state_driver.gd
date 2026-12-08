@@ -1,6 +1,6 @@
 class_name CharacterStateDriver
 extends Node
-## O driver dos estados do personagem (ART-14c-2c; só apresentação): liga a `CharacterStateMachine` a um `CharacterAssembler` MONTADO. `bind` junta ao personagem, TUDO OU NADA, as chaves da postura: `idle` (em laço) e `attack` (sem laço), retargetados do arquivo da receita (com a trava de chão do personagem, `ground_options`, quando ele a tem), e os clipes de movimento de `compose` com a cadeia da arma travada na pose do idle armado (`ClipCompose.hold_bones`). Um `bind` recusado não muda nada: a ligação anterior, se houver, segue valendo e com a arma; um aceito a troca, soltando antes a arma do personagem antigo, e deixa o novo sem arma, mesmo a que outro caminho tenha prendido (a arma passa a ser do driver). A ligação vale enquanto o personagem tem o idle armado que o `bind` juntou: depois de um `build` novo, `update` dá falso e não mexe em nada até um `bind` novo. Com o salto (`jump`, o da receita; ART-14e) entregue ao `bind`, ele junta também `jump_start`, `jump_air` e `jump_land`, só com a trava de piso (a completa puxaria o corpo para o chão no ar; sem nenhuma, a sola passava até 20 cm abaixo da origem), e as versões armadas deles com o mesmo braço travado. `update` passa a máquina, aplica a escolha (`play`, ou `pose` no golpe, na saída e na aterrissagem), prende a arma ao sacar e a solta `blend_draw_s` depois do pedido de guarda (a UAL não tem clipe de sacar nem de guardar). Não lê a ponte nem o relógio: quem chama entrega a intenção e o `delta`. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md (14c-2).
+## O driver dos estados do personagem (ART-14c-2c; só apresentação): liga a `CharacterStateMachine` a um `CharacterAssembler` MONTADO. `bind` junta ao personagem, TUDO OU NADA, as chaves da postura: `idle` (em laço) e `attack` (sem laço), retargetados do arquivo da receita (com a trava de chão do personagem, `ground_options`, quando ele a tem), e os clipes de movimento de `compose` com a cadeia da arma travada na pose do idle armado (`ClipCompose.hold_bones`). Um `bind` recusado não muda nada: a ligação anterior, se houver, segue valendo e com a arma; um aceito a troca, soltando antes a arma do personagem antigo, e deixa o novo sem arma, mesmo a que outro caminho tenha prendido (a arma passa a ser do driver). A ligação vale enquanto o personagem tem o idle armado que o `bind` juntou: depois de um `build` novo, `update` dá falso e não mexe em nada até um `bind` novo. Com o salto (`jump`, o da receita; ART-14e) entregue ao `bind`, ele junta também `jump_start`, `jump_air` e `jump_land`, SEMPRE com a trava de piso (a completa puxaria o corpo para o chão no ar; sem nenhuma, a sola passava até 20 cm abaixo da origem), e as versões armadas deles com o mesmo braço travado. `update` passa a máquina, aplica a escolha (`play`, ou `pose` no golpe, na saída e na aterrissagem), prende a arma ao sacar e a solta `blend_draw_s` depois do pedido de guarda (a UAL não tem clipe de sacar nem de guardar). Não lê a ponte nem o relógio: quem chama entrega a intenção e o `delta`. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md (14c-2).
 
 ## O `_sheath_s` de quem não tem guarda pendente.
 const NO_SHEATH: float = -1.0
@@ -143,13 +143,15 @@ static func _prepare(assembler: CharacterAssembler, stance: ArmedStance, weapon_
 	return clips
 
 
-## Os três clipes do salto retargetados no esqueleto, só com a trava de piso (quando o personagem tem trava): ela só sobe a pélvis, então o encolhimento no ar fica e a sola não passa abaixo da origem, que é a base do corpo físico. Vazio se algo faltar.
+## Os três clipes do salto retargetados no esqueleto, com a trava de piso: ela só sobe a pélvis, então o encolhimento no ar fica e a sola não passa abaixo da origem, que é a base do corpo físico. Mede os contatos da bota quando o personagem os tem e, senão, os ossos do pé (a sola da bota ainda passa alguns centímetros, como nos outros clipes sem trava). Vazio se algo faltar.
 static func _jump_clips(assembler: CharacterAssembler, skeleton: Skeleton3D, jump: ArmedStance.Jump) -> Dictionary[String, Animation]:
 	var none: Dictionary[String, Animation] = {}
 	var floor_only: CharacterRetarget.Options = assembler.ground_options()
-	if floor_only != null:
-		floor_only.ground_floor_only = true
-		floor_only.samples_per_second = GROUND_SAMPLES_PER_SECOND
+	if floor_only == null:
+		floor_only = CharacterRetarget.Options.new()
+		floor_only.ground_lock = true
+	floor_only.ground_floor_only = true
+	floor_only.samples_per_second = GROUND_SAMPLES_PER_SECOND
 	var names: Dictionary[String, String] = {CharacterStateMachine.JUMP_START: jump.start_clip, CharacterStateMachine.JUMP_AIR: jump.air_clip, CharacterStateMachine.JUMP_LAND: jump.land_clip}
 	var specs: Dictionary = {}
 	for key: String in names:
