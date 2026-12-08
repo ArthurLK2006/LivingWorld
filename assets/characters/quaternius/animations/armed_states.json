@@ -12,5 +12,15 @@
 			"speeds": {"walk": 0.99, "jog": 5.87},
 			"blends": {"move": 0.2, "draw": 0.25, "strike": 0.1}
 		}
+	},
+	"jump": {
+		"file": "res://assets/characters/quaternius/animations/UAL1_Jump_Subset.glb",
+		"start": "Jump_Start",
+		"air": "Jump",
+		"land": "Jump_Land",
+		"start_s": 0.07,
+		"land_s": 0.8,
+		"land_moving_s": 0.06,
+		"blend_s": 0.1
 	}
 }

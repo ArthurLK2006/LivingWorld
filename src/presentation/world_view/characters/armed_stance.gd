@@ -1,13 +1,22 @@
 class_name ArmedStance
 extends RefCounted
-## A receita de UMA postura armada (ART-14c-2a; só apresentação), lida de `armed_states.json` e VALIDADA ao carregar. Versão 1, FECHADA (chave desconhecida em qualquer nível é erro): `version` (inteiro, 1) e `stances` (objeto não vazio: id -> receita; o id tem minúsculas, dígitos e `_`, começa por letra e vira o prefixo das chaves do montador: `sword_idle`, `sword_walk`, `sword_jog`, `sword_attack`). Cada postura traz, todos obrigatórios: `file` (`res://...glb` com os clipes armados; o leitor NÃO confere se ele existe, quem cruza receita e ativo é o driver), `idle` e `attack` (os clipes, diferentes entre si), `contact_s` (o instante do ataque em que a ponta passa pelo alcance máximo), `hold_bones` e `hold_time_s` (os ossos a travar e o instante do `idle` em que ficam: `ClipCompose.hold_bones`), `compose` (os clipes de movimento a compor: só `walk` e `jog`), `speeds` (m/s do corpo com o pé de apoio colado, uma por item de `compose`) e `blends` (`move`, `draw` e `strike`, em segundos). Todas as posturas do arquivo são validadas: uma ruim falha o arquivo inteiro. Falha tratada, nunca erro: todo problema vira UMA falha com arquivo, item e campo, a postura devolvida fica VAZIA (nunca pela metade), este código não escreve no log (o parser de JSON do motor, comum a todos os leitores, pode avisar por conta própria, por exemplo dos literais `0e999` e `1e999`) e nada do arquivo é executado. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md (14c-2).
+## A receita de UMA postura armada (ART-14c-2a; só apresentação), lida de `armed_states.json` e VALIDADA ao carregar. Versão 1, FECHADA (chave desconhecida em qualquer nível é erro): `version` (inteiro, 1) e `stances` (objeto não vazio: id -> receita; o id tem minúsculas, dígitos e `_`, começa por letra e vira o prefixo das chaves do montador: `sword_idle`, `sword_walk`, `sword_jog`, `sword_attack`). Cada postura traz, todos obrigatórios: `file` (`res://...glb` com os clipes armados; o leitor NÃO confere se ele existe, quem cruza receita e ativo é o driver), `idle` e `attack` (os clipes, diferentes entre si), `contact_s` (o instante do ataque em que a ponta passa pelo alcance máximo), `hold_bones` e `hold_time_s` (os ossos a travar e o instante do `idle` em que ficam: `ClipCompose.hold_bones`), `compose` (os clipes de movimento a compor: só `walk` e `jog`), `speeds` (m/s do corpo com o pé de apoio colado, uma por item de `compose`) e `blends` (`move`, `draw` e `strike`, em segundos). Todas as posturas do arquivo são validadas: uma ruim falha o arquivo inteiro. O `jump` (ART-14e; opcional, na raiz, comum às posturas) é o salto: `file` (`res://...glb`), `start`, `air` e `land` (clipes diferentes), `start_s` (o instante do `start` em que o corpo já deixa o chão), `land_s` e `land_moving_s` (quanto dura a aterrissagem parado e andando) e `blend_s` (a mistura para entrar na saída e na aterrissagem). Falha tratada, nunca erro: todo problema vira UMA falha com arquivo, item e campo, a postura devolvida fica VAZIA (nunca pela metade), este código não escreve no log (o parser de JSON do motor, comum a todos os leitores, pode avisar por conta própria, por exemplo dos literais `0e999` e `1e999`) e nada do arquivo é executado. Contrato: docs/arte/CONTRATO_ESTADOS_ANIMACAO.md (14c-2).
 
 const DEFAULT_LABEL: String = "receita de posturas armadas"
 const CODE_INVALID: String = "ARMED_STANCE_INVALID"
 const SUPPORTED_VERSION: int = 1
 const FIELD_VERSION: String = "version"
 const FIELD_STANCES: String = "stances"
-const ROOT_FIELDS: PackedStringArray = [FIELD_VERSION, FIELD_STANCES]
+const FIELD_JUMP: String = "jump"
+const ROOT_FIELDS: PackedStringArray = [FIELD_VERSION, FIELD_STANCES, FIELD_JUMP]
+const FIELD_START: String = "start"
+const FIELD_AIR: String = "air"
+const FIELD_LAND: String = "land"
+const FIELD_START_AT: String = "start_s"
+const FIELD_LAND_FOR: String = "land_s"
+const FIELD_LAND_MOVING: String = "land_moving_s"
+const FIELD_JUMP_BLEND: String = "blend_s"
+const JUMP_FIELDS: PackedStringArray = [FIELD_FILE, FIELD_START, FIELD_AIR, FIELD_LAND, FIELD_START_AT, FIELD_LAND_FOR, FIELD_LAND_MOVING, FIELD_JUMP_BLEND]
 const FIELD_FILE: String = "file"
 const FIELD_IDLE: String = "idle"
 const FIELD_ATTACK: String = "attack"
@@ -44,6 +53,8 @@ var speeds: Dictionary[String, float] = {}
 var blend_move_s: float = 0.0
 var blend_draw_s: float = 0.0
 var blend_strike_s: float = 0.0
+## O salto; null se a receita não o traz.
+var jump: Jump = null
 
 
 ## Lê e valida o arquivo e devolve a postura `stance_id`.
@@ -85,6 +96,37 @@ func _read(reader: CharacterDataReader, root: Dictionary, wanted: String) -> voi
 	for stance_id: String in stances:
 		var target: ArmedStance = self if stance_id == wanted else ArmedStance.new()
 		target._read_stance(reader, stance_id, stances[stance_id])
+	if root.has(FIELD_JUMP):
+		jump = _read_jump(reader, reader.object(root, FIELD_JUMP, ""))
+
+
+## O salto da raiz; os problemas ficam no `reader` (quem chama descarta tudo).
+static func _read_jump(reader: CharacterDataReader, entry: Dictionary) -> Jump:
+	for field: String in entry:
+		if not JUMP_FIELDS.has(field):
+			reader.fail(FIELD_JUMP, field, "campo desconhecido")
+	var found: Jump = Jump.new()
+	found.file = _model(reader, entry, FIELD_JUMP)
+	found.start_clip = reader.text(entry, FIELD_START, FIELD_JUMP)
+	found.air_clip = reader.text(entry, FIELD_AIR, FIELD_JUMP)
+	found.land_clip = reader.text(entry, FIELD_LAND, FIELD_JUMP)
+	var clips: PackedStringArray = [found.start_clip, found.air_clip, found.land_clip]
+	for index: int in range(1, clips.size()):
+		if not clips[index].is_empty() and clips.slice(0, index).has(clips[index]):
+			reader.fail(FIELD_JUMP, [FIELD_START, FIELD_AIR, FIELD_LAND][index], "o clipe '%s' se repete" % clips[index])
+	found.start_s = _number(reader, entry, FIELD_START_AT, FIELD_JUMP, CONTACT_MAX_S, false)
+	found.land_s = _number(reader, entry, FIELD_LAND_FOR, FIELD_JUMP, CONTACT_MAX_S, true)
+	found.land_moving_s = _number(reader, entry, FIELD_LAND_MOVING, FIELD_JUMP, CONTACT_MAX_S, false)
+	found.blend_s = _number(reader, entry, FIELD_JUMP_BLEND, FIELD_JUMP, BLEND_MAX_S, false)
+	return found
+
+
+## O caminho `res://...glb` de `file`.
+static func _model(reader: CharacterDataReader, entry: Dictionary, item: String) -> String:
+	var path: String = reader.text(entry, FIELD_FILE, item)
+	if not path.is_empty() and not (path.begins_with(CharacterDataReader.RES_PREFIX) and path.ends_with(MODEL_SUFFIX)):
+		reader.fail(item, FIELD_FILE, "esperado um caminho que comece com %s e termine em %s" % [CharacterDataReader.RES_PREFIX, MODEL_SUFFIX])
+	return path
 
 
 ## Valida a postura `stance_id` e a guarda em si (se o arquivo tiver algum problema, quem chama descarta tudo).
@@ -99,9 +141,7 @@ func _read_stance(reader: CharacterDataReader, stance_id: String, value: Variant
 		if not STANCE_FIELDS.has(field):
 			reader.fail(stance_id, field, "campo desconhecido")
 	id = stance_id
-	file = reader.text(entry, FIELD_FILE, stance_id)
-	if not file.is_empty() and not (file.begins_with(CharacterDataReader.RES_PREFIX) and file.ends_with(MODEL_SUFFIX)):
-		reader.fail(stance_id, FIELD_FILE, "esperado um caminho que comece com %s e termine em %s" % [CharacterDataReader.RES_PREFIX, MODEL_SUFFIX])
+	file = _model(reader, entry, stance_id)
 	idle_clip = reader.text(entry, FIELD_IDLE, stance_id)
 	attack_clip = reader.text(entry, FIELD_ATTACK, stance_id)
 	if not idle_clip.is_empty() and idle_clip == attack_clip:
@@ -167,6 +207,20 @@ static func _table(reader: CharacterDataReader, entry: Dictionary, field: String
 	for key: String in keys:
 		found[key] = _number(reader, table, key, scope, high, open_low)
 	return found
+
+
+## O salto (ART-14e): os três clipes, o instante da saída, as durações da aterrissagem e a mistura.
+class Jump:
+	extends RefCounted
+
+	var file: String = ""
+	var start_clip: String = ""
+	var air_clip: String = ""
+	var land_clip: String = ""
+	var start_s: float = 0.0
+	var land_s: float = 0.0
+	var land_moving_s: float = 0.0
+	var blend_s: float = 0.0
 
 
 ## Resultado da leitura: `stance` só vale se `result.ok` (mesmo padrão dos outros carregadores).
