@@ -1,6 +1,6 @@
 class_name CharacterAssembler
 extends Node3D
-## Monta UM personagem animado a partir de uma ficha de aparência e do catálogo (ART-12, entrega 4a; só apresentação): um Skeleton3D compartilhado e uma MeshInstance3D por malha de cada peça (cabeça do corpo com olhos, roupa, cabelo, barba opcional, sobrancelha), todas ligadas ao MESMO esqueleto, cada uma com a própria pele (que liga por NOME de osso). Monta QUALQUER conjunto de peças que compartilhe o esqueleto do catálogo: o visual vem só dos caminhos do catálogo e da ficha. Origem NOS PÉS; `scale_permille` vira escala uniforme. Falha (peça ou animação ausente, ficha vazia) devolve falso, sem exceção e sem log, e não deixa nada pela metade. A paleta (4b) não é daqui: o `CharacterPainter` pinta as malhas montadas e deixa uma chamada em `set_paint`, que o montador repete a cada peça montada ou trocada depois. Sem normais planas nem LOD (entregas seguintes). Contrato: docs/modules/presentation.md.
+## Monta UM personagem animado a partir de uma ficha de aparência e do catálogo (ART-12, entrega 4a; só apresentação): um Skeleton3D compartilhado e uma MeshInstance3D por malha de cada peça (cabeça do corpo com olhos, roupa, cabelo, barba opcional, sobrancelha), todas ligadas ao MESMO esqueleto, cada uma com a própria pele (que liga por NOME de osso). Monta QUALQUER conjunto de peças que compartilhe o esqueleto do catálogo: o visual vem só dos caminhos do catálogo e da ficha. Origem NOS PÉS; `scale_permille` vira escala uniforme. Falha (peça ou animação ausente, ficha vazia) devolve falso, sem exceção e sem log, e não deixa nada pela metade. A paleta (4b) não é daqui: o `CharacterPainter` pinta as malhas montadas e deixa uma chamada em `set_paint`, que o montador repete a cada peça montada ou trocada depois. Sem normais planas nem LOD (entregas seguintes). Depois da montagem, `attach_weapon` prende UMA arma rígida (cena separada, sem esqueleto) a um osso do esqueleto (ART-14a, só aditivo: nada do que já existe muda; contrato do encaixe: docs/arte/CONTRATO_ATTACH_WEAPON.md). Contrato: docs/modules/presentation.md.
 ## O esqueleto vem da PRIMEIRA peça do plano (o tronco da roupa), não da cabeça: a cabeça-base masculina da Quaternius tem braços e pernas ligeiramente diferentes (até 3,4 cm e 13° nos polegares, medido nos ativos), mas os ossos da cabeça e do pescoço são iguais, então ela se encaixa no esqueleto das roupas.
 
 const SLOT_TORSO: String = "torso_arms"
@@ -13,12 +13,17 @@ const SLOT_EYEBROW: String = "eyebrow"
 ## Cada peça extra da roupa ocupa um encaixe "extra_<posição na lista do catálogo>".
 const SLOT_EXTRA_PREFIX: String = "extra_"
 const PERMILLE: float = 1000.0
+## O nome do nó do encaixe da arma (filho do esqueleto) e o único prefixo de caminho aceito para a cena dela (AGENTS 4.16: nada de cena de pasta do usuário).
+const WEAPON_NODE: String = "WeaponAttachment"
+const RES_PREFIX: String = "res://"
 
 var _skeleton: Skeleton3D = null
 var _player: AnimationPlayer = null
 var _slots: Dictionary[String, Array] = {}
 ## A pintura da ficha (recebe as malhas recém-montadas); vazia = o visual original das peças. Dura até o próximo `clear()` ou montagem.
 var _paint: Callable = Callable()
+## O encaixe da arma presa (filho do esqueleto, com a cena da arma dentro); null = sem arma. Some com o `clear()`.
+var _weapon: BoneAttachment3D = null
 
 
 ## Monta o personagem sob este nó. O conteúdo anterior só é trocado se TUDO der certo.
@@ -84,7 +89,7 @@ func current_clip() -> String:
 	return String(_player.assigned_animation) if _player != null else ""
 
 
-## Desmonta o personagem (esqueleto, malhas e animações), sem deixar nó órfão.
+## Desmonta o personagem (esqueleto, malhas, arma presa e animações), sem deixar nó órfão.
 func clear() -> void:
 	for node: Node in [_player, _skeleton]:
 		if node != null:
@@ -93,12 +98,47 @@ func clear() -> void:
 	_slots.clear()
 	_player = null
 	_skeleton = null
+	_weapon = null
 	_paint = Callable()
 
 
 ## Guarda a pintura (uma chamada que recebe `Array[MeshInstance3D]`) para as peças montadas ou trocadas daqui em diante; chamada vazia a tira. Não pinta o que já está montado (isso é do `CharacterPainter.apply`).
 func set_paint(paint: Callable) -> void:
 	_paint = paint
+
+
+## Prende UMA arma rígida ao osso `attach.bone`: um `BoneAttachment3D` ("WeaponAttachment") filho do esqueleto, com a cena `res://` da arma por filha na transformação `attach.transform` (malha da arma -> osso). Prender de novo troca a arma anterior, só depois de a nova estar pronta. Falso, sem exceção e SEM mudar o que já está preso, se não há personagem montado, `attach` é nulo, o caminho não é `res://`, a cena não carrega ou não é 3D, ou o osso não existe no esqueleto. A arma acompanha a escala do personagem. Atenção: o `CharacterPainter.apply` pinta toda malha sob o montador, inclusive a da arma se ela já estiver presa; pinte antes de prender.
+func attach_weapon(scene_path: String, attach: WeaponAttach) -> bool:
+	if _skeleton == null or attach == null or not scene_path.begins_with(RES_PREFIX) or _skeleton.find_bone(attach.bone) < 0:
+		return false
+	var scene: Node = CharacterSceneLoader.instantiate(scene_path)
+	var weapon: Node3D = scene as Node3D
+	if weapon == null:
+		if scene != null:
+			scene.free()
+		return false
+	var holder: BoneAttachment3D = BoneAttachment3D.new()
+	holder.name = WEAPON_NODE
+	holder.bone_name = attach.bone
+	weapon.transform = attach.transform
+	holder.add_child(weapon)
+	detach_weapon()
+	_skeleton.add_child(holder)
+	_weapon = holder
+	return true
+
+
+## Tira a arma presa (o encaixe e a cena dela); sem arma, não faz nada.
+func detach_weapon() -> void:
+	if _weapon == null:
+		return
+	_skeleton.remove_child(_weapon)
+	_weapon.free()
+	_weapon = null
+
+
+func has_weapon() -> bool:
+	return _weapon != null
 
 
 ## Encaixe -> caminho da cena, com o tronco da roupa primeiro (dele vem o esqueleto). Vazio se a ficha ou uma peça não existe no catálogo; cabelo, barba e sobrancelha vazios na ficha significam "sem a peça"; cada um sai da lista do catálogo para o gênero do corpo (a sobrancelha cai em todas se o catálogo não tem nenhuma para o gênero, como a ficha).
