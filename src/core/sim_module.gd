@@ -20,6 +20,12 @@ func on_new_game(_world_seed: int) -> void:
 	pass
 
 
+## Verdadeiro em módulo cujo estado inicial é vazio: vazio (`serialize()` == {}), o bloco dele não vai para o save,
+## e um save sem o bloco (feito antes de o módulo existir) é aceito: `on_load` recebe {}.
+func omits_empty_state() -> bool:
+	return false
+
+
 ## Carregar: restaurar o estado a partir do que `serialize()` devolveu.
 ## Devolve falha (sem alterar o estado) se o dado for inválido.
 func on_load(_data: Dictionary) -> Result:
