@@ -1,0 +1,19 @@
+Item da régua                                     V0 s1     V0 s2     V0 s3     V3 s1     V3 s2     V3 s3
+1 Integridade (conservação, 0 mortes)             ok        ok        ok        ok        ok        ok
+2 Mercados (>= 600 do dia 10, inclinação >= 0)    FALHA     FALHA     FALHA     FALHA     FALHA     FALHA
+3 Postos pagos (>= 95% das horas)                 FALHA     FALHA     FALHA     FALHA     FALHA     FALHA
+4 Comerciantes (caixa não cai)                    ok        ok        ok        FALHA     FALHA     FALHA
+5 Locais (nenhum parado > 7 dias)                 FALHA     FALHA     FALHA     FALHA     FALHA     FALHA
+6 Fundição (lote em >= 50% dos dias)              FALHA     FALHA     FALHA     FALHA     FALHA     FALHA
+7 Circulação (>= 10%/dia, últimos 30 dias)        FALHA     FALHA     FALHA     FALHA     FALHA     FALHA
+8 Dinheiro parado (deriva <= 5%, locais <= 25%)   ok        ok        ok        FALHA     FALHA     FALHA
+9 Refeições pagas (>= 90%)                        FALHA     FALHA     FALHA     FALHA     FALHA     FALHA
+Reprovados                                        6         6         6         8         8         8
+
+Medidas por rodada:
+  V0_p0_s1_k0: mercado A/B/C mínimo 1/0/0, fim 3/0/0, inclinação/dia +0/+0/+0; locais parados 14/14 (lote em 3% dos dias-local); circulação 14.9% -> 0.0%; fundição 0%; refeições pagas 0%; postos sem fundo 100%; comerciantes +307; locais 0% do dinheiro; deriva máx. 0.1%; moradores 19379
+  V0_p0_s2_k0: mercado A/B/C mínimo 0/0/1, fim 0/0/1, inclinação/dia +0/+0/+0; locais parados 14/14 (lote em 2% dos dias-local); circulação 14.5% -> 0.0%; fundição 0%; refeições pagas 0%; postos sem fundo 100%; comerciantes +299; locais 0% do dinheiro; deriva máx. 0.0%; moradores 19373
+  V0_p0_s3_k0: mercado A/B/C mínimo 0/0/0, fim 5/1/0, inclinação/dia +0/-0/+0; locais parados 14/14 (lote em 3% dos dias-local); circulação 14.0% -> 0.0%; fundição 0%; refeições pagas 0%; postos sem fundo 100%; comerciantes +327; locais 0% do dinheiro; deriva máx. 0.1%; moradores 19348
+  V3_p0_s1_k0: mercado A/B/C mínimo 521/783/492, fim 586/783/492, inclinação/dia -0/-78/+0; locais parados 10/14 (lote em 31% dos dias-local); circulação 21.7% -> 4.8%; fundição 0%; refeições pagas 34%; postos sem fundo 52%; comerciantes -1794; locais 64% do dinheiro; deriva máx. 11.0%; moradores 5855
+  V3_p0_s2_k0: mercado A/B/C mínimo 529/877/569, fim 601/877/569, inclinação/dia +0/-78/+0; locais parados 10/14 (lote em 30% dos dias-local); circulação 21.9% -> 4.7%; fundição 0%; refeições pagas 34%; postos sem fundo 52%; comerciantes -1796; locais 64% do dinheiro; deriva máx. 10.8%; moradores 5694
+  V3_p0_s3_k0: mercado A/B/C mínimo 526/943/600, fim 601/943/601, inclinação/dia +0/-78/+0; locais parados 11/14 (lote em 30% dos dias-local); circulação 22.1% -> 4.0%; fundição 0%; refeições pagas 30%; postos sem fundo 56%; comerciantes -1797; locais 63% do dinheiro; deriva máx. 10.8%; moradores 5767

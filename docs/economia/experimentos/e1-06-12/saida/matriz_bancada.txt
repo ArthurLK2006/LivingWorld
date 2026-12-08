@@ -1,0 +1,7 @@
+ok V0_p0_s1_k0 245s erros_no_log=0 FIM dias=90 ms=242210 ms_por_dia=2691 hash=e68923f92ff73daa21ad84f19a97f9e88cbbe7cb5a8374fd848cfe1d7170c9ea
+ok V0_p0_s2_k0 238s erros_no_log=0 FIM dias=90 ms=235198 ms_por_dia=2613 hash=cafcfed47f841759bc99dd56e870d492269f765d49c6b47075672d74886978cd
+ok V0_p0_s3_k0 233s erros_no_log=0 FIM dias=90 ms=229444 ms_por_dia=2549 hash=6452fbe7f5488ffd7e10a3c379d10807cb0a582c56f226d2ce66a0aa7f6c758c
+ok V3_p0_s1_k0 263s erros_no_log=0 FIM dias=90 ms=258983 ms_por_dia=2877 hash=bbff16df55414d012510633ecad76ab0e2407288ec07bbfb6063c056942ac64b
+ok V3_p0_s2_k0 250s erros_no_log=0 FIM dias=90 ms=247462 ms_por_dia=2749 hash=93630e7b172b53d24c1b9b3bb021ddac523e52803e785585afde86dca862341c
+ok V3_p0_s3_k0 236s erros_no_log=0 FIM dias=90 ms=232196 ms_por_dia=2579 hash=76c34f4a5deee6c3b5508120cf364a08efb2d7282b44e3f96006124a532761c5
+FIM DA MATRIZ
