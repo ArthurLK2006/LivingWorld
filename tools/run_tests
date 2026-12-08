@@ -6,7 +6,8 @@ if [ ! -x "$godot_bin" ]; then
     echo "ERRO: Godot não encontrado; defina GODOT_BIN." >&2
     exit 1
 fi
+panel_hook=-gpre_run_script=res://tests/unit/support/gut_hide_runner_panel.gd
 if [ "$#" -gt 0 ]; then
-    exec "$godot_bin" --headless --path "$project_dir" -s res://addons/gut/gut_cmdln.gd "-gtest=$1" -gexit
+    exec "$godot_bin" --headless --path "$project_dir" -s res://addons/gut/gut_cmdln.gd "-gtest=$1" "$panel_hook" -gexit
 fi
-exec "$godot_bin" --headless --path "$project_dir" -s res://addons/gut/gut_cmdln.gd -gdir=res://tests/unit,res://tests/integration,res://tests/soak -ginclude_subdirs -gexit
+exec "$godot_bin" --headless --path "$project_dir" -s res://addons/gut/gut_cmdln.gd -gdir=res://tests/unit,res://tests/integration,res://tests/soak -ginclude_subdirs "$panel_hook" -gexit
