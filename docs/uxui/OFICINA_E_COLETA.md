@@ -1,6 +1,6 @@
 # Oficina, fabricação e coleta: auditoria e propostas (08/12/2026)
 
-Pedido de Arthur (08/12). **Nada está implementado:** o código só começa com a escolha dele e a liberação do Maestro. Não cria regra, atributo, receita nem profissão. Fontes: código do `main` em `52b90f59` (leitura; sem janela).
+Pedido de Arthur (08/12). **Arthur escolheu a B (quadro de receitas) para a oficina em 08/12**; a coleta ainda aguarda a escolha. A escolha é do formato: o aceite do desenho e da tela pronta continua sendo dele. **Nada está implementado:** o código só começa com a liberação do Maestro. Não cria regra, atributo, receita nem profissão. Fontes: código do `main` em `52b90f59` (leitura; sem janela).
 
 Maquetes: Canvas privado https://claude.ai/artifact/BNpikemTxLfofDtU6Ji8Ye (versão `1796743550-fefe`). O fundo é ilustrativo e as imagens são provisórias.
 
@@ -44,13 +44,37 @@ Maquetes: Canvas privado https://claude.ai/artifact/BNpikemTxLfofDtU6Ji8Ye (vers
 
 | Proposta | Ideia | Forte em | Custa mais |
 |---|---|---|---|
-| **A. Bancada do ferreiro** | tela cheia: receitas pregadas à esquerda, a peça sobre a bigorna, o metal contado na bancada | identidade própria e clareza do material | mais arte (bancada e bigorna) |
-| **B. Quadro de receitas** | três cartões grandes, um por receita, com tudo visível | rapidez e comparação; mais barata | menos clima de oficina; com muitas receitas precisa de rolagem |
-| **C. Gaveta ao lado** | painel estreito à direita, mundo à vista | discreta; cresce bem em lista | menos imponente |
+| A. Bancada do ferreiro | tela cheia: receitas pregadas à esquerda, a peça sobre a bigorna, o metal contado na bancada | identidade própria e clareza do material | mais arte (bancada e bigorna) |
+| **B. Quadro de receitas (escolhida)** | três cartões grandes, um por receita, com tudo visível | rapidez e comparação; mais barata | menos clima de oficina; com muitas receitas precisa de rolagem |
+| C. Gaveta ao lado | painel estreito à direita, mundo à vista | discreta; cresce bem em lista | menos imponente |
 
-**Recomendação da UX: A** (é a que mais responde ao pedido de identidade própria, sem repetir o livro). Se a prioridade for custo e prazo, B.
+A UX tinha recomendado a A pela identidade própria; **Arthur escolheu a B (08/12)**, a mais barata e a de comparação mais rápida.
 
 Nas três: imagem da peça, "você tem" ao lado do necessário, motivo escrito antes de apertar, botão Cancelar no acompanhamento, teclado (setas, Enter, Esc ou E).
+
+### 3.1 O quadro de receitas, em detalhe
+
+**Estrutura** (janela de 1040×568 no meio de 1152×648):
+- Cabeçalho: "Oficina", a perícia de forja e fechar.
+- Três cartões lado a lado, um por receita: imagem da peça, nome, qualidade, material (necessário e "você tem"), tempo, o motivo quando não dá e o botão "Fabricar".
+- Rodapé: "Na mochila: …" e as teclas. Se um dia houver mais de três receitas, a fileira rola para o lado.
+
+**Estados do cartão**
+
+| Estado | Como a tela sabe | O que mostra |
+|---|---|---|
+| dá para fabricar | receita conhecida, material bastante | botão ligado |
+| falta material | "você tem" menor que o necessário | botão apagado e "Faltam N de metal" |
+| travada | receita não conhecida | imagem apagada, botão apagado e o patamar |
+| ocupado, pausado ou indisponível | como hoje | botões apagados e a frase de hoje |
+
+**Depois de "Fabricar"**, como hoje, o quadro fecha. No alto fica o acompanhamento: peça, barra, tempo restante e "Cancelar". Pronta, ele diz que está pronta, com "Concluir" (o E também conclui). Afastar-se cancela. Os botões do acompanhamento seguem as exigências da seção 6.
+
+**Teclado:** o foco começa no primeiro "Fabricar" ligado; setas ou Tab mudam de cartão; Enter fabrica; Esc ou E fecham.
+
+**Dados:** todos já chegam à tela de hoje (receitas, quantidade em mãos, patamar, qualidade, perícia, progresso e peças da mochila). **O quadro não pede leitura nova.**
+
+**Peças:** reaproveita o tema e a imagem de item do inventário; novas, o cartão de receita e o acompanhamento de atividade.
 
 ## 4. Alternativas para coleta e mineração
 
@@ -62,22 +86,27 @@ Nas três: imagem da peça, "você tem" ao lado do necessário, motivo escrito a
 
 **Recomendação da UX: 2.** Nas três: nada na tela sem coleta, "+3 Madeira" no fim e botão de parar.
 
-## 5. Textos novos (chaves propostas)
+## 5. Textos novos (chaves propostas, no padrão das de hoje)
 
 | Chave | Texto |
 |---|---|
-| `ui.workshop.locked_tier` | Precisa do patamar {tier} em Forja |
-| `ui.workshop.missing` | Faltam {amount} de {good} |
-| `ui.workshop.state_ready` | dá para fabricar |
-| `ui.workshop.state_missing` | falta {good} |
-| `ui.workshop.state_locked` | travada |
-| `ui.workshop.spend_note` | O material só é gasto quando a peça fica pronta. |
-| `ui.workshop.cancel` | Cancelar |
-| `ui.workshop.cancelled` | Fabricação cancelada. O material continua com você. |
-| `ui.gather.prompt_stock` | [{key}] Coletar {good} · restam {stock} |
-| `ui.gather.stop` | Parar |
-| `ui.gather.stopped` | Coleta cancelada. |
-| `ui.gather.result` | +{quantity} {good} |
+| `ui.craft.card_quality` | Qualidade |
+| `ui.craft.card_time` | Tempo |
+| `ui.craft.card_held` | você tem {held} |
+| `ui.craft.needs_tier` | Precisa do patamar {tier} em Forja |
+| `ui.craft.missing` | Faltam {amount} de {good} |
+| `ui.craft.missing_one` | Falta {amount} de {good} |
+| `ui.craft.cancel` | Cancelar |
+| `ui.craft.cancel_note` | Cancelar ou se afastar não gasta o material. |
+| `ui.craft.cancelled_by_player` | Fabricação cancelada. O material continua com você. |
+| `ui.craft.ready` | {item}: pronta |
+| `ui.craft.ready_note` | Conclua na oficina. |
+| `ui.craft.finish` | Concluir |
+| `ui.craft.card_hints` | [←][→] mudam de quadro · [Enter] fabrica · [{cancel_key}] ou [{interact_key}] fecha |
+
+"{item}: pronta" vale para as três peças de hoje (todas femininas); peça de nome masculino pede outra frase.
+
+Coleta (dependem da escolha): `ui.gather.prompt_stock` "[{key}] Coletar {good} · restam {stock}", `ui.gather.stop` "Parar", `ui.gather.stopped` "Coleta cancelada.", `ui.gather.result` "+{quantity} {good}".
 
 ## 6. Depende de quem
 
@@ -87,13 +116,13 @@ Nas três: imagem da peça, "você tem" ao lado do necessário, motivo escrito a
 | O2 | leitura de tempo, rendimento e ferramenta do ponto antes de coletar | Maestro (opcional) | o aviso mostra só o bem e o estoque |
 | O3 | conferir o tipo no cancelar da coleta | Maestro: confirmado, na fila dele (ponte e teste) | a tela se protege sozinha |
 | O4 | botão clicável na tela do mundo junto do combate | respondido pelo Maestro: não conflita, com as exigências abaixo | |
-| O5 | miniaturas oficiais e, na A, arte da bancada | Arte (depois da escolha) | seguem as provisórias |
+| O5 | miniaturas oficiais das peças | Arte | seguem as provisórias |
 
-**Botões na tela do mundo (Parar, Cancelar):** o clique do combate usa `_unhandled_input`, e um botão o consome antes. Exigências do Maestro: botão **sem foco de teclado** (`focus_mode = NONE`, porque o Espaço é o pulo e acionaria o botão focado), contêineres em volta com `mouse_filter = IGNORE` e o botão direito só da câmera. Por isso são botões de mouse; no teclado, afastar-se continua cancelando.
+**Botões na tela do mundo (Parar, Cancelar, Concluir):** o clique do combate usa `_unhandled_input`, e um botão o consome antes. Exigências do Maestro: botão **sem foco de teclado** (`focus_mode = NONE`, porque o Espaço é o pulo e acionaria o botão focado), contêineres em volta com `mouse_filter = IGNORE` e o botão direito só da câmera. Por isso são botões de mouse; no teclado, afastar-se continua cancelando.
 
 Usar o Esc para parar uma atividade no mundo seria mudar os controles aprovados: **não está em nenhuma proposta**.
 
 ## 7. Como implementar, quando liberado
 - Pastas novas, atrás de uma chave, como o Inventário 2.0; as telas de hoje e os testes delas ficam como estão até o aceite (o de hoje exige o painel de coleta sempre visível).
 - Reaproveitar as leituras e os modelos atuais; nada calculado por regra própria.
-- Fatias dentro do teto do AGENTS 5.2.2: coleta (menor, 2 a 3 PRs) e oficina (4 a 6 PRs), a confirmar.
+- Fatias da oficina, dentro do teto do AGENTS 5.2.2: (1) cartão de receita; (2) quadro e teclado; (3) acompanhamento; (4) ligação atrás da chave, textos e prova na cena real. Coleta: 2 a 3 PRs. A confirmar.

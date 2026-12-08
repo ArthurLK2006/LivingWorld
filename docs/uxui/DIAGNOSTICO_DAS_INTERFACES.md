@@ -10,7 +10,7 @@ Pedido de Arthur. Fontes: `main` em `f9bbbec6` (com o #332; oficina, coleta e pr
 | Prévia 3D | não existe; peças da guerreira no `main` | UX (quadro) e Arte (peças) | não: faltam catálogo e ligação item → peça (`PREVIA_3D.md`) |
 | HUD de combate e habilidades | em rascunho (#309, #310) | Maestro; passa à UX depois da Prova 1 | só avaliação (seção 3) |
 | Mercado, venda e contratos | no `main`, funcionam; auditado | UX | desenho da proposta A aprovado (08/12); código depois do inventário |
-| Oficina e coleta | no `main`, funcionam; auditadas | UX | propostas no Canvas, aguardando a escolha de Arthur; código depois |
+| Oficina e coleta | no `main`, funcionam; auditadas | UX | oficina: formato B escolhido (08/12); coleta aguardando a escolha; código depois |
 | Perícias e aprendizado | só dois números dentro de outras telas | UX quando o roadmap liberar | não |
 | Diário e Crônica | não existe | roadmap | não |
 | NPCs e diálogo | uma frase por conversa | Maestro (contrato); UX depois | não |
