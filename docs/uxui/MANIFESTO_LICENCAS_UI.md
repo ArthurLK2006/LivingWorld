@@ -11,6 +11,8 @@ Download autorizado por Arthur em 07/12/2026 ("Autorizo"), só estes três arqui
 - IM Fell English SC: Copyright (c) 2010, Igino Marini. Nome reservado: "IM FELL English SC".
 - EB Garamond: Copyright 2017 The EB Garamond Project Authors.
 - `OFL-IMFellEnglishSC.txt`: única mudança, fim de linha de CRLF para LF (original: 4.452 bytes, SHA-256 `2a3ca501fc4d5efcad9798531e3e06962b1e20c60e464f6cbd6c17630112c773`).
+- A TTF do IM Fell traz "© 2007" no seu campo de nome, e o texto da licença do repositório de origem diz 2010: inconsistência do original, mantida. Ao exportar o jogo, os dois `OFL-*.txt` vão junto (créditos).
+- **Origem conferida em 09/12/2026** (Maestro, só metadados do GitHub, sem novo download): o SHA-1 de blob git de cada letra e do `OFL-EBGaramond.txt` é idêntico ao do repositório de origem no commit fixado; o `OFL-IMFellEnglishSC.txt` é idêntico depois de restaurar o fim de linha CRLF.
 
 | Arquivo | Bytes | SHA-256 | Licença |
 |---|---|---|---|
@@ -27,7 +29,7 @@ Todas geradas **neste projeto**, por `tools/uxui/render_inventory_art.py` (Blend
 - **P (própria):** geometria e textura criadas pelo próprio script; não há fonte de terceiros.
 - **D (derivada):** renderização das peças da guerreira feitas pela frente de Arte (ART-13b), hoje no `main` em `assets/characters/lwae/guerreira/`. As imagens foram geradas a partir do commit `4ec831c1`, cujas peças (`.glb`) são idênticas às do `main` (conferido em 08/12/2026). Aquelas peças são obra do projeto sobre o corpo **CC0** da Quaternius Universal Base Characters e estão registradas em `docs/arte/MANIFESTO_LICENCAS.md`, seção 8.
 
-As imagens com `_provisorio` no nome são provisórias: valem até a Arte entregar as miniaturas oficiais e Arthur aprovar. **Nenhuma delas é arte oficial.**
+As imagens com `_provisorio` no nome são provisórias: valem até a Arte entregar as miniaturas oficiais e Arthur aprovar. **Nenhuma delas é arte oficial.** As duas texturas (`pergaminho.webp` e `couro.webp`) não levam o sufixo, mas têm o mesmo estatuto: provisórias, sem aceite visual de Arthur; nada no jogo as usa hoje.
 
 | Arquivo | Bytes | SHA-256 | Origem |
 |---|---|---|---|
