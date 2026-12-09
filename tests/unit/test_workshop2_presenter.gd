@@ -115,9 +115,9 @@ func test_the_card_turns_every_state_into_a_disabled_button_with_its_reason() ->
 		var card: Workshop2Card = add_child_autofree(Workshop2Card.new()) as Workshop2Card
 		card.theme = Inventory2Theme.build()
 		card.show_recipe(data)
-		var ready: bool = data.state == Workshop2CardData.State.READY
-		assert_eq(card.make_button().disabled, not ready, data.recipe_id)
-		assert_eq((card.find_child("Wk2Reason", true, false) as Label).visible, not ready, "o motivo aparece quando o botão apaga: %s" % data.recipe_id)
+		var can_make: bool = data.state == Workshop2CardData.State.READY
+		assert_eq(card.make_button().disabled, not can_make, data.recipe_id)
+		assert_eq((card.find_child("Wk2Reason", true, false) as Label).visible, not can_make, "o motivo aparece quando o botão apaga: %s" % data.recipe_id)
 
 
 func _entry(recipe_id: String, item_id: String, quantity: int, held: int, known: bool, tier: String = "apprentice", instructor_price: int = 0) -> BridgePlayerCraftingReplies.RecipeEntry:
