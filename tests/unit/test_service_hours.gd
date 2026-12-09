@@ -125,6 +125,15 @@ func test_valid_rows_become_windows_and_an_empty_table_is_valid() -> void:
 	assert_true(none.result.ok and none.hours.is_empty(), "A tabela vazia é válida e não fecha ninguém.")
 
 
+func test_overlapping_and_adjacent_windows_of_one_job_make_one_continuous_stretch() -> void:
+	var seven_to_nineteen: Array[int] = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+	var adjacent: Array[ServiceHours.ServiceWindow] = [ServiceHours.ServiceWindow.new("guard", 13, 20), ServiceHours.ServiceWindow.new("guard", 7, 13)]
+	assert_eq(_open_hours(ServiceHours.new(adjacent), "guard"), seven_to_nineteen, "Janelas coladas (7 a 13 e 13 a 20), dadas fora de ordem, abrem de 7 a 19 sem buraco.")
+	var overlapping: Array[ServiceHours.ServiceWindow] = [ServiceHours.ServiceWindow.new("guard", 7, 15), ServiceHours.ServiceWindow.new("guard", 13, 20)]
+	assert_eq(_open_hours(ServiceHours.new(overlapping), "guard"), seven_to_nineteen, "Janelas que se sobrepõem (7 a 15 e 13 a 20) valem pela união.")
+	assert_eq(_open_hours(ServiceHours.new(overlapping), "innkeeper").size(), SimClock.HOURS_PER_DAY, "A janela de um ofício não fecha o outro.")
+
+
 func test_invalid_rows_are_refused_pointing_at_the_file_the_item_and_the_field() -> void:
 	var cases: Array = [
 		[_row("bad_from_low", "guard", -1, 13), "from_hour"],
@@ -305,3 +314,16 @@ func test_without_the_file_the_table_is_empty_and_with_it_the_setup_carries_it_t
 	assert_string_contains(bad.result.message, "backwards")
 	for file_name: String in DirAccess.get_files_at(dir_path):
 		DirAccess.remove_absolute(dir_path.path_join(file_name))
+
+
+func test_an_empty_list_on_disk_is_valid_and_closes_nobody() -> void:
+	var temp: DirAccess = DirAccess.create_temp(TEMP_PREFIX)
+	assert_not_null(temp, "A pasta temporária foi criada.")
+	if temp == null:
+		return
+	var dir_path: String = temp.get_current_dir()
+	_write_rows(dir_path, [] as Array[Dictionary])
+	var loaded: ServiceHoursLoader.LoadResult = ServiceHoursLoader.load_dir(dir_path)
+	assert_true(loaded.result.ok, loaded.result.message)
+	assert_true(loaded.hours.is_empty(), "A lista vazia no arquivo não fecha ninguém: todo posto paga toda hora, como sem o arquivo.")
+	DirAccess.remove_absolute(dir_path.path_join(ServiceHoursLoader.HOURS_FILE))
