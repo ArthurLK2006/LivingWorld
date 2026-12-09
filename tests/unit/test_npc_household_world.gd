@@ -5,6 +5,8 @@ extends GutTest
 const SEED: int = 91
 const DATA_DIR: String = "res://data"
 const WORLD_DIR: String = "res://data/world"
+## O dia de compra é o mesmo para todos os moradores ("dia de feira"): com 2 por semana é o dia 3 (e o 6) de cada semana. O mundo novo começa no dia 3 para os 2 dias da prova terem a compra (dia 3) e o gasto (dia 4).
+const START_DAY: int = 3
 const SAVE_AT: int = 2000
 const END_AT: int = 2880
 
@@ -36,7 +38,7 @@ func _game() -> Array:
 	npc_setup.definitions.params.household_units_per_week = 2
 	npc_setup.definitions.params.household_reserve_days = 2
 	var economy: EconomyModule = EconomyModule.new(false, economy_setup.definitions)
-	var runner: SimulationRunner = SimulationRunner.new(SEED)
+	var runner: SimulationRunner = SimulationRunner.new(SEED, START_DAY * SimClock.MINUTES_PER_DAY)
 	assert_true(runner.register_module("economy", economy).ok)
 	assert_true(runner.register_module("npc", NpcModule.new(npc_setup.need_defs, npc_setup.routine, npc_setup.definitions, economy)).ok)
 	return [runner, economy]

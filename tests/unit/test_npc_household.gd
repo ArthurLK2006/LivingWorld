@@ -8,8 +8,8 @@ const MARKET: int = 1
 const NPC: int = 100
 const MERCHANT: int = 102
 const STORE: int = 103
-## Com 2 dias de compra por semana, o morador 100 compra quando (dia + 100) % 7 é 3 ou 6: os dias 1 e 4.
-const BUYING_DAY: int = 1
+## Com 2 dias de compra por semana, todo morador compra quando dia % 7 é 3 ou 6 (o dia de feira é o mesmo para todos): os dias 3 e 6.
+const BUYING_DAY: int = 3
 const NOON: int = 720
 const FOODS: Array[String] = ["bread", "grain"]
 ## 2 dias de fome (5 pontos por hora) são 240 pontos: 4 pães (60 cada) ou 8 grãos (30 cada).
@@ -150,6 +150,37 @@ func test_each_week_has_as_many_buying_days_as_the_param_says() -> void:
 			bought += 1 if _wood(module, NPC) > held else 0
 		assert_eq(bought, 2 * units, "Em 2 semanas, com %d por semana." % units)
 		(rig[1] as World).teardown()
+
+
+## Mais um morador comum no povoado A (dono `npc` e estado), como o `NPC` do `_rig`.
+func _add_resident(module: EconomyModule, npc_id: int) -> void:
+	assert_true(module.request_open_owner(npc_id, "npc").ok)
+	var state: NpcState = NpcState.new(npc_id)
+	state.settlement_id = SETTLEMENT_A
+	_states[npc_id] = state
+
+
+func test_every_resident_buys_on_the_same_days_of_the_week() -> void:
+	## O dia de feira não depende do morador: IDs com restos diferentes na divisão por 7 (100, 101, 104 e 105 dão 2, 3, 6 e 0) compram nos mesmos dias, e a demanda do povoado chega junta ao mercado.
+	var rig: Array = _rig(true, 1000)
+	var module: EconomyModule = rig[0]
+	var residents: Array[int] = [NPC, 101, 104, 105]
+	for npc_id: int in residents.slice(1):
+		_add_resident(module, npc_id)
+	var trade: NpcTrade = _trade(module, 2, 2)
+	var bought_on: Dictionary[int, Array] = {}
+	for npc_id: int in residents:
+		bought_on[npc_id] = []
+	for day: int in range(14):
+		for npc_id: int in residents:
+			var held: int = _wood(module, npc_id)
+			_eat_on(trade, npc_id, day)
+			if _wood(module, npc_id) > held:
+				bought_on[npc_id].append(day)
+	for npc_id: int in residents:
+		assert_eq(bought_on[npc_id], [3, 6, 10, 13], "O morador %d compra nos dias 3 e 6 de cada semana, como todos." % npc_id)
+	assert_true(module.peek_conservation().ok and module.peek_goods_conservation().ok)
+	(rig[1] as World).teardown()
 
 
 func test_a_resident_who_cannot_carry_it_or_has_no_market_eats_as_before() -> void:
