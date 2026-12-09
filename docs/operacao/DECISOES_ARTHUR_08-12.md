@@ -1,7 +1,16 @@
-# Orientações e decisões de Arthur em 08/12/2026 (chat; registro fiel)
+# Orientações e decisões de Arthur em 08 e 09/12/2026 (chat; registro fiel)
 **Nada abaixo é aceite de tarefa**, salvo onde está dito. Segue valendo: custo adicional **ZERO**, arquivos protegidos, integridade dos saves, revisão independente e CI. Placar formal: 98 de 192.
 
-## No chat do Maestro
+## 09/12/2026, no chat do Maestro (vale sobre o que está abaixo)
+1. **Escala das telas (P43):** encerrada (#340 no `main`, CI verde). Sem novos trabalhos de escala, salvo defeito real.
+2. **Cancelar coleta (#341):** "Autorizo seguir a integração pelo procedimento normal", com o HEAD ainda igual ao código revisado, sem conflitos ou regressões, e sem misturar com outras mudanças de gameplay. Integrado em 09/12 (HEAD `16a9b596`).
+3. **Inventário 2.0 (P47):** "CONFIRMO A AUTORIZAÇÃO PARA INTEGRAR AS FATIAS TÉCNICAS #333, #334 e #335." #333: fontes, licenças e verificações; #334 e #335 juntas (imagens provisórias e gerador). Condições: revisão independente e CI do resultado combinado; nenhuma ativação automática; nenhuma substituição do inventário atual; nenhum aceite de gameplay em nome dele; custo zero. Vale só para esses componentes: tema, janela, interações e integração final seguem seus portões. A interface avança para **uma demonstração consolidada e visualmente verificável**, com a escala nova e sem nova rodada de alternativas. Integração combinada: [#346](https://github.com/ArthurLK2006/LivingWorld/pull/346).
+4. **Arte (P48, P49):** peças novas de equipamento só vão ao repositório público depois do aceite visual específico dele, com procedência e licença conferidas; as ainda não aprovadas ficam isoladas. Sem visual aceito para a armadura pesada, não mostrar a leve como se fosse a pesada: usar um estado visual provisório, honesto e documentado, preservando o equipamento funcional. A produção continua (pano, couro e a matriz de materiais), sem antecipar sistemas de gameplay.
+5. **Economia:** o #336 (documentos) segue pelas regras normais (integrado em 09/12). Fundição (#338) e lenha dos moradores (#342) seguem **experimentais**: não entram no jogo só por passar nos testes isolados. A frente apresenta o **menor conjunto de mudanças** que corrija os bloqueios reais de dinheiro, metal e progressão. A matriz de dez materiais e dez elementos fica como proposta de evolução, não como pacote da v0.1.
+6. **Combate:** a Prova 1 segue como o próximo grande aceite de gameplay; preservar a cópia jogável e os PRs, sem aprovação automática. Depois do feedback dele: corrigir só os problemas concretos, reconciliar a cadeia de PRs com o `main`, rodar os testes necessários, preparar a integração pelos portões e começar a planejar a Prova 2 (inimigo que reage, com possibilidade de derrota). O comportamento de combate não espera a integração visual final dos personagens.
+7. **Coordenação:** quatro frentes independentes e coordenadas; evitar testes pesados repetidos e respeitar a fila compartilhada; progresso formal em 98/192 até novos aceites válidos; sem relatórios longos que repitam o estado (atualizar o documento existente). Metas imediatas: combate jogável, Inventário 2.0 visualmente aprovado e funcional, personagem modular visível com equipamentos reais; em paralelo, a economia destrava a fabricação e a progressão. Custo adicional absolutamente zero.
+
+## No chat do Maestro (08/12)
 1. **Guerreira.** "Autorizo os 10" (juntar os 10 PRs, na ordem da arte, com testes e revisão). Feito pelo #332.
 2. **Salto.** "Autorizo o salto"; auto-merge ligado a pedido dele (#330).
 3. **Lenha.** "Autorizo registrar" a decisão no DECISIONS.md (DEC-248, #337); auto-merge a pedido dele.

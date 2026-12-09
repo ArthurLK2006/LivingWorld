@@ -2,11 +2,12 @@
 
 Relatório central e único: atualizado a cada marco, neste arquivo. As quatro sessões avisam o Maestro e ele consolida aqui ([MAESTRO.md](MAESTRO.md) §9; a fila em [FILA.md](FILA.md); as suas orientações de 06/12 em [DECISOES_ARTHUR_06-12.md](DECISOES_ARTHUR_06-12.md)). **Nenhum aceite foi registrado em seu nome além do visual do ferreiro (06/12), que não é tarefa do roadmap; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.**
 
-## Atualização de 08/12/2026 (vale sobre o painel abaixo, que é de 07/12)
-- **Entrou no `main`:** a guerreira e o salto animado (os dois ainda desligados: nada muda no que você vê); a lenha dos moradores (DEC-248); a escala das telas (a interface cresce junto com a janela; em 1152x648 nada muda).
-- **Em andamento:** correção do cancelar coleta (#341; não há botão de cancelar no jogo ainda); economia estudando metal e circulação do dinheiro; interface no Inventário 2.0 e na oficina; arte nas armaduras de pano.
+## Atualização de 08/12/2026, revista em 09/12 (vale sobre o painel abaixo, que é de 07/12)
+- **Entrou no `main`:** a guerreira e o salto animado (os dois ainda desligados: nada muda no que você vê); a lenha dos moradores (DEC-248); a escala das telas (a interface cresce junto com a janela; em 1152x648 nada muda); em 09/12, a correção do cancelar coleta (#341: cancelar a coleta já não derruba a fabricação; ainda não há botão de cancelar no jogo) e os documentos da economia (#336).
+- **Em andamento:** as três fatias técnicas do Inventário 2.0 (letras, imagens provisórias e gerador) juntas no [#346](https://github.com/ArthurLK2006/LivingWorld/pull/346), em revisão e CI, sem ativar nada; interface prepara uma demonstração consolidada; economia no menor conjunto de mudanças para dinheiro, metal e progressão (fundição e lenha dos moradores seguem experimentais); arte nas armaduras de pano e couro.
 - **Efeito da escala no Inventário 2.0 (ainda fora do `main`):** em tela grande o painel novo ocupa a mesma proporção da janela pequena (cerca de 94% da largura em 1920x1080, contra 73% sem escala); o teto de tamanho do estudo B quase não atua. A interface decide com você se quer mais mundo em volta.
-- **Espera você:** o teste da Prova 1 (prioridade) e a P47 (fatias do Inventário 2.0); sem pressa, P48 e P49 (peças de armadura).
+- **Espera você:** o teste da Prova 1 (prioridade). P47, P48 e P49 foram respondidas em 09/12 ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)).
+- **Metas imediatas (09/12):** combate jogável; Inventário 2.0 visualmente aprovado e funcional; personagem modular visível com equipamentos reais; em paralelo, a economia destrava a fabricação e a progressão.
 - **Placar:** 98 de 192, sem aceite novo.
 
 ## Painel (os oito pontos que você pediu)
