@@ -1,4 +1,4 @@
-# Plano da frente de UX/UI: roteiro, linhas de trabalho e dependências (08/12/2026, atualizado à tarde)
+# Plano da frente de UX/UI: roteiro, linhas de trabalho e dependências (08/12/2026, atualizado em 09/12)
 
 Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não registra aceite e não libera tela nenhuma. Segue o direcionamento de Arthur de 08/12 (nove frentes, nesta ordem) e os portões da delegação. Complementos: `DIAGNOSTICO_DAS_INTERFACES.md`, `KIT_DE_INTERFACE.md`, `MERCADO_2.md`, `OFICINA_E_COLETA.md` e `PREVIA_3D.md`.
 
@@ -6,12 +6,12 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 
 | # | Frente | Situação em 08/12 | O que a UX entrega | Abre quando |
 |---|---|---|---|---|
-| 01 | Inventário 2.0 | visual aprovado; #333 a #335 aguardam a confirmação de Arthur ao Maestro; #339 (tema) e #343 (janela, imagem do item, placa e nós) em rascunho sobre elas; a ligação na cena depois do combate | as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
+| 01 | Inventário 2.0 | visual aprovado; #333 a #335 juntos no #346 (CI verde, aguardando o Maestro); em rascunho, sem ligação com o jogo: #339 (tema), #343 (janela, imagem do item, placa e nós), #352 (barra, dicas do pé e camadas) e #350 (leitura de categoria e moedas, do `main`); sobram entradas e comparação, casas e linhas, cartão e ficha, boneco e prévia, o livro e a tela; o livro como padrão e a ligação na cena só depois do aceite visual de Arthur e da decisão do combate | as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
 | 02 | Biblioteca visual | padrões levantados | o kit; `ui/common/` nasce quando a segunda tela usar | junto com o mercado |
 | 03 | Mercado e comerciantes | proposta A: telas desenhadas aprovadas (08/12) e especificadas (`MERCADO_2.md`) | implementar em fatias | inventário integrado |
 | 04 | Prévia 3D e equipamentos | peças da guerreira no `main`; encaminhamento em `PREVIA_3D.md` | quadro 3D no inventário | catálogo sem entrar no sorteio das NPCs e ligação item → peça (Maestro e Arte) |
 | 05 | HUD de combate | em rascunho (#309, #310), do Maestro | avaliação e acabamento; **sem HUD concorrente** | combate integrado e retorno da Prova 1 |
-| 06 | Fabricação e profissões | formatos escolhidos por Arthur (08/12): quadro de receitas na oficina (B) e cartão no canto na coleta (2); nada implementado | oficina B em rascunho (liberada pelo Maestro; o #340 já entrou no `main`): cartão de receita no #345; coleta depois; perícias por último | coleta: liberação do Maestro; perícias: leituras novas e roadmap (LW-149, LW-172) |
+| 06 | Fabricação e profissões | formatos escolhidos por Arthur (08/12): quadro de receitas na oficina (B) e cartão no canto na coleta (2); em rascunho, sem ligação com o jogo: o cartão de receita (#345), os textos e estados da oficina (#349), o cartão da coleta (#351) e as frases dele (#353) | oficina B: quadro e teclado, acompanhamento e ligação; coleta: controlador e ligação; perícias por último | coleta: liberação do Maestro; perícias: leituras novas e roadmap (LW-149, LW-172) |
 | 07 | NPCs, contratos e diário | uma frase por conversa; sem diário; sem contrato publicado | telas quando houver dado | contratos de dados do Maestro |
 | 08 | Mapa e exploração | não existe | tela de mapa | LW-170, LW-172, LW-173 |
 | 09 | Menus, configurações e estratégicas | só pausa e salvar rápido | menus, opções, salvar, ajuda, acessibilidade | LW-175, LW-176, LW-186 |
@@ -23,7 +23,7 @@ Se uma frente estiver parada por dependência (04 ou 05), a UX segue na próxima
 
 **Linha 2: preparar o próximo desenho.** Oficina (formato B) e coleta (formato 2) escolhidos, em maquete. **No máximo uma grande etapa de desenho à frente do código** (Arthur, 08/12): hoje o mercado já está à frente, então não preparo desenho novo até o inventário e o mercado avançarem. Sem novas rodadas de inventário ou mercado, salvo defeito concreto.
 
-Fora do alcance agora: ligar o inventário na cena (`main_world_view.gd` e `data/text/pt_br.json` são do combate) e código do mercado ou da coleta. A oficina B está em rascunho desde que o #340 entrou no `main` (Maestro, 08/12); o primeiro pedaço, o cartão de receita, é o #345.
+Fora do alcance agora: ligar o inventário, a oficina e a coleta na cena (`main_world_view.gd` e `data/text/pt_br.json` são do combate) e código do mercado. A oficina B e o cartão da coleta estão em rascunho desde que o #340 entrou no `main` (#345, #349, #351 e #353), sem ligação com o jogo. Em 09/12 o Maestro pediu parar de empilhar além do G2 e do F6 e montar UMA demonstração consolidada; depois do aceite visual de Arthur, o Maestro lhe pergunta uma vez sobre integrar a pilha inerte numa junção única.
 
 Progressão (materiais e elementos): a UX apresenta as propriedades no momento certo; nada a implementar agora (Maestro, 08/12).
 
