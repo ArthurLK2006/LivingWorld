@@ -1,6 +1,6 @@
 class_name ServiceHours
 extends RefCounted
-## As horas de serviço dos postos (economia, seção 6; PROPOSTA, desligada por padrão): em que horas do dia o posto de cada ofício está ABERTO e, portanto, tem folha. A janela é [`from_hour`, `to_hour`) em hora do dia (de 0 a 24, o fim não conta, como os blocos da rotina) e um ofício
+## As horas de serviço dos postos (economia, seção 6; APROVADO por Arthur em 09/12/2026 (incremental); desligada por padrão até a ativação dos dados): em que horas do dia o posto de cada ofício está ABERTO e, portanto, tem folha. A janela é [`from_hour`, `to_hour`) em hora do dia (de 0 a 24, o fim não conta, como os blocos da rotina) e um ofício
 ## pode ter várias. O ofício SEM janela está sempre aberto (folha toda hora, como antes). SÓ LEITURA depois de montada: sem estado, sem relógio e sem sorteio, quem pergunta traz a hora do dia. O `ServiceHoursLoader` a monta a partir de `data/economy/service_hours.json` (arquivo OPCIONAL).
 
 ## ofício -> suas janelas (`Array` de `ServiceWindow`; coleção aninhada tipada não existe no GDScript).

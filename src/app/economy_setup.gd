@@ -9,7 +9,7 @@ extends RefCounted
 ## LW-160b1: lê também `resource_nodes.json` (os nós de recurso da coleta) e `gather_tiers.json` (os patamares de rendimento), ambos OPCIONAIS, e os põe nas definições (fora do construtor); nada os usa ainda.
 ## LW-148 T5b1: lê também `forgeable_goods.json` (os bens que cada tipo de dono pode forjar; arquivo OPCIONAL, sem ele nenhum tipo forja) e o põe nas definições (`forgeable_goods`, fora do construtor); só o `request_forge_goods` e o `request_finish_craft` o leem.
 ## LW-148c C5-T4: lê também `buyback_params.json` (o parâmetro da venda de equipamento ao mercado, `buyback_bp`; arquivo OPCIONAL, sem ele o jogo continua sem venda e o `request_sell_item` recusa com `ECON_DATA_INVALID`; presente e inválido, o setup falha) e o põe nas definições (`buyback_params`, fora do construtor); só o `SaleEngine` o lê.
-## Horas de serviço dos postos (PROPOSTA, desligada): lê também `service_hours.json` (as horas do dia em que o posto de cada ofício paga folha; arquivo OPCIONAL, sem ele todo posto paga toda hora, como antes; presente e inválido, o setup falha) e o põe nas definições (`service_hours`, fora do construtor); só o `ServicePostBook` o lê.
+## Horas de serviço dos postos (APROVADO por Arthur em 09/12/2026 (incremental); desligada até a ativação dos dados): lê também `service_hours.json` (as horas do dia em que o posto de cada ofício paga folha; arquivo OPCIONAL, sem ele todo posto paga toda hora, como antes; presente e inválido, o setup falha) e o põe nas definições (`service_hours`, fora do construtor); só o `ServicePostBook` o lê.
 
 const CODE_INVALID: String = "ECONOMY_SETUP_INVALID"
 const DEFAULT_DIR: String = "res://data/economy"
