@@ -14,6 +14,8 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 
 Valores: **feito**, **parcial**, **não**. Rascunho em PR é etapa 2, não etapa 3. No `main` e desligado é etapa 3, não etapa 4.
 
+Origem de cada "aprovado": o que Arthur disse à frente de UX/UI, relatado pela interface (08/12: "Aprovo o visual" do Inventário 2.0, com o Livro B1 e B2, e "Telas aprovadas" do Mercado 2.0); o registro formal do aceite é do Maestro. O aceite visual do Inventário 2.0 e da demonstração consolidada continua **pendente**. Nenhuma tela nova está ligada ao jogo: o que existe está em rascunho ou no `main` e desligado; só a escala das telas (#340) está ativa.
+
 ## 2. Meta: o primeiro ciclo jogável
 
 Coletar madeira e minérios, organizar no inventário, fabricar equipamentos, comprar e vender, equipar itens melhores, combater e progredir. A progressão avançada (materiais, ferramentas melhores, armaduras, magias, encantamentos) segue planejada e fora deste ciclo (Maestro e Economia).
@@ -23,7 +25,7 @@ Coletar madeira e minérios, organizar no inventário, fabricar equipamentos, co
 | Coletar | funciona: barra no canto, entrega automática, exige ferramenta; sem botão de cancelar | cartão da coleta (2 de 3 fatias prontas, em rascunho) |
 | Organizar | funciona: painel de hoje (tecla I) com arma, armadura, mochila, bens e peso | Inventário 2.0 |
 | Fabricar | funciona: três receitas de metal; no início só a espada está liberada | quadro de receitas da oficina (2 de 5 fatias prontas, em rascunho) |
-| Comprar e vender | funciona (aceito em 13/11); a coluna Venda mostra 1 a 2 moedas a mais do que se recebe | Mercado 2.0 (só desenho) |
+| Comprar e vender | funciona (a LW-106 consta como aceita em 13/11, ROADMAP_STATUS); a coluna Venda mostra 1 a 2 moedas a mais do que se recebe | Mercado 2.0 (só desenho) |
 | Equipar | funciona no painel de hoje (botões Equipar e Desequipar); no mundo o corpo segue cápsula | comparação no Inventário 2.0; prévia 3D (Marco 4) |
 | Combater | **não está no jogo**: a cópia jogável da Prova 1 espera o teste de Arthur | avaliação do HUD depois da Prova 1 (o HUD é do Maestro até o portão) |
 | Progredir | perícias de coleta e forja evoluem e aparecem nas telas | tela de perícias (Marco 5), depois |
@@ -33,7 +35,7 @@ Coletar madeira e minérios, organizar no inventário, fabricar equipamentos, co
 | Marco | Entrega jogável | Tarefas do roadmap | Situação em 09/12 | Próxima entrega |
 |---|---|---|---|---|
 | 1. Identidade visual compartilhada | um só estilo nas telas | sem tarefa própria; evolução da LW-148b e da LW-106 (GDD cap. 21); entrar no roadmap (protegido) pede autorização específica de Arthur | letras, imagens provisórias, gerador e manifesto no `main` (#346), inertes; escala das telas ativa (#340); tema em rascunho (#339); as telas de hoje seguem em 3 estilos | tema aplicado ao Inventário 2.0 (vem com o Marco 2) |
-| 2. Inventário 2.0 | a tecla I abre o Livro do mercador | sem tarefa própria; evolução da LW-148b (tela de inventário e equipamento, que já está no `main` em versão simples e não consta como concluída), sobre a LW-148; entrar no roadmap (protegido) pede autorização específica de Arthur | desenho aprovado (08/12); código em rascunho (tema, janela, barra, leitura); faltam 5 fatias | demonstração consolidada, depois a junção |
+| 2. Inventário 2.0 | a tecla I abre o Livro do mercador | sem tarefa própria; evolução da LW-148b (tela de inventário e equipamento, que já está no `main` em versão simples e não consta como concluída), sobre a LW-148; entrar no roadmap (protegido) pede autorização específica de Arthur | desenho aprovado (relatado pela interface, 08/12); código em rascunho (tema, janela, barra, leitura); faltam 5 fatias; aceite visual pendente | demonstração consolidada, depois a junção |
 | 3. Economia: mercado, oficina, fabricação, coleta e mineração | telas novas de mercado, oficina e coleta | LW-106 (aceita em 13/11; o Mercado 2.0 é evolução dela, sem tarefa própria), LW-107 (contratos, inclui a 107c3), LW-148c (recompra) e LW-160e (coleta, no `main`, não consta como concluída) | as versões de hoje funcionam; oficina e coleta com 2 fatias cada em rascunho; Mercado 2.0 só desenhado | coleta (1 fatia) e oficina (3 fatias), na ordem que o Maestro liberar |
 | 4. Prévia 3D, equipamentos, personagem e HUD de combate | ver o que se veste; combate com HUD | LW-153b (HUD; a DEC-247 ainda é proposta), entregue pela Prova 1 nos passos C-5 e C-6a da LW-151; prévia 3D sem tarefa própria; personagem modular (Arte) | guerreira e salto no `main`, desligados; HUD do Maestro em rascunho; sem prévia 3D | Prova 1 (teste de Arthur); catálogo da guerreira e ligação item → peça |
 | 5. Profissões, contratos, NPCs, diário, mapa, menus e demais | telas do restante do jogo | LW-147 e 149 (perícias, origem), LW-140 (Por quê? e Crônica), LW-172 e 173 (contextos, mapa, painéis), LW-175, 176 e 186 (menus, salvar, ajuda) | só as telas simples de hoje | por último; o roadmap libera |
