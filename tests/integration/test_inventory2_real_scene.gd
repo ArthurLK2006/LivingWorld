@@ -36,6 +36,17 @@ var _goods_weight: int = 0
 var _good_weights: Dictionary[String, int] = {}
 
 
+## A área virtual que uma janela `size` dá com a escala do projeto (`canvas_items` e `expand`); sem escala é a própria janela.
+func _virtual_for(size: Vector2i) -> Vector2:
+	var root: Window = get_tree().root
+	if root.content_scale_mode == Window.CONTENT_SCALE_MODE_DISABLED:
+		return Vector2(size)
+	var base: Vector2 = Vector2(root.content_scale_size)
+	if size.x * base.y < size.y * base.x:
+		return Vector2(base.x, floorf(base.x * size.y / size.x))
+	return Vector2(floorf(base.y * size.x / size.y), base.y)
+
+
 func before_each() -> void:
 	_had_env = OS.has_environment(ENV)
 	_old_env = OS.get_environment(ENV)
@@ -208,9 +219,10 @@ func test_layout_fits_every_resolution_in_the_worst_case() -> void:
 		view.select_category(Inventory2Entries.Category.EQUIPMENT)
 		view.select("item_%d" % _first(SWORD))
 		await _settle()
-		assert_eq(get_viewport().get_visible_rect().size, Vector2(size))
-		assert_eq(UiProbe.screen_rect(_node("Inv2Window")), Inventory2Window.rect_for(Vector2(size)), "A janela tem o retângulo da conta em %s: o conteúdo cabe nele." % size)
-		assert_eq(UiProbe.screen_rect(_node("Inv2Back")), Rect2(Vector2.ZERO, Vector2(size)), "O véu cobre a tela inteira em %s." % size)
+		var virtual: Vector2 = _virtual_for(size)
+		assert_eq(get_viewport().get_visible_rect().size, virtual)
+		assert_eq(UiProbe.screen_rect(_node("Inv2Window")), Inventory2Window.rect_for(virtual), "A janela tem o retângulo da conta em %s: o conteúdo cabe nele." % size)
+		assert_eq(UiProbe.screen_rect(_node("Inv2Back")), Rect2(Vector2.ZERO, virtual), "O véu cobre a tela inteira em %s." % size)
 		for node_name: String in ["Inv2Close", "Inv2CloseTop", "Inv2Action", "Inv2Coins", "Inv2Coin", "Inv2WeightBar", "Inv2Slot_boots", "Inv2Slot_armor", "Inv2Hints"]:
 			assert_true(UiProbe.is_fully_in_view(_node(node_name)), "%s inteiro em %s: %s." % [node_name, size, UiProbe.screen_rect(_node(node_name))])
 		var needed: Vector2 = _node("Inv2Window").get_combined_minimum_size()
