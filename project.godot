@@ -23,6 +23,11 @@ GameApp="*res://src/app/game_app.gd"
 
 gdscript/warnings/untyped_declaration=2
 
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [input]
 
 move_forward={
