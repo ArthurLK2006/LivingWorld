@@ -78,6 +78,14 @@ func _price(module: EconomyModule, good_id: String) -> int:
 	return module.peek_quote(NPC, MARKET, good_id, 1, "buy").total
 
 
+## Quantos pontos de fome 1 unidade do bem alivia, como a economia carregada dos dados o diz.
+func _relief_of(good_id: String) -> int:
+	var rig: Array = _rig()
+	var relief: int = (rig[0] as EconomyModule).peek_good(good_id).need_relief
+	(rig[1] as World).teardown()
+	return relief
+
+
 ## O morador com `balance` moedas faz uma refeição num dia de compra: quanta lenha levou e quanto sobrou.
 func _shop_with(balance: int, without_food: bool = false) -> Array:
 	var rig: Array = _rig(true, balance)
@@ -95,7 +103,9 @@ func _shop_with(balance: int, without_food: bool = false) -> Array:
 func test_the_food_reserve_is_counted_in_hunger_points() -> void:
 	assert_eq(NpcTrade.reserve_relief(_needs(), 2), 240, "2 dias de fome a 5 pontos por hora.")
 	assert_eq(NpcTrade.reserve_relief(_needs(), 0), 0)
-	assert_eq([BREADS_IN_TWO_DAYS * 60, GRAINS_IN_TWO_DAYS * 30], [240, 240])
+	## Os 4 pães e os 8 grãos de 2 dias saem do alívio que os dados da economia dão a cada um (antes era uma constante comparada com ela mesma).
+	assert_eq(BREADS_IN_TWO_DAYS * _relief_of("bread"), NpcTrade.reserve_relief(_needs(), 2), "4 pães, pelo alívio de `bread` nos dados, são os 2 dias de fome.")
+	assert_eq(GRAINS_IN_TWO_DAYS * _relief_of("grain"), NpcTrade.reserve_relief(_needs(), 2), "8 grãos, pelo alívio de `grain` nos dados, são os 2 dias de fome.")
 
 
 func test_buys_one_on_a_buying_day_only_once_and_burns_it_on_another_day() -> void:
@@ -183,6 +193,31 @@ func test_every_resident_buys_on_the_same_days_of_the_week() -> void:
 	(rig[1] as World).teardown()
 
 
+## 3 por semana (o máximo): o dia de feira é o mesmo para todos, `p = dia % 7`, e `p` em {2, 4, 6} é dia de compra: os dias 2, 4 e 6 de cada semana. O morador compra neles e gasta no dia seguinte (3, 5 e 7); nos dias 0, 1 e 8 não há nada a gastar nem a comprar. Nunca dois dias de compra seguidos.
+func test_three_a_week_buy_on_alternate_days_and_burn_on_the_next() -> void:
+	var rig: Array = _rig(true, 1000)
+	var module: EconomyModule = rig[0]
+	var trade: NpcTrade = _trade(module, 3, 2)
+	var bought: Array[int] = []
+	var burned: Array[int] = []
+	for day: int in range(14):
+		var held: int = _wood(module, NPC)
+		_eat_on(trade, NPC, day)
+		var now: int = _wood(module, NPC)
+		if now > held:
+			bought.append(day)
+		elif now < held:
+			burned.append(day)
+	assert_eq(bought, [2, 4, 6, 9, 11, 13] as Array[int], "3 dias de compra por semana, nas 2 semanas.")
+	assert_eq(burned, [3, 5, 7, 10, 12] as Array[int], "Cada unidade é gasta no dia seguinte à compra, nunca no próprio dia (a do dia 13 seria gasta no 14, fora do período).")
+	var back_to_back: int = 0
+	for index: int in range(1, bought.size()):
+		back_to_back += 1 if bought[index] - bought[index - 1] == 1 else 0
+	assert_eq(back_to_back, 0, "Nunca dois dias de compra seguidos.")
+	assert_true(module.peek_conservation().ok and module.peek_goods_conservation().ok)
+	(rig[1] as World).teardown()
+
+
 func test_a_resident_who_cannot_carry_it_or_has_no_market_eats_as_before() -> void:
 	## Mochila de 2: cabe o pão (peso 1), não a lenha (peso 5). Povoado sem mercado: nada a comprar. Nos dois, a refeição vale e nada é erro.
 	for case: Array in [[2, SETTLEMENT_A], [40, "test_settlement_without_market"]]:
@@ -234,6 +269,32 @@ func test_the_two_numbers_come_together_and_are_range_checked() -> void:
 	assert_eq([both.params.household_units_per_week, both.params.household_reserve_days], [2, 2])
 	record["household_units_per_week"] = 4
 	assert_false(_load(record).result.ok, "Mais de 3 dias de compra por semana é recusado.")
+	## Casos que faltavam (revisão independente do PR): os limites aceitos (3 por semana, 30 dias de reserva; `MAX_HOUSEHOLD_UNITS` e `MAX_HOUSEHOLD_RESERVE_DAYS` do carregador), os recusados dos dois lados e a reserva sozinha.
+	record["household_units_per_week"] = 3
+	var three: NpcParamsLoader.LoadResult = _load(record)
+	assert_true(three.result.ok, three.result.message)
+	assert_eq([three.params.household_units_per_week, three.params.household_reserve_days], [3, 2], "3 por semana (o máximo) é aceito e guardado.")
+	record["household_units_per_week"] = -1
+	_assert_refused(record, "household_units_per_week", "Unidades por semana negativas são recusadas.")
+	record["household_units_per_week"] = 3
+	record["household_reserve_days"] = 30
+	var longest: NpcParamsLoader.LoadResult = _load(record)
+	assert_true(longest.result.ok, longest.result.message)
+	assert_eq([longest.params.household_units_per_week, longest.params.household_reserve_days], [3, 30], "30 dias de reserva (o máximo) é aceito e guardado.")
+	record["household_reserve_days"] = 31
+	_assert_refused(record, "household_reserve_days", "Reserva acima de 30 dias é recusada.")
+	record["household_reserve_days"] = -1
+	_assert_refused(record, "household_reserve_days", "Reserva negativa é recusada.")
+	record.erase("household_units_per_week")
+	record["household_reserve_days"] = 2
+	_assert_refused(record, "household_units_per_week", "A reserva sem as unidades por semana é dado errado (o inverso já era).")
+
+
+## O carregador recusa o registro e a mensagem aponta o campo.
+func _assert_refused(record: Dictionary, field: String, text: String) -> void:
+	var loaded: NpcParamsLoader.LoadResult = _load(record)
+	assert_false(loaded.result.ok, text)
+	assert_string_contains(loaded.result.message, field)
 
 
 func _load(record: Dictionary) -> NpcParamsLoader.LoadResult:
