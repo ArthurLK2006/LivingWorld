@@ -25,7 +25,7 @@ func test_each_hint_shows_one_keycap_per_key_and_then_what_they_do() -> void:
 	var label: Label = cap.get_child(0) as Label
 	assert_eq([cap.theme_type_variation, label.theme_type_variation], [Inventory2Theme.KEYCAP, Inventory2Theme.SMALL], "A tecla é uma plaquinha com o nome em letra pequena.")
 	var action: Label = _bar.get_child(0).get_child(2) as Label
-	assert_eq(action.theme_type_variation, Inventory2Theme.MUTED, "O que ela faz vai apagado.")
+	assert_eq(action.theme_type_variation, Inventory2Theme.ON_COVER, "O que ela faz vai no texto claro, sobre o couro.")
 	for control: Control in UiProbe.visible_controls(_bar):
 		assert_eq(control.focus_mode, Control.FOCUS_NONE, "Nada nas dicas entra na ordem do Tab: %s." % control.name)
 

@@ -205,6 +205,40 @@ func test_a_broken_piece_in_its_slot_can_still_be_taken_out() -> void:
 	assert_eq([action.disabled, action.text], [false, _texts.get_text("ui.inventory2.unequip")], "A que já está no slot pode sair.")
 
 
+func test_a_broken_equipped_piece_says_so_on_its_slot_and_in_wearing_now() -> void:
+	var sword: int = _first_item(SWORD)
+	var view: Inventory2View = await _open_in(SIZES[1])
+	view.equip(sword)
+	await _settle()
+	var mark: Label = _node(view, "Inv2Slot_weapon").get_node("Inv2SlotBroken") as Label
+	var art: Control = _node(view, "Inv2SlotIcon_weapon")
+	assert_false(mark.visible, "Inteira: sem a palavra.")
+	_break(sword, SWORD)
+	view.refresh()
+	await _settle()
+	var word: String = _texts.get_text("ui.inventory2.broken_mark")
+	assert_eq([mark.visible, mark.text, art.modulate], [true, word, Inventory2Tiles.BROKEN_TINT], "Quebrada: a palavra na placa, não só a cor.")
+	assert_true(art.get_global_rect().end.y <= mark.get_global_rect().position.y + 0.5, "A imagem não cobre a palavra.")
+	var note: Label = _node(view, "Inv2WornNote_weapon") as Label
+	assert_eq([note.text, (_node(view, "Inv2WornIcon_weapon") as Control).modulate], [word, Inventory2Tiles.BROKEN_TINT], "O Vestindo agora também diz.")
+	assert_eq((_node(view, "Inv2DetailIcon") as Control).modulate, Inventory2Tiles.BROKEN_TINT, "E a imagem do cartão fica apagada.")
+	view.unequip("weapon")
+	await _settle()
+	assert_false(mark.visible, "Fora do lugar: a placa volta ao normal.")
+	assert_ne(note.text, word)
+
+
+func test_the_screen_texts_below_the_book_leave_while_it_is_open_and_come_back() -> void:
+	var view: Inventory2View = await _open_in(SIZES[1])
+	view.close()
+	var hud: CanvasLayer = CanvasLayer.new()
+	view.get_parent().add_child(hud)
+	view.open()
+	assert_false(hud.visible, "Com o livro aberto, o texto da tela some.")
+	view.close()
+	assert_true(hud.visible, "Fechado, volta.")
+
+
 func test_paused_the_button_stays_but_is_disabled() -> void:
 	var sword: int = _first_item(SWORD)
 	assert_true(_bridge.request_pause(true).ok)
@@ -232,8 +266,9 @@ func test_the_row_labels_are_the_field_texts_and_every_text_the_card_can_show_ex
 	view.select(Inventory2Entries.ITEM_KEY % _first_item(SWORD))
 	await _settle()
 	for field: String in ["type", "quality", "durability", "weight"]:
-		assert_eq((_node(view, "Inv2Field_" + field).find_child("Inv2FieldKey", true, false) as Label).text, _texts.get_text("ui.inventory2.field." + field), "O rótulo da linha %s." % field)
-	var keys: Array[String] = ["detail.none", "equip", "unequip", "value.quality", "value.durability", "rarity.common", "rarity.rare", "state.equipped", "state.backpack", "state.broken_equipped", "state.broken_backpack", "field.type", "field.quality", "field.durability", "field.quantity", "field.weight"]
+		var label_key: String = "column.durability" if field == "durability" else "field." + field
+		assert_eq((_node(view, "Inv2Field_" + field).find_child("Inv2FieldKey", true, false) as Label).text, _texts.get_text("ui.inventory2." + label_key), "O rótulo da linha %s." % field)
+	var keys: Array[String] = ["detail.none", "equip", "unequip", "value.quality", "value.durability", "rarity.common", "rarity.rare", "state.equipped", "state.backpack", "state.broken_equipped", "state.broken_backpack", "field.type", "field.quality", "field.durability", "field.quantity", "field.weight", "column.durability"]
 	for def: ItemDef in _character_setup.items.items:
 		keys.append_array(["type." + def.slot, "rarity." + def.rarity])
 	for good: GoodDef in _economy_setup.definitions.goods:

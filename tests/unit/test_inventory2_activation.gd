@@ -130,6 +130,8 @@ func test_in_a_scrolled_list_choosing_keeps_the_scroll_and_the_double_click_equi
 	while _bridge.peek_inventory_view(_actor_id).total_weight + SWORD_WEIGHT <= _bridge.peek_inventory_view(_actor_id).capacity:
 		assert_true(_host.character.request_create_item(_actor_id, SWORD, QUALITY).result.ok, "Mochila cheia de espadas.")
 	var view: Inventory2View = await _open_in()
+	# A tela começa em "Tudo", onde há bens no fim da lista: este teste é sobre peças.
+	view.select_category(Inventory2Entries.Category.EQUIPMENT)
 	view.toggle_mode()
 	await _settle()
 	var scroll: ScrollContainer = _node(view, "Inv2Scroll") as ScrollContainer

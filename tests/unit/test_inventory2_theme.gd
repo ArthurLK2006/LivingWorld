@@ -40,7 +40,7 @@ func test_each_rarity_has_its_own_color_and_an_unknown_one_falls_back_to_common(
 
 
 func test_a_selected_button_has_a_thicker_accent_border_than_a_resting_one() -> void:
-	for type: StringName in [&"Button", &"OptionButton", Inventory2Theme.SLOT, Inventory2Theme.TAB_ICON]:
+	for type: StringName in [&"Button", &"OptionButton", Inventory2Theme.SLOT, Inventory2Theme.BOOKMARK]:
 		for state: StringName in [&"pressed", &"hover_pressed"]:
 			var selected: StyleBoxFlat = _box(state, type)
 			assert_eq(selected.border_width_left, Inventory2Theme.SELECTED_BORDER_PX, "%s em %s: borda de seleção." % [type, state])
@@ -49,7 +49,7 @@ func test_a_selected_button_has_a_thicker_accent_border_than_a_resting_one() -> 
 
 
 func test_the_keyboard_focus_is_a_ring_in_the_text_color_and_a_light_film_that_show_even_on_the_selected_button() -> void:
-	for type: StringName in [&"Button", &"OptionButton", Inventory2Theme.SLOT, Inventory2Theme.TAB_ICON]:
+	for type: StringName in [&"Button", &"OptionButton", Inventory2Theme.SLOT, Inventory2Theme.BOOKMARK]:
 		var focus: StyleBoxFlat = _box(&"focus", type)
 		var resting: Color = _box(&"normal", type).bg_color
 		assert_eq([focus.border_width_left, focus.border_color], [Inventory2Theme.SELECTED_BORDER_PX, Inventory2Theme.COLOR_TEXT], "%s: o foco é uma borda grossa na cor do texto." % type)
@@ -58,11 +58,11 @@ func test_the_keyboard_focus_is_a_ring_in_the_text_color_and_a_light_film_that_s
 		assert_gte(resting.blend(focus.bg_color).get_luminance() - resting.get_luminance(), MIN_FOCUS_LIFT, "%s: e o foco clareia o botão, não só a borda." % type)
 
 
-func test_the_icon_tab_leaves_room_for_its_icon_and_a_plain_button_does_not() -> void:
-	var tab: StyleBoxFlat = _box(&"normal", Inventory2Theme.TAB_ICON)
-	assert_eq(tab.content_margin_left, float(Inventory2Theme.TAB_ICON_SPACE_PX))
-	assert_lt(_box(&"normal", &"Button").content_margin_left, tab.content_margin_left)
-	assert_eq(_theme.get_type_variation_base(Inventory2Theme.TAB_ICON), &"Button", "A aba com ícone é um botão.")
+func test_the_bookmark_is_a_button_with_text_only_and_no_room_reserved_for_an_icon() -> void:
+	var bookmark: StyleBoxFlat = _box(&"normal", Inventory2Theme.BOOKMARK)
+	assert_eq(bookmark.content_margin_left, _box(&"normal", &"Button").content_margin_left)
+	assert_eq(bookmark.content_margin_left, bookmark.content_margin_right, "A folga é igual dos dois lados.")
+	assert_eq(_theme.get_type_variation_base(Inventory2Theme.BOOKMARK), &"Button", "O marcador é um botão.")
 
 
 func test_the_inset_panel_is_darker_than_the_window_and_still_a_cut_framed_panel() -> void:

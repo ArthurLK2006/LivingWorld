@@ -10,18 +10,23 @@ const DIM: Color = Color(1.0, 1.0, 1.0, 0.35)
 const ACTION_NEXT: StringName = &"ui_focus_next"
 ## A tecla que equipa a entrada em foco: só o Enter (o `ui_text_submit` do Godot). O `ui_accept` inclui o Espaço, que no mundo é o pulo: nas entradas ele só escolhe, como um clique.
 const ACTION_EQUIP: StringName = &"ui_text_submit"
-const CATEGORY_KEYS: Array[String] = ["category.equipment", "category.consumables", "category.resources", "category.mission"]
+## Pela ordem de `Inventory2Entries.Category`.
+const CATEGORY_KEYS: Array[String] = ["category.equipment", "category.consumables", "category.resources", "category.mission", "category.all"]
 const SUBFILTER_KEYS: Array[String] = ["filter.all", "filter.weapons", "filter.armors", "filter.accessories", "filter.others"]
+## Pela ordem de `Inventory2Entries.Order`; o botão de ordem roda na ordem de `ORDER_CYCLE`.
 const ORDER_KEYS: Array[String] = ["sort.name", "sort.weight", "sort.quality", "sort.quantity"]
+const ORDER_CYCLE: Array[int] = [Inventory2Entries.Order.QUALITY, Inventory2Entries.Order.NAME, Inventory2Entries.Order.WEIGHT, Inventory2Entries.Order.QUANTITY]
 
 var _nodes: Inventory2Layout = Inventory2Layout.new()
 var _entries: Array[Inventory2Entries.Entry] = []
-var _category: int = Inventory2Entries.Category.EQUIPMENT
+var _category: int = Inventory2Entries.Category.ALL
 var _subfilter: int = Inventory2Entries.Subfilter.ALL
-var _order: int = Inventory2Entries.Order.NAME
+var _order: int = Inventory2Entries.Order.QUALITY
 var _query: String = ""
 var _as_list: bool = false
 var _selected: String = ""
+var _detail: Inventory2Detail
+var _hidden_layers: Inventory2HiddenLayers = Inventory2HiddenLayers.new()
 
 
 func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node]) -> bool:
@@ -38,14 +43,23 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	root.theme = Inventory2Theme.build()
 	add_child(root)
 	_nodes.build(root)
+	_detail = Inventory2Detail.new(_nodes.card, _texts)
 	_layout.hints = _nodes.hints
 	_layout.close_button = _nodes.close_button
 	root.resized.connect(_fit_window.bind(root))
 	_fit_window(root)
 	_write_fixed()
 	_connect_controls()
+	# Com o livro aberto, os textos da tela que ficariam atrás dele somem.
+	opened.connect(_hidden_layers.hide_below.bind(self))
+	closed.connect(_hidden_layers.restore)
 	refresh()
 	return true
+
+
+## Se a tela sair de cena ainda aberta, o que ela escondeu volta.
+func _exit_tree() -> void:
+	_hidden_layers.restore()
 
 
 func open() -> void:
@@ -83,13 +97,26 @@ func set_query(query: String) -> void:
 
 func set_order(order: int) -> void:
 	_order = order
-	_nodes.order.select(order)
 	_filter_changed()
 
 
 func toggle_mode() -> void:
 	_as_list = not _as_list
 	_show()
+	_nodes.reveal(_selected)
+
+
+## Os botões Grade e Lista: clicar no que já vale só o mantém marcado.
+func _choose_mode(as_list: bool) -> void:
+	if _as_list != as_list:
+		toggle_mode()
+		return
+	_shown = ""
+	_show()
+
+
+func _next_order() -> void:
+	set_order(ORDER_CYCLE[(ORDER_CYCLE.find(_order) + 1) % ORDER_CYCLE.size()])
 
 
 func select(key: String) -> void:
@@ -147,10 +174,12 @@ func _show() -> void:
 func _rebuild() -> void:
 	var focus_key: String = _focused_key()
 	var was_on_action: bool = is_inside_tree() and get_viewport().gui_get_focus_owner() == _nodes.card.action
+	# Só depois de anotado o foco: mover os nós de lugar o solta.
+	_nodes.arrange(_as_list)
 	_show_filters()
 	_show_entries()
 	_show_slots()
-	_show_detail()
+	_detail.show(_model, Inventory2Entries.find(_entries, _selected), _is_paused)
 	# O botão do cartão some e volta no redesenho e perde o foco: devolve-o (ou à entrada escolhida), para o teclado não ficar sem lugar.
 	if was_on_action:
 		if _nodes.card.action.visible and not _nodes.card.action.disabled:
@@ -188,8 +217,14 @@ func _focus_first() -> void:
 	tile.grab_focus()
 
 
+## As entradas à mostra, na ordem da tela: no livro-razão em Tudo, grupo por grupo (a ordem escolhida vale dentro de cada um).
 func _listed() -> Array[Inventory2Entries.Entry]:
-	return Inventory2Entries.filtered(_entries, _category, _subfilter, _query, _order)
+	if not (_as_list and _category == Inventory2Entries.Category.ALL):
+		return Inventory2Entries.filtered(_entries, _category, _subfilter, _query, _order)
+	var grouped: Array[Inventory2Entries.Entry] = []
+	for group: int in Inventory2Ledger.GROUPS:
+		grouped.append_array(Inventory2Entries.filtered(_entries, group, Inventory2Entries.Subfilter.ALL, _query, _order))
+	return grouped
 
 
 func _first_listed() -> String:
@@ -215,35 +250,38 @@ func _fit_window(root: Control) -> void:
 
 
 func _write_fixed() -> void:
-	_nodes.title.text = _word("title")
 	_nodes.close_button.text = _word("close")
 	_nodes.close_top.tooltip_text = _word("close")
 	_nodes.over_note.text = _word("over_note")
-	_nodes.tab_equipment.text = _word("tab.equipment")
-	_nodes.tab_appearance.text = _word("tab.appearance")
-	_nodes.tab_appearance.tooltip_text = _word("slot_unavailable")
-	_nodes.preview_note.text = _word("preview.image" if _nodes.preview.load_picture() else "preview.silhouette")
+	_nodes.equipment_title.text = _word("page.equipment")
+	_nodes.backpack_title.text = _word("page.backpack")
+	for slot: String in _nodes.slot_names:
+		_nodes.slot_names[slot].text = _word("slot_short.armor" if slot == "armor" else "slot." + slot)
 	for attribute: String in _nodes.attributes:
 		_nodes.attributes[attribute].text = _word("attr." + attribute)
-	_nodes.attributes_note.text = _word("attr.later")
+	_nodes.attributes_note.text = _word("slots_note")
 	for category: int in _nodes.categories:
 		_nodes.categories[category].text = _word(CATEGORY_KEYS[category])
 	for subfilter: int in _nodes.subfilters:
 		_nodes.subfilters[subfilter].text = _word(SUBFILTER_KEYS[subfilter])
 	_nodes.search.placeholder_text = _word("search")
-	for key: String in ORDER_KEYS:
-		_nodes.order.add_item(_word(key))
+	_nodes.mode_grid.text = _word("mode.grid")
+	_nodes.mode.text = _word("mode.list")
+	_nodes.ledger_title.text = _word("page.ledger")
+	for column: String in _nodes.heads:
+		_nodes.heads[column].text = _word("column." + ("item" if column == "name" else column))
+	_nodes.worn.title.text = _word("worn_now")
+	for slot: String in _nodes.worn.names:
+		_nodes.worn.names[slot].text = _word("slot_short.armor" if slot == "armor" else "slot." + slot)
 	var unavailable: Array[Button] = [_nodes.categories[Inventory2Entries.Category.MISSION], _nodes.subfilters[Inventory2Entries.Subfilter.ACCESSORIES], _nodes.subfilters[Inventory2Entries.Subfilter.OTHERS]]
 	for button: Button in unavailable:
 		button.disabled = true
 		button.tooltip_text = _word("slot_unavailable")
-	_nodes.category_icons[Inventory2Entries.Category.MISSION].modulate = DIM
 
 
 func _connect_controls() -> void:
 	_nodes.close_button.pressed.connect(close)
 	_nodes.close_top.pressed.connect(close)
-	_nodes.tab_equipment.pressed.connect(func() -> void: _nodes.tab_equipment.button_pressed = true)
 	for category: int in _nodes.categories:
 		_nodes.categories[category].pressed.connect(select_category.bind(category))
 	for subfilter: int in _nodes.subfilters:
@@ -251,8 +289,13 @@ func _connect_controls() -> void:
 	for slot: String in _nodes.slots:
 		_nodes.slots[slot].pressed.connect(press_slot.bind(slot))
 	_nodes.search.text_changed.connect(set_query)
-	_nodes.order.item_selected.connect(set_order)
-	_nodes.mode.pressed.connect(toggle_mode)
+	_nodes.order.pressed.connect(_next_order)
+	_nodes.mode_grid.pressed.connect(_choose_mode.bind(false))
+	_nodes.mode.pressed.connect(_choose_mode.bind(true))
+	for column: String in Inventory2Ledger.ORDERS:
+		_nodes.heads[column].pressed.connect(set_order.bind(Inventory2Ledger.ORDERS[column]))
+	for slot: String in _nodes.worn.plates:
+		_nodes.worn.plates[slot].pressed.connect(press_slot.bind(slot))
 	_nodes.card.action.pressed.connect(act)
 	_nodes.card.action.gui_input.connect(_action_input)
 
@@ -263,7 +306,11 @@ func _show_filters() -> void:
 	for subfilter: int in _nodes.subfilters:
 		_nodes.subfilters[subfilter].set_pressed_no_signal(subfilter == _subfilter)
 	_nodes.subfilter_bar.visible = _category == Inventory2Entries.Category.EQUIPMENT
-	_nodes.mode.text = _word("mode.grid" if _as_list else "mode.list")
+	_nodes.mode_grid.set_pressed_no_signal(not _as_list)
+	_nodes.mode.set_pressed_no_signal(_as_list)
+	_nodes.order.text = _word(ORDER_KEYS[_order])
+	for column: String in Inventory2Ledger.ORDERS:
+		_nodes.heads[column].set_pressed_no_signal(Inventory2Ledger.ORDERS[column] == _order)
 
 
 func _show_entries() -> void:
@@ -271,20 +318,35 @@ func _show_entries() -> void:
 	_nodes.grid.visible = not _as_list
 	_nodes.list.visible = _as_list
 	var listed: Array[Inventory2Entries.Entry] = _listed()
+	var group_shown: int = -1
 	for entry: Inventory2Entries.Entry in listed:
-		var badge: String = _word("quantity", {"quantity": entry.quantity}) if entry.good != null else ""
 		var broken: String = _word("broken_mark") if entry.item != null and entry.item.is_broken else ""
 		var button: Button
 		if _as_list:
-			button = _nodes.add_row(entry, _word("row", {"item": entry.name, "weight": entry.weight}), badge, broken)
+			var group: int = Inventory2Ledger.group_of(entry)
+			if _category == Inventory2Entries.Category.ALL and group != group_shown:
+				group_shown = group
+				_nodes.add_group(Inventory2Ledger.GROUPS[group], _word("category." + Inventory2Ledger.GROUPS[group]))
+			button = _add_row(entry, broken)
 		else:
-			button = _nodes.add_tile(entry, badge, broken)
+			button = _nodes.add_tile(entry, _word("quantity", {"quantity": entry.quantity}) if entry.good != null else "", broken)
 		button.tooltip_text = entry.name
 		button.set_pressed_no_signal(entry.key == _selected)
 		button.pressed.connect(select.bind(entry.key))
 		button.gui_input.connect(_entry_input.bind(entry.key))
+	if not _as_list:
+		_nodes.fill_blanks()
 	_nodes.empty.visible = listed.is_empty()
 	_nodes.empty.text = _word("empty") if _model.is_valid() else _texts.get_text(KEY_UNAVAILABLE)
+
+
+func _add_row(entry: Inventory2Entries.Entry, broken: String) -> Button:
+	if entry.item == null:
+		# O bem não tem qualidade nem durabilidade.
+		var none: String = _word("value.none")
+		return _nodes.add_row(entry, none, none, broken)
+	var durability: String = _word("value.durability_short", {"durability": entry.item.durability, "durability_max": entry.item.durability_max})
+	return _nodes.add_row(entry, Inventory2Detail.tier_and_number(_texts, entry.item), durability, broken)
 
 
 ## O segundo clique de um duplo clique no botão do cartão não vale: o primeiro troca "Equipar" por "Desequipar" e o segundo desfaria sem querer.
@@ -303,55 +365,42 @@ func _entry_input(event: InputEvent, key: String) -> void:
 		activate(key)
 
 
-## Só os slots que a ponte lista operam; os demais ficam apagados, com cadeado e sem ação.
+## Só os lugares que a ponte lista operam; os demais ficam desligados, com o "em breve". A prévia segue a arma na mão.
 func _show_slots() -> void:
 	var operable: Array[String] = _model.slots()
 	for slot: String in _nodes.slots:
 		var button: Button = _nodes.slots[slot]
 		var icon: Inventory2Icon = _nodes.slot_icons[slot]
-		var slot_name: String = _word("slot." + slot)
 		button.disabled = not operable.has(slot)
+		icon.visible = not button.disabled
 		if button.disabled:
-			button.text = slot_name
+			button.text = _word("slot_closed")
 			button.tooltip_text = _word("slot_unavailable")
-			icon.icon_id = Inventory2Icon.LOCK
-			icon.modulate = DIM
 			continue
 		var piece: InventoryViewModel.ItemRow = _model.equipped_in(slot)
-		button.text = _word("slot_value", {"slot": slot_name, "item": _name_of(piece) if piece != null else _word("slot_empty")})
-		button.tooltip_text = ""
+		button.text = ""
+		button.tooltip_text = _name_of(piece) if piece != null else _word("slot_empty")
 		icon.icon_id = piece.def_id if piece != null else EMPTY_SLOT_ICONS.get(slot, Inventory2Icon.UNKNOWN)
 		icon.modulate = Color.WHITE if piece != null else DIM
+		Inventory2Slots.mark_broken(button, icon, _word("broken_mark") if piece != null and piece.is_broken else "")
+	var has_picture: bool = _nodes.preview.show_weapon(_model.equipped_in("weapon") != null)
+	_nodes.preview_note.text = _word("preview.image" if has_picture else "preview.silhouette")
+	_show_worn()
 
 
-## O cartão da entrada escolhida: ícone e nome; da peça, o estado, a raridade e o botão; e as linhas chave/valor do que ela tem.
-func _show_detail() -> void:
-	var card: Inventory2Card = _nodes.card
-	var entry: Inventory2Entries.Entry = Inventory2Entries.find(_entries, _selected)
-	if entry == null:
-		card.show_nothing(_word("detail.none"))
-		return
-	card.show_entry(entry.icon_id, entry.name)
-	if entry.good != null:
-		_field("type", _word("type." + entry.good.category))
-		_field("quantity", str(entry.quantity))
-		_field("weight", str(entry.weight))
-		return
-	var item: InventoryViewModel.ItemRow = entry.item
-	var place: String = "equipped" if item.is_equipped() else "backpack"
-	card.show_state(_word(("state.broken_" if item.is_broken else "state.") + place), item.is_broken)
-	card.show_rarity(_word("rarity." + item.rarity), item.rarity)
-	_field("type", _word("type." + item.slot))
-	_field("quality", _word("value.quality", {"tier": _texts.get_text(KEY_QUALITY_TIER % item.quality_tier), "quality": item.quality}))
-	_field("durability", _word("value.durability", {"durability": item.durability, "durability_max": item.durability_max}))
-	_field("weight", str(entry.weight))
-	# Peça quebrada não equipa, mas a que já está no slot pode sair.
-	var can_act: bool = not _is_paused and not (item.is_broken and not item.is_equipped())
-	card.show_action(_word("unequip" if item.is_equipped() else "equip"), can_act)
-
-
-func _field(field: String, value: String) -> void:
-	_nodes.card.set_field(field, _word("field." + field), value)
+## O "Vestindo agora" da ficha grande: o que está em cada lugar que opera.
+func _show_worn() -> void:
+	# Sem inventário não se sabe o que está vestido: o quadro some em vez de dizer "vazio".
+	_nodes.worn.visible = _as_list and _model.is_valid()
+	for slot: String in Inventory2Worn.SLOTS:
+		var piece: InventoryViewModel.ItemRow = _model.equipped_in(slot)
+		if piece == null:
+			_nodes.worn.show_slot(slot, EMPTY_SLOT_ICONS[slot], DIM, _word("slot_empty"), Inventory2Theme.COLOR_MUTED, _word("slot_empty"))
+		elif piece.is_broken:
+			# A linha de baixo diz a palavra no lugar da qualidade (que segue no cartão e na linha da peça).
+			_nodes.worn.show_slot(slot, piece.def_id, Inventory2Tiles.BROKEN_TINT, _word("broken_mark"), Inventory2Theme.COLOR_WARN, _name_of(piece))
+		else:
+			_nodes.worn.show_slot(slot, piece.def_id, Color.WHITE, Inventory2Detail.tier_and_number(_texts, piece), Inventory2Theme.tier_color(piece.quality_tier), _name_of(piece))
 
 
 ## O rodapé: o peso com a barra (a marca é o limite) e, acima dele, o texto em vermelho com o aviso; a capacidade e as moedas.
