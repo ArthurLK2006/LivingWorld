@@ -4,7 +4,8 @@ extends RefCounted
 ## `core` (o posto NÃO é dono: não tem conta nem inventário). Aqui mora o que é do posto: assentamento, local, ofício esperado, equipe desejada, salário por hora, trabalhadores (`worker_ids`, em ordem crescente) e o estado (pago ou parado
 ## por `NO_FUNDS`). A cada HORA (`hour_step`), por posto em ordem de `post_id` e ANTES dos locais de produção (passo 0): o mercado paga `wage_per_hour` a cada trabalhador, tudo ou nada (`WagePayer`, motivo `salary`), e o posto anuncia UM
 ## `WagesPaid`; se a conta do mercado não cobre a folha DAQUELE posto, ele para por `NO_FUNDS` e ninguém recebe naquela hora (sem evento: o posto não publica `ProductionStopped`). Provisório até a Fase 4, SEM marca `TEMP-LW-` (regra de jogo).
-## Nunca sorteia nem olha o relógio.
+## Horas de serviço (`set_service_hours`, OPCIONAL e fora do save): o posto FECHADO na hora do dia do ofício dele não tem folha, evento nem parada, como o posto sem equipe; sem elas (o padrão) o posto paga toda hora, como antes. Nunca sorteia nem tem relógio próprio: a hora absoluta
+## vem de quem chama `hour_step`.
 
 const NO_FUNDS: String = "NO_FUNDS"
 const KEY_POSTS: String = "posts"
@@ -19,11 +20,18 @@ const KEY_STOPPED: String = "stopped"
 var _markets: MarketBook
 var _payer: WagePayer
 var _posts: Dictionary[int, Dictionary] = {}
+## As horas de serviço por ofício (configuração das definições, não estado: não vai no save). Nulo = nenhum posto fecha.
+var _hours: ServiceHours
 
 
 func _init(market_book: MarketBook, wage_payer: WagePayer) -> void:
 	_markets = market_book
 	_payer = wage_payer
+
+
+## Passa a valer a tabela de horas de serviço (nula ou vazia: nenhum posto fecha).
+func set_service_hours(hours: ServiceHours) -> void:
+	_hours = hours
 
 
 ## Registra o posto `post_id`: pago, sem equipe. Falha se o ID ou o local já têm posto.
@@ -88,14 +96,19 @@ func state_of(post_id: int) -> Dictionary:
 	return state
 
 
-## A folha da hora de TODOS os postos; devolve um `WagesPaid` por posto pago para quem chama publicar. Sem equipe ou com salário 0 não há folha nem evento (e o posto não está parado).
-func hour_step() -> Array[SimEvent]:
+## A folha da hora de TODOS os postos; devolve um `WagesPaid` por posto pago para quem chama publicar. `hour` é a hora ABSOLUTA (como em `ProductionBook.hour_step`; a hora do dia é o resto por 24). Sem equipe ou com salário 0 não há folha nem evento (e o posto não está parado); o posto
+## fechado nesta hora do dia, pelas horas de serviço do ofício dele, também não (mesmo caminho: sem folha, sem evento, não parado). Aberto, tudo segue igual, inclusive parar por `NO_FUNDS`.
+func hour_step(hour: int = 0) -> Array[SimEvent]:
 	var events: Array[SimEvent] = []
+	var hour_of_day: int = posmod(hour, SimClock.HOURS_PER_DAY)
 	for post_id: int in post_ids():
 		var state: Dictionary = _posts[post_id]
 		var workers: Array = state[KEY_WORKERS]
 		var wage: int = state[KEY_WAGE]
 		if workers.is_empty() or wage <= 0:
+			state[KEY_STOPPED] = false
+			continue
+		if _hours != null and not _hours.is_open(state[KEY_OCCUPATION], hour_of_day):
 			state[KEY_STOPPED] = false
 			continue
 		var market_id: int = _markets.market_of(state[KEY_SETTLEMENT])

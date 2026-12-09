@@ -31,6 +31,8 @@ var gather_tiers: Array[GatherTierDef] = []
 var forgeable_goods: Array[ForgeableGoodDef] = []
 ## O parâmetro da venda de equipamento ao mercado (LW-148c C5-T1; `buyback_params.json`, lido pelo `BuybackParamsLoader`): OPCIONAL e fora do construtor. Nulo = sem venda. O `EconomySetup` o carrega (LW-148c C5-T4) e o `SaleEngine` (C5-T3) o lê para o `buyback_bp`; os testes de economia o põem aqui direto, como os de fluxo e da forja.
 var buyback_params: BuybackParams
+## As horas de serviço dos postos (`service_hours.json`, lido pelo `ServiceHoursLoader`; PROPOSTA): OPCIONAIS e fora do construtor. Sem o arquivo a tabela é vazia (nenhum ofício tem janela) e todo posto paga toda hora, como antes. O `EconomySetup` a põe aqui e o `ServicePostBook` a recebe na criação.
+var service_hours: ServiceHours = ServiceHours.new()
 
 
 func _init(good_defs: Array[GoodDef] = [], kind_defs: Array[OwnerKindDef] = [], targets: Array[MarketTargetDef] = [], params: PriceParams = null, development_build: bool = false, rules: TradeRules = null, recipe_defs: Dictionary[String, RecipeDef] = {}, params_of_sites: SiteParams = null, site_defs: Array[SiteDef] = [], post_defs: Array[PostDef] = [], caravan: CaravanParams = null, template_defs: Array[ContractTemplateDef] = [], limit_defs: Array[ContractLimitDef] = []) -> void:
