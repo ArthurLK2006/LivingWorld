@@ -1,0 +1,130 @@
+
+## coletor / V0 (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 7790 a 8035 | 5426 a 5641 | 3407 a 3456 | 244 a 312 | 4 a 5
+- metal produzido por dezena: 66 | 0 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 0 | 0
+- peças fabricadas por dezena: 0 | 0 | 0 | 0
+- salário de posto por dezena: 6480 a 6500 | 4022 a 4198 | 3685 a 3821 | 275 a 342
+- salário de posto em 40 dias: 14569 a 14794
+- % das moedas com os moradores no dia 40: 88
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 93 a 97
+
+## coletor / J (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 7790 a 8035 | 5662 a 5925 | 3883 a 4108 | 1183 a 1469 | 2 a 6
+- metal produzido por dezena: 66 | 0 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 0 | 0
+- peças fabricadas por dezena: 0 | 0 | 0 | 0
+- salário de posto por dezena: 6722 a 6744 | 4478 a 4488 | 4401 a 4464 | 2118 a 2560
+- salário de posto em 40 dias: 17741 a 18186
+- % das moedas com os moradores no dia 40: 75 a 77
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 92 a 93
+
+## coletor / FJ (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 7790 a 8035 | 6262 a 6524 | 4445 a 4665 | 2139 a 2176 | 1715 a 1761
+- metal produzido por dezena: 66 | 0 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 0 | 0
+- peças fabricadas por dezena: 0 | 0 | 0 | 0
+- salário de posto por dezena: 6122 a 6145 | 4403 a 4434 | 3587 a 3787 | 1066 a 1171
+- salário de posto em 40 dias: 15283 a 15486
+- % das moedas com os moradores no dia 40: 74 a 75
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 93 a 97
+
+## ferreiro / V0 (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 8034 a 8279 | 5852 a 5943 | 3692 a 3949 | 411 a 759 | 0 a 5
+- metal produzido por dezena: 48 | 0 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 0 | 0
+- peças fabricadas por dezena: 8 | 0 | 0 | 0
+- salário de posto por dezena: 6430 a 6458 | 3994 a 4162 | 3797 a 4016 | 453 a 808
+- salário de posto em 40 dias: 14842 a 15250
+- % das moedas com os moradores no dia 40: 89
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 93 a 96
+
+## ferreiro / J (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 8034 a 8279 | 6248 a 6310 | 4857 a 5140 | 1928 a 2433 | 1 a 170
+- metal produzido por dezena: 48 | 0 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 0 | 0
+- peças fabricadas por dezena: 12 | 5 a 7 | 1 a 3 | 0
+- salário de posto por dezena: 6564 a 6598 | 4378 a 4470 | 4362 a 4448 | 2965 a 3247
+- salário de posto em 40 dias: 18289 a 18677
+- % das moedas com os moradores no dia 40: 81 a 86
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 93 a 95
+
+## ferreiro / AGS (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 7942 a 8106 | 5762 a 6150 | 2872 a 3792 | 391 a 682 | 3 a 6
+- metal produzido por dezena: 42 | 0 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 6 a 175 | 240
+- peças fabricadas por dezena: 6 | 0 | 0 | 0
+- salário de posto por dezena: 6374 a 6410 | 3840 a 4002 | 2528 a 4059 | 441 a 720
+- salário de posto em 40 dias: 13219 a 15155
+- % das moedas com os moradores no dia 40: 88 a 89
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 93 a 98
+
+## ferreiro / JAS (1 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 8106 | 6235 | 3723 | 1076 | 6
+- metal produzido por dezena: 69 | 120 | 81 | 9
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 89 | 236
+- peças fabricadas por dezena: 15 | 42 | 31 | 4
+- salário de posto por dezena: 6528 | 4330 | 3675 | 1708
+- salário de posto em 40 dias: 16241
+- % das moedas com os moradores no dia 40: 86
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 99
+
+## ferreiro / JGS (1 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 8279 | 6310 | 5072 | 2433 | 170
+- metal produzido por dezena: 48 | 0 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 0 | 0
+- peças fabricadas por dezena: 12 | 6 | 2 | 0
+- salário de posto por dezena: 6598 | 4382 | 4448 | 3222
+- salário de posto em 40 dias: 18650
+- % das moedas com os moradores no dia 40: 82
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 93
+
+## ferreiro / JAGS (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 7942 a 8106 | 6085 a 6270 | 3426 a 4718 | 996 a 1556 | 0 a 3
+- metal produzido por dezena: 81 a 84 | 111 a 129 | 72 a 126 | 3 a 24
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 1 a 131 | 223 a 237
+- peças fabricadas por dezena: 19 a 20 | 39 a 46 | 29 a 42 | 3 a 14
+- salário de posto por dezena: 6488 a 6500 | 4402 a 4602 | 3699 a 4168 | 1570 a 2128
+- salário de posto em 40 dias: 16159 a 17352
+- % das moedas com os moradores no dia 40: 85 a 87
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 96 a 98
+
+## ferreiro / FJAGS (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 7942 a 8106 | 6765 a 6951 | 4535 a 5964 | 1722 a 3531 | 1345 a 1633
+- metal produzido por dezena: 66 a 90 | 123 a 126 | 123 a 129 | 114 a 129
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 0 | 0
+- peças fabricadas por dezena: 14 a 22 | 42 a 44 | 42 a 50 | 42 a 47
+- salário de posto por dezena: 5810 a 5848 | 3840 a 3966 | 3761 a 3840 | 1798 a 3288
+- salário de posto em 40 dias: 15247 a 16922
+- % das moedas com os moradores no dia 40: 78 a 79
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 94 a 98
+
+## ferreiro / P22 (2 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 8017 a 8164 | 5368 a 5740 | 2748 a 3185 | 1469 a 1833 | 5 a 125
+- metal produzido por dezena: 162 | 54 a 93 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 31 a 104 | 240 | 240
+- peças fabricadas por dezena: 79 a 82 | 41 a 57 | 0 | 0
+- salário de posto por dezena: 5736 a 5804 | 3555 a 4316 | 2467 a 2720 | 2056 a 2082
+- salário de posto em 40 dias: 13882 a 14854
+- % das moedas com os moradores no dia 40: 69 a 71
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 94 a 98
+
+## mercador / V0 (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 7921 a 8116 | 5217 a 5493 | 2280 a 2409 | 4 a 6 | 5 a 6
+- metal produzido por dezena: 48 | 0 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 0 | 0
+- peças fabricadas por dezena: 0 | 0 | 0 | 0
+- salário de posto por dezena: 6304 a 6430 | 3868 a 3974 | 2369 a 2476 | 43 a 56
+- salário de posto em 40 dias: 12690 a 12814
+- % das moedas com os moradores no dia 40: 88 a 90
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 91 a 95
+
+## mercador / F (3 semente(s))
+- caixa dos mercados nos dias 1/10/20/30/40: 7921 a 8116 | 5777 a 6073 | 2873 a 3176 | 1799 | 1802 a 1803
+- metal produzido por dezena: 48 | 0 | 0 | 0
+- horas da fundição travada por mercado sem dinheiro, por dezena: 0 | 0 | 0 | 0
+- peças fabricadas por dezena: 0 | 0 | 0 | 0
+- salário de posto por dezena: 5730 a 5832 | 3812 a 3975 | 1166 a 1448 | 43 a 52
+- salário de posto em 40 dias: 10893 a 11198
+- % das moedas com os moradores no dia 40: 80 a 82
+- % de refeições grátis de quem tinha dinheiro, dias 31-40: 91 a 95
