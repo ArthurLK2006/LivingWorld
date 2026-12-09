@@ -15,6 +15,8 @@ const MERCHANT_OCCUPATION: String = "merchant"
 ## Os dois números da regra, DIFERENTES de propósito (3 dias de compra por semana e 1 dia de reserva): se a ligação do `npc` os trocasse ou usasse um no lugar do outro, o resultado mudaria (ver os testes de baixo).
 const HOUSEHOLD_UNITS: int = 3
 const HOUSEHOLD_RESERVE_DAYS: int = 1
+## Lenha de sobra em cada mercado (mais que os 138 moradores juntos).
+const WOOD_STOCK_FOR_ALL: int = 200
 
 
 func _rows(file_name: String) -> Array:
@@ -37,6 +39,11 @@ func _game(units: int = HOUSEHOLD_UNITS, reserve_days: int = HOUSEHOLD_RESERVE_D
 	assert_true(economy_setup.result.ok, economy_setup.result.message)
 	for good: GoodDef in economy_setup.definitions.goods:
 		good.household_use = good.id == "wood"
+	## No dia de feira TODOS os moradores compram juntos; o estoque de lenha dos dados (40 no povoado B) não cobriria todos e o teste não poderia mais exigir que guarde lenha exatamente quem a conta manda comprar. Estoque de sobra (e meta igual, para o preço ficar o de hoje): o que se prova aqui são os dias, não o estoque.
+	for target: MarketTargetDef in economy_setup.definitions.market_targets:
+		if target.good_id == "wood":
+			target.target_stock = maxi(target.target_stock, WOOD_STOCK_FOR_ALL)
+			target.initial_stock = maxi(target.initial_stock, target.target_stock)
 	economy_setup.definitions.production_sites.clear()
 	economy_setup.definitions.service_posts.clear()
 	var npc_setup: NpcSetup = NpcSetup.from_dir(DATA_DIR, _places())
@@ -132,7 +139,7 @@ func test_the_residents_burn_wood_in_the_assembled_game_and_a_save_in_the_middle
 
 
 ## A conta explícita, com os números do teste (3 por semana, 1 dia de reserva). O dia de feira é o MESMO para todos (`p = dia % 7`): `floor((p+1)*3/7) - floor(p*3/7)` vale 0, 0, 1, 0, 1, 0, 1 para `p` de 0 a 6, então se compra nos dias 2, 4 e 6, nunca em dois dias seguidos. O mundo começa no dia 2: compram no 2, gastam no 3 (sem compra) e compram de novo no 4.
-## Com os dados de hoje, a reserva de 1 dia (120 pontos de fome = 4 grãos a 5 moedas) cabe nas 60 moedas do `npc` junto da lenha; quem compra é quem a conta manda (e só se o mercado do povoado tem lenha: a unidade que falta se perde por regra).
+## Com os dados de hoje, a reserva de 1 dia (120 pontos de fome = 4 grãos a 5 moedas) cabe nas 60 moedas do `npc` junto da lenha; com lenha de sobra nos mercados (ver `_game`), compra exatamente quem a conta manda.
 func test_three_buying_days_a_week_and_one_day_of_reserve_decide_who_buys_and_burns() -> void:
 	var game: Array = _game()
 	var runner: SimulationRunner = game[0]
@@ -148,8 +155,7 @@ func test_three_buying_days_a_week_and_one_day_of_reserve_decide_who_buys_and_bu
 	runner.run_steps(DAY)
 	var holders_day_2: Array[int] = _holders(economy, npc)
 	assert_gt(holders_day_2.size(), 0, "Fim do dia 2: há quem guarde a lenha comprada.")
-	for npc_id: int in holders_day_2:
-		assert_true(buy_on_day_2.has(npc_id), "O morador %d guarda lenha no fim do dia 2, mas a conta não o mandava comprar." % npc_id)
+	assert_eq(holders_day_2, buy_on_day_2, "Fim do dia 2: guarda a lenha quem a conta mandava comprar, e só esses.")
 	assert_eq(_burned_wood(economy), 0, "Ninguém gasta no próprio dia da compra.")
 	runner.run_steps(DAY)
 	assert_eq(_burned_wood(economy), holders_day_2.size(), "Dia 3: cada comprador do dia 2 gastou 1 lenha, nem mais nem menos.")
@@ -157,8 +163,7 @@ func test_three_buying_days_a_week_and_one_day_of_reserve_decide_who_buys_and_bu
 	runner.run_steps(DAY)
 	var holders_day_4: Array[int] = _holders(economy, npc)
 	assert_gt(holders_day_4.size(), 0, "Fim do dia 4: compram de novo.")
-	for npc_id: int in holders_day_4:
-		assert_true(buy_on_day_4.has(npc_id), "O morador %d guarda lenha no fim do dia 4, mas a conta não o mandava comprar." % npc_id)
+	assert_eq(holders_day_4, buy_on_day_4, "Fim do dia 4: guarda a lenha quem a conta mandava comprar, e só esses.")
 	assert_true(economy.peek_goods_conservation().ok)
 	runner.world.teardown()
 
