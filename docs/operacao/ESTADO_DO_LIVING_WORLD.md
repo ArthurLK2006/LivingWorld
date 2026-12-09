@@ -2,6 +2,13 @@
 
 Relatório central e único: atualizado a cada marco, neste arquivo. As quatro sessões avisam o Maestro e ele consolida aqui ([MAESTRO.md](MAESTRO.md) §9; a fila em [FILA.md](FILA.md); as suas orientações de 06/12 em [DECISOES_ARTHUR_06-12.md](DECISOES_ARTHUR_06-12.md)). **Nenhum aceite foi registrado em seu nome além do visual do ferreiro (06/12), que não é tarefa do roadmap; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.**
 
+## Atualização de 08/12/2026 (vale sobre o painel abaixo, que é de 07/12)
+- **Entrou no `main`:** a guerreira e o salto animado (os dois ainda desligados: nada muda no que você vê); a lenha dos moradores (DEC-248); a escala das telas (a interface cresce junto com a janela; em 1152x648 nada muda).
+- **Em andamento:** correção do cancelar coleta (#341; não há botão de cancelar no jogo ainda); economia estudando metal e circulação do dinheiro; interface no Inventário 2.0 e na oficina; arte nas armaduras de pano.
+- **Efeito da escala no Inventário 2.0 (ainda fora do `main`):** em tela grande o painel novo ocupa a mesma proporção da janela pequena (cerca de 94% da largura em 1920x1080, contra 73% sem escala); o teto de tamanho do estudo B quase não atua. A interface decide com você se quer mais mundo em volta.
+- **Espera você:** o teste da Prova 1 (prioridade) e a P47 (fatias do Inventário 2.0); sem pressa, P48 e P49 (peças de armadura).
+- **Placar:** 98 de 192, sem aceite novo.
+
 ## Painel (os oito pontos que você pediu)
 **1. Progresso oficial do roadmap.** 98 de 192 tarefas aceitas por você (51,0%; último aceite em 14/11). Dez estão prontas sem o seu aceite (seção 3). Percentual de tarefas **não é** tempo restante.
 

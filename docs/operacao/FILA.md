@@ -3,6 +3,12 @@
 Reflete o roadmap oficial ([DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md)) e o [ROADMAP_STATUS.md](../ROADMAP_STATUS.md); **não os substitui** (em conflito, valem eles). O Maestro a atualiza a cada PR. Método aprovado por Arthur em 14/11/2026 (Opção A: roadmap integral, sem corte nem antecipação de fase).
 
 ## Fila única das quatro frentes (07/12/2026, leia primeiro)
+**Atualização de 08/12** (vale sobre as linhas de 07/12 abaixo; decisões em [DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)):
+- No `main`: guerreira (#332, os 10 PRs da arte) e salto (#330), ambos **desligados** (nada muda no que se vê no jogo); DEC-248, lenha dos moradores (#337); escala das telas (#340).
+- Em PR: cancelar coleta (#341); Inventário 2.0 (#331, fatias #333 a #335 e tema #339), à espera da P47; economia: fundição (#338) e lenha dos moradores (#342, inclui a #338) em rascunho, "NÃO INTEGRAR", sem ID novo no roadmap; os documentos do #336 esperam a medição das duas juntas.
+- Arte: pano em preparo e couro depois, fora do repositório. Interface: oficina (formato B) e coleta (formato 2) escolhidas, ainda em desenho.
+- **Regra de máquina:** tarefa pesada (bateria completa, medição longa) roda sob `lockf -k .worktrees/pesado.lock`, uma por vez entre as quatro frentes; um arquivo de teste isolado é livre.
+
 `main` `9e875b7` (07/12) · **prioridade imediata (Arthur, 07/12): o teste dele da Prova 1** (aprovada, aprovada com correções ou reprovada). Depois, nesta ordem: corrigir e integrar o primeiro combate; Prova 2 (inimigo que reage e derrota); aceite visual do Inventário 2.0; primeira personagem modular e prévia 3D; avaliar o E2; demais dependências da v0.1 sem ampliar o escopo ([DECISOES_ARTHUR_07-12.md](DECISOES_ARTHUR_07-12.md)). Cada linha tem **um** responsável pela implementação e se liga ao roadmap oficial ou a trabalho já autorizado; o detalhe de cada entrega está no PR. Quem atualiza esta tabela é o `lw-maestro`, a partir dos avisos das frentes. Para depois do primeiro ciclo jogável: ferramentas progressivamente melhores (P45). Na fila do Maestro: o pulo indevido ao fechar inventário ou mercado segurando Espaço (PR próprio, depois do teste da Prova 1) e a vida do jogador no HUD antes da Prova 2.
 
 | # | Tarefa | Frente | Objetivo | Depende de | Arquivos ou módulos | Ramo ou PR | Estado | Próxima ação |
