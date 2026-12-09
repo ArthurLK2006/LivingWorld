@@ -21,6 +21,8 @@ const QUALITY: int = 60
 const CAPACITY: int = 60
 const SWORD_WEIGHT: int = 4
 const ACTION_CANCEL: StringName = &"ui_cancel"
+## Quantos quadros depois de abrir o livro a janela já precisa estar no retângulo da conta (o primeiro quadro pode ainda estar esticado).
+const WINDOW_SETTLE_FRAMES: int = 3
 
 var _app: GameAppNode
 var _original_host: SimulationHostNode
@@ -234,6 +236,29 @@ func test_layout_fits_every_resolution_in_the_worst_case() -> void:
 		gut.p("MEDIDA %s: grade %s, prévia %s, o conteúdo pede %s (equipamento %s, mochila %s)" % [size, UiProbe.screen_rect(_node("Inv2Scroll")), UiProbe.screen_rect(_node("Inv2Preview")), needed, _node("Inv2LeftPage").get_combined_minimum_size(), _node("Inv2RightPage").get_combined_minimum_size()])
 
 
+## Quem muda o tamanho da janela do jogo ANTES de abrir o livro (maximizar, tela cheia) o encontra no retângulo da conta, na primeira abertura e nas seguintes: com o livro fechado os textos com quebra de linha ainda não têm largura e pedem uma linha por letra, e o ajuste feito nessa hora guardava a janela esticada (mais de 2000 px de altura) até a tela mudar de novo. A demonstração consolidada achou o defeito.
+func test_resizing_the_game_window_while_the_book_is_closed_leaves_it_in_the_computed_rectangle() -> void:
+	await _enter("1")
+	_give_every_good()
+	for def_id: String in [SWORD, LIGHT, HEAVY]:
+		_create(def_id)
+	for def_id: String in [SWORD, HEAVY]:
+		assert_true(_host.character.request_equip(_actor_id, _first(def_id)).ok, "O jogador veste %s." % def_id)
+	get_tree().root.size = Vector2i(1440, 900)
+	await _frames(WINDOW_SETTLE_FRAMES)
+	_press(InputActions.INVENTORY_TOGGLE)
+	assert_true(_inventory.is_open(), "A tecla abre o painel.")
+	await _frames(WINDOW_SETTLE_FRAMES)
+	_assert_window_in_place("Primeira abertura, depois de mudar o tamanho com o livro fechado")
+	_press(InputActions.INVENTORY_TOGGLE)
+	assert_false(_inventory.is_open(), "A tecla fecha o painel.")
+	get_tree().root.size = Vector2i(1920, 1080)
+	await _frames(WINDOW_SETTLE_FRAMES)
+	_press(InputActions.INVENTORY_TOGGLE)
+	await _frames(WINDOW_SETTLE_FRAMES)
+	_assert_window_in_place("Segunda abertura, depois de outra mudança com o livro fechado")
+
+
 func test_the_window_floats_over_the_world_and_the_x_closes_it() -> void:
 	await _enter("1")
 	await _open()
@@ -402,6 +427,19 @@ func _enter(flag: String) -> void:
 func _settle() -> void:
 	for frame: int in 3:
 		await get_tree().process_frame
+
+
+func _frames(count: int) -> void:
+	for frame: int in count:
+		await get_tree().process_frame
+
+
+## A janela do livro tem o retângulo que a conta dá para a tela de agora e o que fecha o livro está inteiro à vista.
+func _assert_window_in_place(label: String) -> void:
+	var virtual: Vector2 = get_viewport().get_visible_rect().size
+	assert_eq(UiProbe.screen_rect(_node("Inv2Window")), Inventory2Window.rect_for(virtual), "%s: a janela tem o retângulo da conta em %s." % [label, virtual])
+	for node_name: String in ["Inv2Close", "Inv2CloseTop", "Inv2Hints"]:
+		assert_true(UiProbe.is_fully_in_view(_node(node_name)), "%s: %s inteiro à vista: %s." % [label, node_name, UiProbe.screen_rect(_node(node_name))])
 
 
 func _press(action: StringName) -> void:

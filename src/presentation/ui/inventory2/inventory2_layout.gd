@@ -107,11 +107,13 @@ func build(parent: Control) -> void:
 	_build_bottom(column)
 
 
-## Põe a janela no retângulo que a tela de `viewport` px pede.
+## Põe a janela no retângulo que a tela de `viewport` px pede. O retângulo vai nas MARGENS (offsets) e não em `position` e `size`: o `size` é limitado ao mínimo do conteúdo no momento da conta e guardaria a janela esticada quando o ajuste cai com o livro fechado (os textos com quebra de linha ainda não têm largura e pedem uma linha por letra, como ao maximizar a janela do jogo antes da primeira abertura). Nas margens fica o que se quer: se o mínimo estica a janela, ela volta ao retângulo sozinha quando o mínimo volta ao normal.
 func fit_window(viewport: Vector2) -> void:
 	var rect: Rect2 = Inventory2Window.rect_for(viewport)
-	window.position = rect.position
-	window.size = rect.size
+	window.offset_left = rect.position.x
+	window.offset_top = rect.position.y
+	window.offset_right = rect.end.x
+	window.offset_bottom = rect.end.y
 
 
 ## Grade: o boneco à esquerda e a mochila com o cartão à direita. Lista (o livro-razão): a busca, as colunas e as linhas à esquerda; a ficha grande e o "Vestindo agora" à direita. Os mesmos nós mudam de lugar: nada é criado nem copiado.

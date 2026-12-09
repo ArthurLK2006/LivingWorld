@@ -4,6 +4,8 @@ extends GutTest
 const DURABILITY: int = 100
 const WEIGHT: int = 4
 const QUALITY: int = 70
+## O mínimo que o teste força para esticar a janela (px), maior que qualquer tela.
+const STRETCH_PX: float = 2000.0
 
 var _layout: Inventory2Layout
 
@@ -54,3 +56,15 @@ func _entry(item_id: int, rarity: String, tier: String = "common") -> Inventory2
 	entry.quality = QUALITY
 	entry.item = InventoryViewModel.ItemRow.new(BridgePlayerEquipmentReplies.InventoryItemEntry.new(view))
 	return entry
+
+
+## Com o livro fechado os textos com quebra de linha ainda não têm largura e pedem uma linha por letra: o ajuste da janela feito nessa hora não pode guardá-la esticada. Quando o mínimo volta ao normal, ela volta ao retângulo da conta sozinha.
+func test_a_window_fitted_while_its_content_is_stretched_returns_to_the_computed_rectangle() -> void:
+	var viewport: Vector2 = Vector2(1152.0, 648.0)
+	_layout.window.custom_minimum_size = Vector2(0.0, STRETCH_PX)
+	_layout.fit_window(viewport)
+	await get_tree().process_frame
+	assert_gte(_layout.window.size.y, STRETCH_PX, "Esticada pelo mínimo do conteúdo: o defeito reproduzido.")
+	_layout.window.custom_minimum_size = Vector2.ZERO
+	await get_tree().process_frame
+	assert_eq(Rect2(_layout.window.position, _layout.window.size), Inventory2Window.rect_for(viewport), "Com o mínimo de volta ao normal, a janela está no retângulo da conta.")
