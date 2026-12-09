@@ -47,7 +47,7 @@ Se a resposta for não, o coletor continua sem comprador depois dos primeiros di
 ## 2. Moradores consomem lenha
 - **Problema (comprovado):** ninguém consome lenha nem minério; entre o 2º e o 11º dia os mercados param de comprar e o coletor fica parado 95% do tempo. A espera é toda por falta de comprador: nada de recurso esgotado, mochila ou roteiro (1 semente).
 - **Menor solução:** cada morador, se continuar com dinheiro para 2 dias de comida, compra 2 lenhas por semana no mercado do povoado e as queima. O dinheiro volta ao mercado; nada é criado.
-- **Evidência (3 sementes):** o coletor termina com 2.204 a 2.827 moedas (hoje 291) e espera 19% a 22% do tempo. A espera que sobra: estoque no teto nos primeiros dias e mercado sem dinheiro depois do 30º (1 semente).
+- **Evidência (3 sementes, bancada):** o coletor termina com 2.204 a 2.827 moedas (hoje 291) e espera 19% a 22% do tempo. **No código oficial, medido de novo em 08/12 (1 semente), espera de 47% a 55% e termina com 944 a 1.560 moedas: ver `experimentos/volta-08-12/RESULTADO.md`, seção 2.1.** A espera que sobra: estoque no teto nos primeiros dias e mercado sem dinheiro depois do 30º (1 semente).
 - **Fora desta solução:** o minério continua só com a fundição como comprador. Encomendas pagam o jogador, mas não consomem nada (o bem fica no mercado): complementam, não substituem.
 - **Arquivos:** novo arquivo opcional `data/economy/household_demand.json` e leitor; a compra depois da refeição (a bancada a faz no módulo `npc`, em `npc_trade.gd`; o módulo dono é decisão do Maestro); `docs/modules/economy.md`; testes.
 - **Sem estado novo no save:** a cota sai do número do dia e do morador. A bancada acumulava um crédito em memória, então o desenho oficial precisa ser medido de novo.
