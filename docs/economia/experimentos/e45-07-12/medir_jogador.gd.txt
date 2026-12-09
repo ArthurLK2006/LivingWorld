@@ -96,6 +96,8 @@ func _initialize() -> void:
 	for name: String in _marks:
 		_emit(_days, "marco", name, _marks[name])
 	_emit(_days, "end", "state_hash", state_hash)
+	## Ponto de leitura de integridade consistente (09/12): 1 minuto de jogo depois do último passo, com a fila de eventos já entregue (o hash acima é lido antes e não muda). Lido logo depois do último passo, o mundo pode acusar "EventBus: 1 eventos pendentes não entregues" (8 de 26 corridas de 09/12; nas 8 o aviso some 1 minuto depois).
+	_game.advance_to(_game.minute() + 1)
 	var world_problems: Array = _game.host.runner.world.validate()
 	_emit(_days, "end", "world_problems", world_problems.size())
 	_emit(_days, "end", "harness_problems", _game.problems.size())
