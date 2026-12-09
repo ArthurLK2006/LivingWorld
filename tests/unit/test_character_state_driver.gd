@@ -5,6 +5,8 @@ const BASE: String = "res://assets/characters/lwae/guerreira/"
 const SWORD: String = BASE + "espada_larga.glb"
 const RECIPE: String = "res://assets/characters/quaternius/animations/armed_states.json"
 const KEYS: PackedStringArray = ["sword_attack", "sword_idle", "sword_jog", "sword_walk"]
+## ART-14e: as chaves que o `bind` com o salto junta além dessas.
+const JUMP_KEYS: PackedStringArray = ["jump_air", "jump_land", "jump_start", "sword_jump_air", "sword_jump_land", "sword_jump_start"]
 ## O osso medido na mistura e os limites do "igual" e do "distante" entre duas rotações (1 - |produto escalar|).
 const BONE: String = "thigh_l"
 const SAME: float = 0.00001
@@ -356,3 +358,72 @@ func test_reset_e_bind_depois_de_um_build_novo() -> void:
 	_bound(assembler)
 	assert_false(driver.update(CharacterStateMachine.Intent.new(true, WALK_MPS), STEP), "o bind de outro driver não revive a ligação antiga")
 	assert_false(assembler.has_weapon())
+
+
+## ART-14e: o salto da receita real com um campo trocado.
+func _jump_with(field: String, value: String) -> ArmedStance.Jump:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RECIPE))
+	data["jump"][field] = value
+	var loaded: ArmedStance.LoadResult = ArmedStance.from_json(JSON.stringify(data), "sword")
+	assert_true(loaded.result.ok, loaded.result.message)
+	return loaded.stance.jump
+
+
+## Um quadro no ar, subindo a `vertical` m/s.
+func _flight(driver: CharacterStateDriver, assembler: CharacterAssembler, drawn: bool, vertical: float) -> void:
+	assert_true(driver.update(CharacterStateMachine.Intent.new(drawn, 0.0, CharacterStateMachine.Phase.IDLE, 0.0, 0.0, true, vertical), STEP), "update no ar")
+	_player(assembler).advance(STEP)
+
+
+func test_bind_com_o_salto_junta_as_chaves_dele_e_trava_o_braco_da_arma() -> void:
+	var assembler: CharacterAssembler = _built()
+	var expected: PackedStringArray = _keys(assembler) + KEYS + JUMP_KEYS
+	expected.sort()
+	assert_true(_driver().bind(assembler, _stance, SWORD, _attach, _stance.jump), "bind com o salto")
+	assert_eq(_keys(assembler), expected, "as 4 chaves da postura e as 6 do salto")
+	var idle: Animation = assembler.clip_of("sword_idle")
+	for clip: String in ["jump_start", "jump_air", "jump_land"]:
+		var base: Animation = assembler.clip_of(clip)
+		var composed: Animation = assembler.clip_of("sword_" + clip)
+		var loop: Animation.LoopMode = Animation.LOOP_LINEAR if clip == "jump_air" else Animation.LOOP_NONE
+		assert_eq([base.loop_mode, composed.loop_mode], [loop, loop], "%s: o laço" % clip)
+		var held: PackedInt32Array = PackedInt32Array()
+		for bone: String in _stance.hold_bones:
+			var track: int = composed.find_track(_path(bone), Animation.TYPE_ROTATION_3D)
+			held.append(track)
+			var wanted: Quaternion = idle.rotation_track_interpolate(idle.find_track(_path(bone), Animation.TYPE_ROTATION_3D), _stance.hold_time_s)
+			assert_lt(_gap(composed.rotation_track_interpolate(track, composed.length * 0.5), wanted), SAME, "%s %s travado" % [clip, bone])
+		assert_eq(_changed_tracks(base, composed, held), 0, "%s: as demais trilhas intactas" % clip)
+
+
+func test_o_salto_decola_pousa_e_volta_e_sem_ele_no_bind_o_ar_e_ignorado() -> void:
+	var assembler: CharacterAssembler = _built()
+	var driver: CharacterStateDriver = _driver()
+	assert_true(driver.bind(assembler, _stance, SWORD, _attach, _stance.jump), "bind com o salto")
+	_frame(driver, assembler, true, 0.0)
+	_flight(driver, assembler, true, 5.0)
+	_expect(assembler, "sword_jump_start", true)
+	assert_almost_eq(_player(assembler).current_animation_position, _stance.jump.start_s, 0.0001, "a saída começa já fora do chão")
+	_frame(driver, assembler, true, 0.0)
+	_expect(assembler, "sword_jump_land", true)
+	assert_almost_eq(_player(assembler).current_animation_position, 0.0, 0.0001, "o toque é o começo da aterrissagem")
+	for frame: int in ceili(_stance.jump.land_s / STEP) + 1:
+		_frame(driver, assembler, true, 0.0)
+	_expect(assembler, "sword_idle", true)
+	var plain: CharacterAssembler = _built()
+	_flight(_bound(plain), plain, false, 5.0)
+	_expect(plain, "idle", false)
+
+
+func test_bind_com_o_salto_recusado_nao_muda_nada() -> void:
+	var assembler: CharacterAssembler = _built()
+	var driver: CharacterStateDriver = _driver()
+	var cases: Dictionary[String, ArmedStance.Jump] = {"arquivo do salto inexistente": _jump_with("file", "res://nao/existe.glb"), "clipe do salto ausente": _jump_with("air", "Clipe_Que_Nao_Existe"), "chave do salto ocupada": _stance.jump}
+	var before: PackedStringArray = _keys(assembler)
+	for why: String in cases:
+		if why == "chave do salto ocupada":
+			assert_true(assembler.add_clip("sword_jump_land", Animation.new()))
+			before = _keys(assembler)
+		assert_false(driver.bind(assembler, _stance, SWORD, _attach, cases[why]), why)
+		assert_eq(_keys(assembler), before, "%s: biblioteca intacta" % why)
+		assert_false(driver.update(CharacterStateMachine.Intent.new(true), STEP), "%s: update falso" % why)

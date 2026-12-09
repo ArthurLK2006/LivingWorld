@@ -8,6 +8,9 @@ const GONE: String = "@gone"
 const RAW: String = "@raw"
 ## Quantos casos a tabela de recusas tem (conferir ao acrescentar ou tirar um).
 const CASE_COUNT: int = 141
+## ART-14e: o ativo do salto e quantas recusas a tabela dele tem.
+const JUMP_FILE: String = "res://assets/characters/quaternius/animations/UAL1_Jump_Subset.glb"
+const JUMP_CASE_COUNT: int = 34
 
 
 ## A receita real como dicionário (novo a cada chamada: os casos o alteram à vontade) e a postura `sword` dela.
@@ -210,3 +213,34 @@ func test_a_missing_file_and_the_label_are_reported() -> void:
 	assert_string_contains(missing.result.message, "arquivo não encontrado")
 	assert_eq(_snapshot(missing.stance), _snapshot(ArmedStance.new()), "a postura da falha é vazia")
 	assert_string_contains(ArmedStance.from_json("{", SWORD, "meu_arquivo.json").result.message, "meu_arquivo.json")
+
+
+func test_the_delivered_jump_loads_with_every_value_and_is_optional() -> void:
+	var jump: ArmedStance.Jump = ArmedStance.load_file(RECIPE_FILE, SWORD).stance.jump
+	assert_not_null(jump, "a receita real traz o salto")
+	if jump == null:
+		return
+	assert_eq([jump.file, jump.start_clip, jump.air_clip, jump.land_clip, jump.start_s, jump.land_s, jump.land_moving_s, jump.blend_s], [JUMP_FILE, "Jump_Start", "Jump", "Jump_Land", 0.07, 0.8, 0.06, 0.1], "todos os valores do salto")
+	var without: ArmedStance.LoadResult = ArmedStance.from_json(_with(["jump"], GONE), SWORD)
+	assert_true(without.result.ok, without.result.message)
+	assert_null(without.stance.jump, "sem 'jump' a receita carrega sem salto")
+	for edge: Array in [["start_s", 0], ["land_moving_s", 0], ["blend_s", 0], ["blend_s", 5], ["land_s", 10]]:
+		assert_true(ArmedStance.from_json(_with(["jump", edge[0]], edge[1]), SWORD).result.ok, "na borda: %s" % [edge])
+
+
+func test_every_jump_refusal_names_the_field_and_leaves_an_empty_stance() -> void:
+	var cases: Array = [[_with(["jump"], null), "jump"], [_with(["jump"], []), "jump"], [_with(["jump", "extra"], 1), "extra"], [_with(["jump", "air"], "Jump_Start"), "repete"], [_with(["jump", "land"], "Jump"), "repete"]]
+	for field: String in ArmedStance.JUMP_FIELDS:
+		cases.append([_with(["jump", field], GONE), field])
+	var bad: Dictionary = {"file": [5, "", "x.glb", "res://x.gltf"], "start": [5, "", " "], "air": [null, ""], "land": [[], ""], "start_s": ["0", -0.1, 10.5], "land_s": [0, -1, 10.5], "land_moving_s": [-0.1, 10.5], "blend_s": [-0.1, 5.5]}
+	for field: String in bad:
+		for value: Variant in bad[field]:  # Variant: o valor entra no JSON como veio
+			cases.append([_with(["jump", field], value), field])
+	for row: Array in cases:
+		var loaded: ArmedStance.LoadResult = ArmedStance.from_json(row[0], SWORD)
+		assert_false(loaded.result.ok, "recusa: %s" % row[1])
+		assert_eq(loaded.result.code, ArmedStance.CODE_INVALID)
+		assert_string_contains(loaded.result.message, row[1])
+		assert_null(loaded.stance.jump, "a postura da falha não traz salto")
+		assert_eq(_snapshot(loaded.stance), _snapshot(ArmedStance.new()), "a postura da falha é vazia")
+	assert_eq(cases.size(), JUMP_CASE_COUNT, "a tabela inteira foi percorrida")

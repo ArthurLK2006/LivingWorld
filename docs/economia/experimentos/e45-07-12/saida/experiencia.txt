@@ -1,0 +1,58 @@
+
+## coletor
+| medida | hoje (3) | lenha (3) |
+|---|---|---|
+| horas andando | 0.8 | 13.6 a 14.1 |
+| horas coletando | 0.2 | 1.1 a 1.2 |
+| horas negociando | 0.1 | 0.8 |
+| horas esperando | 18.9 a 19.0 | 3.9 a 4.4 |
+| coletas feitas | 48 a 49 | 318 a 330 |
+| vendas de mercadoria | 17 a 18 | 288 a 301 |
+| recebeu por recursos | 219 a 220 | 2132 a 2755 |
+| gastou em ferramenta | 28 | 28 |
+| dinheiro no fim (começa com 100) | 291 a 292 | 2204 a 2827 |
+| nível de coleta no fim | 11 | 18 |
+
+## ferreiro
+| medida | hoje (3) | lenha (3) | lenha + fundição (3) | lenha + fundição + P22 (2) |
+|---|---|---|---|---|
+| horas andando | 0.7 | 7.3 a 9.5 | 11.0 a 12.2 | 10.4 a 11.8 |
+| horas coletando | 0.1 | 1.3 | 1.3 a 1.5 | 0.8 a 0.9 |
+| horas fabricando | 0.1 | 0.1 | 0.7 a 0.8 | 1.0 a 1.2 |
+| horas negociando | 0.1 | 0.6 | 0.9 a 1.1 | 0.8 a 0.9 |
+| horas esperando | 19.0 | 8.5 a 10.7 | 4.4 a 6.1 | 5.2 a 6.8 |
+| coletas feitas | 32 | 356 a 367 | 319 a 358 | 211 a 236 |
+| peças fabricadas | 8 | 20 | 97 a 122 | 120 a 139 |
+| vendas de mercadoria | 12 | 160 a 175 | 136 a 153 | 94 a 103 |
+| recebeu por recursos | 146 | 1709 a 2652 | 1904 a 3316 | 2026 a 2447 |
+| recebeu por peças | 240 | 600 | 2880 a 3630 | 6080 a 7410 |
+| gastou em metal | 420 | 1599 a 1689 | 4850 a 7010 | 5215 a 6848 |
+| gastou em ferramenta | 28 | 28 | 28 | 28 |
+| dinheiro no fim (começa com 100) | 38 | 692 a 1725 | 6 a 49 | 2660 a 3384 |
+| nível de coleta no fim | 9 | 18 | 18 | 16 |
+| nível de forja no fim | 8 | 13 | 22 a 23 | 37 a 39 |
+
+## mercador
+| medida | hoje (3) | reserva (3) |
+|---|---|---|
+| horas andando | 3.1 a 3.2 | 3.2 a 3.4 |
+| horas negociando | 0.4 | 0.4 |
+| horas esperando | 16.4 a 16.5 | 16.2 a 16.4 |
+| vendas de mercadoria | 70 a 71 | 71 a 76 |
+| viagens de comércio | 70 a 72 | 71 a 76 |
+| recebeu por recursos | 0 a 6 | 0 |
+| recebeu por comércio | 4410 a 4548 | 4504 a 4576 |
+| gastou em mercadoria (comércio) | 3804 a 3843 | 3809 a 3899 |
+| dinheiro no fim (começa com 100) | 687 a 844 | 715 a 845 |
+
+## ferreiro: até a forja 20 (58 espadas pela fórmula do jogo)
+| medida | lenha + fundição (3) | lenha + fundição + P22 (2) |
+|---|---|---|
+| horas até chegar (total) | 9.2 a 10.0 | 3.3 a 3.5 |
+| horas ativas até o fim desse dia | 7.1 a 7.3 | 3.5 a 4.0 |
+|   das quais andando | 5.3 a 5.5 | 2.6 a 3.0 |
+| horas esperando até o fim desse dia | 2.4 a 2.7 | 0.0 |
+| coletas até o fim desse dia | 185 a 203 | 43 a 45 |
+| moedas no fim desse dia | 3 a 77 | 28 a 257 |
+
+Entre parênteses: número de sementes. Habilidades: nada se desbloqueia antes do Profissional (coleta e forja).

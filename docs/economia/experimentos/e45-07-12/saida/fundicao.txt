@@ -1,0 +1,9 @@
+| braço | sementes | lotes da fundição | último dia com lote | lotes dos outros locais | salário pago pelos locais | metal comprado | vezes sem metal à venda | metal no fim | forja no dia 40 | peças | horas até forja 20 (sementes) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| V0 | 3 | 16 | 1 | 246 a 256 | 3442 a 3538 | 24 | 0 | 36 | 8 | 8 | - (0) |
+| F | 3 | 16 | 1 | 246 a 256 | 3442 a 3538 | 24 | 0 | 36 | 8 | 8 | - (0) |
+| FJ | 3 | 16 | 1 | 254 a 265 | 3582 a 3690 | 62 | 185 a 214 | 0 | 13 | 20 | - (0) |
+| AGS | 3 | 14 | 9 | 239 a 243 | 3306 a 3352 | 18 | 0 | 48 | 7 | 6 | - (0) |
+| FJAGS | 3 | 147 a 157 | 40 | 255 a 269 | 5304 a 5342 | 441 a 468 | 0 | 20 a 27 | 23 | 147 a 156 | 9.1 a 10.0 (3) |
+| JAGS | 3 | 95 a 118 | 36 a 40 | 254 a 269 | 4616 a 4868 | 291 a 366 | 0 | 12 a 24 | 22 a 23 | 97 a 122 | 9.2 a 10.0 (3) |
+| J | 3 | 16 | 1 | 254 a 265 | 3582 a 3690 | 62 | 196 a 398 | 0 | 13 | 20 | - (0) |

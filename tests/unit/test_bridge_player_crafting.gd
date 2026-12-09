@@ -475,6 +475,21 @@ func test_cancel_craft_leaves_a_gather_alone_and_cancels_only_the_craft() -> voi
 	assert_eq([_owned(METAL), _port.calls.size()], [SWORD_METAL, 0], "E nada é gasto.")
 
 
+func test_cancel_gather_leaves_a_craft_alone_and_cancels_only_the_gather() -> void:
+	_open_game()
+	_give_tool()
+	_give_metal(SWORD_METAL)
+	var started: BridgePlayerCraftingReplies.StartCraftReply = _start_ok()
+	assert_true(_bridge.request_cancel_gather(_actor_id).ok, "Com uma fabricação em curso o cancelar da coleta é sucesso sem efeito.")
+	assert_true(_bridge.peek_craft(_actor_id).active, "A fabricação em curso continua: quem a cancela é o `request_cancel_craft`.")
+	_advance_to(started.ends_minute)
+	assert_true(_bridge.request_finish_craft(_actor_id).result.ok, "E ela termina normalmente.")
+	_store_position(_point_position(WOOD_POI) + Vector3(-BESIDE_M, 0.0, 0.0))
+	assert_true(_bridge.request_start_gather(_actor_id, WOOD_POI).result.ok)
+	assert_true(_bridge.request_cancel_gather(_actor_id).ok)
+	assert_false(_bridge.peek_gather(_actor_id).active, "A coleta é cancelada.")
+
+
 func test_the_position_report_reads_the_activity_once_and_only_when_it_is_accepted() -> void:
 	_open_game()
 	_give_metal(2 * SWORD_METAL)
