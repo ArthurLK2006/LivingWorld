@@ -1,6 +1,7 @@
 #!/bin/sh
 # LW-093a: prova que o verificador de ids de conteúdo passa com os dados certos e falha, apontando o arquivo e o id, quando um id citado some ou é trocado (constante do
 # código e cada coluna que cita o id de outro módulo: need_id, occupation_id, owner_kind (LW-098f1), settlement_id, place_id, work_place_id, workers_wanted, start_place_id das origens e item_def_id do kit inicial (LW-149a), poi_id, good_id e tool_good_id dos nós de recurso (LW-160b1) e, desde a auditoria de 30/11/2026, as colunas dos postos de serviço, da população, das rotinas por ofício (action_id) e do provisório da comida (yield_occupation_id)) e, desde a LW-148 T1, as colunas das receitas de forja (item_def_id, good_id, station_kind, milestone_tier e instructor_occupation_id, com vazio permitido nas duas últimas) e o id dos patamares de forge_tiers.json, e que volta a passar ao consertar.
+# Pacote econômico de 09/12/2026: o occupation_id das horas de serviço dos postos (economy/service_hours.json, arquivo OPCIONAL: presente é conferido contra os ofícios, ausente passa).
 set -eu
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/lw093a.XXXXXX")
@@ -18,6 +19,8 @@ fresh() {
 edit() { sed "$2" "$tree/data/$1" > "$work/edit.tmp" && mv "$work/edit.tmp" "$tree/data/$1"; }
 sites() { printf '[\n%s\n]\n' "$1" > "$tree/data/economy/production_sites.json"; }
 site() { printf '{"id": "site_x", "settlement_id": "%s", "place_id": "%s", "recipe_id": "bake_bread", "workers_wanted": %s}' "$1" "$2" "$3"; }
+hours() { printf '[\n%s\n]\n' "$1" > "$tree/data/economy/service_hours.json"; }
+hour() { printf '{"id": "%s", "occupation_id": "%s", "from_hour": %s, "to_hour": %s}' "$1" "$2" "$3" "$4"; }
 expect_valid() {
     if ! "$verifier" "$tree" > "$work/output.log" 2>&1; then echo "FALHA: $1 deveria passar"; cat "$work/output.log"; exit 1; fi
     echo "OK: $1"
@@ -72,6 +75,17 @@ edit economy/service_posts.json 's/"place_id": "a_work_06"/"place_id": "ghost_pl
 expect_invalid 'place_id do posto de serviço que não existe' 'economy/service_posts.json' "item 'post_a_guard'" "campo 'place_id'" 'ghost_place'
 edit economy/service_posts.json 's/"occupation_id": "guard"/"occupation_id": "ghost_job"/'
 expect_invalid 'occupation_id do posto de serviço que não existe' 'economy/service_posts.json' "item 'post_a_guard'" "campo 'occupation_id'" 'ghost_job'
+# Horas de serviço dos postos (pacote econômico de 09/12/2026): o arquivo é OPCIONAL; presente, o occupation_id é conferido; ausente, nada é conferido e nada falha.
+hours "$(hour hours_guard_1 guard 7 13),
+$(hour hours_guard_2 guard 15 20),
+$(hour hours_inn_1 innkeeper 9 14),
+$(hour hours_inn_2 innkeeper 15 21)"
+expect_valid 'horas de serviço dos postos com os ofícios certos (arquivo opcional presente)'
+hours "$(hour hours_guard_1 ghost_job 7 13)"
+expect_invalid 'occupation_id das horas de serviço dos postos que não existe' 'economy/service_hours.json' "item 'hours_guard_1'" "campo 'occupation_id'" 'ghost_job'
+rm -f "$tree/data/economy/service_hours.json"
+expect_valid 'sem service_hours.json (arquivo opcional ausente não é problema)'
+fresh
 edit population.json 's/"occupation_id": "farmer"/"occupation_id": "ghost_job"/'
 expect_invalid 'occupation_id da população que não existe' 'population.json' "item 'pop_a_farmer_1'" "campo 'occupation_id'" 'ghost_job'
 edit population.json 's/"settlement_id": "test_settlement_a"/"settlement_id": "ghost_town"/'
@@ -125,4 +139,4 @@ expect_invalid 'tabela ausente' 'data/economy/goods.json: arquivo ausente'
 printf 'const KEY_ACTION_ID: String = "action_id"\nconst CODE_UNKNOWN_MEMORY_KIND: String = "NPC_UNKNOWN_MEMORY_KIND"\n' > "$tree/src/sim/npc/keys.gd"
 printf 'const KIND_HOME: String = "home"\n' > "$tree/src/sim/world/place.gd"
 expect_valid 'nomes que não são ids de conteúdo'
-echo 'LW-093a, LW-098f1, LW-149a, LW-160b1, LW-148 T1 e T2a e a auditoria de 30/11/2026: 7 casos válidos e 37 quebras detectadas.'
+echo 'LW-093a, LW-098f1, LW-149a, LW-160b1, LW-148 T1 e T2a, a auditoria de 30/11/2026 e as horas de serviço dos postos (pacote econômico de 09/12/2026): 9 casos válidos e 38 quebras detectadas.'
