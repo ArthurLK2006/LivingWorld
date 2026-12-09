@@ -1,0 +1,6 @@
+[
+	{"id": "guard_morning", "occupation_id": "guard", "from_hour": 7, "to_hour": 13},
+	{"id": "guard_afternoon", "occupation_id": "guard", "from_hour": 15, "to_hour": 20},
+	{"id": "innkeeper_morning", "occupation_id": "innkeeper", "from_hour": 9, "to_hour": 14},
+	{"id": "innkeeper_afternoon", "occupation_id": "innkeeper", "from_hour": 15, "to_hour": 21}
+]
