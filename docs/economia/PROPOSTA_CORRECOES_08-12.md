@@ -6,6 +6,13 @@ Frente Economia e Progressão. **Proposta: nada abaixo está implementado no jog
 
 **Perguntas antigas que esta proposta retoma:** P23 (regras de oferta; só uma, só na fundição, junto com uma fonte de procura), P29 (a fonte de procura voltaria como pergunta nova: é a entrega 2) e P22 (números da forja; condicionados em 04 e 05/12 a metal abastecido e a medir o tempo ativo antes).
 
+## Atualização de 09/12 (noite): fabricação, ferramentas e progressão até Profissional
+Pedido de Arthur depois de aprovar o pacote. Tabelas, 3 sementes e reprodução em `experimentos/fabricacao-09-12/RESULTADO.md`. **Medição e proposta; nada foi mudado nos dados nem no jogo.**
+- **Ferreiro:** com o pacote termina falido (27, 31 e 1 moedas em 40 dias, nível 23, 135 a 163 espadas); a espada dá −30 por peça ao aprendiz e só falta o metal depois do dia 12. **Menor correção, só dados:** espada com 2 metais em vez de 3 e valor da espada 100 em vez de 60 (R2-B, mantém a revenda em 50% da sua decisão de 02/12) ou recompra de 50% para 80% (R2-A, muda essa decisão). Medido na v1 (R2-A): 242 a 248 espadas, Profissional no dia 32, 2.806 a 3.006 moedas. **Não** baixar a dificuldade da espada (Profissional no dia 3 ou 4, 4.500 a 6.500 moedas).
+- **Ferramentas (os 67%):** 24 ferramentas do pacote contra 36 da referência no mundo do ferreiro (24 ÷ 36 = 67%) e contra 46 no do coletor (24 ÷ 46 = 52%); o estoque termina na meta (82 contra 80; hoje 104, e 108 a 111 com a lenha sem a regra). Efeito da regra de rentabilidade da fundição; não há falta.
+- **Profissional:** a regra de experiência dá 228 espadas (16 dias de jogo, cerca de 8 horas reais): compatível com 6 a 10 horas; o que impede é dinheiro e metal. Níveis 21 a 25 da espada são um grind (170 usos); não há receita entre a espada (20) e a armadura leve (45).
+- **Segue aberto:** metal sustentável (mina de C sem caixa no dia 12), procura de equipamento além do caixa do mercado A, receita intermediária. Perguntas a Arthur na seção 9 do `RESULTADO.md`.
+
 ## Atualização de 09/12: resultado do estudo da volta do dinheiro (ler primeiro)
 Tabelas, 3 sementes e reprodução em `experimentos/volta-08-12/RESULTADO.md`, seções 2.2 e 2.3. **Nada foi integrado; tudo abaixo está desligado nos dados.**
 - **Por que a bancada (coletor 19% a 22% parado) não se repetia no jogo (48%):** na bancada todo morador comprava no mesmo dia; no jogo, cada um num dia (#342). Com o mesmo dia para todos (“dia de feira”), o jogo dá 24%, 22% e 25%.
