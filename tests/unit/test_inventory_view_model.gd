@@ -114,6 +114,7 @@ func test_a_failed_reading_after_a_good_one_leaves_no_old_number() -> void:
 	assert_false(_model.is_valid())
 	assert_eq([_model.slots(), _model.item_rows(), _model.backpack_rows(), _model.goods()], [[], [], [], []], "Nenhuma lista velha.")
 	assert_eq([_model.total_weight(), _model.capacity(), _model.is_over_capacity()], [0, 0, false], "Nenhum número velho.")
+	assert_eq(_model.funds(), 0, "Nem o dinheiro velho.")
 	assert_null(_model.equipped_in(ItemDef.SLOT_WEAPON), "Nem a peça equipada.")
 	assert_ne(_model.signature(), good_signature)
 	assert_true(_model.refresh(_bridge, _actor_id), "Uma leitura boa de novo refaz tudo.")
@@ -171,6 +172,9 @@ func test_the_goods_and_the_weights_are_the_bridge_ones() -> void:
 	assert_eq(shown, expected, "Os bens e o peso da pilha são os da ponte.")
 	assert_true(shown.has([BREAD, "good.bread.name", 3, 3 * _host.economy.peek_good(BREAD).weight]), "O pão: 3 unidades e o peso delas.")
 	assert_eq([_model.total_weight(), _model.capacity()], [reply.total_weight, reply.capacity], "O peso total (peças e bens) e a capacidade são os da ponte.")
+	assert_eq(_model.funds(), reply.funds, "O dinheiro é o da ponte.")
+	for good: InventoryViewModel.GoodRow in _model.goods():
+		assert_false(good.category.is_empty(), "O bem %s traz a categoria da ponte." % good.good_id)
 	assert_gt(_model.total_weight(), 0)
 
 
