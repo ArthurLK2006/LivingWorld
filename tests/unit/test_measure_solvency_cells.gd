@@ -75,6 +75,8 @@ func _rig(start_minute: int, market_money: int = -1) -> Rig:
 	rig.setup.definitions.population = null
 	var economy_setup: EconomySetup = EconomySetup.from_dir(EconomySetup.DEFAULT_DIR, true)
 	assert_true(economy_setup.result.ok, economy_setup.result.message)
+	## Horas de serviço (ativadas em 09/12/2026): os dados reais fecham o posto fora do horário do ofício; este teste é da folha por hora e conta com os postos abertos as 24 horas, como antes (as horas têm teste próprio: `test_service_hours.gd`, `test_service_hours_official_data.gd` e `test_service_posts_real_game.gd`).
+	economy_setup.definitions.service_hours = ServiceHours.new()
 	for kind: OwnerKindDef in economy_setup.definitions.kinds:
 		if kind.id == MarketBook.KIND_MARKET and market_money >= 0:
 			kind.initial_balance = market_money
