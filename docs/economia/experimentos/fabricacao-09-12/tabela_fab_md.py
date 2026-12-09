@@ -23,7 +23,7 @@ def linha(rot, semente, caminho):
 print("| caso | semente | fundos d10 | d20 | d30 | d40 | espadas | $/metal | $/espada | resultado do ofício | dia nível 20 | dia nível 25 | nível final | hash |")
 print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 casos = [("hoje (oficial, sem pacote)", "saida/ferreiro_hoje_s%d.csv", [1]), ("pacote (3 por semana, fundição)", "saida_fluxo/sk3_ferreiro_s%d.csv", [1, 2, 3]),
-         ("v1: recompra 80%, 2 metais", "saida_fab/v1_ferreiro_s%d.csv", [1, 2, 3]), ("v4: v1 + dificuldade 28", "saida_fab/v4_ferreiro_s%d.csv", [1, 2, 3]),
+         ("v1: recompra 80%, 2 metais", "saida_fab/v1_ferreiro_s%d.csv", [1, 2, 3]), ("v6: 2 metais, valor da espada 100, recompra 50%", "saida_fab/v6_ferreiro_s%d.csv", [1, 2, 3]), ("v4: v1 + dificuldade 28", "saida_fab/v4_ferreiro_s%d.csv", [1, 2, 3]),
          ("v5: v4 + multiplicadores 1,5 e 2,0", "saida_fab/v5_ferreiro_s%d.csv", [1, 2, 3]), ("v2: v1 + dificuldade 35", "saida_fab/v2_ferreiro_s%d.csv", [1]), ("v3: recompra 100%, 3 metais", "saida_fab/v3_ferreiro_s%d.csv", [1])]
 for rot, padrao, sementes in casos:
     for s in sementes:
