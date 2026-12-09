@@ -34,8 +34,8 @@ const TEXT_TOO_HEAVY: String = "Você não consegue carregar mais nada."
 const TEXT_TOO_FAR: String = "Você está longe demais. Chegue mais perto da oficina."
 const TEXT_UNAVAILABLE: String = "A oficina não está disponível agora."
 const TEXT_SWORD_DETAILS: String = "Metal 3 (você tem %d) · 20 min · Qualidade: Comum (30)"
-const TEXT_LIGHT_HINT: String = "Travada: patamar Profissional ou instrutor por 400 moedas"
-const TEXT_HEAVY_HINT: String = "Travada: patamar Mestre ou instrutor por 1200 moedas"
+const TEXT_LIGHT_HINT: String = "Travada: patamar Profissional"
+const TEXT_HEAVY_HINT: String = "Travada: patamar Mestre"
 const TEXT_KIT_PACK: String = "Na mochila: Espada (Comum) · Armadura leve (Comum)"
 
 var _texts: UiText
