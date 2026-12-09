@@ -6,7 +6,7 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 
 | # | Frente | Situação em 08/12 | O que a UX entrega | Abre quando |
 |---|---|---|---|---|
-| 01 | Inventário 2.0 | visual aprovado; #333 a #335 juntos no #346 (CI verde, aguardando o Maestro); em rascunho, sem ligação com o jogo: #339 (tema), #343 (janela, imagem do item, placa e nós), #352 (barra, dicas do pé e camadas) e #350 (leitura de categoria e moedas, do `main`); sobram entradas e comparação, casas e linhas, cartão e ficha, boneco e prévia, o livro e a tela; o livro como padrão e a ligação na cena só depois do aceite visual de Arthur e da decisão do combate | as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
+| 01 | Inventário 2.0 | visual aprovado; #333 a #335 já no `main` pelo #346 (09/12; sem ativação e sem trocar o inventário; #334 e #335 fechados, o conteúdo está no `main`); em rascunho, sem ligação com o jogo: #339 (tema; base trocada para o `main`), #343 (janela, imagem do item, placa e nós), #352 (barra, dicas do pé e camadas) e #350 (leitura de categoria e moedas, do `main`); sobram entradas e comparação, casas e linhas, cartão e ficha, boneco e prévia, o livro e a tela; o livro como padrão e a ligação na cena só depois do aceite visual de Arthur e da decisão do combate | as demais peças em fatias | ordem do Maestro; ligação na cena depois do combate |
 | 02 | Biblioteca visual | padrões levantados | o kit; `ui/common/` nasce quando a segunda tela usar | junto com o mercado |
 | 03 | Mercado e comerciantes | proposta A: telas desenhadas aprovadas (08/12) e especificadas (`MERCADO_2.md`) | implementar em fatias | inventário integrado |
 | 04 | Prévia 3D e equipamentos | peças da guerreira no `main`; encaminhamento em `PREVIA_3D.md` | quadro 3D no inventário | catálogo sem entrar no sorteio das NPCs e ligação item → peça (Maestro e Arte) |
@@ -19,7 +19,7 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 Se uma frente estiver parada por dependência (04 ou 05), a UX segue na próxima que não dependa dela.
 
 ## 2. Duas linhas de trabalho
-**Linha 1: transformar em jogo o que já foi aprovado.** Inventário 2.0 primeiro (#333 a #335 e, depois, as peças novas), mercado em seguida. O Maestro liberou antecipar peças novas do inventário que não toquem o combate, o `pt_br.json` nem a cena, em rascunho e dentro do teto; peça comum só nasce com o primeiro uso real.
+**Linha 1: transformar em jogo o que já foi aprovado.** Inventário 2.0 primeiro (#333 a #335 já no `main`; depois, as peças novas), mercado em seguida. O Maestro liberou antecipar peças novas do inventário que não toquem o combate, o `pt_br.json` nem a cena, em rascunho e dentro do teto; peça comum só nasce com o primeiro uso real.
 
 **Linha 2: preparar o próximo desenho.** Oficina (formato B) e coleta (formato 2) escolhidos, em maquete. **No máximo uma grande etapa de desenho à frente do código** (Arthur, 08/12): hoje o mercado já está à frente, então não preparo desenho novo até o inventário e o mercado avançarem. Sem novas rodadas de inventário ou mercado, salvo defeito concreto.
 
