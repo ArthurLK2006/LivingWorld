@@ -8,13 +8,13 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 
 **B. No `main`, mas desligado.** Guerreira, peças, espada e animações (com o salto); regras do pacote econômico (fundição e lenha, #338 e #342; a folha por horas de serviço, #354, entra com o CI verde); fatias técnicas do Inventário 2.0 (#346 e #355); cancelar coleta (sem botão).
 
-**C. Em PR ou protótipo.** Combate (cópia da Prova 1); Inventário "Livro do mercador" (demonstração local); ativação do pacote econômico; telas de oficina e de coleta; guerreira no jogador (cópia local em montagem).
+**C. Em PR ou protótipo.** Combate (cópia da Prova 1); Inventário "Livro do mercador" (demonstração local); ativação do pacote econômico; telas de oficina e de coleta; guerreira no jogador (cópia local pronta para você ver).
 
 **D. A experiência que estamos concluindo:** a primeira versão do ciclo jogável.
 
 | Passo | Hoje | Falta | Marco |
 |---|---|---|---|
-| Personagem representado | cápsula | ligar a guerreira (cópia em montagem) | M2 |
+| Personagem representado | cápsula | sua avaliação da cópia com a guerreira (pronta) | M2 |
 | Equipar uma arma | equipa na tecla I, sem aparecer no corpo | item equipado vira espada na mão (depois da Prova 1) | M2 e M3 |
 | Lutar contra um alvo | só na cópia da Prova 1 | seu teste, correções e integração | M1 |
 | Coletar materiais | no jogo | nada | |
@@ -22,11 +22,12 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 | Vender | no jogo | preço da revenda (sua decisão, item G) | M4 |
 | Salvar e continuar | F5 e F9 de desenvolvimento | save com o combate; conferir a recusa logo após coletar, fabricar ou vender | M1 |
 
-**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira ainda não está ligada ao jogador; a prévia do inventário **não** é dependência (é uma imagem parada). (3) O Inventário 2.0 espera o seu aceite visual. (4) Fabricar dá prejuízo (a espada perde cerca de 30 moedas por peça). (5) A recusa de salvar ainda não foi conferida.
+**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) O Inventário 2.0 espera o seu aceite visual. (4) Fabricar dá prejuízo (a espada perde cerca de 30 moedas por peça). (5) A recusa de salvar ainda não foi conferida.
 
-**F. O que cada frente faz agora.** **Maestro:** terminar o pacote (#354, documentos, ativação), montar a cópia da guerreira e preparar a integração do combate para depois do seu teste. **Economia:** ativação com a comparação antes e depois; em seguida, fabricação viável. **UX:** fechar o "Livro do mercador" e a demonstração; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
+**F. O que cada frente faz agora.** **Maestro:** terminar o pacote (#354, documentos, ativação), corrigir o que você apontar na guerreira e preparar a integração do combate para depois do seu teste. **Economia:** ativação com a comparação antes e depois; em seguida, fabricação viável. **UX:** fechar o "Livro do mercador" e a demonstração; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
 
 **G. O que preciso de você** (nada vira aceite sozinho)
+0. **Ver a guerreira no lugar da cápsula** (cópia local `jogar-guerreira`, aberta com `-- --guerreira`): andar, correr, pular, pausar e abrir o inventário; dizer o que incomoda.
 1. **Testar a Prova 1** (cerca de 10 min; roteiro no [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) e dizer: aprovada, com correções ou reprovada. O F5 dentro dessa cópia grava um save que o jogo normal recusa.
 2. **Ver a demonstração do inventário** (roteiro na cópia local `ux-demo-consolidada`; não aperte F5 nem F9).
 3. **Fabricação** (recomendação da Economia, depois do pacote): espada com 2 metais em vez de 3 e valor base 100 em vez de 60, recompra mantida em 50% ([números](../economia/experimentos/fabricacao-09-12/RESULTADO.md), seção 9).
