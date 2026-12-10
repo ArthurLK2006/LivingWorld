@@ -5,6 +5,8 @@ extends GutTest
 ## [LIM] Sem janela não há pixel: cor, contraste e desenho não são conferidos. Depois do F9 a recarga da cena é EMULADA (o teste solta a cena e monta outra: sem cena atual, o jogo não recarrega sozinho aqui).
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
+## A variável que traz o painel anterior: o teste a tira (a mochila aqui é a do jogo, o livro) e a devolve no fim.
+const CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
 ## Os nós da mochila do jogo (o Livro do mercador, `Inventory2View`).
 const WEIGHT_NODE: String = "Inv2Weight"
 const CLOSE_NODE: String = "Inv2Close"
@@ -49,6 +51,8 @@ var _market: MarketView
 var _texts: UiText
 var _market_position: Vector3
 var _actor_id: int = 0
+var _had_env: bool = false
+var _old_env: String = ""
 
 
 func before_all() -> void:
@@ -65,6 +69,9 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	_had_env = OS.has_environment(CLASSIC_ENV)
+	_old_env = OS.get_environment(CLASSIC_ENV)
+	OS.unset_environment(CLASSIC_ENV)
 	_app = get_node("/root/GameApp") as GameAppNode
 	_original_host = _app._host
 	_original_directory = _app.dev_save_directory
@@ -83,6 +90,10 @@ func before_each() -> void:
 
 func after_each() -> void:
 	_unmount_scene()
+	if _had_env:
+		OS.set_environment(CLASSIC_ENV, _old_env)
+	else:
+		OS.unset_environment(CLASSIC_ENV)
 	get_tree().root.size = _original_size
 	_app.take_dev_notice()
 	_app.dev_save_directory = _original_directory
