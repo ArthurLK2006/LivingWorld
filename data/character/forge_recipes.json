@@ -1,5 +1,5 @@
 [
-	{"id": "forge_sword", "item_def_id": "item_sword", "good_id": "metal", "quantity": 3, "quality": 30, "station_kind": "workshop", "duration_minutes": 20, "difficulty": 20, "milestone_tier": "apprentice", "instructor_occupation_id": "", "instructor_price": 0},
+	{"id": "forge_sword", "item_def_id": "item_sword", "good_id": "metal", "quantity": 2, "quality": 30, "station_kind": "workshop", "duration_minutes": 20, "difficulty": 20, "milestone_tier": "apprentice", "instructor_occupation_id": "", "instructor_price": 0},
 	{"id": "forge_armor_light", "item_def_id": "item_armor_light", "good_id": "metal", "quantity": 4, "quality": 30, "station_kind": "workshop", "duration_minutes": 30, "difficulty": 45, "milestone_tier": "professional", "instructor_occupation_id": "artisan", "instructor_price": 400},
 	{"id": "forge_armor_heavy", "item_def_id": "item_armor_heavy", "good_id": "metal", "quantity": 8, "quality": 30, "station_kind": "workshop", "duration_minutes": 45, "difficulty": 70, "milestone_tier": "master", "instructor_occupation_id": "artisan", "instructor_price": 1200}
 ]
