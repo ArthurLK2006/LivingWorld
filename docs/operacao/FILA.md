@@ -9,7 +9,7 @@ Orientação de Arthur de 10/12 ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-1
 |---|---|---|---|---|
 | M1 combate | Prova 1 testada, corrigida e integrada | #207, #284, #285, #288, #289, #291 a #295, #298, #299, #302, #303, #309, #310 | `lw-maestro` | o teste dele; integrar exige ordem expressa (`project.godot`, save, documentos protegidos) |
 | M2 personagem | guerreira no lugar da cápsula, numa cópia | ramo local `jogar-guerreira` (sem PR), só com `--guerreira` | `lw-maestro`; `lw-arte` corrige o visual | cópia em montagem; avaliação visual dele |
-| M3 inventário | "Livro do mercador" funcionando no jogo | #350 (classe 3), #339, #343, #352, as fatias que faltam do #331 e a ligação à cena (voltar ao painel antigo por variável de ambiente) | `lw-uxui`; `lw-maestro`: ponte, contrato e cena | aceite visual dele; revisão do #352 e do #350 |
+| M3 inventário | "Livro do mercador" funcionando no jogo | APROVADO por ele em 10/12: revisões de #360 e #361 e o PR da ligação (painel antigo por variável de ambiente); a pilha entra junto por ele | `lw-uxui`: ligação; `lw-maestro`: revisão e integração | revisões e CI |
 | M4 economia | pacote ligado e fabricação viável | pacote LIGADO em 10/12 (#362); falta a espada (2 metais, valor 100; aprovada) e o caminho até Profissional | `lw-economia` | PR da espada |
 
 - **Ordem até a primeira versão jogável:** pacote ligado (feito em 10/12); o teste dele (M1) e a cópia da guerreira (M2) em paralelo; integrar o combate; arma equipada visível no corpo; fabricação viável; uma cópia única com o ciclo completo e um roteiro curto para o aceite dele.

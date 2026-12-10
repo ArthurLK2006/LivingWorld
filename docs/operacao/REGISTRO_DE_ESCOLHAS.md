@@ -103,5 +103,7 @@
 | 10/12/2026 | #342 (lenha), 513 linhas | Integrar sem dividir (cerca de 14% acima da tolerância de 450) | Dividir em dois PRs | 80% é teste pedido pela revisão; é uma regra em dois módulos; revisão final sem bloqueio |
 | 10/12/2026 | Ativação do pacote econômico | Ramo novo do `main` com os 3 commits da Economia (dados, teste dos dados oficiais, testes da folha) e 1 de documentos | Mesclar a pilha no ramo da ativação | Base limpa; `check_all` refeito nessa cabeça |
 | 10/12/2026 | M2, cópia da guerreira (ramo local) | Componente de apresentação ligado só com `--guerreira`, sem tocar a cápsula, a física nem os testes dela | Trocar o nó da cápsula; ligar por dado | Reversível, sem efeito no jogo normal e sem arquivo protegido |
+| 10/12/2026 | Inventário 2.0 (#360 e #361), acima do limite por PR | Aceitar os dois PRs grandes, com cada commit dentro do limite (UI-F7 a F11 e testes, 228 a 395 linhas) | Um PR por fatia | Já combinado com a UX antes de abrir; um PR por fatia daria cerca de nove CIs em fila |
+| 10/12/2026 | Integração da pilha do inventário aprovado | Entrar de uma vez pelo PR da ligação (base `main`), com um CI sobre o conjunto | Juntar de baixo para cima, um CI por PR | Os PRs empilhados não rodam CI; o conjunto é o que vai para o jogo |
 
 **Nota sobre a linha da integração do PR #205.** Ela toca a regra de autorização do `AGENTS.md` (seção 0: silêncio ou costume não são autorização). Fica registrada, com a leitura que foi feita, para a auditoria de Arthur, sem afirmar que a regra foi cumprida.
