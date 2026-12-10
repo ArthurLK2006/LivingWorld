@@ -57,9 +57,9 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	return true
 
 
-## Se a tela sair de cena ainda aberta, o que ela escondeu volta.
+## Se a tela sair de cena ainda aberta, ela fecha: o que ela parou e o que ela escondeu voltam.
 func _exit_tree() -> void:
-	_hidden_layers.restore()
+	close()
 
 
 func open() -> void:
