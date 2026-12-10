@@ -38,7 +38,7 @@ static func create(economy_definitions: EconomyDefinitions, trade_rules: TradeRu
 	state.markets = new_market_book(economy_definitions, state.book, state.goods)
 	state.engine = new_engine(economy_definitions, trade_rules, state.book, state.ledger, state.goods, state.markets)
 	state.production = new_production_book(economy_definitions, state.book, state.goods, state.markets, state.engine, state.ledger)
-	state.posts = new_post_book(state.book, state.markets, state.ledger)
+	state.posts = new_post_book(economy_definitions, state.book, state.markets, state.ledger)
 	state.contracts = ContractBook.new(state.book, state.ledger, state.goods, state.production, state.posts, state.markets)
 	state.caravans = CaravanBook.new(state.book, state.markets)
 	state.flow = FlowBook.new(state.book, state.markets, state.goods)
@@ -64,9 +64,13 @@ static func new_production_book(economy_definitions: EconomyDefinitions, owner_b
 	return ProductionBook.new(owner_book, goods_store, market_book, trade_engine, economy_definitions.recipes, economy_definitions.site_params, economy_definitions.price_params.max_order_quantity, money_ledger)
 
 
-## Sem mercados não há de onde pagar a folha dos postos de serviço (a conta do mercado do povoado), então não há livro de postos.
-static func new_post_book(owner_book: OwnerBook, market_book: MarketBook, money_ledger: Ledger) -> ServicePostBook:
-	return null if market_book == null else ServicePostBook.new(market_book, WagePayer.new(owner_book, money_ledger))
+## Sem mercados não há de onde pagar a folha dos postos de serviço (a conta do mercado do povoado), então não há livro de postos. As horas de serviço vêm das definições (por isso o livro novo de um save carregado também as recebe).
+static func new_post_book(economy_definitions: EconomyDefinitions, owner_book: OwnerBook, market_book: MarketBook, money_ledger: Ledger) -> ServicePostBook:
+	if market_book == null:
+		return null
+	var post_book: ServicePostBook = ServicePostBook.new(market_book, WagePayer.new(owner_book, money_ledger))
+	post_book.set_service_hours(economy_definitions.service_hours)
+	return post_book
 
 
 ## Os ids dos tipos de dono das definições (`owner_kinds.json`).
