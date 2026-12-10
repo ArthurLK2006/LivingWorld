@@ -152,7 +152,7 @@ func is_over_capacity() -> bool:
 	return _total_weight > _capacity
 
 
-## Um resumo de TUDO o que o modelo guarda, para a tela só refazer os nós quando algo mudou (um clique em andamento não perde o botão pela releitura periódica).
+## Um resumo do que o painel atual mostra, para a tela só refazer os nós quando algo mudou (um clique em andamento não perde o botão pela releitura periódica). Ficam fora o dinheiro e a categoria dos bens.
 func signature() -> String:
 	var parts: Array = [_is_valid, _slots, _total_weight, _capacity]
 	for row: ItemRow in _items:
