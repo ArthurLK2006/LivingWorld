@@ -2,7 +2,7 @@ class_name ServiceHoursLoader
 extends RefCounted
 ## Lê e valida data/economy/service_hours.json pelo módulo `data` (economia, seção 6; docs/economy/dados.md): as horas de serviço dos postos, uma linha por JANELA (`id`, `occupation_id`, `from_hour` de 0 a 23 e `to_hour` de 1 a 24, exclusivo, com `from_hour` menor que `to_hour`);
 ## um ofício com várias linhas tem várias janelas. O arquivo é OPCIONAL: sem ele (ou com a tabela vazia) nenhum ofício tem janela e todo posto paga toda hora, como antes. O que o esquema não vê é conferido aqui: texto em branco e o início antes do fim. Falha com `ECON_DATA_INVALID`,
-## arquivo, item e campo. Nunca carrega recurso nem executa nada do arquivo. O arquivo NÃO existe em `data/economy` por enquanto: esta classe só lê.
+## arquivo, item e campo. Nunca carrega recurso nem executa nada do arquivo. O arquivo é OPCIONAL (nos dados oficiais ele existe): esta classe só lê.
 
 const HOURS_TABLE: String = "service_hours"
 const HOURS_FILE: String = "service_hours.json"

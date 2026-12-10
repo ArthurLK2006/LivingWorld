@@ -1,7 +1,7 @@
 extends GutTest
 ## LW-095e: os postos de serviço no JOGO REAL (`res://data` inteiro: NPCs, mundo e economia, com `data/economy/service_posts.json` e as horas de serviço de `data/economy/service_hours.json`, ativadas em 09/12/2026; docs/modules/economy.md, seção 6). Na partida nova, pela hora do jogo novo e pela semente padrão, confere em 24 horas (um dia de relógio inteiro: cada hora do dia passa uma vez):
 ## (1) a lista de trabalhadores de cada posto é a que o `npc` informa (o `work_place_id` de cada NPC vivo; o `npc` é o dono do dado e a economia só deriva); (2) a conta do MERCADO paga a folha de cada posto SÓ nas horas de serviço do ofício dele (as janelas lidas dos dados, não números fixos), com UM `WagesPaid` por posto e por hora aberta e 1 de salário a cada guarda e estalajadeiro;
-## (3) os postos seguem `running` e as conservações do dinheiro e dos bens fecham. A folha que os postos pagam é a soma do `amount_each` vezes os trabalhadores (os mercados também vendem comida nessas horas). Antes da ativação das horas o teste cobria 2 horas com o posto pago em todas; agora o dia inteiro, para pegar tanto o posto pago fora do horário quanto o fechado dentro dele.
+## (3) os postos seguem `running` e as conservações do dinheiro e dos bens fecham. A folha que os postos pagam é a soma do `amount_each` vezes os trabalhadores (os mercados também vendem comida nessas horas). Antes da ativação das horas o teste cobria 2 horas com o posto pago em todas; agora o dia inteiro, contando as folhas de cada posto (pega o posto pago em horas a mais ou a menos; a hora exata de cada janela é conferida em `test_service_hours.gd`).
 
 const HOURS: int = 24
 const MINUTES_PER_HOUR: int = 60
