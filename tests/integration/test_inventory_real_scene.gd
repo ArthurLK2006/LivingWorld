@@ -1,8 +1,10 @@
 extends GutTest
-## LW-148b (acompanhamento pedido por Arthur): o painel "Mochila e equipamento" na CENA PRINCIPAL REAL (`res://scenes/main.tscn`), SEM janela: o que o jogador VÊ e CLICA, e não só o texto (o painel já saiu invisível com todos os testes de texto verdes). Jogo NOVO num host próprio (o dos autoloads volta no fim), viewport no tamanho padrão do projeto, teclas do InputMap e mouse pelo viewport.
+## LW-148b (acompanhamento pedido por Arthur): o painel "Mochila e equipamento" (o anterior ao Livro do mercador, que a variável `LW_INVENTORY_CLASSIC=1` traz de volta) na CENA PRINCIPAL REAL (`res://scenes/main.tscn`), SEM janela: o que o jogador VÊ e CLICA, e não só o texto (o painel já saiu invisível com todos os testes de texto verdes). Jogo NOVO num host próprio (o dos autoloads volta no fim), viewport no tamanho padrão do projeto, teclas do InputMap e mouse pelo viewport.
 ## Confere: fechado não aparece; aberto pela tecla aparece dentro da janela, sem texto cortado nem sobreposição (`UiProbe`); equipar, trocar, guardar e fechar por CLIQUE mudam o `character`; no pior caso (os 10 bens e peças até a capacidade) o painel continua inteiro na janela e todo Equipar se alcança pelo teclado; `ui_cancel` fecha. [LIM] Sem janela não há pixel: cor, contraste e desenho não são conferidos.
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
+## A variável que traz de volta o painel anterior (`main_world_view.gd`).
+const CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
 const GOODS_PATH: String = "res://data/economy/goods.json"
 const WIDTH_SETTING: String = "display/window/size/viewport_width"
 const HEIGHT_SETTING: String = "display/window/size/viewport_height"
@@ -28,9 +30,14 @@ var _main: Node
 var _inventory: InventoryView
 var _actor_id: int = 0
 var _goods_weight: int = 0
+var _had_env: bool = false
+var _old_env: String = ""
 
 
 func before_each() -> void:
+	_had_env = OS.has_environment(CLASSIC_ENV)
+	_old_env = OS.get_environment(CLASSIC_ENV)
+	OS.set_environment(CLASSIC_ENV, "1")
 	_app = get_node("/root/GameApp") as GameAppNode
 	_original_host = _app._host
 	_host = SimulationHostNode.new()
@@ -54,6 +61,10 @@ func after_each() -> void:
 	remove_child(_main)
 	_main.free()
 	_main = null
+	if _had_env:
+		OS.set_environment(CLASSIC_ENV, _old_env)
+	else:
+		OS.unset_environment(CLASSIC_ENV)
 	get_tree().root.size = _original_size
 	_app.bind_host(_original_host)
 	_app._bridge = null

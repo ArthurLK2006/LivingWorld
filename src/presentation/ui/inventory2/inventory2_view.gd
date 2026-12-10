@@ -1,7 +1,7 @@
 class_name Inventory2View
 extends InventoryView
-## PROTÓTIPO visual V1 do Inventário 2.0 (ligado só por `LW_INVENTORY_V2=1`; o painel do jogo continua sendo a `InventoryView`). Herda dela o comportamento (tecla, Esc, congelar, bloqueio, pausa, `equip` e `unequip` pela ponte e o mesmo `InventoryViewModel`) e troca só o que se vê.
-## Para o `open` herdado servir sem mudar o painel atual, o `_layout` herdado recebe os dois nós que ele usa: as dicas e o Fechar.
+## O Livro do mercador (Inventário 2.0), a mochila do jogo; o painel anterior (`InventoryView`) volta com `LW_INVENTORY_CLASSIC=1` (`MainWorldView`). Herda dele o comportamento (tecla, Esc, congelar, bloqueio, pausa, `equip` e `unequip` pela ponte e o mesmo `InventoryViewModel`) e troca só o que se vê.
+## Para o `open` herdado servir sem mudar o painel anterior, o `_layout` herdado recebe os dois nós que ele usa: as dicas e o Fechar.
 
 const KEY: String = "ui.inventory2.%s"
 ## O desenho apagado de um slot que opera e está vazio.
