@@ -16,6 +16,7 @@ func test_a_good_sheet_gives_the_relief_and_the_numbers_as_a_copy() -> void:
 	assert_eq([bread.good_id, bread.need_id, bread.need_relief, bread.base_value, bread.weight], ["bread", "hunger", 60, 10, 1])
 	var tool: EconomyReplies.GoodQuery = module.peek_good("tool")
 	assert_eq([tool.result.ok, tool.need_id, tool.need_relief], [true, "", 0], "Ferramenta existe, mas não alivia necessidade nenhuma.")
+	assert_eq([bread.category, tool.category], ["food", "tool"], "A categoria do bem é a do goods.json, só para exibir.")
 	bread.need_relief = 999
 	assert_eq(module.peek_good("bread").need_relief, 60, "A resposta é uma cópia: mudar a cópia não muda a economia.")
 	assert_eq(module.peek_good("gold").result.code, EconomyCodes.UNKNOWN_GOOD)

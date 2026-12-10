@@ -3,6 +3,8 @@ extends GutTest
 ## O jogo do autoload `GameApp` VIVE entre os testes (o corpo ADOTA o personagem que já existe, LW-176b): nada aqui supõe o estado dele. Depois de montar, o teste despausa, cancela a atividade que tenha sobrado e põe a posição guardada junto à oficina pela PONTE; no fim devolve a posição, a pausa e solta a cena. Nenhum teste muda peça, bem ou dinheiro: só abre e fecha telas. O mercado abre pelo MESMO sinal que a `InteractionView` emite com a tecla (`market_requested`), para o resultado não depender de NPC ou ponto por perto.
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
+## A variável que traz o painel anterior: o teste a tira (a mochila aqui é a do jogo, o livro) e a devolve no fim.
+const CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
 const WORLD_DIR: String = "res://data/world"
 const WORKSHOP_POI: String = "poi_workshop_a"
 const MARKET_PLACE_ID: String = "a_market_01"
@@ -19,6 +21,8 @@ var _market: MarketView
 var _prompt: Label
 var _actor_id: int = 0
 var _was_paused: bool = false
+var _had_env: bool = false
+var _old_env: String = ""
 var _original_position: Vector3
 var _market_position: Vector3
 
@@ -34,6 +38,9 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	_had_env = OS.has_environment(CLASSIC_ENV)
+	_old_env = OS.get_environment(CLASSIC_ENV)
+	OS.unset_environment(CLASSIC_ENV)
 	_bridge = (get_node("/root/GameApp") as GameAppNode).peek_bridge()
 	_was_paused = _bridge.peek_time().is_paused
 	assert_true(_bridge.request_pause(false).ok)
@@ -60,6 +67,10 @@ func after_each() -> void:
 	remove_child(_main)
 	_main.free()
 	_main = null
+	if _had_env:
+		OS.set_environment(CLASSIC_ENV, _old_env)
+	else:
+		OS.unset_environment(CLASSIC_ENV)
 
 
 func _workshop_position() -> Vector3:

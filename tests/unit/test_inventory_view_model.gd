@@ -10,6 +10,7 @@ const SWORD: String = "item_sword"
 const LIGHT: String = "item_armor_light"
 const HEAVY: String = "item_armor_heavy"
 const BREAD: String = "bread"
+const WOOL: String = "wool"
 const UNKNOWN_ID: int = 999999
 const FAILED_CODE: String = "TEST_INVENTORY_READ_FAILED"
 const SOME_CAPACITY: int = 40
@@ -114,6 +115,7 @@ func test_a_failed_reading_after_a_good_one_leaves_no_old_number() -> void:
 	assert_false(_model.is_valid())
 	assert_eq([_model.slots(), _model.item_rows(), _model.backpack_rows(), _model.goods()], [[], [], [], []], "Nenhuma lista velha.")
 	assert_eq([_model.total_weight(), _model.capacity(), _model.is_over_capacity()], [0, 0, false], "Nenhum número velho.")
+	assert_eq(_model.funds(), 0, "Nem o dinheiro velho.")
 	assert_null(_model.equipped_in(ItemDef.SLOT_WEAPON), "Nem a peça equipada.")
 	assert_ne(_model.signature(), good_signature)
 	assert_true(_model.refresh(_bridge, _actor_id), "Uma leitura boa de novo refaz tudo.")
@@ -160,6 +162,7 @@ func test_the_goods_and_the_weights_are_the_bridge_ones() -> void:
 	var sword: int = _add(SWORD, 60)
 	assert_true(_bridge.request_equip(_actor_id, sword).result.ok)
 	assert_true(_bridge.request_trade(_actor_id, _market_id, BREAD, 3, BridgePlayerEconomyReplies.SIDE_BUY).result.ok)
+	assert_true(_bridge.request_trade(_actor_id, _market_id, WOOL, 1, BridgePlayerEconomyReplies.SIDE_BUY).result.ok)
 	assert_true(_model.refresh(_bridge, _actor_id))
 	var reply: BridgePlayerEquipmentReplies.InventoryViewReply = _bridge.peek_inventory_view(_actor_id)
 	var shown: Array = []
@@ -171,6 +174,15 @@ func test_the_goods_and_the_weights_are_the_bridge_ones() -> void:
 	assert_eq(shown, expected, "Os bens e o peso da pilha são os da ponte.")
 	assert_true(shown.has([BREAD, "good.bread.name", 3, 3 * _host.economy.peek_good(BREAD).weight]), "O pão: 3 unidades e o peso delas.")
 	assert_eq([_model.total_weight(), _model.capacity()], [reply.total_weight, reply.capacity], "O peso total (peças e bens) e a capacidade são os da ponte.")
+	assert_eq(_model.funds(), reply.funds, "O dinheiro é o da ponte.")
+	var shown_categories: Array = []
+	for good: InventoryViewModel.GoodRow in _model.goods():
+		shown_categories.append([good.good_id, good.category])
+	var expected_categories: Array = []
+	for entry: BridgePlayerEquipmentReplies.InventoryGoodEntry in reply.goods:
+		expected_categories.append([entry.good_id, entry.category])
+	assert_eq(shown_categories, expected_categories, "A categoria de cada bem é a da ponte.")
+	assert_true(shown_categories.has([BREAD, "food"]) and shown_categories.has([WOOL, "raw_material"]), "Pão e lã, cada um com a sua.")
 	assert_gt(_model.total_weight(), 0)
 
 

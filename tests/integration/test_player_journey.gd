@@ -5,6 +5,14 @@ extends GutTest
 ## [LIM] Sem janela não há pixel: cor, contraste e desenho não são conferidos. Depois do F9 a recarga da cena é EMULADA (o teste solta a cena e monta outra: sem cena atual, o jogo não recarrega sozinho aqui).
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
+## A variável que traz o painel anterior: o teste a tira (a mochila aqui é a do jogo, o livro) e a devolve no fim.
+const CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
+## Os nós da mochila do jogo (o Livro do mercador, `Inventory2View`).
+const WEIGHT_NODE: String = "Inv2Weight"
+const CLOSE_NODE: String = "Inv2Close"
+const ACTION_NODE: String = "Inv2Action"
+const ENTRY_NODE: String = "Inv2Entry_item_%d"
+const SLOT_NODE: String = "Inv2Slot_%s"
 const WORLD_DIR: String = "res://data/world"
 const WIDTH_SETTING: String = "display/window/size/viewport_width"
 const HEIGHT_SETTING: String = "display/window/size/viewport_height"
@@ -43,6 +51,8 @@ var _market: MarketView
 var _texts: UiText
 var _market_position: Vector3
 var _actor_id: int = 0
+var _had_env: bool = false
+var _old_env: String = ""
 
 
 func before_all() -> void:
@@ -59,6 +69,9 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	_had_env = OS.has_environment(CLASSIC_ENV)
+	_old_env = OS.get_environment(CLASSIC_ENV)
+	OS.unset_environment(CLASSIC_ENV)
 	_app = get_node("/root/GameApp") as GameAppNode
 	_original_host = _app._host
 	_original_directory = _app.dev_save_directory
@@ -77,6 +90,10 @@ func before_each() -> void:
 
 func after_each() -> void:
 	_unmount_scene()
+	if _had_env:
+		OS.set_environment(CLASSIC_ENV, _old_env)
+	else:
+		OS.unset_environment(CLASSIC_ENV)
 	get_tree().root.size = _original_size
 	_app.take_dev_notice()
 	_app.dev_save_directory = _original_directory
@@ -99,8 +116,8 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 	assert_eq([_slot_of(kit_sword), _slot_of(light)], ["", ""], "Nada equipado.")
 	assert_eq([_skill("gathering"), _skill("forging")], [[0, 0], [0, 0]], "Nenhuma proficiência ainda.")
 	await _open_inventory()
-	assert_eq(_label(_inventory, InventoryLayout.WEIGHT_NAME), "Peso: 10 / 60")
-	await _click(_inventory, InventoryLayout.CLOSE_NAME)
+	assert_eq(_label(_inventory, WEIGHT_NODE), "Peso 10 / 60")
+	await _click(_inventory, CLOSE_NODE)
 	_assert_valid("começo")
 
 	# 2. A ferramenta no mercado e a madeira no bosque.
@@ -137,9 +154,9 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 	assert_false(_workshop.is_open(), "Fabricar fecha o painel.")
 	assert_eq([_app.peek_bridge().peek_craft(_actor_id).active, _owned("metal")], [true, 2], "Em andamento; o metal só sai na conclusão.")
 	await _open_inventory()
-	await _click(_inventory, InventoryLayout.EQUIP_PREFIX + str(kit_sword))
+	await _equip(kit_sword)
 	assert_eq(_slot_of(kit_sword), WEAPON, "A espada do kit equipada durante a fabricação.")
-	await _click(_inventory, InventoryLayout.CLOSE_NAME)
+	await _click(_inventory, CLOSE_NODE)
 	_assert_free("mochila durante a fabricação")
 	assert_true(_app.peek_bridge().peek_craft(_actor_id).active, "Mexer na mochila não derruba a fabricação.")
 	_host.runner.run_steps(CRAFT_MINUTES)
@@ -161,11 +178,15 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 
 	# 4. Trocar, guardar, equipar de novo e vestir a armadura: o peso e as peças não mudam.
 	await _open_inventory()
-	await _click_and_check(InventoryLayout.EQUIP_PREFIX + str(forged), {kit_sword: "", light: "", forged: WEAPON})
-	await _click_and_check(InventoryLayout.UNEQUIP_PREFIX + WEAPON, {kit_sword: "", light: "", forged: ""})
-	await _click_and_check(InventoryLayout.EQUIP_PREFIX + str(forged), {kit_sword: "", light: "", forged: WEAPON})
-	await _click_and_check(InventoryLayout.EQUIP_PREFIX + str(light), {kit_sword: "", light: ARMOR, forged: WEAPON})
-	await _click(_inventory, InventoryLayout.CLOSE_NAME)
+	await _equip(forged)
+	_check_backpack("equipar a forjada", {kit_sword: "", light: "", forged: WEAPON})
+	await _unequip(WEAPON)
+	_check_backpack("guardar a arma", {kit_sword: "", light: "", forged: ""})
+	await _equip(forged)
+	_check_backpack("equipar de novo", {kit_sword: "", light: "", forged: WEAPON})
+	await _equip(light)
+	_check_backpack("vestir a armadura", {kit_sword: "", light: ARMOR, forged: WEAPON})
+	await _click(_inventory, CLOSE_NODE)
 
 	# 5. A oficina marca as peças equipadas.
 	await _open_workshop()
@@ -217,8 +238,8 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 	assert_eq(_app.take_dev_notice().get("key"), "ui.dev.quick_saved", "F5 salvou.")
 	assert_eq(_host.runner.world.state_hash(), saved_hash, "Salvar não muda o mundo.")
 	await _open_inventory()
-	await _click(_inventory, InventoryLayout.UNEQUIP_PREFIX + WEAPON)
-	await _click(_inventory, InventoryLayout.CLOSE_NAME)
+	await _unequip(WEAPON)
+	await _click(_inventory, CLOSE_NODE)
 	await _open_market()
 	await _buy("bread", 0)
 	await _click(_market, "MarketClose")
@@ -238,9 +259,9 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 	assert_almost_eq(Vector2(_player.global_position.x, _player.global_position.z), Vector2(saved_position.x, saved_position.z), POSITION_TOLERANCE, "O corpo volta ao lugar salvo.")
 	assert_eq([_funds(), _economy().carried_weight, _owned("wood"), _owned("tool"), _owned("metal"), _owned("bread")], [87, 27, 3, 1, 0, 0])
 	await _open_inventory()
-	assert_eq(_label(_inventory, InventoryLayout.WEIGHT_NAME), "Peso: 27 / 60")
+	assert_eq(_label(_inventory, WEIGHT_NODE), "Peso 27 / 60")
 	_assert_backpack(forged, light, [] as Array[int], "depois do F9")
-	await _click(_inventory, InventoryLayout.CLOSE_NAME)
+	await _click(_inventory, CLOSE_NODE)
 	_assert_valid("depois do F9")
 
 
@@ -369,13 +390,26 @@ func _buy(good_id: String, ask: int) -> void:
 	_assert_valid("compra de %s" % good_id)
 
 
-## Clica na mochila e confere onde está cada peça (nem a mais, nem a menos), o peso e a integridade.
-func _click_and_check(node_name: String, expected: Dictionary) -> void:
-	await _click(_inventory, node_name)
+## No livro: escolhe a peça e usa o botão da ficha, que tem de oferecer equipar.
+func _equip(item_id: int) -> void:
+	await _click(_inventory, ENTRY_NODE % item_id)
+	assert_eq((_inventory.find_child(ACTION_NODE, true, false) as Button).text, _texts.get_text("ui.inventory2.equip"))
+	await _click(_inventory, ACTION_NODE)
+
+
+## No livro: escolhe o lugar do corpo e usa o botão da ficha, que tem de oferecer desequipar.
+func _unequip(slot: String) -> void:
+	await _click(_inventory, SLOT_NODE % slot)
+	assert_eq((_inventory.find_child(ACTION_NODE, true, false) as Button).text, _texts.get_text("ui.inventory2.unequip"))
+	await _click(_inventory, ACTION_NODE)
+
+
+## Confere onde está cada peça (nem a mais, nem a menos), o peso e a integridade.
+func _check_backpack(step: String, expected: Dictionary) -> void:
 	var slots: Dictionary = {}
 	for item: ItemView in _host.character.peek_inventory(_actor_id).items:
 		slots[item.item_id] = item.equipped_slot
-	assert_eq(slots, expected, "Depois de %s." % node_name)
+	assert_eq(slots, expected, "Depois de %s." % step)
 	var worn: Dictionary = {WEAPON: 0, ARMOR: 0}
 	var loose: Array[int] = []
 	for item_id: int in expected:
@@ -383,10 +417,10 @@ func _click_and_check(node_name: String, expected: Dictionary) -> void:
 			loose.append(item_id)
 		else:
 			worn[expected[item_id]] = item_id
-	_assert_backpack(worn[WEAPON], worn[ARMOR], loose, node_name)
-	assert_eq(_label(_inventory, InventoryLayout.WEIGHT_NAME), "Peso: 31 / 60", "Equipar e guardar não mudam o peso.")
+	_assert_backpack(worn[WEAPON], worn[ARMOR], loose, step)
+	assert_eq(_label(_inventory, WEIGHT_NODE), "Peso 31 / 60", "Equipar e guardar não mudam o peso.")
 	assert_eq([_economy().carried_weight, _funds()], [31, 37])
-	_assert_valid(node_name)
+	_assert_valid(step)
 
 
 func _label(view: Node, node_name: String) -> String:
@@ -468,18 +502,28 @@ func _ground_position() -> Vector2:
 ## O que a mochila MOSTRA: a peça de cada cartão (ou "vazio") e um Equipar por peça solta, nem a mais nem a menos.
 func _assert_backpack(weapon: int, armor: int, loose: Array[int], step: String) -> void:
 	for pair: Array in [[WEAPON, weapon], [ARMOR, armor]]:
-		var shown: String = _label(_inventory, InventoryLayout.SLOT_PIECE_PREFIX + str(pair[0]))
+		var shown: String = (_inventory.find_child(SLOT_NODE % pair[0], true, false) as Button).tooltip_text
 		if int(pair[1]) == 0:
-			assert_eq(shown, "vazio", "%s: o cartão %s está vazio." % [step, pair[0]])
+			assert_eq(shown, _texts.get_text("ui.inventory2.slot_empty"), "%s: o lugar %s está vazio." % [step, pair[0]])
 		else:
-			assert_true(shown.begins_with(_item_name(int(pair[1]))), "%s: o cartão %s mostra %s: %s." % [step, pair[0], _item_name(int(pair[1])), shown])
-	var offered: Array[int] = []
-	for button: Node in _inventory.find_children(InventoryLayout.EQUIP_PREFIX + "*", "Button", true, false):
-		offered.append(int(String(button.name).trim_prefix(InventoryLayout.EQUIP_PREFIX)))
-	offered.sort()
+			assert_true(shown.begins_with(_item_name(int(pair[1]))), "%s: o lugar %s mostra %s: %s." % [step, pair[0], _item_name(int(pair[1])), shown])
+	var unmarked: Array[int] = []
+	var marked: Array[int] = []
+	for entry: Node in _inventory.find_children("Inv2Entry_item_*", "Button", true, false):
+		var item_id: int = int(String(entry.name).trim_prefix("Inv2Entry_item_"))
+		if entry.find_child("Inv2Equipped", true, false) == null:
+			unmarked.append(item_id)
+		else:
+			marked.append(item_id)
 	var expected: Array[int] = loose.duplicate()
-	expected.sort()
-	assert_eq(offered, expected, "%s: um Equipar por peça solta." % step)
+	var worn: Array[int] = []
+	for item_id: int in [weapon, armor]:
+		if item_id != 0:
+			worn.append(item_id)
+	for ids: Array[int] in [unmarked, marked, expected, worn]:
+		ids.sort()
+	assert_eq(unmarked, expected, "%s: as peças soltas estão na mochila sem a marca de equipado." % step)
+	assert_eq(marked, worn, "%s: só as vestidas têm a marca." % step)
 
 
 func _item_name(item_id: int) -> String:

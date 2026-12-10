@@ -10,6 +10,7 @@ const SWORD: String = "item_sword"
 const LIGHT: String = "item_armor_light"
 const HEAVY: String = "item_armor_heavy"
 const BREAD: String = "bread"
+const WOOL: String = "wool"
 const UNKNOWN_ID: int = 999999
 const NO_ITEM: int = IdGenerator.NO_ID
 
@@ -204,6 +205,8 @@ func test_the_view_has_goods_slots_total_weight_and_capacity() -> void:
 	assert_true(_bridge.request_equip(_actor_id, heavy).result.ok)
 	var bought: BridgePlayerEconomyReplies.PlayerTradeReply = _bridge.request_trade(_actor_id, _market_id, BREAD, 2, BridgePlayerEconomyReplies.SIDE_BUY)
 	assert_true(bought.result.ok, bought.result.message)
+	var wool: BridgePlayerEconomyReplies.PlayerTradeReply = _bridge.request_trade(_actor_id, _market_id, WOOL, 1, BridgePlayerEconomyReplies.SIDE_BUY)
+	assert_true(wool.result.ok, wool.result.message)
 	var view: BridgePlayerEquipmentReplies.InventoryViewReply = _view()
 	var owned: BridgePlayerEconomyReplies.PlayerEconomyReply = _bridge.peek_player_economy(_actor_id)
 	var expected: Array = []
@@ -217,6 +220,12 @@ func test_the_view_has_goods_slots_total_weight_and_capacity() -> void:
 	assert_eq(shown, expected, "Os bens são os da economia (a mesma leitura do `peek_player_economy`), cada pilha com a chave do nome e o peso TOTAL.")
 	assert_true(shown.has([BREAD, "good.bread.name", 2, 2 * _host.economy.peek_good(BREAD).weight]), "O pão comprado: 2 unidades e o peso delas.")
 	assert_eq(view.total_weight, _def(SWORD).weight + _def(HEAVY).weight + owned.weight, "O peso total é o das peças (também a equipada) mais o dos bens.")
+	assert_eq(view.funds, owned.funds, "O dinheiro é o da conta do jogador, o mesmo do `peek_player_economy`.")
+	var categories: Dictionary[String, String] = {}
+	for good: BridgePlayerEquipmentReplies.InventoryGoodEntry in view.goods:
+		assert_eq(good.category, _host.economy.peek_good(good.good_id).category, "A categoria é a da economia: %s." % good.good_id)
+		categories[good.good_id] = good.category
+	assert_eq([categories.get(BREAD), categories.get(WOOL)], ["food", "raw_material"], "Cada bem com a categoria dele: o pão é comida, a lã é matéria-prima.")
 	assert_eq([view.capacity, _bridge.peek_player_items(_actor_id).capacity], [owned.capacity, owned.capacity], "A capacidade é a do dono na economia, a mesma que o `character` recebe.")
 	assert_eq(view.slots, ItemDefsLoader.SLOTS, "A lista de slots: hoje `weapon` e `armor`.")
 	assert_eq([_entry(view, sword).equipped_slot, _entry(view, heavy).equipped_slot], ["", ItemDef.SLOT_ARMOR])

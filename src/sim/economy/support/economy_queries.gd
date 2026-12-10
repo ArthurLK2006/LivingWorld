@@ -190,7 +190,7 @@ static func _by_good_id(found: Array[EconomyReplies.GoodQuery]) -> EconomyReplie
 
 
 static func _good_query(good: GoodDef) -> EconomyReplies.GoodQuery:
-	return EconomyReplies.GoodQuery.new(Result.success(), good.id, good.need_id, good.need_relief, good.base_value, good.weight)
+	return EconomyReplies.GoodQuery.new(Result.success(), good.id, good.need_id, good.need_relief, good.base_value, good.weight, good.category)
 
 
 static func _check_traded(state: EconomyState, market_id: int, good_id: String, operation: String) -> Result:
