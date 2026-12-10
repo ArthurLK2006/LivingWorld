@@ -56,7 +56,7 @@ func test_the_biggest_quantity_the_player_can_carry_fits_the_corner() -> void:
 		lightest = mini(lightest, int(good["weight"]))
 	var entry: Inventory2Entries.Entry = _entry(1, "common")
 	var texts: UiText = UiText.from_file(UiText.DEFAULT_PATH).texts
-	var badge: String = texts.get_text("ui.inventory2.quantity", {"quantity": most / lightest})
+	var badge: String = texts.get_text("ui.inventory2.quantity", {"quantity": floori(float(most) / float(lightest))})
 	var quantity: Label = _layout.add_tile(entry, badge, "").find_child("Inv2Quantity", true, false) as Label
 	assert_eq(quantity.text, badge)
 	assert_lte(quantity.get_combined_minimum_size().x, Inventory2Tiles.CORNER_PX - Inventory2Tiles.EDGE_PX, "A quantidade não invade a imagem.")
