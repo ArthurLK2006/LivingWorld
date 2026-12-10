@@ -19,3 +19,15 @@ static func consume(state: EconomyState, owner_id: int, good_id: String, quantit
 	if not destroyed.ok:
 		return EconomyReplies.ConsumeResult.new(destroyed, 0, "", 0)
 	return EconomyReplies.ConsumeResult.new(Result.success(), quantity, good.need_id, good.need_relief * quantity)
+
+
+## `request_use_household_good` (DEC-248): gasta do inventário de `owner_id` um bem de casa (`household_use`), destruído com o motivo `consumed`; não alivia necessidade, por isso não devolve alívio. É um comando SEPARADO do `request_consume`: comida nunca passa por aqui (o carregador não deixa um bem ter `household_use` e `need_id`, e a conferência
+## se repete aqui). Falhas, sem mudar nada: `ECON_UNKNOWN_GOOD`, `ECON_NOT_CONSUMABLE` (o bem não é de casa), `ECON_BAD_QUANTITY`, `ECON_UNKNOWN_OWNER`, `ECON_OWNER_CLOSED` e `ECON_INSUFFICIENT_GOODS`.
+static func use_household_good(state: EconomyState, owner_id: int, good_id: String, quantity: int) -> Result:
+	for good: GoodDef in state.definitions.goods:
+		if good.id != good_id:
+			continue
+		if not good.household_use or not good.need_id.is_empty():
+			return Result.failure(EconomyCodes.NOT_CONSUMABLE, "EconomyModule.request_use_household_good: o bem '%s' não é bem de casa (household_use)." % good_id)
+		return state.goods.destroy(owner_id, good_id, quantity, GoodsStore.REASON_CONSUMED)
+	return Result.failure(EconomyCodes.UNKNOWN_GOOD, "EconomyModule.request_use_household_good: o bem '%s' não existe." % good_id)

@@ -1,7 +1,7 @@
 class_name ProductionBook
 extends RefCounted
 ## Os locais de produção da economia (LW-092b; docs/modules/economy.md, seção 6). O `site_id` é o ID do dono do tipo `site` (a conta e o inventário dele são do `Ledger` e do `GoodsStore`). Aqui mora o que é do local: a receita, a equipe
-## (`worker_ids`, em ordem crescente), a eficiência, o progresso do lote, o estado (produzindo ou parado, com o MOTIVO) e há quantos dias cada regra de manutenção foi paga. A cada HORA (`hour_step`), por local na ordem do rodízio pela hora absoluta (LW-094b, regra R, PROPOSTA; com a hora 0, em ordem de ID): (0) sem comprador (regra E, PROPOSTA) para em `OUTPUT_FULL` sem comprar, pagar nem produzir; (1) compra do mercado
+## (`worker_ids`, em ordem crescente), a eficiência, o progresso do lote, o estado (produzindo ou parado, com o MOTIVO) e há quantos dias cada regra de manutenção foi paga. A cada HORA (`hour_step`), por local na ordem do rodízio pela hora absoluta (LW-094b, regra R, PROPOSTA; com a hora 0, em ordem de ID): (0) sem comprador (regra E, PROPOSTA) para em `OUTPUT_FULL` sem comprar, pagar nem produzir, e o mesmo faz a receita com `only_if_profitable` quando a venda não paga a hora (PROPOSTA); (1) compra do mercado
 ## do povoado o que falta (insumos dos lotes que a equipe faz e o bem de uma regra vencida), pelo mesmo `TradeEngine`; (2) confere a equipe (`NO_WORKER`), os insumos (`NO_INPUT`) e o espaço (`OUTPUT_FULL`); (4) faz os lotes (`consumed` e `produced`);
 ## (3) paga a folha (`WagePayer`: o local paga `wage_per_hour` a cada trabalhador, motivo `salary`; sem o dinheiro todo, a regra P da LW-094b, PROPOSTA, paga as equipes inteiras que cabem e só elas rodam; sem nenhuma, `NO_FUNDS` e ninguém recebe; um `WagesPaid` por local e por hora, com a lista dos pagos), (5) vende ao mercado o produto, até o espaço do teto de compra. Sem `Ledger` (testes antigos) não há folha. Ao FIM DO DIA (`end_of_day`) cada regra de manutenção cujo prazo venceu e cujas peças o local tem é
 ## paga (as peças são destruídas com o motivo `maintenance`); com regra vencida e não paga a eficiência cai um degrau (nunca abaixo do piso, que é maior que 0), senão sobe um degrau. Eventos só na MUDANÇA de estado. Nunca sorteia nem olha o relógio. O save (`serialize`, `load_from`, `validate`) é do módulo: o bloco `production` da economia.
@@ -122,10 +122,10 @@ func hour_step(hour: int = 0) -> Array[SimEvent]:
 	for site_id: int in SupplyRules.rotated_order(site_ids(), hour):
 		var state: Dictionary = _sites[site_id]
 		var recipe: RecipeDef = _recipes[state[KEY_RECIPE]]
-		var has_buyer: bool = _has_buyer(site_id, state, recipe)
-		_buy_what_is_missing(site_id, state, recipe, _batches_by_workers(state, recipe) if has_buyer else 0)
+		var worth_working: bool = _has_buyer(site_id, state, recipe) and (not recipe.only_if_profitable or _pays_off(site_id, state, recipe))
+		_buy_what_is_missing(site_id, state, recipe, _batches_by_workers(state, recipe) if worth_working else 0)
 		var reason: String = _stop_reason(site_id, state, recipe)
-		if not has_buyer and reason != NO_WORKER:
+		if not worth_working and reason != NO_WORKER:
 			reason = OUTPUT_FULL
 		if reason.is_empty():
 			var plan: Array = _payroll_plan(site_id, state, recipe, hour)
@@ -224,12 +224,39 @@ func _has_buyer(site_id: int, state: Dictionary, recipe: RecipeDef) -> bool:
 	var sellable: Dictionary[String, bool] = {}
 	for good_id: String in recipe.outputs:
 		held[good_id] = _goods.quantity_of(site_id, good_id)
-		var quoted: TradeEngine.Outcome = _engine.quote(market_id, good_id, mini(recipe.outputs[good_id], _max_order), TradeEngine.SIDE_SELL, site_id)
-		sellable[good_id] = quoted.result.ok and (_ledger == null or _ledger.balance_of(market_id) >= quoted.total)
+		sellable[good_id] = _sale_total(site_id, market_id, recipe, good_id) >= 0
 	return SupplyRules.has_buyer(recipe.outputs, held, sellable)
 
 
-## (1) Compra o que falta: os insumos dos `batches` lotes que a equipe faz (0 sem comprador) e o bem de uma regra de manutenção vencida.
+## Quanto o mercado pagaria AGORA por um lote de `good_id` do local (a conferência da venda: teto de compra, regras, tamanho da ordem e caixa do mercado); -1 se ele não compra.
+func _sale_total(site_id: int, market_id: int, recipe: RecipeDef, good_id: String) -> int:
+	var quoted: TradeEngine.Outcome = _engine.quote(market_id, good_id, mini(recipe.outputs[good_id], _max_order), TradeEngine.SIDE_SELL, site_id)
+	if not quoted.result.ok or (_ledger != null and _ledger.balance_of(market_id) < quoted.total):
+		return -1
+	return quoted.total
+
+
+## "Só produz se compensa" (PROPOSTA): junta os números de agora para `SupplyRules.pays_off`. Receita = o que o mercado pagaria por um lote de cada saída (zero para a que ele não compra); custo = os insumos de um lote ao preço de compra,
+## a folha de TODOS os atribuídos (a folha cheia, DEC-151) e a parte de uma hora de cada regra de manutenção. Sem mercado ou sem equipe a regra não se aplica (o motivo de sempre aparece). Calculado a cada hora, sem estado.
+func _pays_off(site_id: int, state: Dictionary, recipe: RecipeDef) -> bool:
+	var market_id: int = _market_of(state)
+	var teams: int = _batches_by_workers(state, recipe)
+	if market_id == IdGenerator.NO_ID or teams < 1:
+		return true
+	var margin: int = 0
+	for good_id: String in recipe.outputs:
+		margin += maxi(0, _sale_total(site_id, market_id, recipe, good_id))
+	for good_id: String in recipe.inputs:
+		margin -= _markets.quote_buy(market_id, good_id, recipe.inputs[good_id])
+	var upkeep_milli: int = 0
+	for rule: UpkeepRule in recipe.upkeep:
+		if _markets.is_traded(market_id, rule.good_id):
+			upkeep_milli += IntMath.floor_div(rule.quantity * _markets.quote_buy(market_id, rule.good_id, 1) * SupplyRules.MILLI, rule.period_days * SimClock.HOURS_PER_DAY)
+	var wages: int = recipe.wage_per_hour * (state[KEY_WORKERS] as Array).size()
+	return SupplyRules.pays_off(margin, teams, state[KEY_EFFICIENCY], wages, upkeep_milli)
+
+
+## (1) Compra o que falta: os insumos dos `batches` lotes que a equipe faz (0 se não vale trabalhar) e o bem de uma regra de manutenção vencida.
 func _buy_what_is_missing(site_id: int, state: Dictionary, recipe: RecipeDef, batches: int) -> void:
 	var market_id: int = _market_of(state)
 	if market_id == IdGenerator.NO_ID:
