@@ -236,7 +236,7 @@ func _sale_total(site_id: int, market_id: int, recipe: RecipeDef, good_id: Strin
 	return quoted.total
 
 
-## "Só produz se compensa" (PROPOSTA): junta os números de agora para `SupplyRules.pays_off`. Receita = o que o mercado pagaria por um lote de cada saída (zero para a que ele não compra); custo = os insumos de um lote ao preço de compra,
+## "Só produz se compensa" (APROVADA por Arthur em 09/12/2026): junta os números de agora para `SupplyRules.pays_off`. Receita = o que o mercado pagaria por um lote de cada saída (zero para a que ele não compra); custo = os insumos de um lote ao preço de compra,
 ## a folha de TODOS os atribuídos (a folha cheia, DEC-151) e a parte de uma hora de cada regra de manutenção. Sem mercado ou sem equipe a regra não se aplica (o motivo de sempre aparece). Calculado a cada hora, sem estado.
 func _pays_off(site_id: int, state: Dictionary, recipe: RecipeDef) -> bool:
 	var market_id: int = _market_of(state)

@@ -13,7 +13,7 @@ var wage_per_hour: int
 var inputs: Dictionary[String, int] = {}
 var outputs: Dictionary[String, int] = {}
 var upkeep: Array[UpkeepRule] = []
-## "Só produz se compensa" (PROPOSTA; campo opcional de `recipes.json`): o local desta receita só trabalha na hora em que a venda paga insumos, folha e manutenção. Sem o campo, falso: nada muda.
+## "Só produz se compensa" (APROVADA por Arthur em 09/12/2026; campo opcional de `recipes.json`): o local desta receita só trabalha na hora em que a venda paga insumos, folha e manutenção. Sem o campo, falso: nada muda.
 var only_if_profitable: bool = false
 
 
