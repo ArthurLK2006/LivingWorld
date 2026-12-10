@@ -1,5 +1,7 @@
 # Delegação da Frente 4: UX/UI e Experiência do Jogador
 
+> **Superado em 10/12/2026:** o inventário do jogo é o "Livro do mercador" (PR #364); o painel anterior volta com `LW_INVENTORY_CLASSIC=1`. O que segue sobre o #280 e `LW_INVENTORY_V2` é histórico.
+
 Preparada pelo Maestro em 06/12/2026, a pedido de Arthur (quatro frentes especializadas). **Não é aceite, não autoriza merge e não muda contrato, regra, dado nem save.** Vale junto com o `AGENTS.md` (só Arthur o altera), o `CLAUDE.md`, `docs/operacao/MAESTRO.md` §9 (as quatro frentes e a comunicação direta entre sessões) e `docs/operacao/FILA.md` (a fila única). A sessão se chama `lw-uxui`.
 
 ## 1. Missão e regra de ouro
