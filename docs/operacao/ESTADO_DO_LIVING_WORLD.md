@@ -19,10 +19,10 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 | Lutar contra um alvo | só na cópia da Prova 1 | seu teste, correções e integração | M1 |
 | Coletar materiais | no jogo | nada | |
 | Fabricar equipamento | no jogo (só a espada), com prejuízo | fabricação viável | M4 |
-| Vender | no jogo | preço da revenda (sua decisão, item G) | M4 |
+| Vender | no jogo | aplicar o preço novo da espada (aprovado) | M4 |
 | Salvar e continuar | F5 e F9 de desenvolvimento | save com o combate; conferir a recusa logo após coletar, fabricar ou vender | M1 |
 
-**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) O Inventário 2.0 espera o seu aceite visual. (4) Fabricar dá prejuízo (a espada perde cerca de 30 moedas por peça). (5) A recusa de salvar ainda não foi conferida.
+**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) O Inventário 2.0 espera o seu aceite visual. (4) Fabricar dá prejuízo (a espada perde cerca de 30 moedas por peça; correção aprovada, a aplicar). (5) A recusa de salvar ainda não foi conferida.
 
 **F. O que cada frente faz agora.** **Maestro:** terminar o pacote (#354, documentos, ativação), corrigir o que você apontar na guerreira e preparar a integração do combate para depois do seu teste. **Economia:** ativação com a comparação antes e depois; em seguida, fabricação viável. **UX:** fechar o "Livro do mercador" e a demonstração; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
 
@@ -30,7 +30,7 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 0. **Ver a guerreira no lugar da cápsula** (cópia local `jogar-guerreira`, aberta com `-- --guerreira`): andar, correr, pular, pausar e abrir o inventário; dizer o que incomoda.
 1. **Testar a Prova 1** (cerca de 10 min; roteiro no [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) e dizer: aprovada, com correções ou reprovada. O F5 dentro dessa cópia grava um save que o jogo normal recusa.
 2. **Ver a demonstração do inventário** (roteiro na cópia local `ux-demo-consolidada`; não aperte F5 nem F9).
-3. **Fabricação** (recomendação da Economia, depois do pacote): espada com 2 metais em vez de 3 e valor base 100 em vez de 60, recompra mantida em 50% ([números](../economia/experimentos/fabricacao-09-12/RESULTADO.md), seção 9).
+3. **Fabricação: aprovada por você em 10/12** (a aplicar depois da ativação): espada com 2 metais em vez de 3 e valor base 100 em vez de 60, recompra mantida em 50% ([números](../economia/experimentos/fabricacao-09-12/RESULTADO.md), seção 9).
 4. **As 10 tarefas sem aceite** (evidências em [VALIDACAO_UNICA_05-12](VALIDACAO_UNICA_05-12.md)):
    - Aceitar sem olhar a tela: LW-100 (carreto automático), LW-147 (habilidade melhora com o uso).
    - Aceitar depois de conferir na tela: LW-108 (painel econômico), LW-149 (origens e kit inicial).

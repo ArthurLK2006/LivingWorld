@@ -10,7 +10,7 @@ Orientação de Arthur de 10/12 ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-1
 | M1 combate | Prova 1 testada, corrigida e integrada | #207, #284, #285, #288, #289, #291 a #295, #298, #299, #302, #303, #309, #310 | `lw-maestro` | o teste dele; integrar exige ordem expressa (`project.godot`, save, documentos protegidos) |
 | M2 personagem | guerreira no lugar da cápsula, numa cópia | ramo local `jogar-guerreira` (sem PR), só com `--guerreira` | `lw-maestro`; `lw-arte` corrige o visual | cópia em montagem; avaliação visual dele |
 | M3 inventário | "Livro do mercador" funcionando no jogo | #350 (classe 3), #339, #343, #352, as fatias que faltam do #331 e a ligação à cena (voltar ao painel antigo por variável de ambiente) | `lw-uxui`; `lw-maestro`: ponte, contrato e cena | aceite visual dele; revisão do #352 e do #350 |
-| M4 economia | pacote ligado e fabricação viável | #354, PR de documentos, ativação, #358 | `lw-economia` | CI; depois, a decisão sobre a espada |
+| M4 economia | pacote ligado e fabricação viável | ativação; depois, a espada (2 metais, valor 100; aprovada em 10/12) | `lw-economia` | CI da ativação |
 
 - **Ordem até a primeira versão jogável:** ativar o pacote (M4); o teste dele (M1) e a cópia da guerreira (M2) em paralelo; integrar o combate; arma equipada visível no corpo; fabricação viável; uma cópia única com o ciclo completo e um roteiro curto para o aceite dele.
 - A prévia 3D do inventário (item 7 da tabela antiga) **não** é dependência do jogador visível: a prévia de hoje é uma imagem parada.
