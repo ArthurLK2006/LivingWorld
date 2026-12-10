@@ -51,14 +51,15 @@ static func run_flow_hour(state: EconomyState, world: WorldModule, now: int) -> 
 	FlowRunner.new(state, world).run_hour(now)
 
 
-## A hora da folha: primeiro os postos de serviço, pela conta do mercado (passo 0), depois os locais de produção os contratos que venceram (`now` é o minuto da hora cheia que está sendo processada, `hora x 60`: LW-107c3, num passo que cobre várias horas cada hora atrasada
+## A hora da folha: primeiro os postos de serviço, pela conta do mercado (passo 0; eles recebem a hora absoluta para as horas de serviço, se houver), depois os locais de produção os contratos que venceram (`now` é o minuto da hora cheia que está sendo processada, `hora x 60`: LW-107c3, num passo que cobre várias horas cada hora atrasada
 ## traz o minuto da PRÓPRIA hora), as vagas (a conferência de quem falta nos locais de trabalho) e, por fim, o postador de contratos de entrega (LW-107c2): um contrato vencido nesta hora já abre espaço para o próximo.
 static func run_production_hour(state: EconomyState, events: EventBus, ids: IdGenerator, now: int) -> void:
+	var hour: int = IntMath.floor_div(now, SimClock.MINUTES_PER_HOUR)
 	if state.posts != null:
-		for event: SimEvent in state.posts.hour_step():
+		for event: SimEvent in state.posts.hour_step(hour):
 			events.publish(event)
 	if state.production != null:
-		for event: SimEvent in state.production.hour_step(IntMath.floor_div(now, SimClock.MINUTES_PER_HOUR)):
+		for event: SimEvent in state.production.hour_step(hour):
 			events.publish(event)
 	for expired: ContractBook.Expired in state.contracts.expire(now):
 		events.publish(ContractFailed.new(expired.contract_id, expired.issuer_id, ContractFailed.REASON_EXPIRED))

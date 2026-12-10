@@ -15,6 +15,8 @@ func _definitions(market_money: int) -> EconomyDefinitions:
 	var setup: EconomySetup = EconomySetup.from_dir(EconomySetup.DEFAULT_DIR)
 	assert_true(setup.result.ok, setup.result.message)
 	var definitions: EconomyDefinitions = setup.definitions
+	## Horas de serviço (ativadas em 09/12/2026): os dados reais fecham o posto fora do horário do ofício; este teste é da folha por hora e conta com os postos abertos as 24 horas, como antes (as horas têm teste próprio: `test_service_hours.gd`, `test_service_hours_official_data.gd` e `test_service_posts_real_game.gd`).
+	definitions.service_hours = ServiceHours.new()
 	var posts: Array[PostDef] = [PostDef.new("post_a_guard", SETTLEMENT_A, "a_work_05", "guard", 8, 3), PostDef.new("post_a_inn", SETTLEMENT_A, "a_work_04", "innkeeper", 6, 2)]
 	definitions.service_posts = posts
 	## LW-097: os dados reais já têm 14 locais de produção (IDs 4 a 17); este teste é dos postos e conta com a lista vazia, como antes da LW-097.

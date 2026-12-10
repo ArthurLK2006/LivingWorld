@@ -1,7 +1,7 @@
 extends SceneTree
 ## LW-093a (DEC-137): o verificador de ids de conteúdo. (1) Cada id de conteúdo escrito como CONSTANTE no código (`FLEE_ACTION_ID = "flee"`, `HELP_MEMORY_KIND`, `KIND_SITE`...) existe na tabela de `data/` que é dona dele; um id
 ## trocado ou removido em `data/` deixa de quebrar o código sem aviso. (2) Cada coluna que as tabelas da economia, o `population.json`, o `routine_blocks.json` e o `food_stub.json` (auditoria de 30/11/2026) usam para citar o id de OUTRA tabela, de outro módulo ou do próprio `npc`, existe na tabela do dono (`need_id`, `occupation_id`, `yield_occupation_id`, `action_id`,
-## `settlement_id`, `place_id`, `work_place_id`, o `start_place_id` das origens e o `item_def_id` do kit inicial do personagem (LW-149a, contra os locais do `world` e os itens do `character`), o `poi_id`, o `good_id` e o `tool_good_id` dos nós de recurso (LW-160b1, contra os pontos do `world` e os bens da economia), as colunas das receitas de forja (LW-148 T1: o `item_def_id` contra os itens do `character`, o `good_id` contra os bens, o `station_kind` contra o `kind` dos pontos do `world`, o `milestone_tier` e o `id` dos patamares contra os três patamares da habilidade e o `instructor_occupation_id` contra os ofícios do `npc`; as duas colunas de marco e de instrutor aceitam vazio), e o `owner_kind` do ofício do comerciante contra os tipos de dono da economia; a economia não importa o `npc` nem o `world`, então o esquema dela deixa essas colunas como texto livre, D1); e cada local de produção ocupa um local `work` do próprio povoado, sem
+## `settlement_id`, `place_id`, `work_place_id`, o `start_place_id` das origens e o `item_def_id` do kit inicial do personagem (LW-149a, contra os locais do `world` e os itens do `character`), o `poi_id`, o `good_id` e o `tool_good_id` dos nós de recurso (LW-160b1, contra os pontos do `world` e os bens da economia), as colunas das receitas de forja (LW-148 T1: o `item_def_id` contra os itens do `character`, o `good_id` contra os bens, o `station_kind` contra o `kind` dos pontos do `world`, o `milestone_tier` e o `id` dos patamares contra os três patamares da habilidade e o `instructor_occupation_id` contra os ofícios do `npc`; as duas colunas de marco e de instrutor aceitam vazio), o `owner_kind` do ofício do comerciante contra os tipos de dono da economia e o `occupation_id` das horas de serviço dos postos (`economy/service_hours.json`, pacote econômico de 09/12/2026) contra os ofícios, esse arquivo OPCIONAL (ausente não é problema); a economia não importa o `npc` nem o `world`, então o esquema dela deixa essas colunas como texto livre, D1); e cada local de produção ocupa um local `work` do próprio povoado, sem
 ## repetir, com `workers_wanted` até a capacidade do local. Nenhum comportamento de jogo muda: só lê. Uso: tools/check_content_ids [raiz-do-projeto]. Código 0 (tudo existe) ou 1 (problemas, cada um com o arquivo e o id).
 
 const ID_FIELD: String = "id"
@@ -16,7 +16,7 @@ const CONSTANT_RULES: Array[Dictionary] = [
 ## Colunas que citam o id de outra tabela: `file` (em `data/`), `column`, tabela dona. Coluna ausente na linha é pulada (`need_id` só existe nos bens de comida; `work_place_id` entra com a LW-097; `owner_kind` só existe no ofício do comerciante, LW-098f1).
 ## Os patamares da habilidade (as constantes `SkillRule.TIER_*` do `character`): vocabulário fixo, sem tabela própria; citado por `milestone_tier` e pelo `id` dos patamares da forja (referência com `"tiers": true`).
 const SKILL_TIERS: Array[String] = ["apprentice", "professional", "master"]
-## Chaves opcionais de uma referência (LW-148 T1): `owner_column` (a coluna da tabela dona que guarda os valores; padrão `id`, o `kind` dos pontos de interesse é outra), `allow_empty` (a coluna pode ficar vazia) e `tiers` (o dono é o conjunto fixo `SKILL_TIERS`, não uma tabela).
+## Chaves opcionais de uma referência (LW-148 T1): `owner_column` (a coluna da tabela dona que guarda os valores; padrão `id`, o `kind` dos pontos de interesse é outra), `allow_empty` (a coluna pode ficar vazia), `tiers` (o dono é o conjunto fixo `SKILL_TIERS`, não uma tabela) e `optional` (o ARQUIVO é opcional, como `economy/service_hours.json`: sem ele em `data/` a referência é pulada, sem conferência nem problema; presente, vale como as outras e o arquivo inválido continua sendo problema).
 const REFERENCES: Array[Dictionary] = [
 	{"file": "economy/goods.json", "column": "need_id", "owner": "needs.json"},
 	{"file": "economy/recipes.json", "column": "occupation_id", "owner": "occupations.json"},
@@ -30,6 +30,7 @@ const REFERENCES: Array[Dictionary] = [
 	{"file": "economy/service_posts.json", "column": "settlement_id", "owner": "world/settlements.json"},
 	{"file": "economy/service_posts.json", "column": "place_id", "owner": "world/places.json"},
 	{"file": "economy/service_posts.json", "column": "occupation_id", "owner": "occupations.json"},
+	{"file": "economy/service_hours.json", "column": "occupation_id", "owner": "occupations.json", "optional": true},
 	{"file": "population.json", "column": "occupation_id", "owner": "occupations.json"},
 	{"file": "population.json", "column": "settlement_id", "owner": "world/settlements.json"},
 	{"file": "routine_blocks.json", "column": "occupation_id", "owner": "occupations.json"},
@@ -95,6 +96,8 @@ func _check_constants() -> void:
 
 func _check_references() -> void:
 	for reference: Dictionary in REFERENCES:
+		if bool(reference.get("optional", false)) and not FileAccess.file_exists("%s/data/%s" % [_root, reference["file"]]):
+			continue
 		var known: Dictionary[String, bool] = _known_values(reference)
 		for row: Dictionary in _rows(str(reference["file"])):
 			if not row.has(reference["column"]):

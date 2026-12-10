@@ -216,7 +216,7 @@ func _complete_merchant_sale(npc_id: int) -> ActionConditionProvider.Completion:
 	return ActionConditionProvider.Completion.new()
 
 
-## Bens de casa (DEC-248; npc.md, 14.12). No dia de compra, o morador sem o bem na mochila compra 1 no mercado do povoado dele; nos outros dias gasta 1 do que tem. A mochila é a memória (nada novo no save): quem
+## Bens de casa (DEC-248; npc.md, 14.12). No dia de compra (o dia de feira, o mesmo para todos os moradores), o morador sem o bem na mochila compra 1 no mercado do povoado dele; nos outros dias gasta 1 do que tem. A mochila é a memória (nada novo no save): quem
 ## já comprou hoje tem o bem e não compra de novo, e não gasta no próprio dia da compra. O comerciante fica de fora (o dinheiro dele é capital de giro e o que carrega é carga). Nada aqui estraga a refeição.
 func _keep_house(npc_id: int) -> void:
 	if _household_units < 1 or not _states.has(npc_id) or is_merchant(npc_id):
@@ -232,10 +232,10 @@ func _keep_house(npc_id: int) -> void:
 				push_error("NpcTrade: o morador %d não gastou o bem de casa '%s' que tem na mochila: %s" % [npc_id, good.good_id, spent.message])
 
 
-## `_household_units` dias de compra em cada semana, nunca dois seguidos (o carregador limita a 3), defasados pelo id para os moradores não comprarem todos no mesmo dia. O dia é o do fim da refeição.
+## `_household_units` dias de compra em cada semana, nunca dois seguidos (o carregador limita a 3), os MESMOS para todos os moradores ("dia de feira"): a demanda do povoado chega junta ao mercado em vez de se diluir em gotas que a folha horária engole. O dia é o do fim da refeição.
 func _is_buying_day(npc_id: int) -> bool:
 	var day: int = IntMath.floor_div(_states[npc_id].needs_updated_at, SimClock.MINUTES_PER_DAY)
-	var position: int = (day + npc_id) % DAYS_PER_WEEK
+	var position: int = day % DAYS_PER_WEEK
 	return IntMath.floor_div((position + 1) * _household_units, DAYS_PER_WEEK) > IntMath.floor_div(position * _household_units, DAYS_PER_WEEK)
 
 

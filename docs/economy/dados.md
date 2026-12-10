@@ -50,7 +50,7 @@ Estado: **LW-107a (14/11/2026, só documento) acrescentou a seção `contract_te
 | `need_relief` | `INT` (opcional) | só com `need_id`; 1 ou mais (quanto 1 unidade alivia, na escala de pressão 0 a 100 do `npc`); contrato, Q9 |
 | `household_use` | `BOOL` (opcional) | **DEC-248**: bem de casa que o morador compra e gasta sem aliviar necessidade; nunca junto de `need_id` |
 
-Regras: `need_id` e `need_relief` vêm **juntos** ou nenhum; todo bem tem uma receita que o produz (conferência cruzada com `recipe_outputs`). **Quais bens saciam o quê** (contrato, Q9, e Q20 do `npc.md`, aprovados por Arthur em 11/11/2026, DEC-153): `bread` alivia `hunger` por inteiro e `grain` menos [HIP]; **só esses dois levam `need_id` e `need_relief`**, os outros oito não (decisão de Arthur: o NPC só consome comida; `tool`, `plank` e `fabric` são manutenção dos locais). A **DEC-248** (08/12/2026) prevê a lenha como bem de casa (`household_use`); **preparado e desligado: nenhum bem está marcado nos dados**.
+Regras: `need_id` e `need_relief` vêm **juntos** ou nenhum; todo bem tem uma receita que o produz (conferência cruzada com `recipe_outputs`). **Quais bens saciam o quê** (contrato, Q9, e Q20 do `npc.md`, aprovados por Arthur em 11/11/2026, DEC-153): `bread` alivia `hunger` por inteiro e `grain` menos [HIP]; **só esses dois levam `need_id` e `need_relief`**, os outros oito não (decisão de Arthur: o NPC só consome comida; `tool`, `plank` e `fabric` são manutenção dos locais). A **DEC-248** (08/12/2026) acrescentou a lenha como bem de casa (`household_use`); desde a ativação do pacote econômico de 09/12/2026, `wood` traz `"household_use": true` (emenda da DEC-248: 3 lenhas por semana, e não cerca de 2).
 
 ## `owner_kinds.json` (LW-089): tipos de dono
 
@@ -123,6 +123,7 @@ Faixas e regras (no carregador): colunas `_bp` de 0 a 100000; **`min_factor_bp` 
 | `workers_per_batch` | `INT` | 1 ou mais; quantos trabalhadores atribuídos fazem um lote por hora; [HIP] |
 | `max_batches_per_hour` | `INT` | 1 ou mais; teto de lotes por hora; [HIP] |
 | `wage_per_hour` | `INT` | 0 ou mais; pago a cada trabalhador atribuído, por hora em que o local produz, pela conta do local (contrato, seção 6; Q18 A do `npc.md`); [HIP] |
+| `only_if_profitable` | `BOOL` (opcional) | **APROVADO por Arthur em 09/12/2026 (incremental)**: a receita só trabalha na hora em que o ganho esperado é zero ou mais (contrato, seção 6, "Só produz se compensa"); sem o campo nada muda. Nos dados, `smelt_metal` o traz como `true` (ativação do pacote de 09/12/2026) |
 
 **`recipe_inputs.json`** e **`recipe_outputs.json`:** mesmo formato, uma linha por (receita, bem).
 
@@ -252,6 +253,19 @@ Cada linha vira um local de produção (`site_id` inteiro de `ctx.ids`) em `on_n
 
 Regra de funcionamento (contrato, seção 6): folha **tudo ou nada por posto e por hora**; mercado sem fundos para a folha do posto: o posto **para com `NO_FUNDS` e ninguém recebe naquela hora**. **Provisório sem marca `TEMP` (Q18, aprovada por Arthur em 11/11/2026, DEC-174; a DEC-164, aprovada por Arthur em 10/11/2026, fixa o provisório até a Fase 4):** é regra de jogo até a Fase 4, não código a remover; **não há coluna `temp_mark` nesta tabela** (as linhas de `food_stub.json` e `income_stub.json` a têm porque aqueles provisórios saem do código; o `income_stub.json` já saiu na LW-095f, integração técnica de 23/11/2026 (o aceite formal da LW-095 e a sustentabilidade dos postos seguem pendentes)). O `tools/check_temp` continua exigindo **zero marcas** ao fim da Fase 3 e os postos não o atingem.
 
+## `service_hours.json` (pacote econômico de 09/12/2026, APROVADO por Arthur em modo incremental): as horas de serviço dos postos
+
+**Decisão de Arthur (09/12/2026):** a folha dos postos de serviço só nas horas em que o posto está aberto, e não nas 24 do dia (contrato, seção 6, "Horas de serviço dos postos"). Arquivo **OPCIONAL**, uma linha por **janela**; lido pelo `ServiceHoursLoader` (esquema pelo módulo `data`).
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | `STRING` | único (uma linha por janela) |
+| `occupation_id` | `STRING` | ofício do posto (`guard` ou `innkeeper`; id de `occupations`, D1: o `check_content_ids` confere que existe); texto não em branco |
+| `from_hour` | `INT` | de 0 a 23: a hora do dia em que a janela abre (inclusive) |
+| `to_hour` | `INT` | de 1 a 24: a hora em que ela fecha (**exclusiva**, como os blocos de `routine_blocks.json`); `from_hour` menor que `to_hour` |
+
+Regras: um ofício pode ter **várias linhas** (várias janelas; coladas ou sobrepostas valem como um trecho contínuo) e o ofício **sem linha está sempre aberto**, como antes. O `ServicePostBook.hour_step(hour)` recebe a hora **absoluta** (a hora do dia é o resto por 24): o posto **fechado** nessa hora do dia não tem folha, evento nem parada (o mesmo caminho do posto sem equipe); o posto **aberto** é igual a hoje, inclusive parar por `NO_FUNDS`. É configuração, não estado: **não vai no save nem no hash**. Sem o arquivo, ou com a lista vazia, nenhum posto fecha; presente e inválido, o `ServiceHoursLoader` falha com `ECON_DATA_INVALID` (arquivo, item e campo) e o `EconomySetup` falha (`ECONOMY_SETUP_INVALID`) com essa mensagem. **`data/economy/` traz o arquivo desde a ativação do pacote de 09/12/2026 [HIP]:** `guard` das 7 às 13 e das 15 às 20; `innkeeper` das 9 às 14 e das 15 às 21 (as horas de trabalho da rotina; 11 horas pagas por dia em cada posto, no lugar de 24).
+
 ## `contract_templates.json` (LW-107a, formato; implementado na LW-107c1): os modelos do postador de contratos de entrega
 
 Contrato **APROVADO por Arthur em 14/11/2026** (PR #33); todos os números são [HIP] e os nomes de arquivo, coluna e teste são [PROPOSTA técnica]. Cada linha é um modelo que o `ContractPoster` (`economy.md`, seção 8) usa, por mercado e a cada hora cheia, para postar um contrato `delivery` cujo emissor e cujo destino são o próprio mercado. **Arquivo OPCIONAL** (como `service_posts.json`): sem ele não há modelo e nada é postado; a tabela, se existe, pode estar vazia. **Padrão do jogo desde a LW-107c2: a tabela VAZIA (`[]`), medida TEMPORÁRIA de integração segura (decisão de Arthur de 15/11/2026; NÃO é decisão de manter os contratos inativos): os 3 modelos iniciais (tabela abaixo) ficam em `data/economy/contract_templates.initial.json`, arquivo de exemplo que o jogo NÃO lê; a ativação é a pendência LW-107c3 (`docs/backlog.md`).** **Sem texto ao jogador na tabela:** a tela monta "Entregar N x Bem" por chaves (`ui.contracts.*` e `good.<id>.name`).
@@ -364,6 +378,17 @@ Uma linha só, `id` = `flow_defaults` (como `caravan_defaults`). Todas as coluna
 `occupations.json` ganha **`miner`** (mineiro) e **`shepherd`** (pastor), cada um com `work_place_kind` `work`, **só em dados** (decisão de Arthur). Entram com a LW-092 ou a LW-097. Cada ofício novo também precisa de **agenda própria** em `routine_blocks.json` (o carregador de rotina rejeita ofício sem agenda): dado, mas escrito pelo `npc` (extensão do `npc.md`). Os nomes são genéricos e provisórios (DEC-100).
 
 **O comerciante em outros arquivos (LW-098c, LW-098f1, LW-098f2 e LW-098h; contrato aprovado por Arthur em 14/11/2026; `economy.md` 9.9 e `npc.md` 14.11).** **Autorizado, limitado a este contrato, com testes de serialização, compatibilidade e determinismo:** (a) `owner_kinds.json` ganha a linha `merchant` (`weight_capacity` 120 e `initial_balance` 300 [HIP]) **na 098c**, no mesmo commit da constante `KIND_MERCHANT` (o `check_content_ids` a exige), com o `test_goods_data.gd` passando de 5 para 6 tipos; (b) **na 098f1**, `occupations.json` ganha `{"id":"merchant","work_place_kind":"market"}` e a coluna opcional `owner_kind` (`STRING`, id de `economy/owner_kinds.json`, conferido pelo verificador de ids como as outras referências entre módulos, D1, por uma linha nova em `REFERENCES` de `tools/check_content_ids.gd`; sem a coluna vale `npc`), com a agenda em `routine_blocks.json` (ainda sem `haul`, que só nasce na 098f2: as horas de trabalho entram como `rest` [HIP]); (c) **na 098f1**, `npc_params.json` ganha dois campos opcionais, ambos `INT` com faixa de 0 a 1.000: `haul_value_percent` (partida 100 [HIP]: um ponto de utilidade por moeda de lucro esperado) e `sell_value_percent` (partida 100 [HIP]: um ponto por moeda do total da cotação de venda da sobra); sem eles o valor vale 0 e o arquivo antigo carrega como hoje; (d) **na 098f2**, `actions.json` ganha a ação `haul` e as horas de trabalho da agenda passam a ela; os ofícios antigos seguem iguais. **Fora do mandato, só na 098h (aprovação específica de Arthur, DEC-175):** `population.json` ganha as linhas do ofício (**dois comerciantes por povoado, seis no total**, `count` 2 em cada, `work_place_id` = o local de mercado: `a_market_01`, `b_market_01`, `c_market_01`); `world/places.json` ganha **as seis casas** (uma por comerciante; o A está com 60 de 60 e o B com 44 de 45, e sem casa vale `NPC_POPULATION_NO_ROOM`; capacidade e posição [HIP]); `market_targets.json` ganha os **preços iniciais diferenciados** (Q7: diferenças de `initial_stock` entre mercados nos bens que o comerciante leva, respeitando `initial_stock` no máximo `target_stock` × `buy_cap_bp` ÷ 10000 e a regra de 30 dias da DEC-176). Tudo isso muda os hashes e **PARA** (DEC-175), e `data/` só se altera onde o texto da tarefa mandar expressamente (AGENTS 12.5). O `check_content_ids` e o `PopulationPlan` podem recusar `merchant` num `work_place_id` de mercado (risco T3, `economy.md` 9.13).
+
+## `npc_params.json`: os bens de casa (DEC-248; emenda de 09/12/2026; dado do `npc`)
+
+Dois campos **opcionais** da linha única de `npc_params.json`, que vêm **juntos ou nenhum** (o carregador do `npc` recusa um sem o outro). Quando, quanto e com que reserva o morador compra é do `npc` (`npc.md`, 14.12); quais bens são de casa quem diz é `household_use` em `goods.json` (acima).
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| `household_units_per_week` | `INT` (opcional) | de 0 a 3 (0 desliga): quantos dias por semana o morador compra 1 unidade de cada bem de casa, no dia de feira (o MESMO dia para todos: `dia % 7`). **Oficial: 3** (emenda da DEC-248, 09/12/2026; a decisão de 08/12 dizia cerca de 2); [HIP] |
+| `household_reserve_days` | `INT` (opcional) | de 0 a 30: quantos dias de comida o saldo que sobra tem de pagar depois da compra. **Oficial: 2** (DEC-248); [HIP] |
+
+Desde a ativação do pacote econômico de 09/12/2026, `npc_params.json` traz `household_units_per_week` 3 e `household_reserve_days` 2.
 
 ## O que mais vem dos mesmos arquivos de contrato
 

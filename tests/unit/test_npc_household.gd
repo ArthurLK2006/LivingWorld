@@ -8,8 +8,8 @@ const MARKET: int = 1
 const NPC: int = 100
 const MERCHANT: int = 102
 const STORE: int = 103
-## Com 2 dias de compra por semana, o morador 100 compra quando (dia + 100) % 7 é 3 ou 6: os dias 1 e 4.
-const BUYING_DAY: int = 1
+## Com 2 dias de compra por semana, todo morador compra quando dia % 7 é 3 ou 6 (o dia de feira é o mesmo para todos): os dias 3 e 6.
+const BUYING_DAY: int = 3
 const NOON: int = 720
 const FOODS: Array[String] = ["bread", "grain"]
 ## 2 dias de fome (5 pontos por hora) são 240 pontos: 4 pães (60 cada) ou 8 grãos (30 cada).
@@ -162,7 +162,38 @@ func test_each_week_has_as_many_buying_days_as_the_param_says() -> void:
 		(rig[1] as World).teardown()
 
 
-## 3 por semana (o máximo): o morador 100 tem `p = (dia + 100) % 7` = (dia + 2) % 7, e `p` em {2, 4, 6} é dia de compra: os dias 0, 2 e 4 de cada semana. Ele compra neles e gasta no dia seguinte (1, 3 e 5); o dia 6 não tem nada. Nunca dois dias de compra seguidos.
+## Mais um morador comum no povoado A (dono `npc` e estado), como o `NPC` do `_rig`.
+func _add_resident(module: EconomyModule, npc_id: int) -> void:
+	assert_true(module.request_open_owner(npc_id, "npc").ok)
+	var state: NpcState = NpcState.new(npc_id)
+	state.settlement_id = SETTLEMENT_A
+	_states[npc_id] = state
+
+
+func test_every_resident_buys_on_the_same_days_of_the_week() -> void:
+	## O dia de feira não depende do morador: IDs com restos diferentes na divisão por 7 (100, 101, 104 e 105 dão 2, 3, 6 e 0) compram nos mesmos dias, e a demanda do povoado chega junta ao mercado.
+	var rig: Array = _rig(true, 1000)
+	var module: EconomyModule = rig[0]
+	var residents: Array[int] = [NPC, 101, 104, 105]
+	for npc_id: int in residents.slice(1):
+		_add_resident(module, npc_id)
+	var trade: NpcTrade = _trade(module, 2, 2)
+	var bought_on: Dictionary[int, Array] = {}
+	for npc_id: int in residents:
+		bought_on[npc_id] = []
+	for day: int in range(14):
+		for npc_id: int in residents:
+			var held: int = _wood(module, npc_id)
+			_eat_on(trade, npc_id, day)
+			if _wood(module, npc_id) > held:
+				bought_on[npc_id].append(day)
+	for npc_id: int in residents:
+		assert_eq(bought_on[npc_id], [3, 6, 10, 13], "O morador %d compra nos dias 3 e 6 de cada semana, como todos." % npc_id)
+	assert_true(module.peek_conservation().ok and module.peek_goods_conservation().ok)
+	(rig[1] as World).teardown()
+
+
+## 3 por semana (o máximo): o dia de feira é o mesmo para todos, `p = dia % 7`, e `p` em {2, 4, 6} é dia de compra: os dias 2, 4 e 6 de cada semana. O morador compra neles e gasta no dia seguinte (3, 5 e 7); nos dias 0, 1 e 8 não há nada a gastar nem a comprar. Nunca dois dias de compra seguidos.
 func test_three_a_week_buy_on_alternate_days_and_burn_on_the_next() -> void:
 	var rig: Array = _rig(true, 1000)
 	var module: EconomyModule = rig[0]
@@ -177,8 +208,8 @@ func test_three_a_week_buy_on_alternate_days_and_burn_on_the_next() -> void:
 			bought.append(day)
 		elif now < held:
 			burned.append(day)
-	assert_eq(bought, [0, 2, 4, 7, 9, 11] as Array[int], "3 dias de compra por semana, nas 2 semanas.")
-	assert_eq(burned, [1, 3, 5, 8, 10, 12] as Array[int], "Cada unidade é gasta no dia seguinte à compra, nunca no próprio dia.")
+	assert_eq(bought, [2, 4, 6, 9, 11, 13] as Array[int], "3 dias de compra por semana, nas 2 semanas.")
+	assert_eq(burned, [3, 5, 7, 10, 12] as Array[int], "Cada unidade é gasta no dia seguinte à compra, nunca no próprio dia (a do dia 13 seria gasta no 14, fora do período).")
 	var back_to_back: int = 0
 	for index: int in range(1, bought.size()):
 		back_to_back += 1 if bought[index] - bought[index - 1] == 1 else 0

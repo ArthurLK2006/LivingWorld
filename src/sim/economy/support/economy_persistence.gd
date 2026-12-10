@@ -112,7 +112,7 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 		loaded = production.load_from(production_data)
 		if not loaded.ok:
 			return loaded
-	var posts: ServicePostBook = EconomyState.new_post_book(book, markets, ledger)
+	var posts: ServicePostBook = EconomyState.new_post_book(target.definitions, book, markets, ledger)
 	var posts_data: Dictionary = raw_posts
 	if not posts_data.is_empty():
 		if posts == null:
