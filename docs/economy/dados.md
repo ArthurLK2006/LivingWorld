@@ -48,8 +48,9 @@ Estado: **LW-107a (14/11/2026, só documento) acrescentou a seção `contract_te
 | `perishability_days` | `INT` | 0 ou mais; **0 = não perece** e **sem comportamento na Fase 3** (contrato, Q11) |
 | `need_id` | `STRING` (opcional) | só em bem de consumo do NPC; id de `needs` (D1); vazio nos demais |
 | `need_relief` | `INT` (opcional) | só com `need_id`; 1 ou mais (quanto 1 unidade alivia, na escala de pressão 0 a 100 do `npc`); contrato, Q9 |
+| `household_use` | `BOOL` (opcional) | **DEC-248**: bem de casa que o morador compra e gasta sem aliviar necessidade; nunca junto de `need_id` |
 
-Regras: `need_id` e `need_relief` vêm **juntos** ou nenhum; todo bem tem uma receita que o produz (conferência cruzada com `recipe_outputs`). **Quais bens saciam o quê** (contrato, Q9, e Q20 do `npc.md`, aprovados por Arthur em 11/11/2026, DEC-153): `bread` alivia `hunger` por inteiro e `grain` menos [HIP]; **só esses dois levam `need_id` e `need_relief`**, os outros oito não (decisão de Arthur: o NPC só consome comida; `tool`, `plank` e `fabric` são manutenção dos locais).
+Regras: `need_id` e `need_relief` vêm **juntos** ou nenhum; todo bem tem uma receita que o produz (conferência cruzada com `recipe_outputs`). **Quais bens saciam o quê** (contrato, Q9, e Q20 do `npc.md`, aprovados por Arthur em 11/11/2026, DEC-153): `bread` alivia `hunger` por inteiro e `grain` menos [HIP]; **só esses dois levam `need_id` e `need_relief`**, os outros oito não (decisão de Arthur: o NPC só consome comida; `tool`, `plank` e `fabric` são manutenção dos locais). A **DEC-248** (08/12/2026) prevê a lenha como bem de casa (`household_use`); **preparado e desligado: nenhum bem está marcado nos dados**.
 
 ## `owner_kinds.json` (LW-089): tipos de dono
 
