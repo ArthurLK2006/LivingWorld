@@ -63,12 +63,14 @@ class InventoryGoodEntry:
 	var name_key: String
 	var quantity: int
 	var weight: int
+	var category: String
 
-	func _init(id_of_good: String, units: int, pile_weight: int) -> void:
+	func _init(id_of_good: String, units: int, pile_weight: int, good_category: String = "") -> void:
 		good_id = id_of_good
 		name_key = BridgePlayerEquipmentReplies.GOOD_NAME_KEY % id_of_good
 		quantity = units
 		weight = pile_weight
+		category = good_category
 
 
 ## `peek_inventory_view`: a mochila do ator, SÓ LEITURA e em cópias. `items` são as peças em ordem crescente de `item_id` (a do `character`), `goods` os bens por `good_id` crescente (a da economia), `slots` a LISTA de slots de equipar (a tela a lê: categoria nova entra sem mudar a tela), `total_weight` o peso carregado (peças mais bens: a soma das duas consultas, DEC-193) e `capacity` a capacidade
@@ -82,11 +84,14 @@ class InventoryViewReply:
 	var slots: Array[String]
 	var total_weight: int
 	var capacity: int
+	## O dinheiro do jogador (a mesma leitura de saldo da tela de mercado).
+	var funds: int
 
-	func _init(reply_result: Result, entries: Array[InventoryItemEntry] = [], owned_goods: Array[InventoryGoodEntry] = [], known_slots: Array[String] = [], carried_weight: int = 0, carry_capacity: int = 0) -> void:
+	func _init(reply_result: Result, entries: Array[InventoryItemEntry] = [], owned_goods: Array[InventoryGoodEntry] = [], known_slots: Array[String] = [], carried_weight: int = 0, carry_capacity: int = 0, owner_funds: int = 0) -> void:
 		result = reply_result
 		items = entries
 		goods = owned_goods
 		slots = known_slots
 		total_weight = carried_weight
 		capacity = carry_capacity
+		funds = owner_funds

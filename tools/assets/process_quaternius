@@ -1,6 +1,7 @@
 #!/bin/sh
 # Regenera assets/characters/quaternius/ (subconjunto processado e CC0 da Quaternius) a partir dos três zips originais, SEM rede.
 # Uso: tools/assets/process_quaternius <fantasy.zip> <ubc.zip> <ual.zip> [pasta_de_saida (res://... ou absoluta)]
+# Só o subconjunto armado (ART-14b), com o zip da UAL: tools/assets/process_quaternius --armed <ual.zip> [pasta_de_saida]
 # Os zips são conferidos pelo SHA-256 registrado em docs/arte/MANIFESTO_LICENCAS.md. Depois, rode `godot --headless --path . --import`
 # (cria o cache em .godot/, que não é versionado). Programas usados: só o Godot (GODOT_BIN, ou o caminho padrão do macOS).
 set -u
@@ -10,8 +11,17 @@ if [ ! -x "$godot_bin" ]; then
     echo "ERRO: Godot não encontrado; defina GODOT_BIN." >&2
     exit 1
 fi
+if [ "${1:-}" = "--armed" ]; then
+    if [ "$#" -lt 2 ]; then
+        echo "uso: tools/assets/process_quaternius --armed <ual.zip> [pasta_de_saida]" >&2
+        exit 2
+    fi
+    ual=$(CDPATH= cd -- "$(dirname -- "$2")" && printf '%s/%s' "$(pwd)" "$(basename -- "$2")")
+    shift 2
+    exec "$godot_bin" --headless --path "$project_dir" -s res://tools/assets/process_quaternius.gd -- --armed "$ual" "$@"
+fi
 if [ "$#" -lt 3 ]; then
-    echo "uso: tools/assets/process_quaternius <fantasy.zip> <ubc.zip> <ual.zip> [pasta_de_saida]" >&2
+    echo "uso: tools/assets/process_quaternius <fantasy.zip> <ubc.zip> <ual.zip> [pasta_de_saida]  ou  --armed <ual.zip> [pasta_de_saida]" >&2
     exit 2
 fi
 # O Godot roda dentro da pasta do projeto: os três zips precisam de caminho absoluto.
