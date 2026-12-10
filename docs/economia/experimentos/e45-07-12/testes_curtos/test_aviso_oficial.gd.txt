@@ -1,0 +1,44 @@
+extends GutTest
+## Demonstração (lw-economia, 08/12), só em cópia descartável: o aviso de "integridade" visto no fim das corridas medidas
+## é a fila de eventos ainda cheia logo depois de um comando do jogador, antes do minuto seguinte.
+
+var _game: SaleCycleGame
+
+
+func before_each() -> void:
+	_game = SaleCycleGame.open("lw_eco_aviso")
+	_game.open_player()
+
+
+func after_each() -> void:
+	_game.release()
+
+
+func _estado(rotulo: String) -> void:
+	var nomes: Array[String] = []
+	for evento: SimEvent in _game.host.runner.world.context.events._queue:
+		nomes.append(str(evento.get_script().get_global_name()))
+	print("AVISO %s: validate=%s fila=%s" % [rotulo, _game.host.runner.world.validate(), nomes])
+
+
+func test_aviso_depois_de_entregar_a_coleta() -> void:
+	assert_true(_game.go_market().ok)
+	assert_true(_game.buy(SaleAppGame.SETTLEMENT, 1, SaleCycleGame.TOOL).result.ok)
+	_estado("depois de comprar a ferramenta")
+	_game.settle()
+	assert_true(_game.go_wood().ok)
+	var started: BridgePlayerGatheringReplies.StartReply = _game.gather_until_the_end()
+	assert_true(started.result.ok)
+	_estado("tempo da coleta esgotado, antes de entregar")
+	assert_true(_game.bridge().request_finish_gather(_game.player).result.ok)
+	_estado("logo depois de entregar a coleta")
+	var imediato: Result = _game.f5()
+	print("AVISO F5 imediato: ok=%s codigo=%s" % [imediato.ok, imediato.code])
+	var pausa: Result = _game.host.request_pause(true)
+	var passos: int = _game.host.advance(30.0)
+	_estado("pausado, 30 s de tela depois (passos=%d, pausa ok=%s)" % [passos, pausa.ok])
+	_game.host.request_pause(false)
+	_game.wait(1)
+	_estado("1 minuto de jogo depois")
+	var depois: Result = _game.f5()
+	print("AVISO F5 depois: ok=%s codigo=%s" % [depois.ok, depois.code])

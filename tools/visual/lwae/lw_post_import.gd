@@ -2,7 +2,8 @@
 extends EditorScenePostImport
 ## Pós-importação das figuras de malha inteira da LWAE (ART-13a; só apresentação e só no editor), ligada por arquivo em `import_script/path` do `.glb.import`; o GLB não é alterado.
 ## ESQUELETO: o `CharacterFigure` exige o `Skeleton3D` como filho DIRETO da raiz, e o arquivo da arte o traz dentro do nó `Armature`. Aqui o esqueleto sobe, com a malha, a `Skin` e os owners (sem eles os nós não são gravados na cena importada), e o `Armature` vazio sai.
-## COR: a cor de vértice (`COLOR_0`, linear no arquivo) não liga sozinha. A malha é refeita com a cor em sRGB, a convenção do jogo (o `gl_compatibility` usa o sRGB direto; os outros renderizadores convertem de volta), e o material liga `vertex_color_use_as_albedo` e `vertex_color_is_srgb`. Os LODs que o importador gerou e os pesos são mantidos; as figuras da LWAE não têm blend shapes.
+## COR: a cor de vértice (`COLOR_0`, linear no arquivo) não liga sozinha. A malha é refeita com a cor em sRGB, a convenção do jogo (o `gl_compatibility` usa o sRGB direto; os outros renderizadores convertem de volta), e o material liga `vertex_color_use_as_albedo` e `vertex_color_is_srgb`. Os LODs que o importador gerou, os pesos, a malha de sombra e a compressão de atributos (quando o importador as gerou: nas malhas com esqueleto o Godot 4.7.2 não gera nenhuma das duas, medido também nas peças da Quaternius) são mantidos; as figuras da LWAE não têm blend shapes.
+## ATENÇÃO: mudar SÓ este script não reimporta os GLB num `.godot` que já existe (medido em 06/12/2026: o `--import` não os toca). Depois de mudá-lo, mova para fora os `.godot/imported/*.glb-*` das peças da LWAE (ou rode a importação num clone novo, como o CI faz) e importe de novo; o teste das peças confere a cor de vértice já importada e reprova um cache velho.
 
 ## As bandeiras do formato da superfície que `add_surface_from_arrays` não deduz dos arrays (8 pesos por vértice e o formato dos canais CUSTOM).
 const SURFACE_FLAGS: int = Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS | (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) | (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT)
@@ -68,6 +69,7 @@ static func _use_vertex_colors(root: Node) -> void:
 static func _in_srgb(source: ArrayMesh) -> ArrayMesh:
 	var result: ArrayMesh = ArrayMesh.new()
 	result.resource_name = source.resource_name
+	result.shadow_mesh = source.shadow_mesh
 	var levels: ImporterMesh = ImporterMesh.from_mesh(source)
 	for surface: int in source.get_surface_count():
 		var arrays: Array = source.surface_get_arrays(surface)
@@ -80,7 +82,7 @@ static func _in_srgb(source: ArrayMesh) -> ArrayMesh:
 		var lods: Dictionary = {}
 		for level: int in levels.get_surface_lod_count(surface):
 			lods[levels.get_surface_lod_size(surface, level)] = levels.get_surface_lod_indices(surface, level)
-		result.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays, [], lods, format & SURFACE_FLAGS)
+		result.add_surface_from_arrays(source.surface_get_primitive_type(surface), arrays, [], lods, format & (SURFACE_FLAGS | Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES))
 		result.surface_set_material(surface, source.surface_get_material(surface))
 		result.surface_set_name(surface, source.surface_get_name(surface))
 	return result
