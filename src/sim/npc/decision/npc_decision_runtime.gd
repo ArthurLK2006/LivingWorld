@@ -160,7 +160,7 @@ func _build_decision_runtime() -> String:
 		if not food_problem.is_empty():
 			return "FoodStub (TEMP-LW-065): %s" % food_problem
 	var occupancy: PlaceOccupancy = PlaceOccupancy.new(_npcs)
-	var trade: NpcTrade = null if _economy == null else NpcTrade.new(_economy, _npcs, _definitions.params.buy_units, _definitions.params.buy_price_percent, _definitions.params.sell_value_percent, _routine)
+	var trade: NpcTrade = null if _economy == null else NpcTrade.new(_economy, _npcs, _definitions.params.buy_units, _definitions.params.buy_price_percent, _definitions.params.sell_value_percent, _routine, _definitions.params.household_units_per_week, NpcTrade.reserve_relief(_need_defs, _definitions.params.household_reserve_days))
 	var merchant: MerchantTrade = null if _economy == null else MerchantTrade.new(_economy, _npcs, _definitions.params.haul_value_percent)
 	var provider: NpcThinker.ConditionProvider = NpcThinker.ConditionProvider.new(_definitions.places, occupancy, _definitions.food, trade, merchant)
 	# LW-070b: o runner do jogo respeita o corpo (ver EmbodiedActionRunner); quem tem Intent pendente é o quadro de Intents que diz.

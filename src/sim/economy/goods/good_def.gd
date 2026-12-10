@@ -19,6 +19,8 @@ var weight: int
 var perishability_days: int
 var need_id: String
 var need_relief: int
+## Bem de casa (DEC-248; opcional, `household_use`): o morador o compra e gasta sem aliviar necessidade (a lenha). Nunca junto de `need_id`.
+var household_use: bool = false
 
 
 func _init(good_id: String, good_name_key: String, good_category: String, value: int, unit_weight: int, days: int, relieved_need_id: String = "", relief: int = 0) -> void:

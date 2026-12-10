@@ -34,10 +34,15 @@ func _init() -> void:
 	_rows.columns = 2
 	_reason = Inventory2Nodes.wrapped(column, "Wk2Reason", Inventory2Theme.MUTED)
 	_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_reason.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# O vão que sobra fica sempre neste espaçador (e não no motivo, que some quando dá para fabricar): o botão fica no pé de todos os cartões, na mesma altura.
+	var spacer: Control = Inventory2Nodes.add(column, Control.new(), "Wk2Spacer") as Control
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_make = Inventory2Nodes.add(column, Button.new(), "Wk2Make") as Button
 	_make.theme_type_variation = Inventory2Theme.PRIMARY
 	_make.custom_minimum_size = Vector2(0.0, MAKE_HEIGHT_PX)
+	# Apagado até `show_recipe` dizer o contrário: um cartão ainda vazio não emite `make_pressed` com receita vazia.
+	_make.disabled = true
 	_make.pressed.connect(_on_make_pressed)
 
 

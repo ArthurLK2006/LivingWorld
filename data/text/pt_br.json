@@ -143,7 +143,7 @@
 	"ui.craft.quality": "Qualidade: {tier} ({value})",
 	"ui.craft.make": "Fabricar",
 	"ui.craft.locked": "Travada: patamar {tier}",
-	"ui.craft.locked_instructor": "Travada: patamar {tier} ou instrutor por {price} moedas",
+	"ui.craft.locked_instructor": "Travada: patamar {tier}",
 	"ui.craft.progress": "Fabricando {item}… {percent}%",
 	"ui.craft.remaining": "Faltam {minutes} min",
 	"ui.craft.remaining_one": "Falta {minutes} min",

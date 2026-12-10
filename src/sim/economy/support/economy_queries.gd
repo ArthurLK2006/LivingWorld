@@ -172,6 +172,19 @@ static func peek_goods_for_need(state: EconomyState, need_id: String) -> Economy
 	for good: GoodDef in state.definitions.goods:
 		if not need_id.is_empty() and good.need_id == need_id:
 			found.append(_good_query(good))
+	return _by_good_id(found)
+
+
+## Os bens de casa (`household_use`, DEC-248: o que o morador compra e gasta sem aliviar necessidade), por `good_id` crescente.
+static func peek_household_goods(state: EconomyState) -> EconomyReplies.GoodsQuery:
+	var found: Array[EconomyReplies.GoodQuery] = []
+	for good: GoodDef in state.definitions.goods:
+		if good.household_use:
+			found.append(_good_query(good))
+	return _by_good_id(found)
+
+
+static func _by_good_id(found: Array[EconomyReplies.GoodQuery]) -> EconomyReplies.GoodsQuery:
 	found.sort_custom(func(first: EconomyReplies.GoodQuery, second: EconomyReplies.GoodQuery) -> bool: return first.good_id < second.good_id)
 	return EconomyReplies.GoodsQuery.new(found)
 

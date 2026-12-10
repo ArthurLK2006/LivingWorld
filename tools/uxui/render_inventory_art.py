@@ -2,6 +2,8 @@
 
 Uso (sem janela), da raiz do projeto:
     Blender -b --factory-startup -P tools/uxui/render_inventory_art.py -- assets/ui <pasta das peças da guerreira> [texturas bens espada armaduras personagem]
+A pasta de saída precisa existir (o script cria só `itens`, `personagem` e `texturas` dentro dela). Sem argumento, com parte
+desconhecida, com pasta inexistente ou com peça `.glb` faltando, o script recusa com mensagem e código 2, antes de desenhar.
 
 Fontes: os bens e as texturas são feitos só por este script; a espada, as armaduras e a personagem saem das peças
 `assets/characters/lwae/guerreira/` (ART-13b: script do projeto sobre o corpo CC0 da Quaternius; ver
@@ -25,20 +27,50 @@ from art_goods import bread, coin, fabric, flour, grain, metal, ore, plank, rng,
 from art_scene import camera, import_glb, render, reset, setup, use_vcol  # noqa: E402
 from art_textures import generate_textures  # noqa: E402
 
-ARGS = sys.argv[sys.argv.index("--") + 1:]
-OUTPUT_DIR = pathlib.Path(ARGS[0]).resolve()
-PIECES_DIR = pathlib.Path(ARGS[1]).resolve()
+USAGE = "Uso: Blender -b --factory-startup -P tools/uxui/render_inventory_art.py -- <pasta de saída> <pasta das peças da guerreira> [texturas bens espada armaduras personagem]"
+SWORD_PIECE = "espada_larga"
+CHARACTER_PIECES = ["head", "hair", "eyebrow", "torso_arms", "legs", "boots"]
+# As peças da guerreira (`<nome>.glb`) que cada parte lê; `texturas` e `bens` não leem nenhuma.
+PIECES_BY_PART = {"texturas": [], "bens": [], "espada": [SWORD_PIECE], "armaduras": ["torso_arms"], "personagem": CHARACTER_PIECES + [SWORD_PIECE]}
+
+
+def read_arguments(argv):
+    """`(pasta de saída, pasta das peças, partes)` do que vem depois do `--` do Blender. Recusa TUDO antes de criar pasta ou
+    desenhar: mensagem no erro padrão e saída com código 2 (um erro solto no script o Blender encerra com 0)."""
+    def refuse(message):
+        sys.stderr.write("render_inventory_art: %s\n%s\n" % (message, USAGE))
+        sys.exit(2)
+
+    if "--" not in argv:
+        refuse("faltam os argumentos depois do `--`.")
+    args = argv[argv.index("--") + 1:]
+    if len(args) < 2:
+        refuse("informe a pasta de saída e a pasta das peças da guerreira.")
+    output_dir, pieces_dir, parts = pathlib.Path(args[0]).resolve(), pathlib.Path(args[1]).resolve(), args[2:] or list(PIECES_BY_PART)
+    unknown = [part for part in parts if part not in PIECES_BY_PART]
+    if unknown:
+        refuse("parte desconhecida: %s (as partes são %s)." % (", ".join(unknown), ", ".join(PIECES_BY_PART)))
+    if not output_dir.is_dir():
+        refuse("a pasta de saída não existe: %s" % output_dir)
+    if not pieces_dir.is_dir():
+        refuse("a pasta das peças não existe: %s" % pieces_dir)
+    missing = sorted({piece for part in parts for piece in PIECES_BY_PART[part] if not (pieces_dir / (piece + ".glb")).is_file()})
+    if missing:
+        refuse("faltam peças `.glb` em %s: %s" % (pieces_dir, ", ".join(missing)))
+    return output_dir, pieces_dir, parts
+
+
+OUTPUT_DIR, PIECES_DIR, REQUESTED_PARTS = read_arguments(sys.argv)
 ITEMS_DIR, CHARACTER_DIR, TEXTURES_DIR = OUTPUT_DIR / "itens", OUTPUT_DIR / "personagem", OUTPUT_DIR / "texturas"
 for folder in (ITEMS_DIR, CHARACTER_DIR, TEXTURES_DIR):
-    folder.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(exist_ok=True)
 OUT = str(ITEMS_DIR) + "/"
-FILE_NAMES = {"coin": "moeda"}
 
 
 def shot(name, az=28, el=26, margin=0.07):
     setup(256, 256, samples=64, key=3.0, fill=1.0, rim=2.4, ambient=0.6)
     camera(azimuth=az, elevation=el, margin=margin)
-    render(OUT + FILE_NAMES.get(name, name) + "_provisorio.png")
+    render(OUT + name + "_provisorio.png")
 
 
 # ------------------------------------------------------------------ recorte das peças
@@ -89,9 +121,6 @@ def recolor_leather(o):
 
 
 # ------------------------------------------------------------------ programa
-CHARACTER_PIECES = ["head", "hair", "eyebrow", "torso_arms", "legs", "boots"]
-
-
 def piece_path(piece_name):
     return str(PIECES_DIR / (piece_name + ".glb"))
 
@@ -110,7 +139,7 @@ def render_goods():
 
 def render_sword():
     reset()
-    objs = import_glb(piece_path("espada_larga"))
+    objs = import_glb(piece_path(SWORD_PIECE))
     use_vcol(objs, rough=0.35, metal=0.45)
     for o in objs:
         if o.type == "MESH":
@@ -154,8 +183,6 @@ def pose_arms(armature):
         sign = 1.0 if hand.x > 0 else -1.0
         turn_bone(armature, "upperarm_" + side, sign * math.radians(66), "Y")
         turn_bone(armature, "lowerarm_" + side, math.radians(-16), "X")
-        after = armature.matrix_world @ armature.pose.bones["hand_" + side].head
-        print("MAO", side, "antes z %.2f depois x %.2f y %.2f z %.2f" % (hand.z, after.x, after.y, after.z))
 
 
 def render_character():
@@ -169,7 +196,7 @@ def render_character():
                 bone = o.pose.bones["hand_r"]
                 hands["r"] = o.matrix_world @ ((bone.head + bone.tail) * 0.5)
     use_vcol([o for o in body if o.type == "MESH"], rough=0.55, metal=0.12)
-    weapon = import_glb(piece_path("espada_larga"))
+    weapon = import_glb(piece_path(SWORD_PIECE))
     use_vcol(weapon, rough=0.35, metal=0.45)
     sign = 1.0 if hands["r"].x > 0 else -1.0
     tip = mathutils.Vector((sign * 0.40, -0.45, -0.80)).normalized()
@@ -188,6 +215,7 @@ def render_character():
 
 
 PARTS = {"texturas": lambda: generate_textures(TEXTURES_DIR), "bens": render_goods, "espada": render_sword, "armaduras": render_armors, "personagem": render_character}
-for part in ARGS[2:] or list(PARTS):
+assert set(PARTS) == set(PIECES_BY_PART), "PARTS e PIECES_BY_PART precisam listar as mesmas partes"
+for part in REQUESTED_PARTS:
     PARTS[part]()
 print("PRONTO")

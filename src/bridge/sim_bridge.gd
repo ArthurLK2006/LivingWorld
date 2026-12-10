@@ -277,7 +277,7 @@ func request_finish_gather(actor_id: int) -> BridgePlayerGatheringReplies.Finish
 	return BridgePlayerGathering.finish(_character(), _economy(), _interaction(), actor_id)
 
 
-## LW-160d2: CANCELA a coleta do jogador, sem entregar nada (idempotente: sem atividade é sucesso sem efeito). Só para um ator que o `character` conhece.
+## LW-160d2: CANCELA a coleta do jogador, sem entregar nada (idempotente: sem atividade é sucesso sem efeito; com uma fabricação em curso também, e ela continua). Só para um ator que o `character` conhece.
 func request_cancel_gather(actor_id: int) -> Result:
 	var gap: Result = _craft_gap("request_cancel_gather")
 	if not gap.ok:
