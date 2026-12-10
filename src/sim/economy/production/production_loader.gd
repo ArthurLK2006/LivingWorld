@@ -24,6 +24,7 @@ static func build_schemas() -> Array[DataSchema]:
 	recipes.add_field("workers_per_batch", DataSchema.FieldType.INT).set_range(1, MAX_VALUE)
 	recipes.add_field("max_batches_per_hour", DataSchema.FieldType.INT).set_range(1, MAX_VALUE)
 	recipes.add_field("wage_per_hour", DataSchema.FieldType.INT).set_range(0, MAX_VALUE)
+	recipes.add_field("only_if_profitable", DataSchema.FieldType.BOOL, false)
 	schemas.append(recipes)
 	for table_and_file: Array in [[INPUTS_TABLE, "recipe_inputs.json"], [OUTPUTS_TABLE, "recipe_outputs.json"]]:
 		var lines: DataSchema = DataSchema.new(table_and_file[0], table_and_file[1])
@@ -165,7 +166,9 @@ static func _check_upkeep_and_sites(bundle: DataBundle) -> void:
 static func _build(bundle: DataBundle) -> LoadResult:
 	var recipes: Dictionary[String, RecipeDef] = {}
 	for record: Dictionary in bundle.tables[RECIPES_TABLE]:
-		recipes[str(record["id"])] = RecipeDef.new(str(record["id"]), str(record["name_key"]), str(record["occupation_id"]), record["workers_per_batch"], record["max_batches_per_hour"], record["wage_per_hour"])
+		var recipe: RecipeDef = RecipeDef.new(str(record["id"]), str(record["name_key"]), str(record["occupation_id"]), record["workers_per_batch"], record["max_batches_per_hour"], record["wage_per_hour"])
+		recipe.only_if_profitable = bool(record.get("only_if_profitable", false))
+		recipes[recipe.id] = recipe
 	for record: Dictionary in bundle.tables[INPUTS_TABLE]:
 		recipes[str(record["recipe_id"])].inputs[str(record["good_id"])] = record["quantity"]
 	for record: Dictionary in bundle.tables[OUTPUTS_TABLE]:

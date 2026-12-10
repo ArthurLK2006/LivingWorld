@@ -54,11 +54,17 @@ static func finish(character: CharacterModule, economy: EconomyModule, interacti
 	return BridgePlayerGatheringReplies.FinishReply.new(done.result, done.quantity, done.good_id)
 
 
-## CANCELA a coleta do ator, sem entregar nada: o ator é um personagem do `character` (senão, o código dele) e `EconomyModule.request_cancel_activity` (idempotente: sem atividade é sucesso sem efeito).
+## CANCELA a coleta do ator, sem entregar nada: o ator é um personagem do `character` (senão, o código dele) e UMA leitura da atividade (`peek_activity`; a falha dela volta como veio). Só com uma COLETA em curso há cancelamento:
+## sem atividade, ou com uma FABRICAÇÃO em curso, é sucesso SEM efeito e a fabricação continua (quem a cancela é `request_cancel_craft`).
 static func cancel(character: CharacterModule, economy: EconomyModule, actor_id: int) -> Result:
 	var known: CharacterQuery = character.peek_character(actor_id)
 	if not known.result.ok:
 		return known.result
+	var activity: ActivityReplies.ActivityQuery = economy.peek_activity(actor_id)
+	if not activity.result.ok:
+		return activity.result
+	if not activity.active or activity.kind != ACTIVITY_KIND:
+		return Result.success()
 	return economy.request_cancel_activity(actor_id)
 
 
