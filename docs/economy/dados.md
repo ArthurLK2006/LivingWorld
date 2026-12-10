@@ -50,7 +50,7 @@ Estado: **LW-107a (14/11/2026, só documento) acrescentou a seção `contract_te
 | `need_relief` | `INT` (opcional) | só com `need_id`; 1 ou mais (quanto 1 unidade alivia, na escala de pressão 0 a 100 do `npc`); contrato, Q9 |
 | `household_use` | `BOOL` (opcional) | **DEC-248**: bem de casa que o morador compra e gasta sem aliviar necessidade; nunca junto de `need_id` |
 
-Regras: `need_id` e `need_relief` vêm **juntos** ou nenhum; todo bem tem uma receita que o produz (conferência cruzada com `recipe_outputs`). **Quais bens saciam o quê** (contrato, Q9, e Q20 do `npc.md`, aprovados por Arthur em 11/11/2026, DEC-153): `bread` alivia `hunger` por inteiro e `grain` menos [HIP]; **só esses dois levam `need_id` e `need_relief`**, os outros oito não (decisão de Arthur: o NPC só consome comida; `tool`, `plank` e `fabric` são manutenção dos locais). A **DEC-248** (08/12/2026) acrescentou a lenha como bem de casa (`household_use`); hoje nenhum bem traz a marca (desligada) e o valor oficial, `"household_use": true` em `wood`, é ligado na ativação do pacote econômico de 09/12/2026 (emenda da DEC-248: 3 lenhas por semana, e não cerca de 2).
+Regras: `need_id` e `need_relief` vêm **juntos** ou nenhum; todo bem tem uma receita que o produz (conferência cruzada com `recipe_outputs`). **Quais bens saciam o quê** (contrato, Q9, e Q20 do `npc.md`, aprovados por Arthur em 11/11/2026, DEC-153): `bread` alivia `hunger` por inteiro e `grain` menos [HIP]; **só esses dois levam `need_id` e `need_relief`**, os outros oito não (decisão de Arthur: o NPC só consome comida; `tool`, `plank` e `fabric` são manutenção dos locais). A **DEC-248** (08/12/2026) acrescentou a lenha como bem de casa (`household_use`); desde a ativação do pacote econômico de 09/12/2026, `wood` traz `"household_use": true` (emenda da DEC-248: 3 lenhas por semana, e não cerca de 2).
 
 ## `owner_kinds.json` (LW-089): tipos de dono
 
@@ -123,7 +123,7 @@ Faixas e regras (no carregador): colunas `_bp` de 0 a 100000; **`min_factor_bp` 
 | `workers_per_batch` | `INT` | 1 ou mais; quantos trabalhadores atribuídos fazem um lote por hora; [HIP] |
 | `max_batches_per_hour` | `INT` | 1 ou mais; teto de lotes por hora; [HIP] |
 | `wage_per_hour` | `INT` | 0 ou mais; pago a cada trabalhador atribuído, por hora em que o local produz, pela conta do local (contrato, seção 6; Q18 A do `npc.md`); [HIP] |
-| `only_if_profitable` | `BOOL` (opcional) | **APROVADO por Arthur em 09/12/2026 (incremental)**: a receita só trabalha na hora em que o ganho esperado é zero ou mais (contrato, seção 6, "Só produz se compensa"); sem o campo nada muda. Hoje nenhuma receita o traz (desligada); o valor oficial, `true` em `smelt_metal`, é ligado na ativação |
+| `only_if_profitable` | `BOOL` (opcional) | **APROVADO por Arthur em 09/12/2026 (incremental)**: a receita só trabalha na hora em que o ganho esperado é zero ou mais (contrato, seção 6, "Só produz se compensa"); sem o campo nada muda. Nos dados, `smelt_metal` o traz como `true` (ativação do pacote de 09/12/2026) |
 
 **`recipe_inputs.json`** e **`recipe_outputs.json`:** mesmo formato, uma linha por (receita, bem).
 
@@ -264,7 +264,7 @@ Regra de funcionamento (contrato, seção 6): folha **tudo ou nada por posto e p
 | `from_hour` | `INT` | de 0 a 23: a hora do dia em que a janela abre (inclusive) |
 | `to_hour` | `INT` | de 1 a 24: a hora em que ela fecha (**exclusiva**, como os blocos de `routine_blocks.json`); `from_hour` menor que `to_hour` |
 
-Regras: um ofício pode ter **várias linhas** (várias janelas; coladas ou sobrepostas valem como um trecho contínuo) e o ofício **sem linha está sempre aberto**, como antes. O `ServicePostBook.hour_step(hour)` recebe a hora **absoluta** (a hora do dia é o resto por 24): o posto **fechado** nessa hora do dia não tem folha, evento nem parada (o mesmo caminho do posto sem equipe); o posto **aberto** é igual a hoje, inclusive parar por `NO_FUNDS`. É configuração, não estado: **não vai no save nem no hash**. Sem o arquivo, ou com a lista vazia, nenhum posto fecha; presente e inválido, o `ServiceHoursLoader` falha com `ECON_DATA_INVALID` (arquivo, item e campo) e o `EconomySetup` falha (`ECONOMY_SETUP_INVALID`) com essa mensagem. **Hoje `data/economy/` NÃO traz o arquivo (desligado); o valor oficial é ligado na ativação, em PR separado [HIP]:** `guard` das 7 às 13 e das 15 às 20; `innkeeper` das 9 às 14 e das 15 às 21 (as horas de trabalho da rotina; 11 horas pagas por dia em cada posto, no lugar de 24).
+Regras: um ofício pode ter **várias linhas** (várias janelas; coladas ou sobrepostas valem como um trecho contínuo) e o ofício **sem linha está sempre aberto**, como antes. O `ServicePostBook.hour_step(hour)` recebe a hora **absoluta** (a hora do dia é o resto por 24): o posto **fechado** nessa hora do dia não tem folha, evento nem parada (o mesmo caminho do posto sem equipe); o posto **aberto** é igual a hoje, inclusive parar por `NO_FUNDS`. É configuração, não estado: **não vai no save nem no hash**. Sem o arquivo, ou com a lista vazia, nenhum posto fecha; presente e inválido, o `ServiceHoursLoader` falha com `ECON_DATA_INVALID` (arquivo, item e campo) e o `EconomySetup` falha (`ECONOMY_SETUP_INVALID`) com essa mensagem. **`data/economy/` traz o arquivo desde a ativação do pacote de 09/12/2026 [HIP]:** `guard` das 7 às 13 e das 15 às 20; `innkeeper` das 9 às 14 e das 15 às 21 (as horas de trabalho da rotina; 11 horas pagas por dia em cada posto, no lugar de 24).
 
 ## `contract_templates.json` (LW-107a, formato; implementado na LW-107c1): os modelos do postador de contratos de entrega
 
@@ -388,7 +388,7 @@ Dois campos **opcionais** da linha única de `npc_params.json`, que vêm **junto
 | `household_units_per_week` | `INT` (opcional) | de 0 a 3 (0 desliga): quantos dias por semana o morador compra 1 unidade de cada bem de casa, no dia de feira (o MESMO dia para todos: `dia % 7`). **Oficial: 3** (emenda da DEC-248, 09/12/2026; a decisão de 08/12 dizia cerca de 2); [HIP] |
 | `household_reserve_days` | `INT` (opcional) | de 0 a 30: quantos dias de comida o saldo que sobra tem de pagar depois da compra. **Oficial: 2** (DEC-248); [HIP] |
 
-Hoje `npc_params.json` não traz os dois campos (desligado); os valores oficiais são ligados na ativação do pacote econômico, em PR separado.
+Desde a ativação do pacote econômico de 09/12/2026, `npc_params.json` traz `household_units_per_week` 3 e `household_reserve_days` 2.
 
 ## O que mais vem dos mesmos arquivos de contrato
 
