@@ -36,11 +36,11 @@ As imagens com `_provisorio` no nome são provisórias: valem até a Arte entreg
 | `assets/ui/texturas/pergaminho.webp` | 28710 | `50cb1e73eb9f57dcdde7f8a5c3b11cc4e13afe95f7bae2869b95e07d4a5ee46a` | P |
 | `assets/ui/texturas/couro.webp` | 19270 | `e68cd68b40f76329e7bdf620d605c9d023431e2eaa2f7ddaceb569c7c4aec7e3` | P |
 | `assets/ui/itens/bread_provisorio.png` | 50961 | `a006e9aca95db257fd47ec558857089935c72e033556030ce08f90f86cf5b74f` | P |
+| `assets/ui/itens/coin_provisorio.png` | 59459 | `ffb2243796a1e020ed32b976bef509ef5a43112beba463e7eedfc6188488e5c2` | P |
 | `assets/ui/itens/fabric_provisorio.png` | 58254 | `61ae9161dfafdadb3c72092d0f54e9ab2a65453d6c7d2708f76eb1f9c3d165a7` | P |
 | `assets/ui/itens/flour_provisorio.png` | 52925 | `2b53dcb36c5664f54edf88fef254cf05d3b15e7002d496ac723ce8d02b3c1cd1` | P |
 | `assets/ui/itens/grain_provisorio.png` | 53265 | `af5e59aea7b76ce9bd982935a913667415d00b51ba6815d678045d6d4b80ccb5` | P |
 | `assets/ui/itens/metal_provisorio.png` | 50069 | `207a0c38e210b24b95916316cfdc2612b95e3c6fbd0c0875047ec5b66501d5ef` | P |
-| `assets/ui/itens/moeda_provisorio.png` | 59459 | `ffb2243796a1e020ed32b976bef509ef5a43112beba463e7eedfc6188488e5c2` | P |
 | `assets/ui/itens/ore_provisorio.png` | 63742 | `841f336bada778ebe96f37a0073b303b13cb6e192f35c9f7195b44d6df805219` | P |
 | `assets/ui/itens/plank_provisorio.png` | 50842 | `6ca20cd5a8e2e40d1ba387cfd18666474ebdcdc8cbca2b85e0c8dd2fbf973f60` | P |
 | `assets/ui/itens/tool_provisorio.png` | 49017 | `53c326ad22c7781a0883b33c08ae215377557141a238eb599ed6507efb081502` | P |
@@ -67,5 +67,7 @@ SHA-256 das peças de origem (iguais aos do manifesto da Arte):
 ```
 Blender -b --factory-startup -P tools/uxui/render_inventory_art.py -- assets/ui <pasta das peças da guerreira> [texturas bens espada armaduras personagem]
 ```
+
+A pasta de saída precisa existir; o script cria só `itens`, `personagem` e `texturas` dentro dela. Sem argumento, com parte desconhecida, com pasta inexistente ou com peça `.glb` faltando, ele recusa com mensagem e código 2, antes de desenhar.
 
 Refazer pode mudar os bytes: atualizar as tabelas (o teste avisa).
