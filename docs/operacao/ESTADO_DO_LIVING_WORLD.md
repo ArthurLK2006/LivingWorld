@@ -1,54 +1,44 @@
-# ESTADO DO LIVING WORLD — 07/12/2026 (tarde)
+# ESTADO DO LIVING WORLD — 10/12/2026
 
-Relatório central e único: atualizado a cada marco, neste arquivo. As quatro sessões avisam o Maestro e ele consolida aqui ([MAESTRO.md](MAESTRO.md) §9; a fila em [FILA.md](FILA.md); as suas orientações de 06/12 em [DECISOES_ARTHUR_06-12.md](DECISOES_ARTHUR_06-12.md)). **Nenhum aceite foi registrado em seu nome além do visual do ferreiro (06/12), que não é tarefa do roadmap; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.**
+Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) §9; fila em [FILA.md](FILA.md); sua orientação de 10/12 em [DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)). **Nenhum aceite é registrado em seu nome; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.**
 
-## Atualização de 08/12/2026, revista em 09/12 (vale sobre o painel abaixo, que é de 07/12)
-- **Entrou no `main`:** a guerreira e o salto animado (os dois ainda desligados: nada muda no que você vê); a lenha dos moradores (DEC-248); a escala das telas (a interface cresce junto com a janela; em 1152x648 nada muda); em 09/12, a correção do cancelar coleta (#341: cancelar a coleta já não derruba a fabricação; ainda não há botão de cancelar no jogo) e os documentos da economia (#336); também em 09/12, as três fatias técnicas do Inventário 2.0 (letras, imagens provisórias e gerador; [#346](https://github.com/ArthurLK2006/LivingWorld/pull/346)), sem ativar nada.
-- **Em andamento:** interface prepara uma demonstração consolidada (integrar o resto da pilha dela espera o seu aceite visual); **economia: você aprovou o pacote em 09/12** (três lenhas por semana, pela emenda da DEC-248; dia de feira em comum; folha dos postos só nas horas de serviço; fundição que só produz se compensa), em integração na ordem #338, #342, #354, com a ativação por último, revisões independentes e `check_all`; não é aceite definitivo da sustentabilidade (circulação monetária, fabricação, ferramentas e progressão seguem abertas) e a reserva de caixa não está autorizada; a Economia já segue para o balanceamento da fabricação e da progressão; arte nas armaduras de pano e couro.
-- **Efeito da escala no Inventário 2.0 (ainda fora do `main`):** em tela grande o painel novo ocupa a mesma proporção da janela pequena (cerca de 94% da largura em 1920x1080, contra 73% sem escala); o teto de tamanho do estudo B quase não atua. A interface decide com você se quer mais mundo em volta.
-- **Espera você:** o teste da Prova 1 (prioridade). P47, P48 e P49 foram respondidas em 09/12 ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)).
-- **Metas imediatas (09/12):** combate jogável; Inventário 2.0 visualmente aprovado e funcional; personagem modular visível com equipamentos reais; em paralelo, a economia destrava a fabricação e a progressão.
-- **Placar:** 98 de 192, sem aceite novo.
+## Relatório de marco (10/12): vale sobre tudo o que está abaixo
 
-## Painel (os oito pontos que você pediu)
-**1. Progresso oficial do roadmap.** 98 de 192 tarefas aceitas por você (51,0%; último aceite em 14/11). Dez estão prontas sem o seu aceite (seção 3). Percentual de tarefas **não é** tempo restante.
+**A. O que mudou no jogo que você abre.** Pouca coisa visível: a interface passou a crescer junto com a janela (09/12) e a oficina deixou de anunciar um instrutor que não existe (09/12). Nada do pacote econômico está ligado; o jogador continua cápsula e não há combate.
 
-**2. O que você já joga hoje.** Andar e correr pelos 3 povoados; NPCs com rotinas (cápsulas); mercado, coleta, oficina (só a espada), mochila (tecla I), venda de peça, F5 e F9 de desenvolvimento. **Ainda não joga:** combate, o inventário novo, o personagem 3D (segue cápsula), armas e equipamentos visíveis. O ferreiro 3D está no jogo, desligado.
+**B. No `main`, mas desligado.** Guerreira, peças, espada e animações (com o salto); regras do pacote econômico (fundição e lenha, #338 e #342; a folha por horas de serviço, #354, entra com o CI verde); fatias técnicas do Inventário 2.0 (#346 e #355); cancelar coleta (sem botão).
 
-**3 e 4. Trabalho atual e próxima entrega de cada frente**
-| Frente | Trabalho atual | Próxima entrega | Depende de | Bloqueio |
-|---|---|---|---|---|
-| `lw-maestro` (gameplay e coordenação) | Prova 1 do combate: C-3a (#298), C-3b (#299), C-4a (#302), C-4b (#303) e C-5 ([#309](https://github.com/ArthurLK2006/LivingWorld/pull/309)) revisadas, em rascunho; C-6a ([#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) liga o controlador ao HUD e prova na cena principal real, sem janela | você abre a cópia jogável e testa a Prova 1 (roteiro no [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) | o seu teste | só você abre a janela |
-| `lw-arte` | ART-13b: guerreira em 6 peças e espada separada (#300); ART-14a (arma na mão, #306 em rascunho) e 14b (clipes de espada, #308 em rascunho) | **demonstração da personagem modular pronta para você abrir** (antes de integrar o que depende dela); animações por estado e trava de chão em rascunho; texturas menores no #322 | o seu aceite visual do #300 | o seu aceite do #300 |
-| `lw-economia` | **E1 concluído** ([#312](https://github.com/ArthurLK2006/LivingWorld/pull/312), no `main`): segundo ela, em 6 rodadas de 90 dias, no jogo atual o dinheiro fica parado nos moradores (99,8%) e, nas regras antigas, nos locais de produção (64,1%, e os comerciantes quebram): a moeda precisa de um destino de consumo além da comida e/ou de uma saída para o lucro dos locais. A régua (9 testes medidos; o jogo atual reprova 6, as regras antigas 8) está no `main` como **proposta** ([#304](https://github.com/ArthurLK2006/LivingWorld/pull/304)). Em curso: o medidor com 6 colunas opcionais e o E2, só em cópia | E2 e plano entregues (#326) e respondidos por você (07/12): preparar e testar a reserva de caixa em cópia, sem integrar; E4 (metal) e E5 (renda inicial) | nada | nenhum |
-| `lw-uxui` | Inventário 2.0 V1 sobre o #280: segundo ela, você escolheu o estudo B (janela centralizada, de tamanho máximo), o que não é aceite visual; UX-1 (#305) e a UX-2 inteira (#307, #313 e #314: peças, abas, rodapé de peso e moeda, cartão do item) em rascunho, empilhadas; segue a UX-3 (equipar com Enter e duplo clique; dicas nas teclas) | você **rejeitou o visual** das 7 imagens (07/12) e pediu 5 opções, publicadas no seu Canvas; falta a sua escolha. Lógica e testes ficam | a sua escolha | o seu aceite visual |
+**C. Em PR ou protótipo.** Combate (cópia da Prova 1); Inventário "Livro do mercador" (demonstração local); ativação do pacote econômico; telas de oficina e de coleta; guerreira no jogador (cópia local em montagem).
 
-**5. Dependências entre elas.** A prévia 3D do inventário (V2) espera o seu aceite do V1 e as peças e o encaixe da arte; o jogador visível espera a V2; a leitura do item equipado no adaptador da arte espera a Prova 1; a economia não depende de ninguém agora, mas só chega ao jogo pelos portões (você decide).
+**D. A experiência que estamos concluindo:** a primeira versão do ciclo jogável.
 
-**6. Bloqueios reais.** Nenhum impede o trabalho em curso. Esperam por você: **o teste da Prova 1 (prioridade)**, o aceite visual do V1 e do #300, a escolha do visual do Inventário 2.0, P42 (trocar de arma), P37 e P38 (derrota e esquiva, antes das Provas 2 e 3) e P43 (escala das telas).
+| Passo | Hoje | Falta | Marco |
+|---|---|---|---|
+| Personagem representado | cápsula | ligar a guerreira (cópia em montagem) | M2 |
+| Equipar uma arma | equipa na tecla I, sem aparecer no corpo | item equipado vira espada na mão (depois da Prova 1) | M2 e M3 |
+| Lutar contra um alvo | só na cópia da Prova 1 | seu teste, correções e integração | M1 |
+| Coletar materiais | no jogo | nada | |
+| Fabricar equipamento | no jogo (só a espada), com prejuízo | fabricação viável | M4 |
+| Vender | no jogo | preço da revenda (sua decisão, item G) | M4 |
+| Salvar e continuar | F5 e F9 de desenvolvimento | save com o combate; conferir a recusa logo após coletar, fabricar ou vender | M1 |
 
-**7. Próximo marco integrado: a Prova 1 do combate jogável** (seção 10): selecionar o boneco de treino, ligar o ataque automático, usar as habilidades 1 a 4, ver vida, estamina e alvo, salvar e carregar no meio da luta. Depois do seu retorno, nesta ordem (sua, 07/12): corrigir e integrar o primeiro combate; Prova 2 (inimigo que reage e derrota); aceite visual do Inventário 2.0; primeira personagem modular e prévia 3D; avaliar o E2; demais dependências da v0.1 sem ampliar o escopo.
+**E. O que impede.** (1) A Prova 1 espera o seu teste. (2) A guerreira ainda não está ligada ao jogador; a prévia do inventário **não** é dependência (é uma imagem parada). (3) O Inventário 2.0 espera o seu aceite visual. (4) Fabricar dá prejuízo (a espada perde cerca de 30 moedas por peça). (5) A recusa de salvar ainda não foi conferida.
 
-**8. Decisões e testes que dependem de você** (agrupados; nenhum vale como aceite automático)
-- **A cópia jogável da Prova 1 está pronta** (só você abre a janela; comando e roteiro no PR [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310) e na minha resposta; cerca de 10 minutos). Depois me diga: **aprovada, aprovada com correções ou reprovada**. Nenhum aceite é registrado por mim.
-- **Para ver agora (opcional):** o ferreiro 3D (comando na seção 11). O inventário novo vem numa só demonstração, quando estiver consolidado.
-- **Decisões que virão:** depois da Prova 1 (integrar o combate; P42; P37 e P38); depois de ver o ferreiro no NPC 24 (ativação definitiva, que mexe em arquivo protegido); depois do V1 (escala global das telas, P43); e as da economia, quando o E2 trouxer opções com recomendação.
+**F. O que cada frente faz agora.** **Maestro:** terminar o pacote (#354, documentos, ativação), montar a cópia da guerreira e preparar a integração do combate para depois do seu teste. **Economia:** ativação com a comparação antes e depois; em seguida, fabricação viável. **UX:** fechar o "Livro do mercador" e a demonstração; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
 
-## Sistemas (sem percentual inventado)
-| Sistema | Formal (roadmap) | Funcional hoje | Visual | Próximo passo |
-|---|---|---|---|---|
-| Combate | LW-150 a 157: nenhuma aceita | módulo, save, ponte, controles, boneco e HUD em rascunho (#293 a #295, #298, #299, #302, #303 e [#309](https://github.com/ArthurLK2006/LivingWorld/pull/309)); a cena real foi provada sem janela ([#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) | boneco e HUD feitos em código; nada visto por você | a sua Prova 1 |
-| Economia | Fase 3 em andamento (aceites até 14/11) | roda e conserva moeda; só a comida tem demanda; locais parados | painel de leitura (Shift+Tab) | régua e experimentos (`lw-economia`) |
-| Inventário e equipamento | LW-148 parcial, aceite pendente | painel atual no jogo (I); V1 novo só em rascunho | V1 aguarda o seu aceite | UX-1 a UX-4, depois V2 |
-| Profissões e progressão | parcial | forja e coleta com habilidades; instrutor bloqueado; longe do ritmo de 6 a 10 h | sem tela própria | `lw-economia` |
-| Arte e personagens | fora da contagem de tarefas | ferreiro no `main` (desligado); guerreira em peças no #300 | 1 figura aprovada; o jogador ainda é cápsula | ART-14a, 14b, 14c |
-| Criaturas, facções, política, militar | Fases 4 e 5, não iniciadas | — | — | só depois da Prova 1 |
-| Finalização (menus, salvar e carregar na tela, desempenho, exportar) | LW-175 a 188, não iniciadas | F5 e F9 de desenvolvimento | — | quando o roadmap liberar |
+**G. O que preciso de você** (nada vira aceite sozinho)
+1. **Testar a Prova 1** (cerca de 10 min; roteiro no [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) e dizer: aprovada, com correções ou reprovada. O F5 dentro dessa cópia grava um save que o jogo normal recusa.
+2. **Ver a demonstração do inventário** (roteiro na cópia local `ux-demo-consolidada`; não aperte F5 nem F9).
+3. **Fabricação** (recomendação da Economia, depois do pacote): espada com 2 metais em vez de 3 e valor base 100 em vez de 60, recompra mantida em 50% ([números](../economia/experimentos/fabricacao-09-12/RESULTADO.md), seção 9).
+4. **As 10 tarefas sem aceite** (evidências em [VALIDACAO_UNICA_05-12](VALIDACAO_UNICA_05-12.md)):
+   - Aceitar sem olhar a tela: LW-100 (carreto automático), LW-147 (habilidade melhora com o uso).
+   - Aceitar depois de conferir na tela: LW-108 (painel econômico), LW-149 (origens e kit inicial).
+   - Precisam de uma decisão sua antes: LW-095 (salários; decidir depois da ativação, que muda a folha), LW-098 (comerciantes), LW-101 (comparação do carreto), LW-107 (encomendas), LW-117 e LW-118 (documentos de política e províncias).
 
-**Eficiência e retrabalho (06/12, sem percentual):** nenhuma entrega jogável nova ainda desde 05/12 (a Prova 1 será a primeira). Retrabalho: as revisões da C-2b e da C-3b acharam e corrigiram um defeito importante cada (recuperação cortada ao trocar de arma, que virou P42; arma atrasada na pausa). Conflito: o NPC do ferreiro (24 ou 29), resolvido em uma mensagem. Cota semanal em 7%. A C-3b (475 linhas) e a C-5 (1.073 com as correções e a prova na cena real; coesa) passaram da meta de 450 linhas e a C-4 (698) foi dividida em C-4a e C-4b (cerca de 410 cada) por ordem da revisão; a C-4, a C-5 e a correção da C-5 também passaram do limite de chamadas dos agentes (57, 58 e 66 contra 40); tudo registrado em `REGISTRO_DE_ESCOLHAS.md`, e a revisão julga.
+**H. Progresso oficial.** 98 de 192 (51,0%), sem aceite novo desde 14/11; 10 prontas sem aceite, 6 parciais, 78 pendentes ou bloqueadas. **Não contam na planilha:** arte (guerreira, salto, ferreiro, armaduras), melhorias de interface (escala, redesenho do inventário), correções, estudos da economia e os complementos LW-148b, 148c e 160b a 160e.
 
 ---
-## Detalhes (o relatório anterior segue abaixo)
+## Detalhes (histórico de 05 a 07/12; vale o relatório acima)
 As suas mensagens de 05/12 estão em [DECISOES_ARTHUR_05-12.md](DECISOES_ARTHUR_05-12.md).
 **Único aceite registrado aqui: o visual do ferreiro (06/12), que não é tarefa do roadmap; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.** O ferreiro ([#287](https://github.com/ArthurLK2006/LivingWorld/pull/287)) foi juntado ao `main` pela frente de arte às 10:14 de 06/12 (`7a9e504`), com a ordem que, segundo ela, você deu no chat dela; o Maestro registra só o fato, sem aceite novo em seu nome.
 

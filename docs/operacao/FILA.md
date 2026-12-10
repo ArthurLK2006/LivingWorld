@@ -2,7 +2,21 @@
 
 Reflete o roadmap oficial ([DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md)) e o [ROADMAP_STATUS.md](../ROADMAP_STATUS.md); **não os substitui** (em conflito, valem eles). O Maestro a atualiza a cada PR. Método aprovado por Arthur em 14/11/2026 (Opção A: roadmap integral, sem corte nem antecipação de fase).
 
-## Fila única das quatro frentes (07/12/2026, leia primeiro)
+## Marcos jogáveis (10/12/2026, leia primeiro)
+Orientação de Arthur de 10/12 ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)); relatório em [ESTADO_DO_LIVING_WORLD.md](ESTADO_DO_LIVING_WORLD.md). Nada de módulo novo antes destas entregas; nenhum PR é fechado sem ordem dele.
+
+| Marco | Entrega verificável | Caminho crítico | Frente | O que impede |
+|---|---|---|---|---|
+| M1 combate | Prova 1 testada, corrigida e integrada | #207, #284, #285, #288, #289, #291 a #295, #298, #299, #302, #303, #309, #310 | `lw-maestro` | o teste dele; integrar exige ordem expressa (`project.godot`, save, documentos protegidos) |
+| M2 personagem | guerreira no lugar da cápsula, numa cópia | ramo local `jogar-guerreira` (sem PR), só com `--guerreira` | `lw-maestro`; `lw-arte` corrige o visual | cópia em montagem; avaliação visual dele |
+| M3 inventário | "Livro do mercador" funcionando no jogo | #339, #343, #352, #350 (classe 3) e a ligação à cena | `lw-uxui`; `lw-maestro`: ponte e cena | aceite visual dele |
+| M4 economia | pacote ligado e fabricação viável | #354, PR de documentos, ativação, #358 | `lw-economia` | CI; depois, a decisão sobre a espada |
+
+- **Ordem até a primeira versão jogável:** ativar o pacote (M4); o teste dele (M1) e a cópia da guerreira (M2) em paralelo; integrar o combate; arma equipada visível no corpo; fabricação viável; uma cópia única com o ciclo completo e um roteiro curto para o aceite dele.
+- A prévia 3D do inventário (item 7 da tabela antiga) **não** é dependência do jogador visível: a prévia de hoje é uma imagem parada.
+- **Fora do caminho crítico (parados):** oficina e coleta (#345, #349, #351, #353; trabalho leve); rascunhos antigos do inventário (#280, #305, #307, #313, #314, #316, #324, #331; a `lw-uxui` confirma se foram substituídos); caravana visível e encomendas (#152, #173, #175, #178, #180, #182 a #188); documentos antigos (#257, #272, #325).
+
+## Fila única das quatro frentes (07/12/2026; histórico: valem os marcos acima)
 **Atualização de 08/12, revista em 09/12** (vale sobre as linhas de 07/12 abaixo; decisões em [DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)):
 - No `main`: guerreira (#332, os 10 PRs da arte) e salto (#330), ambos **desligados** (nada muda no que se vê no jogo); DEC-248, lenha dos moradores (#337); escala das telas (#340); cancelar coleta (#341) e os documentos da economia (#336), em 09/12; também em 09/12, as fatias técnicas #333 a #335 do Inventário 2.0 juntas no [#346](https://github.com/ArthurLK2006/LivingWorld/pull/346) (autorizadas na P47; sem ativar nada).
 - Em PR: Inventário 2.0, as demais fatias (janela, tema #339, #343, #345, interações e integração final), que seguem os portões; **economia: o pacote foi APROVADO por ele em 09/12** ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md), item 8): fundição (#338), lenha em 3 por semana (#342, emenda da DEC-248), dia de feira e folha por horas de serviço (#354) e os documentos (#356), integrados na ordem da pilha, com revisões independentes e `check_all`; a ativação (dados e valores de referência, DEC-175) vem por último; não é aceite definitivo da sustentabilidade; **reserva de caixa NÃO autorizada**; sem ID novo no roadmap.
