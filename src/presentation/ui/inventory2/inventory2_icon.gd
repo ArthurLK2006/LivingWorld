@@ -14,8 +14,6 @@ const EQUIPPED: String = "equipped"
 const CLOSE: String = "close"
 ## A moeda do rodapé: aro dourado, miolo mais claro e um botão no centro.
 const COIN: String = "coin"
-## O arquivo de imagem de um id, quando o nome é outro.
-const IMAGE_NAMES: Dictionary[String, String] = {COIN: "moeda"}
 const SHAPES: Dictionary[String, Array] = {
 	"item_sword": [["c9d6df", [76, 8, 92, 8, 92, 24, 44, 72, 28, 56]], ["c99a45", [18, 50, 50, 82, 43, 89, 11, 57]], ["6b4a2a", [24, 68, 32, 76, 18, 90, 10, 82]], ["c99a45", [13, 87, 7]]],
 	"item_armor_light": [["9c6b3f", [30, 12, 42, 12, 50, 24, 58, 12, 70, 12, 82, 30, 70, 38, 70, 86, 30, 86, 30, 38, 18, 30]], ["5d3d24", [30, 64, 70, 64, 70, 74, 30, 74]], ["d8b15a", [50, 69, 6]]],
@@ -57,9 +55,8 @@ func set_icon(value: String) -> void:
 
 ## O arquivo da imagem de um id, ou vazio se não houver (a forma desenhada assume).
 static func image_path(id: String) -> String:
-	var file: String = IMAGE_NAMES.get(id, id)
 	for pattern: String in [IMAGE_PATH, PROVISIONAL_PATH]:
-		var path: String = pattern % file
+		var path: String = pattern % id
 		if ResourceLoader.exists(path):
 			return path
 	return ""

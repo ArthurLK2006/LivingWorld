@@ -1,6 +1,6 @@
 # Entrega ART-13a: ferreiro como figura de NPC (frente artística → Maestro)
 
-05/12/2026. **Não integrar** antes da revisão do Maestro e das aprovações de Arthur. O Maestro é o coordenador central da integração.
+05/12/2026. **Integrado no `main` em 06/12/2026** (PR #287, `7a9e504`), com a aprovação de Arthur. O Maestro é o coordenador central da integração.
 
 ## 1. PR e commit
 PR em rascunho, sem auto-merge · ramo `art-13a-ferreiro-npc` · código `6da708f` · testes `9f4f0c6` · correção da revisão do Maestro `8469f6d`.
@@ -42,7 +42,7 @@ Ferreiro aprovado por Arthur em 05/12/2026. No mesmo dia ele aceitou o visual no
 - Do jogo, fora deste PR: as casas não têm colisão e os NPCs as atravessam (anotado pelo Maestro).
 - Cor: o importador guarda a cor em 8 bits ainda linear antes do sRGB (mesma ordem da demonstração aprovada); tons escuros diferem até 11/255 da conversão direta.
 - A 4 m/s do jogo o `jog` toca a 0,70x em 1x (deslize calculado de cerca de 10%) e a 1,27x em 2x: Arthur decide ao ver (I2 da revisão).
-- Menores da revisão, não corrigidos: o pós-importador recria a malha sem o `shadow_mesh` e sem a compressão pedidos no `.import` (importa para a guerreira); o portão de SHA só cobre `assets/characters/lwae`; mudar só o pós-importador pode não reimportar o GLB num `.godot` existente (não verificado).
+- Menores da revisão: o portão de SHA só cobre `assets/characters/lwae`. (Tratados na ART-13b: o pós-importador passou a manter a malha de sombra e a compressão quando o importador as gera, e mudar só o pós-importador NÃO reimporta o GLB num `.godot` existente, o que foi verificado; um clone limpo importa do zero.)
 - Sem clipe de martelar: o ferreiro só fica parado, anda e corre.
 - Muitos NPCs: níveis de detalhe, faixas de visibilidade e custo de animação a investigar e medir no jogo (a simulação continua independente do desenho).
 - **Para o jogador e o equipamento esta figura não serve** (martelo fundido). As próximas fatias precisam de peças por espaço e arma separada, como pede a sua conferência de arte. Do lado do jogo, o `CharacterAssembler` ainda não prende arma à mão (só a figura inteira aceita `BoneAttachment3D`); na prova da engine faltaram ainda trava de sola nas peças, trilhas da capa, corpo por regiões e soquete por estado.

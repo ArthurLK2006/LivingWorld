@@ -1,0 +1,99 @@
+## Critérios obrigatórios (limites são hipótese)
+
+| Estratégia | Choque | Dias | Braço | O1 integridade | O4 recupera | O5 mercado | O7 comerciantes | O8 produção volta | Refeição grátis |
+|---|---|---|---|---|---|---|---|---|---|
+| coletor | não | 40 | F | ok 3/3 | - | n/m | ok 3/3 | FALHA 3/3 | 93.2-93.3% |
+| coletor | não | 40 | FJ | FALHA 2/3 | - | ok 3/3 | ok 3/3 | FALHA 3/3 | 93.2-93.3% |
+| coletor | não | 40 | J | ok 3/3 | - | FALHA 2/3 | ok 3/3 | FALHA 3/3 | 93.0-93.3% |
+| coletor | não | 40 | V0 | ok 3/3 | - | n/m | ok 3/3 | FALHA 3/3 | 93.2-93.3% |
+| ferreiro | não | 40 | AGS | ok 3/3 | - | n/m | ok 3/3 | FALHA 2/3 | 93.4-94.3% |
+| ferreiro | não | 40 | F | ok 3/3 | - | n/m | ok 3/3 | FALHA 3/3 | 93.0-93.6% |
+| ferreiro | não | 40 | FJ | FALHA 3/3 | - | ok 3/3 | ok 3/3 | FALHA 3/3 | 93.1-93.7% |
+| ferreiro | não | 40 | FJAGS | FALHA 2/3 | - | ok 3/3 | ok 3/3 | FALHA 2/3 | 92.7-94.0% |
+| ferreiro | não | 40 | J | FALHA 1/3 | - | FALHA 2/3 | ok 3/3 | FALHA 3/3 | 93.0-93.7% |
+| ferreiro | não | 40 | JAGS | ok 3/3 | - | FALHA 3/3 | ok 3/3 | FALHA 3/3 | 92.9-94.0% |
+| ferreiro | não | 40 | V0 | ok 3/3 | - | n/m | ok 3/3 | FALHA 3/3 | 93.1-93.7% |
+| ferreiro | sim | 60 | F | ok 3/3 | FALHA 3/3 | FALHA/n/m 3/3 | ok 3/3 | FALHA 3/3 | 96.6-96.7% |
+| ferreiro | sim | 60 | V0 | ok 3/3 | FALHA 3/3 | FALHA/n/m 3/3 | ok 3/3 | FALHA 3/3 | 96.6-96.8% |
+| mercador | não | 40 | F | ok 3/3 | - | n/m 2/3 | ok 3/3 | ok 3/3 | 94.5-95.1% |
+| mercador | não | 40 | V0 | ok 3/3 | - | n/m 2/3 | ok 3/3 | ok 3/3 | 94.7-95.1% |
+| nenhum | não | 90 | F | ok 1/1 | - | n/m | ok 1/1 | ok 1/1 | 97.4-97.4% |
+| nenhum | não | 90 | FJ | ok 1/1 | - | n/m | ok 1/1 | FALHA 1/1 | 97.3-97.3% |
+| nenhum | não | 90 | V0 | ok 1/1 | - | n/m | ok 1/1 | ok 1/1 | 97.4-97.4% |
+| nenhum | sim | 60 | F | ok 3/3 | FALHA 3/3 | n/m | ok 3/3 | FALHA 3/3 | 95.8-96.1% |
+| nenhum | sim | 60 | V0 | ok 3/3 | FALHA 3/3 | n/m | ok 3/3 | FALHA 3/3 | 96.0-96.2% |
+
+**Prova definitiva:** só vale sem refeição grátis; enquanto a coluna "Refeição grátis" não disser "nenhuma", nenhum arranjo está aprovado em definitivo.
+
+## Diagnósticos (avisam, não reprovam)
+
+| Estratégia | Choque | Dias | Braço | Itens antigos que reprovam | Moradores / comerciantes / produtores / mercados (% do dinheiro, fim) | Comerciantes: moedas trocadas nos últimos 30 dias | Profissional (hipótese) |
+|---|---|---|---|---|---|---|---|
+| coletor | não | 40 | F | 2, 3, 5, 6, 7, 8, 9 | 80 / 10 / 1 / 8 | 2316-2753 | forja: não chegou (0 em 20 h), coleta: não chegou (11 em 20 h) |
+| coletor | não | 40 | FJ | 2, 3, 5, 6, 7, 8, 9 | 75 / 10 / 1 / 8 | 2698-3192 | forja: não chegou (0 em 20 h), coleta: não chegou (20 em 20 h) |
+| coletor | não | 40 | J | 2, 3, 5, 6, 7, 8, 9 | 77 / 11 / 1 / 0 | 3779-5403 | forja: não chegou (0 em 20 h), coleta: não chegou (18 em 20 h) |
+| coletor | não | 40 | V0 | 2, 3, 5, 6, 7, 8, 9 | 88 / 10 / 1 / 0 | 2316-2440 | forja: não chegou (0 em 20 h), coleta: não chegou (11 em 20 h) |
+| ferreiro | não | 40 | AGS | 2, 3, 5, 6, 7, 8, 9 | 89 / 10 / 2 / 0 | 802-2260 | forja: não chegou (7 em 20 h), coleta: não chegou (8 em 20 h) |
+| ferreiro | não | 40 | F | 2, 3, 5, 6, 7, 8, 9 | 82 / 10 / 1 / 8 | 2149-2280 | forja: não chegou (8 em 20 h), coleta: não chegou (9 em 20 h) |
+| ferreiro | não | 40 | FJ | 2, 3, 5, 6, 7, 8, 9 | 80 / 10 / 1 / 8 | 2001-2394 | forja: não chegou (13 em 20 h), coleta: não chegou (19 em 20 h) |
+| ferreiro | não | 40 | FJAGS | 2, 3, 5, 7, 8, 9 | 79 / 11 / 4 / 7 | 3496-4447 | forja: não chegou (23 em 20 h), coleta: não chegou (21 em 20 h) |
+| ferreiro | não | 40 | J | 2, 3, 5, 6, 7, 8, 9 | 83 / 10 / 1 / 0 | 2267-3867 | forja: não chegou (13 em 20 h), coleta: não chegou (18 em 20 h) |
+| ferreiro | não | 40 | JAGS | 2, 3, 5, 7, 8, 9 | 86 / 11 / 3 / 0 | 2524-3646 | forja: não chegou (22 em 20 h), coleta: não chegou (18 em 20 h); forja: não chegou (23 em 20 h), coleta: não chegou (18 em 20 h) |
+| ferreiro | não | 40 | V0 | 2, 3, 5, 6, 7, 8, 9 | 90 / 10 / 1 / 0 | 2057-2149 | forja: não chegou (8 em 20 h), coleta: não chegou (9 em 20 h) |
+| ferreiro | sim | 60 | F | 2, 3, 5, 6, 7, 9 | 84 / 10 / 0 / 6 | 0-158 | forja: não chegou (12 em 30 h), coleta: não chegou (13 em 30 h); forja: não chegou (12 em 30 h), coleta: não chegou (14 em 30 h) |
+| ferreiro | sim | 60 | V0 | 2, 3, 5, 6, 7, 9 | 90 / 10 / 0 / 0 | 0-0 | forja: não chegou (12 em 30 h), coleta: não chegou (12 em 30 h); forja: não chegou (12 em 30 h), coleta: não chegou (13 em 30 h) |
+| mercador | não | 40 | F | 2, 3, 4, 5, 6, 7, 8, 9 | 81 / 7 / 1 / 8 | 46-136 | forja: não chegou (0 em 20 h), coleta: não chegou (0 em 20 h) |
+| mercador | não | 40 | V0 | 2, 3, 4, 5, 6, 7, 8, 9 | 89 / 7 / 1 / 0 | 46-136 | forja: não chegou (0 em 20 h), coleta: não chegou (0 em 20 h) |
+| nenhum | não | 90 | F | 2, 3, 5, 6, 7, 9 | 83 / 10 / 0 / 7 | 0-0 | - |
+| nenhum | não | 90 | FJ | 2, 3, 5, 6, 7, 9 | 79 / 13 / 0 / 7 | 0-0 | - |
+| nenhum | não | 90 | V0 | 2, 3, 5, 6, 7, 9 | 90 / 10 / 0 / 0 | 0-0 | - |
+| nenhum | sim | 60 | F | 2, 3, 5, 6, 7, 9 | 84 / 10 / 0 / 6 | 0-503 | - |
+| nenhum | sim | 60 | V0 | 2, 3, 5, 6, 7, 9 | 90 / 10 / 0 / 0 | 0-0 | - |
+
+## Determinismo (O2)
+
+- FJ ferreiro s1: idêntico (61f21298721e)
+
+## Detalhes do que não passou (primeira semente de cada)
+
+- F coletor 40d, O5 mercado: s1: amostra insuficiente: 0% dos dias com venda travados por caixa (0 de 3); última venda ou tentativa no dia 11
+- F coletor 40d, O8 produção volta: s1: precisando e sem produzir: bread 20d de falta com lote em 0% deles
+- FJ coletor 40d, O1 integridade: s1: mortos 0; conservação ok; problemas do mundo/bancada 1/0
+- FJ coletor 40d, O8 produção volta: s1: precisando e sem produzir: bread 20d de falta com lote em 0% deles
+- J coletor 40d, O5 mercado: s2: 11% dos dias com venda travados por caixa (4 de 37); última venda ou tentativa no dia 40
+- J coletor 40d, O8 produção volta: s1: precisando e sem produzir: bread 20d de falta com lote em 0% deles
+- V0 coletor 40d, O5 mercado: s1: amostra insuficiente: 0% dos dias com venda travados por caixa (0 de 3); última venda ou tentativa no dia 11
+- V0 coletor 40d, O8 produção volta: s1: precisando e sem produzir: bread 20d de falta com lote em 0% deles
+- AGS ferreiro 40d, O5 mercado: s1: amostra insuficiente: 0% dos dias com venda travados por caixa (0 de 5); última venda ou tentativa no dia 10
+- AGS ferreiro 40d, O8 produção volta: s2: precisando e sem produzir: bread 20d de falta com lote em 0% deles
+- F ferreiro 40d, O5 mercado: s1: amostra insuficiente: 0% dos dias com venda travados por caixa (0 de 3); última venda ou tentativa no dia 10
+- F ferreiro 40d, O8 produção volta: s1: precisando e sem produzir: bread 18d de falta com lote em 0% deles
+- FJ ferreiro 40d, O1 integridade: s1: mortos 0; conservação ok; problemas do mundo/bancada 1/0
+- FJ ferreiro 40d, O8 produção volta: s1: precisando e sem produzir: bread 17d de falta com lote em 0% deles, metal 31d de falta com lote em 0% deles
+- FJAGS ferreiro 40d, O1 integridade: s1: mortos 0; conservação ok; problemas do mundo/bancada 1/0
+- FJAGS ferreiro 40d, O8 produção volta: s2: precisando e sem produzir: bread 24d de falta com lote em 0% deles
+- J ferreiro 40d, O1 integridade: s1: mortos 0; conservação ok; problemas do mundo/bancada 1/0
+- J ferreiro 40d, O5 mercado: s2: 14% dos dias com venda travados por caixa (5 de 35); última venda ou tentativa no dia 40
+- J ferreiro 40d, O8 produção volta: s1: precisando e sem produzir: bread 17d de falta com lote em 0% deles, metal 30d de falta com lote em 0% deles
+- JAGS ferreiro 40d, O5 mercado: s1: 39% dos dias com venda travados por caixa (15 de 38); última venda ou tentativa no dia 40
+- JAGS ferreiro 40d, O8 produção volta: s1: precisando e sem produzir: metal 14d de falta com lote em 36% deles
+- V0 ferreiro 40d, O5 mercado: s1: amostra insuficiente: 0% dos dias com venda travados por caixa (0 de 4); última venda ou tentativa no dia 11
+- V0 ferreiro 40d, O8 produção volta: s1: precisando e sem produzir: bread 18d de falta com lote em 0% deles
+- F ferreiro choque 60d, O4 recupera: s1: bread não (0% no dia 40), grain sustentável (180% no dia 40), wood sustentável (200% no dia 40), ore sustentável (200% no dia 40)
+- F ferreiro choque 60d, O5 mercado: s1: 59% dos dias com venda travados por caixa (10 de 17); última venda ou tentativa no dia 33
+- F ferreiro choque 60d, O8 produção volta: s1: precisando e sem produzir: bread 51d de falta com lote em 0% deles, metal 49d de falta com lote em 0% deles
+- V0 ferreiro choque 60d, O4 recupera: s1: bread não (0% no dia 40), grain sustentável (82% no dia 40), wood sustentável (185% no dia 40), ore sustentável (188% no dia 40)
+- V0 ferreiro choque 60d, O5 mercado: s1: amostra insuficiente: 0% dos dias com venda travados por caixa (0 de 9); última venda ou tentativa no dia 16
+- V0 ferreiro choque 60d, O8 produção volta: s1: precisando e sem produzir: bread 51d de falta com lote em 0% deles, metal 49d de falta com lote em 0% deles
+- F mercador 40d, O5 mercado: s1: amostra insuficiente: 0% dos dias com venda travados por caixa (0 de 16); última venda ou tentativa no dia 22
+- V0 mercador 40d, O5 mercado: s1: amostra insuficiente: 0% dos dias com venda travados por caixa (0 de 17); última venda ou tentativa no dia 23
+- F nenhum 90d, O5 mercado: s1: sem jogador não há transação para julgar; caixa mínimo A/B/C 293/436/600
+- FJ nenhum 90d, O5 mercado: s1: sem jogador não há transação para julgar; caixa mínimo A/B/C 375/355/600
+- FJ nenhum 90d, O8 produção volta: s1: precisando e sem produzir: wood 66d de falta com lote em 0% deles
+- V0 nenhum 90d, O5 mercado: s1: sem jogador não há transação para julgar; caixa mínimo A/B/C 0/0/0
+- F nenhum choque 60d, O4 recupera: s1: bread não (0% no dia 50), grain sustentável (106% no dia 50), wood sustentável (99% no dia 50), ore sustentável (92% no dia 50)
+- F nenhum choque 60d, O5 mercado: s1: sem jogador não há transação para julgar; caixa mínimo A/B/C 0/414/601
+- F nenhum choque 60d, O8 produção volta: s1: precisando e sem produzir: bread 41d de falta com lote em 0% deles
+- V0 nenhum choque 60d, O4 recupera: s1: bread não (0% no dia 50), grain sustentável (80% no dia 50), wood sustentável (106% no dia 50), ore sustentável (92% no dia 50)
+- V0 nenhum choque 60d, O5 mercado: s1: sem jogador não há transação para julgar; caixa mínimo A/B/C 0/0/1
+- V0 nenhum choque 60d, O8 produção volta: s1: precisando e sem produzir: bread 41d de falta com lote em 0% deles
