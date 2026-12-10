@@ -4,11 +4,11 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 
 ## Relatório de marco (10/12): vale sobre tudo o que está abaixo
 
-**A. O que mudou no jogo que você abre.** Pouca coisa visível: a interface passou a crescer junto com a janela (09/12) e a oficina deixou de anunciar um instrutor que não existe (09/12). Nada do pacote econômico está ligado; o jogador continua cápsula e não há combate.
+**A. O que mudou no jogo que você abre.** O **pacote econômico está ligado** (10/12): as casas gastam lenha, a fundição só trabalha quando compensa e guardas e estalajadeiros só recebem nas horas de serviço. Em simulações de 40 dias ([comparação no #362](https://github.com/ArthurLK2006/LivingWorld/pull/362)), **melhorou:** o coletor automático fica parado 26 a 27% do tempo (antes 95%) e termina com cerca de 2 mil moedas (antes 290); o ferreiro chega ao nível 23 de forja (antes 8); os mercados B e C terminam com dinheiro (cenário do coletor). **Continua ruim:** o mercado A ainda fica sem dinheiro (entre o dia 15 e o 28, conforme o cenário); o ferreiro termina quase sem moedas e ninguém chega a Profissional; guardas e estalajadeiros ganham menos da metade. **A sustentabilidade de longo prazo não está aprovada.** Fora a economia, pouco mudou na tela: a interface cresce com a janela e a oficina não anuncia mais um instrutor que não existe (09/12); o jogador continua cápsula e não há combate.
 
-**B. No `main`, mas desligado.** Guerreira, peças, espada e animações (com o salto); regras do pacote econômico (fundição e lenha, #338 e #342; a folha por horas de serviço, #354, entra com o CI verde); fatias técnicas do Inventário 2.0 (#346 e #355); cancelar coleta (sem botão).
+**B. No `main`, mas desligado.** Guerreira, peças, espada e animações (com o salto); fatias técnicas do Inventário 2.0 (#346 e #355); cancelar coleta (sem botão).
 
-**C. Em PR ou protótipo.** Combate (cópia da Prova 1); Inventário "Livro do mercador" (demonstração local); ativação do pacote econômico; telas de oficina e de coleta; guerreira no jogador (cópia local pronta para você ver).
+**C. Em PR ou protótipo.** Combate (cópia da Prova 1); Inventário "Livro do mercador" (completo em rascunho, com demonstração local); a espada mais barata de fabricar (PR da Economia a abrir); telas de oficina e de coleta; guerreira no jogador (cópia local pronta para você ver).
 
 **D. A experiência que estamos concluindo:** a primeira versão do ciclo jogável.
 
@@ -22,19 +22,18 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 | Vender | no jogo | aplicar o preço novo da espada (aprovado) | M4 |
 | Salvar e continuar | F5 e F9 de desenvolvimento | save com o combate; conferir a recusa logo após coletar, fabricar ou vender | M1 |
 
-**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) O Inventário 2.0 espera o seu aceite visual. (4) Fabricar dá prejuízo (a espada perde cerca de 30 moedas por peça; correção aprovada, a aplicar). (5) A recusa de salvar ainda não foi conferida.
+**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) O Inventário 2.0 espera o seu aceite visual. (4) Fabricar ainda dá prejuízo (a espada perde cerca de 30 moedas por peça; correção aprovada, em preparo). (5) A recusa de salvar ainda não foi conferida.
 
-**F. O que cada frente faz agora.** **Maestro:** terminar o pacote (#354, documentos, ativação), corrigir o que você apontar na guerreira e preparar a integração do combate para depois do seu teste. **Economia:** ativação com a comparação antes e depois; em seguida, fabricação viável. **UX:** fechar o "Livro do mercador" e a demonstração; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
+**F. O que cada frente faz agora.** **Maestro:** juntar a espada quando passar, corrigir o que você apontar na guerreira e preparar a integração do combate (depois do seu teste) e do inventário (depois do seu aceite). **Economia:** a espada (2 metais, valor 100); depois, o caminho até Profissional e o dinheiro do mercado A. **UX:** ajustes do que você apontar no "Livro do mercador"; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
 
 **G. O que preciso de você** (nada vira aceite sozinho)
 0. **Ver a guerreira no lugar da cápsula** (cópia local `jogar-guerreira`, aberta com `-- --guerreira`): andar, correr, pular, pausar e abrir o inventário; dizer o que incomoda.
 1. **Testar a Prova 1** (cerca de 10 min; roteiro no [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) e dizer: aprovada, com correções ou reprovada. O F5 dentro dessa cópia grava um save que o jogo normal recusa.
-2. **Ver a demonstração do inventário** (roteiro na cópia local `ux-demo-consolidada`; não aperte F5 nem F9).
-3. **Fabricação: aprovada por você em 10/12** (a aplicar depois da ativação): espada com 2 metais em vez de 3 e valor base 100 em vez de 60, recompra mantida em 50% ([números](../economia/experimentos/fabricacao-09-12/RESULTADO.md), seção 9).
-4. **As 10 tarefas sem aceite** (evidências em [VALIDACAO_UNICA_05-12](VALIDACAO_UNICA_05-12.md)):
+2. **Ver a demonstração do inventário** (roteiro em `demo_local/ROTEIRO.md` na cópia local `ux-demo-livro`; não aperte F5 nem F9) e dizer se aprova.
+3. **As 10 tarefas sem aceite** (evidências em [VALIDACAO_UNICA_05-12](VALIDACAO_UNICA_05-12.md)):
    - Aceitar sem olhar a tela: LW-100 (carreto automático), LW-147 (habilidade melhora com o uso).
    - Aceitar depois de conferir na tela: LW-108 (painel econômico), LW-149 (origens e kit inicial).
-   - Precisam de uma decisão sua antes: LW-095 (salários; decidir depois da ativação, que muda a folha), LW-098 (comerciantes), LW-101 (comparação do carreto), LW-107 (encomendas), LW-117 e LW-118 (documentos de política e províncias).
+   - Precisam de uma decisão sua antes: LW-095 (salários; a ativação mudou a folha: guarda e estalajadeiro passam de 24 para 11 moedas por dia), LW-098 (comerciantes), LW-101 (comparação do carreto), LW-107 (encomendas), LW-117 e LW-118 (documentos de política e províncias).
 
 **H. Progresso oficial.** 98 de 192 (51,0%), sem aceite novo desde 14/11; 10 prontas sem aceite, 6 parciais, 78 pendentes ou bloqueadas. **Não contam na planilha:** arte (guerreira, salto, ferreiro, armaduras), melhorias de interface (escala, redesenho do inventário), correções, estudos da economia e os complementos LW-148b, 148c e 160b a 160e.
 
