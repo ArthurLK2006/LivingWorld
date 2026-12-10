@@ -1,7 +1,10 @@
 class_name SupplyRules
 extends RefCounted
 ## As regras de oferta da LW-094b (PROPOSTA em ramo; docs/economia/contrato-lw-094b-regras-de-oferta.md), só funções puras: tudo vem da HORA ABSOLUTA da economia (`h`, a hora cheia que está sendo processada) e dos IDs. Nenhum estado,
-## nenhum sorteio: o mesmo `h` dá sempre a mesma resposta, num jogo novo ou depois de carregar um save.
+## nenhum sorteio: o mesmo `h` dá sempre a mesma resposta, num jogo novo ou depois de carregar um save. A regra "só produz se compensa" (`pays_off`, PROPOSTA) é pura também: usa só os números que recebe.
+
+const FULL_BP: int = 10000
+const MILLI: int = 1000
 
 
 ## R. A ordem dos locais na hora `hour`: os `ids` (em ordem crescente) começando no índice `h mod n`, para a FRENTE quando `⌊h ÷ n⌋` é par e para TRÁS quando é ímpar (circular). Em cada janela de `2n` horas cada local é o primeiro 2 vezes e,
@@ -41,3 +44,9 @@ static func has_buyer(outputs: Dictionary[String, int], held: Dictionary[String,
 		if int(held.get(good_id, 0)) < outputs[good_id] or bool(sellable.get(good_id, false)):
 			return true
 	return false
+
+
+## "Só produz se compensa" (PROPOSTA; só para receita com `only_if_profitable`). `margin` é o que o mercado pagaria por um lote de cada saída menos o preço de compra dos insumos de um lote; a hora rende `teams × efficiency_bp / 10000`
+## lotes. Contra isso entram a folha da hora (`wages`, em moedas) e a parte de uma hora da manutenção (`upkeep_milli`, milésimos de moeda). Compensa quando o ganho esperado é zero ou mais.
+static func pays_off(margin: int, teams: int, efficiency_bp: int, wages: int, upkeep_milli: int) -> bool:
+	return IntMath.floor_div(teams * efficiency_bp * margin * MILLI, FULL_BP) - wages * MILLI - upkeep_milli >= 0

@@ -1,0 +1,18 @@
+Encomendas ligadas numa cópia (3 modelos guardados). Comparar com o bloco do mercador em experiencia.txt (sem encomendas).
+
+## mercador
+| medida | hoje (3) | reserva (3) |
+|---|---|---|
+| horas andando | 3.1 a 3.2 | 3.2 a 3.4 |
+| horas negociando | 0.4 | 0.4 |
+| horas esperando | 16.4 a 16.5 | 16.2 a 16.4 |
+| vendas de mercadoria | 70 a 71 | 72 a 76 |
+| viagens de comércio | 71 a 72 | 73 a 76 |
+| recebeu por recursos | 0 a 6 | 0 |
+| recebeu por comércio | 3290 a 3544 | 3373 a 3643 |
+| encomendas entregues | 20 a 23 | 19 a 23 |
+| recebeu por encomendas | 1060 a 1219 | 1007 a 1219 |
+| gastou em mercadoria (comércio) | 3817 a 3983 | 3889 a 3922 |
+| dinheiro no fim (começa com 100) | 792 a 880 | 803 a 875 |
+
+Entre parênteses: número de sementes. Habilidades: nada se desbloqueia antes do Profissional (coleta e forja).

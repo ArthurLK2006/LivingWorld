@@ -162,6 +162,123 @@ func test_random_scenarios_keep_money_goods_and_pay_exactly_the_teams_that_ran()
 	assert_true(partial_hours > 0 and full_hours > 0 and stopped_hours > 0, "Os cenários passam pelos três casos (cheia, parcial e parada).")
 
 
+## "Só produz se compensa" (PROPOSTA): o mesmo local de pão, com o salário alto o bastante para a venda não pagar a hora.
+func _bread_with_wage(wage: int, only_if_profitable: bool) -> Array:
+	var definitions: EconomyDefinitions = _definitions(1000, TEAM, 1)
+	definitions.recipes["bake_bread"].wage_per_hour = wage
+	definitions.recipes["bake_bread"].only_if_profitable = only_if_profitable
+	var module: EconomyModule = EconomyModule.new(false, definitions)
+	var world: World = _world(module, TEAM)
+	var paid: Array[WagesPaid] = []
+	world.context.events.subscribe("WagesPaid", func(event: SimEvent) -> void: paid.append(event))
+	return [world, module, paid, definitions.recipes["bake_bread"]]
+
+
+func test_only_if_profitable_stops_without_spending_when_the_sale_does_not_pay_the_hour_and_resumes() -> void:
+	var rig: Array = _bread_with_wage(100, true)
+	var world: World = rig[0]
+	var module: EconomyModule = rig[1]
+	var paid: Array[WagesPaid] = rig[2]
+	_run_hour(world)
+	var site: EconomyReplies.SiteQuery = module.peek_site(SITE_BREAD)
+	assert_eq([site.running, site.reason], [false, ProductionBook.OUTPUT_FULL], "A venda não paga a folha: para.")
+	assert_eq(paid.size(), 0, "Sem folha.")
+	assert_eq(module.peek_balance(SITE_BREAD).balance, 1000, "Guarda o capital: nem folha nem compra de insumo.")
+	assert_eq([_held(module, "flour"), _held(module, "bread")], [0, 0], "Nada comprado, nada produzido.")
+	# Nos preços iniciais de A o lote de pão deixa 6 de margem: com salário 1 a folha (3) e a manutenção cabem; com 2 (folha 6) já não.
+	(rig[3] as RecipeDef).wage_per_hour = WAGE
+	_run_hour(world)
+	assert_eq([module.peek_site(SITE_BREAD).running, paid.size()], [false, 0], "A folha de 6 mais a manutenção passam a margem de 6 por pouco: continua parado.")
+	(rig[3] as RecipeDef).wage_per_hour = 1
+	_run_hour(world)
+	site = module.peek_site(SITE_BREAD)
+	assert_eq([site.running, site.reason, paid.size()], [true, "", 1], "Voltou a compensar: produz na mesma hora, sem estado guardado.")
+	assert_true(module.peek_conservation().ok and module.peek_goods_conservation().ok)
+	world.teardown()
+
+
+func test_without_the_field_the_same_expensive_site_keeps_working() -> void:
+	var rig: Array = _bread_with_wage(100, false)
+	var world: World = rig[0]
+	var module: EconomyModule = rig[1]
+	var paid: Array[WagesPaid] = rig[2]
+	_run_hour(world)
+	assert_eq([module.peek_site(SITE_BREAD).running, paid.size()], [true, 1], "Sem o campo vale o comportamento de antes: compra, paga e produz.")
+	assert_true(module.peek_conservation().ok and module.peek_goods_conservation().ok)
+	world.teardown()
+
+
+func test_the_field_is_optional_in_the_recipe_data_and_must_be_a_boolean() -> void:
+	var tables: Dictionary[String, Array] = DataLoader.load_all(GoodsLoader.DEFAULT_DIR, ProductionLoader.build_schemas()).tables
+	var recipes: Array = (tables[ProductionLoader.RECIPES_TABLE] as Array).duplicate(true)
+	for record: Dictionary in recipes:
+		record.erase("only_if_profitable")
+	tables[ProductionLoader.RECIPES_TABLE] = recipes
+	var without: ProductionLoader.LoadResult = ProductionLoader.from_tables(tables, GoodsLoader.DEFAULT_DIR)
+	assert_true(without.result.ok, without.result.message)
+	assert_false(without.recipes["smelt_metal"].only_if_profitable, "Sem o campo: falso.")
+	for record: Dictionary in recipes:
+		if record["id"] == "smelt_metal":
+			record["only_if_profitable"] = true
+	var with_field: ProductionLoader.LoadResult = ProductionLoader.from_tables(tables, GoodsLoader.DEFAULT_DIR)
+	assert_true(with_field.result.ok, with_field.result.message)
+	assert_true(with_field.recipes["smelt_metal"].only_if_profitable)
+	assert_false(with_field.recipes["bake_bread"].only_if_profitable, "Só a receita que tem o campo.")
+	for record: Dictionary in recipes:
+		if record["id"] == "smelt_metal":
+			record["only_if_profitable"] = "sim"
+	var wrong: ProductionLoader.LoadResult = ProductionLoader.from_tables(tables, GoodsLoader.DEFAULT_DIR)
+	assert_false(wrong.result.ok, "Texto no lugar de verdadeiro ou falso é recusado.")
+
+
+## Margem de um lote de pão nos preços iniciais de A: 6. Salário 1, "só produz se compensa" ligado.
+func _profit_rig(wanted: int, workers: int, max_batches: int, only_if_profitable: bool = true) -> Array:
+	var definitions: EconomyDefinitions = _definitions(1000, wanted, max_batches)
+	definitions.is_development_build = true
+	definitions.recipes["bake_bread"].wage_per_hour = 1
+	definitions.recipes["bake_bread"].only_if_profitable = only_if_profitable
+	var module: EconomyModule = EconomyModule.new(false, definitions)
+	return [_world(module, workers), module]
+
+
+func test_only_if_profitable_counts_the_wage_of_every_assigned_worker_and_a_batch_per_team() -> void:
+	for max_batches: int in [1, 2]:
+		var rig: Array = _profit_rig(6, 6, max_batches)
+		var world: World = rig[0]
+		var module: EconomyModule = rig[1]
+		_run_hour(world)
+		assert_eq(module.peek_site(SITE_BREAD).running, max_batches == 2, "Com 6 atribuídos a folha é 6 mais a manutenção: uma equipe (margem 6) não paga, duas (12) pagam. Lotes por hora: %d." % max_batches)
+		assert_true(module.peek_conservation().ok and module.peek_goods_conservation().ok)
+		world.teardown()
+
+
+func test_only_if_profitable_counts_the_efficiency_of_the_site() -> void:
+	for efficiency_bp: int in [10000, 5000]:
+		var rig: Array = _profit_rig(TEAM, TEAM, 1)
+		var world: World = rig[0]
+		var module: EconomyModule = rig[1]
+		var saved: Dictionary = module.serialize()
+		(saved["production"]["sites"] as Dictionary).values()[0]["efficiency_bp"] = efficiency_bp
+		var loaded: Result = module.on_load(saved)
+		assert_true(loaded.ok, loaded.message)
+		_run_hour(world)
+		assert_eq(module.peek_site(SITE_BREAD).running, efficiency_bp == 10000, "A meia eficiência o lote rende 3 de margem e não paga a folha de 3 mais a manutenção. Eficiência: %d." % efficiency_bp)
+		world.teardown()
+
+
+func test_only_if_profitable_does_not_even_make_a_first_batch_that_the_market_would_not_buy() -> void:
+	for only_if_profitable: bool in [true, false]:
+		var rig: Array = _profit_rig(TEAM, TEAM, 1, only_if_profitable)
+		var world: World = rig[0]
+		var module: EconomyModule = rig[1]
+		assert_true(module.request_set_stock(module.peek_market_of(SETTLEMENT_A).market_id, "bread", 120).ok, "O mercado no teto de compra do pão.")
+		_run_hour(world)
+		assert_eq(module.peek_site(SITE_BREAD).running, not only_if_profitable, "Nenhum lote parado ainda: sem o campo a LW-094b deixa fazer o primeiro; com o campo não. Campo: %s." % only_if_profitable)
+		assert_eq(module.peek_balance(SITE_BREAD).balance == 1000, only_if_profitable, "Com o campo não gasta nada.")
+		assert_true(module.peek_conservation().ok and module.peek_goods_conservation().ok)
+		world.teardown()
+
+
 func test_the_save_keys_of_the_production_book_do_not_change() -> void:
 	var module: EconomyModule = EconomyModule.new(false, _definitions(8, 6, 2))
 	var world: World = _world(module, 6)
