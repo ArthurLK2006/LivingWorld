@@ -1,11 +1,23 @@
 extends GutTest
-## Todo arquivo de `assets/ui` tem origem e licença no manifesto da interface, com o tamanho e o SHA-256 atuais. Os `.import` e `.uid` são gerados pelo Godot e ficam fora.
+## Todo arquivo de `assets/ui` tem origem e licença no manifesto da interface, com o tamanho e o SHA-256 atuais. Ficam fora só os `.import` e `.uid` (gerados pelo Godot) e o `.DS_Store` (lixo do Finder, ignorado pelo Git); um arquivo OCULTO (nome que começa com ponto) vale como qualquer outro.
 
 const ASSETS: String = "res://assets/ui"
 const MANIFEST: String = "res://docs/uxui/MANIFESTO_LICENCAS_UI.md"
 const ROW_START: String = "| `assets/ui/"
 const GENERATED: Array[String] = ["import", "uid"]
+const OS_LITTER: Array[String] = [".DS_Store"]
 const FONT_EXTENSIONS: Array[String] = ["ttf", "otf", "woff", "woff2"]
+## A pasta de prova da listagem: o que se cria nela e o que a listagem tem de devolver (em ordem), sem o prefixo da pasta.
+const PROBE_FILES: Array[String] = ["visible.png", ".hidden.png", "texture.webp.import", "script.gd.uid", ".DS_Store", "sub/.deep.webp", ".dir/inside.png"]
+const PROBE_LISTED: Array[String] = [".dir/inside.png", ".hidden.png", "sub/.deep.webp", "visible.png"]
+
+var _probe: DirAccess
+
+
+func after_each() -> void:
+	if _probe != null:
+		_remove_tree(_probe.get_current_dir())
+		_probe = null
 
 
 func test_every_ui_asset_is_registered_with_its_current_size_and_hash() -> void:
@@ -42,6 +54,26 @@ func test_every_font_has_its_license_text_beside_it() -> void:
 	assert_gt(checked, 0, "há letras para conferir")
 
 
+func test_the_listing_sees_hidden_files_and_skips_only_what_godot_and_the_finder_make() -> void:
+	_probe = DirAccess.create_temp("lw_ui_manifest_probe")
+	assert_not_null(_probe, "a pasta temporária da prova nasce")
+	if _probe == null:
+		return
+	var dir: String = _probe.get_current_dir()
+	for relative: String in PROBE_FILES:
+		DirAccess.make_dir_recursive_absolute(dir.path_join(relative).get_base_dir())
+		var created: FileAccess = FileAccess.open(dir.path_join(relative), FileAccess.WRITE)
+		assert_not_null(created, "a prova cria " + relative)
+		if created != null:
+			created.store_string("x")
+			created.close()
+	var listed: Array[String] = []
+	for path: String in _files(dir):
+		listed.append(path.trim_prefix(dir + "/"))
+	listed.sort()
+	assert_eq(listed, PROBE_LISTED, "entram os arquivos comuns e os OCULTOS (também em subpasta e em pasta oculta); ficam fora o `.import`, o `.uid` e o `.DS_Store`")
+
+
 func _rows() -> Dictionary:
 	var out: Dictionary = {}
 	for line: String in FileAccess.get_file_as_string(MANIFEST).split("\n"):
@@ -50,11 +82,29 @@ func _rows() -> Dictionary:
 	return out
 
 
+## Os arquivos de `dir` e das subpastas, ocultos inclusos (`get_files_at` os esconde), menos o que o Godot e o Finder geram.
 func _files(dir: String) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
-	for file: String in DirAccess.get_files_at(dir):
-		if not GENERATED.has(file.get_extension()):
+	var access: DirAccess = DirAccess.open(dir)
+	if access == null:
+		return out
+	access.include_hidden = true
+	for file: String in access.get_files():
+		if not OS_LITTER.has(file) and not GENERATED.has(file.get_extension()):
 			out.append(dir.path_join(file))
-	for sub: String in DirAccess.get_directories_at(dir):
+	for sub: String in access.get_directories():
 		out.append_array(_files(dir.path_join(sub)))
 	return out
+
+
+## Apaga `dir` por inteiro, ocultos inclusos.
+func _remove_tree(dir: String) -> void:
+	var access: DirAccess = DirAccess.open(dir)
+	if access == null:
+		return
+	access.include_hidden = true
+	for file: String in access.get_files():
+		DirAccess.remove_absolute(dir.path_join(file))
+	for sub: String in access.get_directories():
+		_remove_tree(dir.path_join(sub))
+	DirAccess.remove_absolute(dir)

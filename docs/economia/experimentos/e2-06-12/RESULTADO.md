@@ -201,7 +201,7 @@ Pergunta: com as regras de produção, a reserva (F) e o posto pago nas horas de
 | | V3 | V3 sem F + K1 | V3 + K1 |
 |---|---|---|---|
 | Passa os itens 2 e 3 juntos | 0 de 3 | 0 de 3 | 0 de 3 |
-| Horas de posto pagas por dia (dias 1-30 / 31-60 / 61-90) | 624 / 367 / 293 de 720 | 330 / 311 / 242 de 330 | 330 / 278 / 242 de 330 |
+| Salário de posto pago por dia, em moedas (= horas de trabalhador) (dias 1-30 / 31-60 / 61-90) | 624 / 367 / 293 de 720 | 330 / 311 / 242 de 330 | 330 / 278 / 242 de 330 |
 | Menor caixa em 90 dias, mercados A / B / C | 521 / 783 / 492 | 1.577 / 3.144 / 0 | 1.655 / 3.144 / 508 |
 | Dias com o mercado de C abaixo de 100 moedas | 0% | 43% | 0% |
 | Moradores no dia 90 (moedas) | 5.694 a 5.855 | 300 a 345 | 275 a 321 |

@@ -65,3 +65,14 @@ func test_there_is_no_buyer_only_with_a_batch_held_and_a_market_that_would_not_b
 	assert_true(SupplyRules.has_buyer(two, {"a": 2, "b": 3}, {"a": false, "b": true}), "Um dos bens ainda tem comprador: produz.")
 	assert_false(SupplyRules.has_buyer(two, {"a": 9, "b": 9}, {"a": false, "b": false}), "Nenhum bem tem comprador.")
 	assert_true(SupplyRules.has_buyer({} as Dictionary[String, int], {} as Dictionary[String, int], {} as Dictionary[String, bool]), "Receita sem saída.")
+
+
+func test_the_hour_pays_off_when_the_batches_cover_the_payroll_and_the_upkeep() -> void:
+	assert_true(SupplyRules.pays_off(10, 1, 10000, 10, 0), "Ganho zero compensa.")
+	assert_false(SupplyRules.pays_off(10, 1, 10000, 11, 0), "Folha maior que a margem: não compensa.")
+	assert_false(SupplyRules.pays_off(10, 1, 10000, 10, 1), "Um milésimo de manutenção já passa do ganho.")
+	assert_true(SupplyRules.pays_off(10, 2, 10000, 20, 0), "Duas equipes rendem dois lotes.")
+	assert_true(SupplyRules.pays_off(20, 1, 5000, 10, 0), "Meia eficiência rende meio lote.")
+	assert_false(SupplyRules.pays_off(20, 1, 5000, 11, 0), "Meia eficiência não paga a folha de 11.")
+	assert_false(SupplyRules.pays_off(-1, 1, 10000, 0, 0), "Insumos mais caros que os produtos: não compensa nem sem folha.")
+	assert_true(SupplyRules.pays_off(0, 1, 10000, 0, 0), "Sem custo nem ganho: compensa.")
