@@ -1,0 +1,357 @@
+extends GutTest
+## Protótipo do Inventário 2.0 (`LW_INVENTORY_V2=1`) na CENA PRINCIPAL REAL, sem janela, no padrão de test_inventory_real_scene.gd: jogo novo num host próprio, teclas do InputMap e mouse pelo viewport.
+## [LIM] Sem janela não há pixel: desenho, cor e contraste não são conferidos.
+
+const MAIN_SCENE: String = "res://scenes/main.tscn"
+const GOODS_PATH: String = "res://data/economy/goods.json"
+const ITEMS_PATH: String = "res://data/character/items.json"
+const ENV: String = "LW_INVENTORY_V2"
+const WIDTH_SETTING: String = "display/window/size/viewport_width"
+const HEIGHT_SETTING: String = "display/window/size/viewport_height"
+const SIZES: Array[Vector2i] = [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1920, 1080)]
+const SETTLEMENTS: Array[String] = ["test_settlement_a", "test_settlement_b", "test_settlement_c"]
+const SWORD: String = "item_sword"
+const LIGHT: String = "item_armor_light"
+const HEAVY: String = "item_armor_heavy"
+const QUALITY: int = 60
+const CAPACITY: int = 60
+const SWORD_WEIGHT: int = 4
+const ACTION_CANCEL: StringName = &"ui_cancel"
+
+var _app: GameAppNode
+var _original_host: SimulationHostNode
+var _original_size: Vector2i
+var _had_env: bool = false
+var _old_env: String = ""
+var _host: SimulationHostNode
+var _main: Node
+var _inventory: InventoryView
+var _texts: UiText
+var _actor_id: int = 0
+var _goods_weight: int = 0
+
+
+func before_each() -> void:
+	_had_env = OS.has_environment(ENV)
+	_old_env = OS.get_environment(ENV)
+	_texts = UiText.from_file(UiText.DEFAULT_PATH).texts
+	_app = get_node("/root/GameApp") as GameAppNode
+	_original_host = _app._host
+	_host = SimulationHostNode.new()
+	_app.bind_host(_host)
+	_app._bridge = null
+	_app.start_default_game(_host)
+	_original_size = get_tree().root.size
+	get_tree().root.size = Vector2i(int(ProjectSettings.get_setting(WIDTH_SETTING)), int(ProjectSettings.get_setting(HEIGHT_SETTING)))
+	assert_true(_app.peek_bridge().request_pause(false).ok)
+	_goods_weight = 0
+
+
+func after_each() -> void:
+	remove_child(_main)
+	_main.free()
+	_main = null
+	if _had_env:
+		OS.set_environment(ENV, _old_env)
+	else:
+		OS.unset_environment(ENV)
+	get_tree().root.size = _original_size
+	_app.bind_host(_original_host)
+	_app._bridge = null
+	await get_tree().process_frame
+	_host.runner.finish()
+	_host.free()
+
+
+func test_without_the_variable_the_current_panel_is_used() -> void:
+	await _enter("")
+	assert_false(_inventory is Inventory2View, "Sem a variável, o painel de sempre.")
+	assert_not_null(_node(InventoryLayout.PANEL_NAME))
+	assert_null(_node("Inv2Back"))
+
+
+func test_equip_and_unequip_by_click_change_the_simulation() -> void:
+	await _enter("1")
+	assert_true(_inventory is Inventory2View)
+	assert_eq(UiProbe.visible_controls(_inventory).size(), 0, "Nasce fechado.")
+	var sword: int = _first(SWORD)
+	await _open()
+	await _click("Inv2Entry_item_%d" % sword)
+	await _click("Inv2Action")
+	assert_eq(_slot_of(sword), "weapon", "Equipar pelo V2 muda o character.")
+	assert_not_null(_node("Inv2Entry_item_%d" % sword).find_child("Inv2Equipped", true, false), "Marca de equipado.")
+	assert_string_contains((_node("Inv2Slot_weapon") as Button).text, _texts.get_text("item.item_sword.name"))
+	await _click("Inv2Slot_weapon")
+	assert_eq((_node("Inv2Action") as Button).text, _texts.get_text("ui.inventory2.unequip"))
+	await _click("Inv2Action")
+	assert_eq(_slot_of(sword), "", "Desequipar pelo V2 muda o character.")
+	await _click("Inv2Close")
+	assert_false(_inventory.is_open())
+
+
+func test_unavailable_slots_and_tabs_have_no_enabled_action() -> void:
+	await _enter("1")
+	await _open()
+	var slots: Array[String] = Inventory2Layout.LEFT_SLOTS + Inventory2Layout.RIGHT_SLOTS
+	assert_eq(slots.size(), 13)
+	for slot: String in slots:
+		var button: Button = _node("Inv2Slot_" + slot) as Button
+		var operable: bool = slot == "weapon" or slot == "armor"
+		assert_eq(button.disabled, not operable, "Slot %s." % slot)
+		assert_eq(button.tooltip_text, "" if operable else _texts.get_text("ui.inventory2.slot_unavailable"), "Dica de %s." % slot)
+	for node_name: String in ["Inv2TabAppearance", "Inv2Category_3", "Inv2Subfilter_3", "Inv2Subfilter_4"]:
+		assert_true((_node(node_name) as Button).disabled, node_name)
+
+
+func test_categories_search_order_mode_and_footer_follow_the_simulation() -> void:
+	await _enter("1")
+	var heavy: int = _create(HEAVY)
+	_give_every_good()
+	await _open()
+	assert_eq(_listed().size(), 3, "As três peças.")
+	await _click("Inv2Subfilter_1")
+	assert_eq(_listed(), ["item_%d" % _first(SWORD)] as Array[String])
+	await _click("Inv2Subfilter_2")
+	assert_eq(_listed().size(), 2, "Só armaduras.")
+	await _click("Inv2Subfilter_2")
+	await _click("Inv2Category_0")
+	await _click("Inv2Category_0")
+	assert_true((_node("Inv2Category_0") as Button).button_pressed, "Reclicar a aba ativa a mantém marcada.")
+	assert_true((_node("Inv2Subfilter_0") as Button).button_pressed)
+	await _click("Inv2Category_1")
+	assert_eq(_listed(), ["good_grain", "good_bread"] as Array[String], "Consumíveis: a categoria food, por nome (Grão, Pão).")
+	assert_false((_node("Inv2Action") as Button).visible, "Bem não tem Equipar.")
+	await _click("Inv2Category_2")
+	assert_eq(_listed().size(), 8)
+	var search: LineEdit = _node("Inv2Search") as LineEdit
+	search.text_changed.emit("MINERIO")
+	await _settle()
+	assert_eq(_listed(), ["good_ore"] as Array[String], "Sem diferenciar maiúscula nem acento.")
+	search.text_changed.emit("zzz")
+	await _settle()
+	assert_eq(_listed().size(), 0)
+	assert_true(_node("Inv2Empty").visible)
+	search.text_changed.emit("")
+	await _click("Inv2Category_0")
+	await _click("Inv2Subfilter_0")
+	(_inventory as Inventory2View).set_order(Inventory2Entries.Order.WEIGHT)
+	await _settle()
+	assert_eq(_listed()[0], "item_%d" % heavy, "A mais pesada primeiro.")
+	await _click("Inv2Mode")
+	assert_true(_node("Inv2List").visible and not _node("Inv2Grid").visible)
+	assert_eq(_node("Inv2List").get_child_count(), 3)
+	var view: BridgePlayerEquipmentReplies.InventoryViewReply = _app.peek_bridge().peek_inventory_view(_actor_id)
+	var funds: int = _app.peek_bridge().peek_player_economy(_actor_id).funds
+	assert_eq((_node("Inv2Weight") as Label).text, _texts.get_text("ui.inventory2.weight", {"weight": view.total_weight, "capacity": view.capacity}))
+	assert_eq((_node("Inv2Capacity") as Label).text, _texts.get_text("ui.inventory2.capacity", {"capacity": view.capacity}))
+	assert_eq((_node("Inv2Coins") as Label).text, _texts.get_text("ui.inventory2.coins", {"coins": funds}))
+
+
+func test_paused_sends_nothing_typing_keeps_it_open_and_escape_closes() -> void:
+	await _enter("1")
+	var sword: int = _first(SWORD)
+	assert_true(_app.peek_bridge().request_pause(true).ok)
+	await _open()
+	(_inventory as Inventory2View).select("item_%d" % sword)
+	await _settle()
+	assert_true((_node("Inv2Action") as Button).disabled)
+	(_inventory as Inventory2View).act()
+	assert_eq(_slot_of(sword), "", "Pausado, nada é enviado.")
+	var search: LineEdit = _node("Inv2Search") as LineEdit
+	UiProbe.click(search)
+	await _settle()
+	var typed: InputEventKey = InputMap.action_get_events(InputActions.INVENTORY_TOGGLE)[0].duplicate() as InputEventKey
+	typed.pressed = true
+	typed.unicode = "i".unicode_at(0)
+	get_viewport().push_input(typed)
+	await _settle()
+	assert_true(_inventory.is_open(), "Digitar a tecla na busca não fecha.")
+	assert_eq(search.text, "i")
+	_press(ACTION_CANCEL)
+	await _settle()
+	assert_false(_inventory.is_open())
+	_inventory.set_blocked(true)
+	_press(InputActions.INVENTORY_TOGGLE)
+	assert_false(_inventory.is_open(), "Bloqueado, não abre.")
+
+
+func test_layout_fits_the_three_resolutions_in_the_worst_case() -> void:
+	await _enter("1")
+	_give_every_good()
+	_create(HEAVY)
+	while _carried_weight() + SWORD_WEIGHT <= CAPACITY:
+		_create(SWORD)
+	await _open()
+	var view: Inventory2View = _inventory as Inventory2View
+	for item_id: int in [_first(SWORD), _first(LIGHT)]:
+		view.equip(item_id)
+	for size: Vector2i in SIZES:
+		get_tree().root.size = size
+		for category: int in 3:
+			view.select_category(category)
+			for pass_number: int in 2:
+				await _settle()
+				_assert_clean_layout("%s categoria %d modo %d" % [size, category, pass_number])
+				_assert_names_inside_tiles("%s categoria %d modo %d" % [size, category, pass_number])
+				view.toggle_mode()
+		view.select_category(Inventory2Entries.Category.EQUIPMENT)
+		view.select("item_%d" % _first(SWORD))
+		await _settle()
+		assert_eq(get_viewport().get_visible_rect().size, Vector2(size))
+		for node_name: String in ["Inv2Close", "Inv2Action", "Inv2Coins", "Inv2Slot_boots", "Inv2Slot_extra"]:
+			assert_true(UiProbe.is_fully_in_view(_node(node_name)), "%s inteiro em %s: %s." % [node_name, size, UiProbe.screen_rect(_node(node_name))])
+		gut.p("MEDIDA %s: grade %s, prévia %s" % [size, UiProbe.screen_rect(_node("Inv2Scroll")), UiProbe.screen_rect(_node("Inv2Preview"))])
+
+
+func test_every_item_and_good_has_an_icon_and_every_polygon_is_drawable() -> void:
+	await _enter("1")
+	for path: String in [ITEMS_PATH, GOODS_PATH]:
+		for record: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(path)):
+			assert_true(Inventory2Icon.SHAPES.has(str(record["id"])), "Ícone de %s." % record["id"])
+	for icon_id: String in Inventory2Icon.SHAPES:
+		for shape: Array in Inventory2Icon.SHAPES[icon_id]:
+			var numbers: Array = shape[1]
+			if numbers.size() != Inventory2Icon.CIRCLE_VALUES:
+				assert_gt(Geometry2D.triangulate_polygon(Inventory2Icon.points_of(numbers)).size(), 0, "Polígono de %s." % icon_id)
+	var preview: Inventory2Preview = add_child_autofree(Inventory2Preview.new()) as Inventory2Preview
+	assert_false(preview.load_picture("res://art_samples/inventory2/nao_existe.png"), "Sem arquivo, silhueta.")
+	assert_false(preview.has_picture())
+
+
+func test_keyboard_reaches_every_area_and_accept_selects_an_entry() -> void:
+	await _enter("1")
+	var light: int = _first(LIGHT)
+	await _open()
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	assert_true(focused != null and String(focused.name).begins_with("Inv2Entry_"), "Abre com o foco numa entrada.")
+	var reached: Dictionary[String, bool] = {}
+	for step: int in 60:
+		_press(&"ui_focus_next")
+		await get_tree().process_frame
+		focused = get_viewport().gui_get_focus_owner()
+		if focused != null:
+			reached[String(focused.name)] = true
+	var tile_name: String = "Inv2Entry_item_%d" % light
+	for node_name: String in [tile_name, "Inv2Action", "Inv2Close", "Inv2Search", "Inv2Order", "Inv2Mode", "Inv2Slot_weapon", "Inv2Category_1"]:
+		assert_true(reached.has(node_name), "O Tab alcança %s." % node_name)
+	(_node(tile_name) as Button).grab_focus()
+	var accept: InputEventAction = InputEventAction.new()
+	accept.action = &"ui_accept"
+	for pressed: bool in [true, false]:
+		accept.pressed = pressed
+		get_viewport().push_input(accept.duplicate() as InputEvent)
+	await _settle()
+	assert_eq((_node("Inv2DetailName") as Label).text, _texts.get_text("item.item_armor_light.name"))
+	focused = get_viewport().gui_get_focus_owner()
+	assert_eq(String(focused.name) if focused != null else "", tile_name, "O redesenho devolve o foco à mesma entrada.")
+
+
+func _enter(flag: String) -> void:
+	OS.set_environment(ENV, flag)
+	_main = (load(MAIN_SCENE) as PackedScene).instantiate()
+	add_child(_main)
+	var player: PlayerBody = _main.get_node("PlayerBody") as PlayerBody
+	player.set_physics_process(false)
+	_actor_id = player.get_actor_id()
+	_inventory = _main.get_node("InventoryView") as InventoryView
+	await _settle()
+
+
+func _settle() -> void:
+	for frame: int in 3:
+		await get_tree().process_frame
+
+
+func _press(action: StringName) -> void:
+	var event: InputEventKey = InputMap.action_get_events(action)[0].duplicate() as InputEventKey
+	event.pressed = true
+	get_viewport().push_input(event)
+
+
+func _open() -> void:
+	_press(InputActions.INVENTORY_TOGGLE)
+	assert_true(_inventory.is_open(), "A tecla abre o painel.")
+	await _settle()
+
+
+func _click(node_name: String) -> void:
+	var button: Button = _node(node_name) as Button
+	assert_true(button != null and UiProbe.is_fully_in_view(button) and not button.disabled, "%s à vista e ativo." % node_name)
+	if button == null:
+		return
+	UiProbe.click(button)
+	await _settle()
+
+
+func _node(node_name: String) -> Control:
+	return _inventory.find_child(node_name, true, false) as Control
+
+
+## As chaves das entradas à mostra, na ordem da grade (ou da lista).
+func _listed() -> Array[String]:
+	var keys: Array[String] = []
+	var container: Control = _node("Inv2Grid") if _node("Inv2Grid").visible else _node("Inv2List")
+	for child: Node in container.get_children():
+		keys.append(String(child.name).trim_prefix("Inv2Entry_"))
+	return keys
+
+
+func _assert_clean_layout(label: String) -> void:
+	var controls: Array[Control] = UiProbe.visible_controls(_inventory)
+	assert_gt(controls.size(), 40, "%s: há o que conferir." % label)
+	var outside: Array[String] = UiProbe.outside_window(controls)
+	assert_eq(outside.size(), 0, "%s, fora da janela: %s" % [label, "; ".join(outside)])
+	var cut: Array[String] = UiProbe.cut_texts(controls)
+	assert_eq(cut.size(), 0, "%s, texto cortado: %s" % [label, "; ".join(cut)])
+	var over: Array[String] = UiProbe.overlaps(controls)
+	assert_eq(over.size(), 0, "%s, sobreposição: %s" % [label, "; ".join(over)])
+
+
+## O nome de cada quadro da grade fica DENTRO do quadro e aparece inteiro (defeito visto na captura de 05/12/2026).
+func _assert_names_inside_tiles(label: String) -> void:
+	for tile: Node in _inventory.find_children("Inv2Entry_*", "Button", true, false):
+		var name_label: Label = tile.get_node_or_null("Inv2Name") as Label
+		if name_label == null or not name_label.is_visible_in_tree():
+			continue
+		var inside: Rect2 = UiProbe.screen_rect(tile as Control).grow(0.5)
+		assert_true(inside.encloses(UiProbe.screen_rect(name_label)), "%s: o nome \"%s\" sai do quadro: %s em %s." % [label, name_label.text, UiProbe.screen_rect(name_label), inside])
+		assert_eq(name_label.get_visible_line_count(), name_label.get_line_count(), "%s: o nome \"%s\" aparece cortado." % [label, name_label.text])
+
+
+func _create(def_id: String) -> int:
+	var created: ItemCreateResult = _host.character.request_create_item(_actor_id, def_id, QUALITY)
+	assert_true(created.result.ok, created.result.message)
+	return created.item_id
+
+
+func _first(def_id: String) -> int:
+	for view: ItemView in _host.character.peek_inventory(_actor_id).items:
+		if view.def_id == def_id:
+			return view.item_id
+	assert_true(false, "O jogador tem %s." % def_id)
+	return 0
+
+
+func _slot_of(item_id: int) -> String:
+	for view: ItemView in _host.character.peek_inventory(_actor_id).items:
+		if view.item_id == item_id:
+			return view.equipped_slot
+	return "?"
+
+
+func _give_every_good() -> void:
+	for good: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(GOODS_PATH)):
+		var given: bool = false
+		for settlement: String in SETTLEMENTS:
+			var market_id: int = _host.economy.peek_market_of(settlement).market_id
+			if not given and _host.economy.request_transfer_goods(market_id, _actor_id, str(good["id"]), 1).ok:
+				given = true
+				_goods_weight += int(good["weight"])
+		assert_true(given, "Algum mercado tem %s." % good["id"])
+
+
+func _carried_weight() -> int:
+	var total: int = _goods_weight
+	for view: ItemView in _host.character.peek_inventory(_actor_id).items:
+		total += view.weight
+	return total
