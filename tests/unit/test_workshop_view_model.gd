@@ -14,8 +14,8 @@ const METAL: String = "metal"
 const BESIDE_M: float = 2.0
 const UNKNOWN_ACTOR: int = 999999
 const MAX_STEPS: int = 200
-## Os números da espada (`forge_recipes.json`): 3 de metal, 20 minutos, qualidade 30 (Comum).
-const SWORD_METAL: int = 3
+## Os números da espada (`forge_recipes.json`): 2 de metal, 20 minutos, qualidade 30 (Comum).
+const SWORD_METAL: int = 2
 const SWORD_MINUTES: int = 20
 const SWORD_QUALITY: int = 30
 const FIFTH: int = 5
@@ -111,7 +111,7 @@ func _refresh() -> void:
 
 func test_the_rows_are_the_bridge_data_the_sword_known_and_the_others_locked_with_their_hints() -> void:
 	_open_game()
-	_give_metal(2)
+	_give_metal(1)
 	_refresh()
 	assert_true(_model.is_valid())
 	assert_false(_model.is_active(), "Sem sessão.")
@@ -121,7 +121,7 @@ func test_the_rows_are_the_bridge_data_the_sword_known_and_the_others_locked_wit
 		ids.append(row.recipe_id)
 	assert_eq(ids, [SWORD_RECIPE, LIGHT_RECIPE, HEAVY_RECIPE] as Array[String], "Na ordem do arquivo.")
 	var sword: WorkshopViewModel.RecipeRow = _model.recipe_row(SWORD_RECIPE)
-	assert_eq([sword.item_def_id, sword.good_id, sword.quantity, sword.held, sword.duration_minutes, sword.is_known], [SWORD, METAL, SWORD_METAL, 2, SWORD_MINUTES, true], "A espada: 3 de metal, o jogador tem 2, 20 minutos, conhecida.")
+	assert_eq([sword.item_def_id, sword.good_id, sword.quantity, sword.held, sword.duration_minutes, sword.is_known], [SWORD, METAL, SWORD_METAL, 1, SWORD_MINUTES, true], "A espada: 2 de metal, o jogador tem 1, 20 minutos, conhecida.")
 	assert_eq([sword.quality_preview, sword.quality_tier_preview], [SWORD_QUALITY, "common"], "Qualidade prevista 30, Comum.")
 	var light: WorkshopViewModel.RecipeRow = _model.recipe_row(LIGHT_RECIPE)
 	assert_eq([light.item_def_id, light.is_known, light.milestone_tier, light.instructor_occupation_id, light.instructor_price, light.has_instructor()], [LIGHT, false, "professional", "artisan", 400, true], "A leve: travada, patamar Profissional ou instrutor por 400.")

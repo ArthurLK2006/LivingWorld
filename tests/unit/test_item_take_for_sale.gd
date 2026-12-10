@@ -146,7 +146,7 @@ func test_the_sale_takes_only_the_requested_instance_and_the_weight_drops() -> v
 	assert_true(sold.ok, sold.message)
 	assert_eq(_total_weight(actor), 16)
 	assert_eq(_module.serialize(), expected, "Só a peça do meio saiu: a primeira, a equipada, o outro ator e as marcas ficam.")
-	assert_eq(_module.peek_item_value(actor, first).value, 60)
+	assert_eq(_module.peek_item_value(actor, first).value, 100)
 	assert_eq(_module.validate(), [] as Array[String])
 
 

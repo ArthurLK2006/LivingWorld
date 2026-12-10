@@ -1,15 +1,15 @@
 extends GutTest
 ## LW-148c C5-T5, itens (b) e (e): a aba "Vender equipamento" da `MarketView` (src/presentation/ui/market/market_view.gd e sale_page.gd; contrato em docs/modules/presentation.md, "Aba de venda de equipamento (LW-148c C5-T5)"), sem janela, com o JOGO REAL do aplicativo (`SaleAppGame`: dados de `data/`, ponte, economia e `character` de verdade) e os textos reais (`data/text/pt_br.json`). Confere: o cabeçalho
-## ganha a terceira aba e troca a página só por `visible` (toda abertura volta ao "Mercado"); a lista mostra as peças do jogador, na ordem da ponte, com os números dos dados (espada Comum 60 e paga 30, Bem-feito 120 e 60, Excelente 150 e 75, armadura leve 70 e 35); a equipada aparece com o motivo, sem número e com o Vender desligado; o mercado sem fundos desliga as linhas e mostra o que ele pagaria (e, com saldo
+## ganha a terceira aba e troca a página só por `visible` (toda abertura volta ao "Mercado"); a lista mostra as peças do jogador, na ordem da ponte, com os números dos dados (espada Comum 100 e paga 50, Bem-feito 200 e 100, Excelente 250 e 125, armadura leve 70 e 35); a equipada aparece com o motivo, sem número e com o Vender desligado; o mercado sem fundos desliga as linhas e mostra o que ele pagaria (e, com saldo
 ## para uma peça só, desliga só a outra); a lista vazia diz isso por chave; cada atualização RELÊ a ponte (nunca número velho); a aba SÓ consulta (nenhum pedido, mundo idêntico); o relógio pausado desliga o Vender; sem jogo, sem conta ou sem ponte a aba diz "indisponível" sem quebrar. O fluxo da confirmação e as recusas estão em `test_sale_flow.gd`.
 
 const WORLD_DIR: String = "res://data/world"
 const EXCELLENT_QUALITY: int = 80
-const VALUE_EXCELLENT: int = 150
-const PAID_EXCELLENT: int = 75
+const VALUE_EXCELLENT: int = 250
+const PAID_EXCELLENT: int = 125
 const VALUE_ARMOR: int = 70
 const PAID_ARMOR: int = 35
-const SOME_FUNDS: int = 40
+const SOME_FUNDS: int = 60
 const KEY_FOR_MISSING_TEXT: String = "\\[[a-z_]+(\\.[a-z_]+)+\\]"
 const TAB_MARKET: String = "MarketTabMarket"
 const TAB_CONTRACTS: String = "MarketTabContracts"
@@ -198,9 +198,9 @@ func test_the_list_shows_every_piece_with_name_tier_value_and_what_the_market_pa
 	var excellent: int = _game.add_piece(SaleAppGame.SWORD, EXCELLENT_QUALITY)
 	var armor: int = _game.add_piece(SaleAppGame.ARMOR, SaleAppGame.QUALITY_COMMON)
 	_open_sale()
-	assert_eq(_cells_of(common), _expected(SaleAppGame.SWORD, "common", SaleAppGame.QUALITY_COMMON, SaleAppGame.VALUE_COMMON, SaleAppGame.PAID_COMMON), "Espada Comum: valor 60, o mercado paga 30.")
-	assert_eq(_cells_of(well_made), _expected(SaleAppGame.SWORD, "well_made", SaleAppGame.QUALITY_WELL_MADE, SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE), "Bem-feito: 120 e 60.")
-	assert_eq(_cells_of(excellent), _expected(SaleAppGame.SWORD, "excellent", EXCELLENT_QUALITY, VALUE_EXCELLENT, PAID_EXCELLENT), "Excelente: 150 e 75.")
+	assert_eq(_cells_of(common), _expected(SaleAppGame.SWORD, "common", SaleAppGame.QUALITY_COMMON, SaleAppGame.VALUE_COMMON, SaleAppGame.PAID_COMMON), "Espada Comum: valor 100, o mercado paga 50.")
+	assert_eq(_cells_of(well_made), _expected(SaleAppGame.SWORD, "well_made", SaleAppGame.QUALITY_WELL_MADE, SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE), "Bem-feito: 200 e 100.")
+	assert_eq(_cells_of(excellent), _expected(SaleAppGame.SWORD, "excellent", EXCELLENT_QUALITY, VALUE_EXCELLENT, PAID_EXCELLENT), "Excelente: 250 e 125.")
 	assert_eq(_cells_of(armor), _expected(SaleAppGame.ARMOR, "common", SaleAppGame.QUALITY_COMMON, VALUE_ARMOR, PAID_ARMOR), "Armadura leve Comum: 70 e 35.")
 	var ids: Array[int] = []
 	for row: Array in _rows():
@@ -239,7 +239,7 @@ func test_a_market_without_funds_turns_every_row_off_but_shows_what_it_would_pay
 	assert_eq([_is_off(SELL), _label("SaleMarketFunds")], [true, _text("ui.sale.market_funds", {"funds": 0})], "O Vender fica desligado e o saldo do mercado aparece (0).")
 	_game.set_market_funds(SOME_FUNDS)
 	_view.refresh()
-	assert_eq([_cells_of(common)[4], _cells_of(well_made)[4]], ["", _text("sale.market_no_funds")], "Com 40 de saldo: a de 30 volta a ser vendável e a de 60 segue recusada, pela ponte.")
+	assert_eq([_cells_of(common)[4], _cells_of(well_made)[4]], ["", _text("sale.market_no_funds")], "Com 60 de saldo: a de 50 volta a ser vendável e a de 100 segue recusada, pela ponte.")
 	_choose(common)
 	assert_false(_is_off(SELL))
 	_choose(well_made)

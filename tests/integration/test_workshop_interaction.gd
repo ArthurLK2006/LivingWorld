@@ -109,7 +109,7 @@ func _metal() -> int:
 	return 0
 
 
-## A sessão da espada começa pela PONTE (a tela não existe aqui): 3 de metal, 20 minutos.
+## A sessão da espada começa pela PONTE (a tela não existe aqui): 2 de metal, 20 minutos.
 func _start_a_sword() -> void:
 	assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, METAL, HELD).ok, "O metal vai do mercado para a mochila.")
 	var started: BridgePlayerCraftingReplies.StartCraftReply = _bridge.request_start_craft(_actor_id, SWORD_RECIPE)

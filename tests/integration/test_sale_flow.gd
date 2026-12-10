@@ -39,7 +39,7 @@ func before_all() -> void:
 	_texts = texts.texts
 
 
-## O jogo real com o jogador junto do mercado, duas peças a mais no equipamento (uma espada Bem-feito: 120, paga 60; uma armadura leve Comum: 70, paga 35) e a tela FECHADA, ligada à ponte-espiã.
+## O jogo real com o jogador junto do mercado, duas peças a mais no equipamento (uma espada Bem-feito: 200, paga 100; uma armadura leve Comum: 70, paga 35) e a tela FECHADA, ligada à ponte-espiã.
 func before_each() -> void:
 	_game = SaleAppGame.mount("lw148ct5flow")
 	_game.open_player()
@@ -181,7 +181,7 @@ func test_confirming_sells_exactly_once_with_the_right_ids_and_the_money_moves_b
 	assert_eq(_bridge.requests, ["sell"] as Array[String], "E nenhum outro pedido saiu.")
 	assert_false(_is_confirm_open(), "O painel fechou.")
 	assert_eq(_label(RESULT), _text("sale.sold", {"item": _name_of(SaleAppGame.SWORD, "well_made"), "paid": SaleAppGame.PAID_WELL_MADE}), "O texto da resposta: a peça (com o nível) e o que foi pago.")
-	assert_eq([_game.funds() - funds, market_funds - _game.market_funds()], [SaleAppGame.PAID_WELL_MADE, SaleAppGame.PAID_WELL_MADE], "O jogador recebeu 60 e o saldo do mercado caiu os mesmos 60.")
+	assert_eq([_game.funds() - funds, market_funds - _game.market_funds()], [SaleAppGame.PAID_WELL_MADE, SaleAppGame.PAID_WELL_MADE], "O jogador recebeu 100 e o saldo do mercado caiu os mesmos 100.")
 	assert_false(_game.item_ids().has(_sword), "A peça saiu do jogador.")
 	assert_false(_listed(_sword), "E sumiu da lista (relida).")
 	assert_true(_listed(_armor), "As outras peças seguem.")

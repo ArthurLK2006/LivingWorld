@@ -12,7 +12,7 @@ const LIGHT: String = "item_armor_light"
 const METAL: String = "metal"
 const BESIDE_M: float = 2.0
 const UNKNOWN_ACTOR: int = 999999
-const SWORD_METAL: int = 3
+const SWORD_METAL: int = 2
 const MAX_STEPS: int = 200
 const READS: int = 3
 const COMMON: int = 30
@@ -74,7 +74,7 @@ func _advance_to(minute: int) -> void:
 	assert_true(false, "O relógio chegou ao minuto %d." % minute)
 
 
-## Uma fabricação de verdade pela ponte: 3 de metal vêm do mercado, a espada parte, o tempo passa e ela termina.
+## Uma fabricação de verdade pela ponte: 2 de metal vêm do mercado, a espada parte, o tempo passa e ela termina.
 func _craft_a_sword() -> void:
 	var market_id: int = _host.economy.peek_market_of(SETTLEMENT).market_id
 	assert_true(_host.economy.request_transfer_goods(market_id, _actor_id, METAL, SWORD_METAL).ok, "O metal vai do mercado para a mochila.")
