@@ -22,15 +22,14 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 | Vender | no jogo | aplicar o preço novo da espada (aprovado) | M4 |
 | Salvar e continuar | F5 e F9 de desenvolvimento | save com o combate; conferir a recusa logo após coletar, fabricar ou vender | M1 |
 
-**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) A espada que não dá prejuízo está aprovada, mas ainda não entrou. (4) O metal some dos mercados em cerca de duas semanas (item G). (5) A recusa de salvar ainda não foi conferida.
+**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) A espada mais barata está aprovada, mas ainda não entrou; mesmo com ela, o ofício perde dinheiro no total dos 40 dias (2,5 a 3,4 mil) quando o metal encarece. (4) O metal some dos mercados em cerca de duas semanas e os mercados perdem dinheiro. (5) A recusa de salvar ainda não foi conferida.
 
-**F. O que cada frente faz agora.** **Maestro:** juntar a espada, corrigir o que você apontar na guerreira e preparar a integração do combate (depois do seu teste). **Economia:** terminar a espada; o metal, se você autorizar; depois, o dinheiro dos mercados. **UX:** o que você apontar no inventário; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
+**F. O que cada frente faz agora.** **Maestro:** juntar a espada, corrigir o que você apontar na guerreira e preparar a integração do combate (depois do seu teste). **Economia:** terminar a espada; validar espada e metal juntos; medir o que a P26 pede para o instrutor. **UX:** o que você apontar no inventário; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
 
 **G. O que preciso de você** (nada vira aceite sozinho)
 0. **Ver a guerreira no lugar da cápsula** (cópia local `jogar-guerreira`, aberta com `-- --guerreira`): andar, correr, pular, pausar e abrir o inventário; dizer o que incomoda.
 1. **Testar a Prova 1** (cerca de 10 min; roteiro no [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) e dizer: aprovada, com correções ou reprovada. O F5 dentro dessa cópia grava um save que o jogo normal recusa.
-2. **Metal** (P50): ligar na mina e nos lenhadores a regra "só produz quando a venda paga"? O metal deixa de faltar nos 40 dias medidos; os mercados continuam ficando sem dinheiro ([#366](https://github.com/ArthurLK2006/LivingWorld/pull/366)).
-3. **As 10 tarefas sem aceite** (evidências em [VALIDACAO_UNICA_05-12](VALIDACAO_UNICA_05-12.md)):
+2. **As 10 tarefas sem aceite** (evidências em [VALIDACAO_UNICA_05-12](VALIDACAO_UNICA_05-12.md)):
    - Aceitar sem olhar a tela: LW-100 (carreto automático), LW-147 (habilidade melhora com o uso).
    - Aceitar depois de conferir na tela: LW-108 (painel econômico), LW-149 (origens e kit inicial).
    - Precisam de uma decisão sua antes: LW-095 (salários; a ativação mudou a folha: guarda e estalajadeiro passam de 24 para 11 moedas por dia), LW-098 (comerciantes), LW-101 (comparação do carreto), LW-107 (encomendas), LW-117 e LW-118 (documentos de política e províncias).
