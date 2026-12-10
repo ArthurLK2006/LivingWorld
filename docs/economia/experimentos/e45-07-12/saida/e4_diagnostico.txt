@@ -1,0 +1,71 @@
+E4, variantes SÓ DE DADOS (1 semente cada). M1 a M5 e M5FJ: roteiro ANTERIOR à correção da coleta; terminadas em H: corrigido.
+
+=== B0FJH | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [16, 0, 0, 0]; caixa do local nos dias 1/3/10/20/fim [5, 5, 5, 5, 5]
+     conta por hora com equipe: receita 96.1 - insumos 22.3 = ganho 24.6; folha 12.0; manutenção 0.31
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_wage_funds 56/168/240/480; ran 16/0/0/0
+     metal nos mercados 1/3/10/20/fim [46, 41, 23, 11, 0]; jogador comprou 62 e ficou sem metal à venda 185 vezes; forja 10/20/fim [10, 12, 13]
+     metal por dono (unidades): {'player comprou': 62, 'site comprou': 36, 'site vendeu': 48}
+
+=== M1 | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [12, 0, 0, 0]; caixa do local nos dias 1/3/10/20/fim [30, 30, 1, 1, 1]
+     conta por hora com equipe: receita 45.0 - insumos 22.4 = ganho 26.6; folha 12.0; manutenção 0.35
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_input:SITE_NO_FUNDS:ore 65/168/240/480; ran 7/0/0/0
+     metal nos mercados 1/3/10/20/fim [40, 34, 32, 32, 32]; jogador comprou 18 e ficou sem metal à venda 0 vezes; forja 10/20/fim [7, 7, 7]
+     metal por dono (unidades): {'merchant comprou': 7, 'merchant vendeu': 7, 'player comprou': 18, 'site comprou': 36, 'site vendeu': 36}
+
+=== M2 | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [33, 32, 0, 0]; caixa do local nos dias 1/3/10/20/fim [87, 60, 3, 3, 3]
+     conta por hora com equipe: receita 22.9 - insumos 22.5 = ganho -1.3; folha 6.0; manutenção 0.30
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_input:SITE_NO_FUNDS:ore 0/32/240/480; no_buyer:ECON_MARKET_FULL 38/98/0/0; ran 33/34/0/0; no_input:SITE_NO_FUNDS:wood 0/4/0/0; no_wage_funds 1/0/0/0
+     metal nos mercados 1/3/10/20/fim [71, 69, 61, 40, 40]; jogador comprou 159 e ficou sem metal à venda 0 vezes; forja 10/20/fim [18, 19, 19]
+     metal por dono (unidades): {'merchant comprou': 36, 'merchant vendeu': 36, 'player comprou': 159, 'site comprou': 46, 'site vendeu': 195}
+
+=== M2H | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [33, 16, 0, 0]; caixa do local nos dias 1/3/10/20/fim [87, 38, 2, 2, 2]
+     conta por hora com equipe: receita 18.7 - insumos 22.6 = ganho -2.9; folha 6.0; manutenção 0.28
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_wage_funds 1/52/240/480; no_buyer:ECON_MARKET_FULL 38/92/0/0; ran 33/16/0/0; no_input:SITE_NO_FUNDS:ore 0/6/0/0; no_input:SITE_NO_FUNDS:wood 0/2/0/0
+     metal nos mercados 1/3/10/20/fim [71, 68, 39, 39, 39]; jogador comprou 114 e ficou sem metal à venda 0 vezes; forja 10/20/fim [17, 17, 17]
+     metal por dono (unidades): {'merchant comprou': 20, 'merchant vendeu': 20, 'player comprou': 114, 'site comprou': 44, 'site vendeu': 147}
+
+=== M3 | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [25, 8, 7, 0]; caixa do local nos dias 1/3/10/20/fim [62, 96, 19, 1, 1]
+     conta por hora com equipe: receita 23.0 - insumos 22.6 = ganho -2.7; folha 12.0; manutenção 0.27
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_wage_funds 0/0/226/480; no_buyer:ECON_MARKET_FULL 47/159/0/0; ran 25/9/8/0; no_input:SITE_NO_FUNDS:ore 0/0/5/0; no_input:SITE_NO_FUNDS:wood 0/0/1/0
+     metal nos mercados 1/3/10/20/fim [78, 74, 68, 27, 27]; jogador comprou 111 e ficou sem metal à venda 0 vezes; forja 10/20/fim [12, 17, 17]
+     metal por dono (unidades): {'merchant comprou': 10, 'merchant vendeu': 10, 'player comprou': 111, 'site comprou': 72, 'site vendeu': 160}
+
+=== M3H | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [25, 18, 0, 0]; caixa do local nos dias 1/3/10/20/fim [51, 101, 4, 4, 4]
+     conta por hora com equipe: receita 27.6 - insumos 22.6 = ganho -0.7; folha 12.0; manutenção 0.29
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_wage_funds 0/8/240/480; no_buyer:ECON_MARKET_FULL 47/138/0/0; ran 25/19/0/0; no_input:SITE_NO_FUNDS:wood 0/3/0/0
+     metal nos mercados 1/3/10/20/fim [76, 74, 64, 26, 26]; jogador comprou 134 e ficou sem metal à venda 0 vezes; forja 10/20/fim [17, 18, 18]
+     metal por dono (unidades): {'merchant comprou': 10, 'merchant vendeu': 10, 'player comprou': 134, 'site comprou': 62, 'site vendeu': 172}
+
+=== M4 | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [16, 0, 0, 0]; caixa do local nos dias 1/3/10/20/fim [98, 102, 61, 0, 0]
+     conta por hora com equipe: receita 0.2 - insumos 22.3 = ganho -15.4; folha 12.0; manutenção 0.33
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_buyer:ECON_MARKET_FULL 56/168/240/480; ran 16/0/0/0
+     metal nos mercados 1/3/10/20/fim [47, 46, 46, 46, 46]; jogador comprou 15 e ficou sem metal à venda 0 vezes; forja 10/20/fim [6, 6, 6]
+     metal por dono (unidades): {'player comprou': 15, 'site comprou': 34, 'site vendeu': 45}
+
+=== M5 | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [16, 0, 0, 0]; caixa do local nos dias 1/3/10/20/fim [98, 102, 102, 102, 102]
+     conta por hora com equipe: receita 0.2 - insumos 22.3 = ganho -22.0; folha 12.0; manutenção 0.00
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_buyer:ECON_MARKET_FULL 56/168/240/480; ran 16/0/0/0
+     metal nos mercados 1/3/10/20/fim [47, 46, 46, 46, 46]; jogador comprou 15 e ficou sem metal à venda 0 vezes; forja 10/20/fim [6, 6, 6]
+     metal por dono (unidades): {'player comprou': 15, 'site comprou': 34, 'site vendeu': 45}
+
+=== M5FJ | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [16, 0, 3, 0]; caixa do local nos dias 1/3/10/20/fim [98, 102, 102, 98, 98]
+     conta por hora com equipe: receita 0.3 - insumos 22.4 = ganho -22.1; folha 12.0; manutenção 0.00
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_buyer:ECON_MARKET_FULL 56/168/237/480; ran 16/0/3/0
+     metal nos mercados 1/3/10/20/fim [47, 46, 46, 54, 54]; jogador comprou 15 e ficou sem metal à venda 0 vezes; forja 10/20/fim [6, 6, 6]
+     metal por dono (unidades): {'merchant comprou': 8, 'merchant vendeu': 8, 'player comprou': 15, 'site comprou': 34, 'site vendeu': 53}
+
+=== M5FJH | ferreiro | choque 0 | 40 dias ===
+ s1: lotes por janela [16, 0, 28, 9]; caixa do local nos dias 1/3/10/20/fim [98, 88, 88, 58, 2]
+     conta por hora com equipe: receita 46.8 - insumos 25.1 = ganho 21.8; folha 12.0; manutenção 0.00
+     horas por causa (dias 1-3 / 4-10 / 11-20 / 21-fim): no_buyer:ECON_MARKET_FULL 56/168/212/27; no_wage_funds 0/0/0/425; ran 16/0/28/9; no_input:SITE_NO_FUNDS:ore 0/0/0/13; no_input:SITE_NO_FUNDS:wood 0/0/0/6
+     metal nos mercados 1/3/10/20/fim [47, 46, 46, 52, 0]; jogador comprou 175 e ficou sem metal à venda 301 vezes; forja 10/20/fim [5, 16, 20]
+     metal por dono (unidades): {'merchant comprou': 21, 'merchant vendeu': 21, 'player comprou': 175, 'site comprou': 34, 'site vendeu': 159}

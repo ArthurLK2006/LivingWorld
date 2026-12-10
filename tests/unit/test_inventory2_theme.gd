@@ -5,6 +5,8 @@ extends GutTest
 const MIN_FOCUS_LIFT: float = 0.05
 ## A película do foco é translúcida: acima desta opacidade ela esconderia o fundo da seleção [HIP].
 const MAX_FOCUS_TINT_ALPHA: float = 0.3
+## Um segmento por canto é o que deixa o canto CORTADO (reto) em vez de arredondado. O número vem do desenho aprovado, não da constante do tema: comparar a constante com ela mesma não pegaria uma troca do valor.
+const ONE_SEGMENT_PER_CORNER: int = 1
 
 var _theme: Theme
 
@@ -16,7 +18,7 @@ func before_each() -> void:
 func test_frames_have_cut_corners_not_round_ones() -> void:
 	var boxes: Array[StyleBoxFlat] = [_box(&"normal", &"Button"), _box(&"panel", &"PanelContainer"), _box(&"panel", Inventory2Theme.WINDOW), _box(&"normal", &"LineEdit")]
 	for box: StyleBoxFlat in boxes:
-		assert_eq(box.corner_detail, Inventory2Theme.CHAMFER_DETAIL, "Um segmento por canto: o canto é cortado, não redondo.")
+		assert_eq(box.corner_detail, ONE_SEGMENT_PER_CORNER, "Um segmento por canto: o canto é cortado, não redondo.")
 		assert_gt(box.corner_radius_top_left, 0, "E o corte existe.")
 
 
@@ -68,7 +70,7 @@ func test_the_inset_panel_is_darker_than_the_window_and_still_a_cut_framed_panel
 	assert_eq(_theme.get_type_variation_base(Inventory2Theme.INSET), &"PanelContainer", "O painel escuro é um painel.")
 	assert_eq(inset.bg_color, Inventory2Theme.COLOR_BACK, "Na cor de fundo mais escura do protótipo.")
 	assert_lt(inset.bg_color.get_luminance(), Inventory2Theme.COLOR_WINDOW.get_luminance(), "Mais fundo que a janela.")
-	assert_eq(inset.corner_detail, Inventory2Theme.CHAMFER_DETAIL, "Com o canto cortado como os demais.")
+	assert_eq(inset.corner_detail, ONE_SEGMENT_PER_CORNER, "Com o canto cortado como os demais.")
 	assert_gt(inset.content_margin_left, 0.0, "E com folga para o conteúdo não encostar na borda.")
 
 
@@ -96,7 +98,7 @@ func test_the_pill_is_a_thin_cut_framed_panel_with_little_room_around_its_text()
 	var pill: StyleBoxFlat = _box(&"panel", Inventory2Theme.PILL)
 	assert_eq(_theme.get_type_variation_base(Inventory2Theme.PILL), &"PanelContainer", "A pílula é um painel.")
 	assert_eq(pill.border_width_left, 1, "Moldura fina.")
-	assert_eq(pill.corner_detail, Inventory2Theme.CHAMFER_DETAIL, "Canto cortado como os demais.")
+	assert_eq(pill.corner_detail, ONE_SEGMENT_PER_CORNER, "Canto cortado como os demais.")
 	assert_eq([pill.content_margin_left, pill.content_margin_top], [float(Inventory2Theme.PILL_PADDING_X_PX), float(Inventory2Theme.PILL_PADDING_Y_PX)], "Folga maior dos lados que em cima.")
 	assert_lt(pill.content_margin_top, pill.content_margin_left)
 

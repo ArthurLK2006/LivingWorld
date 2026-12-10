@@ -228,6 +228,11 @@ func request_consume(owner_id: int, good_id: String, quantity: int) -> EconomyRe
 	return EconomyCommands.consume(_state, owner_id, good_id, quantity)
 
 
+## O morador gasta um bem de casa do inventário dele (DEC-248; contrato, seção 7): destrói o bem (`consumed`), sem aliviar necessidade. Comida não passa por aqui: é o `request_consume`.
+func request_use_household_good(owner_id: int, good_id: String, quantity: int) -> Result:
+	return EconomyCommands.use_household_good(_state, owner_id, good_id, quantity)
+
+
 ## Move bens entre donos, sem criar nem destruir; tudo ou nada. Falhas: `ECON_UNKNOWN_GOOD`, `ECON_BAD_QUANTITY`, `ECON_UNKNOWN_OWNER`, `ECON_OWNER_CLOSED`, `ECON_INSUFFICIENT_GOODS` e `ECON_CAPACITY_EXCEEDED`.
 func request_transfer_goods(from_id: int, to_id: int, good_id: String, quantity: int) -> Result:
 	return _state.goods.transfer(from_id, to_id, good_id, quantity)
@@ -521,6 +526,11 @@ func peek_good(good_id: String) -> EconomyReplies.GoodQuery:
 ## Os bens que aliviam a necessidade (por `good_id` crescente; lista vazia se nenhum).
 func peek_goods_for_need(need_id: String) -> EconomyReplies.GoodsQuery:
 	return EconomyQueries.peek_goods_for_need(_state, need_id)
+
+
+## Os bens de casa (`household_use`, DEC-248), por `good_id` crescente; lista vazia se nenhum. Quando e quanto comprar é decisão do `npc`.
+func peek_household_goods() -> EconomyReplies.GoodsQuery:
+	return EconomyQueries.peek_household_goods(_state)
 
 
 ## O estoque do bem no mercado (a quantidade do dono mercado), com as mesmas falhas de `peek_price`.

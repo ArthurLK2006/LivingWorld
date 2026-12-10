@@ -11,6 +11,8 @@ Download autorizado por Arthur em 07/12/2026 ("Autorizo"), só estes três arqui
 - IM Fell English SC: Copyright (c) 2010, Igino Marini. Nome reservado: "IM FELL English SC".
 - EB Garamond: Copyright 2017 The EB Garamond Project Authors.
 - `OFL-IMFellEnglishSC.txt`: única mudança, fim de linha de CRLF para LF (original: 4.452 bytes, SHA-256 `2a3ca501fc4d5efcad9798531e3e06962b1e20c60e464f6cbd6c17630112c773`).
+- A TTF do IM Fell traz "© 2007" no seu campo de nome, e o texto da licença do repositório de origem diz 2010: inconsistência do original, mantida. Ao exportar o jogo, os dois `OFL-*.txt` vão junto (créditos).
+- **Origem conferida em 09/12/2026** (Maestro, só metadados do GitHub, sem novo download): o SHA-1 de blob git de cada letra e do `OFL-EBGaramond.txt` é idêntico ao do repositório de origem no commit fixado; o `OFL-IMFellEnglishSC.txt` é idêntico depois de restaurar o fim de linha CRLF.
 
 | Arquivo | Bytes | SHA-256 | Licença |
 |---|---|---|---|
@@ -27,18 +29,18 @@ Todas geradas **neste projeto**, por `tools/uxui/render_inventory_art.py` (Blend
 - **P (própria):** geometria e textura criadas pelo próprio script; não há fonte de terceiros.
 - **D (derivada):** renderização das peças da guerreira feitas pela frente de Arte (ART-13b), hoje no `main` em `assets/characters/lwae/guerreira/`. As imagens foram geradas a partir do commit `4ec831c1`, cujas peças (`.glb`) são idênticas às do `main` (conferido em 08/12/2026). Aquelas peças são obra do projeto sobre o corpo **CC0** da Quaternius Universal Base Characters e estão registradas em `docs/arte/MANIFESTO_LICENCAS.md`, seção 8.
 
-As imagens com `_provisorio` no nome são provisórias: valem até a Arte entregar as miniaturas oficiais e Arthur aprovar. **Nenhuma delas é arte oficial.**
+As imagens com `_provisorio` no nome são provisórias: valem até a Arte entregar as miniaturas oficiais e Arthur aprovar. **Nenhuma delas é arte oficial.** As duas texturas (`pergaminho.webp` e `couro.webp`) não levam o sufixo, mas têm o mesmo estatuto: provisórias, sem aceite visual de Arthur; nada no jogo as usa hoje.
 
 | Arquivo | Bytes | SHA-256 | Origem |
 |---|---|---|---|
 | `assets/ui/texturas/pergaminho.webp` | 28710 | `50cb1e73eb9f57dcdde7f8a5c3b11cc4e13afe95f7bae2869b95e07d4a5ee46a` | P |
 | `assets/ui/texturas/couro.webp` | 19270 | `e68cd68b40f76329e7bdf620d605c9d023431e2eaa2f7ddaceb569c7c4aec7e3` | P |
 | `assets/ui/itens/bread_provisorio.png` | 50961 | `a006e9aca95db257fd47ec558857089935c72e033556030ce08f90f86cf5b74f` | P |
+| `assets/ui/itens/coin_provisorio.png` | 59459 | `ffb2243796a1e020ed32b976bef509ef5a43112beba463e7eedfc6188488e5c2` | P |
 | `assets/ui/itens/fabric_provisorio.png` | 58254 | `61ae9161dfafdadb3c72092d0f54e9ab2a65453d6c7d2708f76eb1f9c3d165a7` | P |
 | `assets/ui/itens/flour_provisorio.png` | 52925 | `2b53dcb36c5664f54edf88fef254cf05d3b15e7002d496ac723ce8d02b3c1cd1` | P |
 | `assets/ui/itens/grain_provisorio.png` | 53265 | `af5e59aea7b76ce9bd982935a913667415d00b51ba6815d678045d6d4b80ccb5` | P |
 | `assets/ui/itens/metal_provisorio.png` | 50069 | `207a0c38e210b24b95916316cfdc2612b95e3c6fbd0c0875047ec5b66501d5ef` | P |
-| `assets/ui/itens/moeda_provisorio.png` | 59459 | `ffb2243796a1e020ed32b976bef509ef5a43112beba463e7eedfc6188488e5c2` | P |
 | `assets/ui/itens/ore_provisorio.png` | 63742 | `841f336bada778ebe96f37a0073b303b13cb6e192f35c9f7195b44d6df805219` | P |
 | `assets/ui/itens/plank_provisorio.png` | 50842 | `6ca20cd5a8e2e40d1ba387cfd18666474ebdcdc8cbca2b85e0c8dd2fbf973f60` | P |
 | `assets/ui/itens/tool_provisorio.png` | 49017 | `53c326ad22c7781a0883b33c08ae215377557141a238eb599ed6507efb081502` | P |
@@ -65,5 +67,7 @@ SHA-256 das peças de origem (iguais aos do manifesto da Arte):
 ```
 Blender -b --factory-startup -P tools/uxui/render_inventory_art.py -- assets/ui <pasta das peças da guerreira> [texturas bens espada armaduras personagem]
 ```
+
+A pasta de saída precisa existir; o script cria só `itens`, `personagem` e `texturas` dentro dela. Sem argumento, com parte desconhecida, com pasta inexistente ou com peça `.glb` faltando, ele recusa com mensagem e código 2, antes de desenhar.
 
 Refazer pode mudar os bytes: atualizar as tabelas (o teste avisa).

@@ -26,6 +26,9 @@ const MAX_RELATIONS_CAPACITY: int = 1000
 const MAX_BUY_UNITS: int = 20
 ## Teto de `buy_price_percent`, `haul_value_percent` e `sell_value_percent`.
 const MAX_PERCENT: int = 1000
+## Tetos dos bens de casa (DEC-248): até 3 dias de compra por semana (mais que isso poria dois dias seguidos, e o morador nunca gastaria) e a reserva de comida.
+const MAX_HOUSEHOLD_UNITS: int = 3
+const MAX_HOUSEHOLD_RESERVE_DAYS: int = 30
 const URGENCY_WEIGHT_FIELDS: Array[String] = ["urgency_weight_comfortable", "urgency_weight_attention", "urgency_weight_urgent", "urgency_weight_critical"]
 
 
@@ -67,6 +70,9 @@ static func build_schema(file_name: String = DEFAULT_FILE) -> DataSchema:
 	# Comerciante (LW-098f1): opcionais; ausentes valem 0 (a `haul` e a `sell` do comerciante não têm valor).
 	schema.add_field("haul_value_percent", DataSchema.FieldType.INT, false).set_range(0, MAX_PERCENT)
 	schema.add_field("sell_value_percent", DataSchema.FieldType.INT, false).set_range(0, MAX_PERCENT)
+	# Bens de casa (DEC-248): opcionais e JUNTOS; ausentes valem 0 (o morador não compra nada para a casa).
+	schema.add_field("household_units_per_week", DataSchema.FieldType.INT, false).set_range(0, MAX_HOUSEHOLD_UNITS)
+	schema.add_field("household_reserve_days", DataSchema.FieldType.INT, false).set_range(0, MAX_HOUSEHOLD_RESERVE_DAYS)
 	return schema
 
 
@@ -84,7 +90,7 @@ static func from_bundle(bundle: DataBundle) -> LoadResult:
 	return LoadResult.new(Result.success(), _build(bundle))
 
 
-## Acrescenta ao pacote o que o esquema não vê: exatamente uma linha e pesos de urgência que não diminuem com o nível.
+## Acrescenta ao pacote o que o esquema não vê: exatamente uma linha, pesos de urgência que não diminuem com o nível e os dois campos dos bens de casa juntos.
 static func check_semantics(bundle: DataBundle) -> void:
 	if not bundle.tables.has(PARAMS_TABLE):
 		return
@@ -94,6 +100,9 @@ static func check_semantics(bundle: DataBundle) -> void:
 		bundle.add_issue(file_path, "", "", "esperada exatamente 1 linha de parâmetros, encontradas %d" % records.size())
 	for record: Dictionary in records:
 		var item: String = str(record.get("id", ""))
+		var has_units: bool = record.has("household_units_per_week")
+		if has_units != record.has("household_reserve_days"):
+			bundle.add_issue(file_path, item, "household_reserve_days" if has_units else "household_units_per_week", "'household_units_per_week' e 'household_reserve_days' vêm juntos ou nenhum")
 		for index: int in range(1, URGENCY_WEIGHT_FIELDS.size()):
 			var previous_field: String = URGENCY_WEIGHT_FIELDS[index - 1]
 			var field: String = URGENCY_WEIGHT_FIELDS[index]
@@ -136,6 +145,8 @@ static func _build(bundle: DataBundle) -> NpcParams:
 	params.buy_price_percent = record.get("buy_price_percent", 0)
 	params.haul_value_percent = record.get("haul_value_percent", 0)
 	params.sell_value_percent = record.get("sell_value_percent", 0)
+	params.household_units_per_week = record.get("household_units_per_week", 0)
+	params.household_reserve_days = record.get("household_reserve_days", 0)
 	return params
 
 
