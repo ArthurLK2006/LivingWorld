@@ -264,6 +264,8 @@
 	"ui.inventory2.type.raw_material": "Matéria-prima",
 	"ui.inventory2.type.processed": "Material processado",
 	"ui.inventory2.type.tool": "Ferramenta",
+	"ui.inventory2.type.luxury": "Artigo de luxo",
+	"ui.inventory2.type.magic": "Artigo mágico",
 	"ui.inventory2.rarity.common": "Comum",
 	"ui.inventory2.rarity.rare": "Raro",
 	"ui.inventory2.equip": "Equipar",

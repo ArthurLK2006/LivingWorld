@@ -10,9 +10,12 @@ const STRETCH_PX: float = 2000.0
 var _layout: Inventory2Layout
 
 
+## Com o tema do livro, como no jogo: sem ele as medidas de texto saem com a fonte do motor.
 func before_each() -> void:
+	var root: Control = add_child_autofree(Control.new()) as Control
+	root.theme = Inventory2Theme.build()
 	_layout = Inventory2Layout.new()
-	_layout.build(add_child_autofree(Control.new()) as Control)
+	_layout.build(root)
 
 
 func test_the_quality_number_goes_as_far_as_the_quality_of_the_simulation_does() -> void:
@@ -43,6 +46,35 @@ func test_each_piece_takes_the_color_of_its_own_rarity() -> void:
 	assert_eq((common.find_child("Inv2Gem", true, false) as Inventory2Icon).modulate, Inventory2Theme.COLOR_RARITY_COMMON)
 	assert_eq((rare.find_child("Inv2Quality", true, false) as Label).get_theme_color(&"font_color"), Inventory2Theme.COLOR_TIER_COMMON, "A raridade não tinge o número.")
 	assert_eq((common.find_child("Inv2Quality", true, false) as Label).get_theme_color(&"font_color"), Inventory2Theme.COLOR_TIER_COMMON)
+
+
+## A casa de um bem guarda a quantidade no canto de cima, ao lado da imagem: o maior número que o jogador consegue carregar (a carga dele dividida pelo bem mais leve) tem de caber ali.
+func test_the_biggest_quantity_the_player_can_carry_fits_the_corner() -> void:
+	var most: int = _rows("res://data/economy/owner_kinds.json", "id")["player"]["weight_capacity"]
+	var lightest: int = most
+	for good: Dictionary in _rows(EconomySetup.DEFAULT_DIR.path_join("goods.json"), "id").values():
+		lightest = mini(lightest, int(good["weight"]))
+	var entry: Inventory2Entries.Entry = _entry(1, "common")
+	var texts: UiText = UiText.from_file(UiText.DEFAULT_PATH).texts
+	var badge: String = texts.get_text("ui.inventory2.quantity", {"quantity": most / lightest})
+	var quantity: Label = _layout.add_tile(entry, badge, "").find_child("Inv2Quantity", true, false) as Label
+	assert_eq(quantity.text, badge)
+	assert_lte(quantity.get_combined_minimum_size().x, Inventory2Tiles.CORNER_PX - Inventory2Tiles.EDGE_PX, "A quantidade não invade a imagem.")
+
+
+## Um bem de qualquer categoria que os dados aceitam, e uma peça de qualquer lugar do corpo, têm o nome do tipo no cartão (sem a chave crua).
+func test_every_category_of_good_and_every_slot_that_works_has_a_type_name() -> void:
+	var texts: UiText = UiText.from_file(UiText.DEFAULT_PATH).texts
+	for type: String in GoodDef.CATEGORIES + (["weapon", "armor"] as Array[String]):
+		assert_true(texts.has_key("ui.inventory2.type." + type), "Falta o texto do tipo '%s'." % type)
+
+
+## As linhas de uma tabela de dados, pela coluna `key`.
+func _rows(path: String, key: String) -> Dictionary:
+	var rows: Dictionary = {}
+	for row: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(path)) as Array:
+		rows[row[key]] = row
+	return rows
 
 
 ## Uma espada montada à mão, com a raridade pedida.
