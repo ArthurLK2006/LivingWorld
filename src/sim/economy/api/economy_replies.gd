@@ -297,14 +297,17 @@ class GoodQuery:
 	var need_relief: int
 	var base_value: int
 	var weight: int
+	## A categoria do bem (`goods.json`), só para exibir (protótipo do inventário 2.0).
+	var category: String
 
-	func _init(query_result: Result, queried_good_id: String = "", relieved_need_id: String = "", relief: int = 0, value: int = 0, unit_weight: int = 0) -> void:
+	func _init(query_result: Result, queried_good_id: String = "", relieved_need_id: String = "", relief: int = 0, value: int = 0, unit_weight: int = 0, good_category: String = "") -> void:
 		result = query_result
 		good_id = queried_good_id
 		need_id = relieved_need_id
 		need_relief = relief
 		base_value = value
 		weight = unit_weight
+		category = good_category
 
 
 ## `peek_goods_for_need`: os bens que aliviam a necessidade, por `good_id` crescente (lista vazia se nenhum).

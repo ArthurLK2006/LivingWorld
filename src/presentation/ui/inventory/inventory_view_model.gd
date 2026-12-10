@@ -48,12 +48,14 @@ class GoodRow:
 	var name_key: String
 	var quantity: int
 	var weight: int
+	var category: String
 
 	func _init(entry: BridgePlayerEquipmentReplies.InventoryGoodEntry) -> void:
 		good_id = entry.good_id
 		name_key = entry.name_key
 		quantity = entry.quantity
 		weight = entry.weight
+		category = entry.category
 
 
 var _is_valid: bool = false
@@ -62,6 +64,7 @@ var _items: Array[ItemRow] = []
 var _goods: Array[GoodRow] = []
 var _total_weight: int = 0
 var _capacity: int = 0
+var _funds: int = 0
 
 
 ## Refaz o modelo inteiro (nunca soma à leitura anterior) para o jogador `actor_id`. Devolve falso, com o modelo vazio, se a ponte é nula ou se a leitura falha (sem jogo, sem economia, sem personagem, ator desconhecido ou sem conta). As peças vêm por `item_id` crescente e os bens por `good_id`, como a ponte os entrega.
@@ -79,6 +82,7 @@ func refresh(bridge: SimBridge, actor_id: int) -> bool:
 		_goods.append(GoodRow.new(entry))
 	_total_weight = reply.total_weight
 	_capacity = reply.capacity
+	_funds = reply.funds
 	_is_valid = true
 	return true
 
@@ -138,12 +142,17 @@ func capacity() -> int:
 	return _capacity
 
 
+## O dinheiro do jogador como a ponte o devolveu (zero se o modelo é inválido). Fora do `signature`: o painel atual não o mostra.
+func funds() -> int:
+	return _funds
+
+
 ## O peso passa da capacidade: SÓ para a tela mostrar o aviso (equipar e guardar não mudam o peso e nada é barrado por isto).
 func is_over_capacity() -> bool:
 	return _total_weight > _capacity
 
 
-## Um resumo de TUDO o que o modelo guarda, para a tela só refazer os nós quando algo mudou (um clique em andamento não perde o botão pela releitura periódica).
+## Um resumo do que o painel atual mostra, para a tela só refazer os nós quando algo mudou (um clique em andamento não perde o botão pela releitura periódica). Ficam fora o dinheiro e a categoria dos bens.
 func signature() -> String:
 	var parts: Array = [_is_valid, _slots, _total_weight, _capacity]
 	for row: ItemRow in _items:
@@ -160,3 +169,4 @@ func _clear() -> void:
 	_goods.clear()
 	_total_weight = 0
 	_capacity = 0
+	_funds = 0
