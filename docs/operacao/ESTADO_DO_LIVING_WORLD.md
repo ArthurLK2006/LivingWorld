@@ -22,7 +22,7 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 | Vender | no jogo | preço da revenda (sua decisão, item G) | M4 |
 | Salvar e continuar | F5 e F9 de desenvolvimento | save com o combate; conferir a recusa logo após coletar, fabricar ou vender | M1 |
 
-**E. O que impede.** (1) A Prova 1 espera o seu teste. (2) A guerreira ainda não está ligada ao jogador; a prévia do inventário **não** é dependência (é uma imagem parada). (3) O Inventário 2.0 espera o seu aceite visual. (4) Fabricar dá prejuízo (a espada perde cerca de 30 moedas por peça). (5) A recusa de salvar ainda não foi conferida.
+**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira ainda não está ligada ao jogador; a prévia do inventário **não** é dependência (é uma imagem parada). (3) O Inventário 2.0 espera o seu aceite visual. (4) Fabricar dá prejuízo (a espada perde cerca de 30 moedas por peça). (5) A recusa de salvar ainda não foi conferida.
 
 **F. O que cada frente faz agora.** **Maestro:** terminar o pacote (#354, documentos, ativação), montar a cópia da guerreira e preparar a integração do combate para depois do seu teste. **Economia:** ativação com a comparação antes e depois; em seguida, fabricação viável. **UX:** fechar o "Livro do mercador" e a demonstração; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
 
