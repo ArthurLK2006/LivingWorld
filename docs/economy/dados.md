@@ -123,7 +123,7 @@ Faixas e regras (no carregador): colunas `_bp` de 0 a 100000; **`min_factor_bp` 
 | `workers_per_batch` | `INT` | 1 ou mais; quantos trabalhadores atribuídos fazem um lote por hora; [HIP] |
 | `max_batches_per_hour` | `INT` | 1 ou mais; teto de lotes por hora; [HIP] |
 | `wage_per_hour` | `INT` | 0 ou mais; pago a cada trabalhador atribuído, por hora em que o local produz, pela conta do local (contrato, seção 6; Q18 A do `npc.md`); [HIP] |
-| `only_if_profitable` | `BOOL` (opcional) | **APROVADO por Arthur em 09/12/2026 (incremental)**: a receita só trabalha na hora em que o ganho esperado é zero ou mais (contrato, seção 6, "Só produz se compensa"); sem o campo nada muda. Nos dados, `smelt_metal` o traz como `true` (ativação do pacote de 09/12/2026) |
+| `only_if_profitable` | `BOOL` (opcional) | **APROVADO por Arthur em 09/12/2026 (incremental)**: a receita só trabalha na hora em que o ganho esperado é zero ou mais (contrato, seção 6, "Só produz se compensa"); sem o campo nada muda. Nos dados, `smelt_metal` (ativação do pacote de 09/12/2026) e `mine_ore` e `cut_wood` (aprovação de Arthur de 10/12/2026) o trazem como `true` |
 
 **`recipe_inputs.json`** e **`recipe_outputs.json`:** mesmo formato, uma linha por (receita, bem).
 
