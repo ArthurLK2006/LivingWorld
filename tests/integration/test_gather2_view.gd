@@ -1,5 +1,5 @@
 extends GutTest
-## A coleta com o cartão no canto (`Gather2View`) numa partida real: tecla perto do bosque, tempo da simulação, entrega, parada e recusa; e, na cena principal, quem o jogo monta.
+## A coleta com a barra sobre o recurso (`Gather2View`, sem cartão) numa partida real: tecla perto do bosque, tempo da simulação, entrega, parada e recusa; e, na cena principal, quem o jogo monta.
 ## [LIM] Sem janela não há pixel: desenho e cor não são conferidos.
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
@@ -72,54 +72,80 @@ func after_each() -> void:
 	_host.free()
 
 
-func test_the_card_only_exists_while_gathering_and_shows_the_real_numbers() -> void:
-	assert_false(_gather.card().visible, "Parado não há cartão.")
+func test_the_bar_only_exists_while_gathering_and_follows_the_progress() -> void:
+	assert_false(_row().visible, "Parado não há nada na tela.")
 	_start_gathering()
-	assert_true(_gather.card().visible)
-	assert_eq(_shown("Ga2Title"), _texts.get_text("good.wood.name"))
-	assert_eq(_shown("Ga2Lead"), _texts.get_text("ui.gather.remaining", {"minutes": WOOD_MINUTES, "quantity": WOOD_YIELD}))
-	var node: Dictionary = _wood_node()
-	assert_eq(_shown("Ga2Note0"), _texts.get_text("ui.gather.stock.wood", {"stock": node["stock"], "max": node["max"]}))
+	assert_true(_row().visible)
+	assert_true((_gather.find_child(ActivityIndicator.STOP_NAME, true, false) as Button).visible)
 	_advance(HALF_MINUTES)
 	_gather.refresh()
-	assert_almost_eq((_gather.find_child("Ga2Bar", true, false) as ProgressBar).value, 0.5, 0.001)
-	assert_true(_gather.card().stop_button().visible)
+	assert_almost_eq((_gather.find_child(ActivityIndicator.BAR_NAME, true, false) as ProgressBar).value, 0.5, 0.001)
+	assert_eq(_gather.indicator().gain_count(), 0, "Nada entrou ainda: nada sobe.")
 
 
-func test_delivery_happens_once_and_the_card_says_what_came_in() -> void:
+func test_the_bar_sits_above_the_resource_on_screen() -> void:
+	var camera: Camera3D = Camera3D.new()
+	add_child_autofree(camera)
+	camera.global_position = _wood_position() + Vector3(0.0, 6.0, 12.0)
+	camera.look_at(_wood_position() + Vector3(0.0, ActivityIndicator.HEIGHT_M, 0.0))
+	_gather.follow(camera)
+	_start_gathering()
+	var expected: Vector2 = camera.unproject_position(_wood_position() + Vector3(0.0, ActivityIndicator.HEIGHT_M, 0.0))
+	assert_almost_eq(_gather.indicator().screen_position(), expected, Vector2.ONE, "A barra fica sobre o bosque.")
+
+
+func test_the_part_done_so_far_shows_beside_the_bar_and_leaves_with_it() -> void:
+	_start_gathering()
+	var count: Label = _gather.find_child(ActivityIndicator.COUNT_NAME, true, false) as Label
+	_gather.indicator().set_count(_texts.get_text(Gather2View.KEY_SO_FAR, {"done": 1, "quantity": WOOD_YIELD}))
+	assert_eq([count.visible, count.text], [true, "1 de 3"])
+	_press_stop()
+	assert_false(count.is_visible_in_tree(), "Sem a barra, sem a contagem.")
+
+
+func test_delivery_happens_once_and_only_what_came_in_floats_up() -> void:
 	_start_gathering()
 	_advance(WOOD_MINUTES)
 	_gather.refresh()
 	assert_eq(_owned(WOOD), WOOD_YIELD, "A madeira entra na mochila.")
-	assert_eq(_shown("Ga2Title"), _texts.get_text("ui.gather.result", {"quantity": WOOD_YIELD, "good": _texts.get_text("good.wood.name")}))
-	var wallet: BridgePlayerEconomyReplies.PlayerEconomyReply = _bridge.peek_player_economy(_actor_id)
-	assert_eq(_shown("Ga2Lead"), _texts.get_text("ui.gather.carrying", {"held": WOOD_YIELD, "weight": wallet.carried_weight, "capacity": wallet.capacity}), "O que se carrega é o de depois da entrega.")
-	assert_false(_gather.card().stop_button().visible)
+	assert_eq(_gather.indicator().gain_count(), 1)
+	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": WOOD_YIELD, "good": _texts.get_text("good.wood.name")}))
+	assert_false(_row().visible, "Acabou: a barra some.")
 	_gather.refresh()
-	assert_eq(_owned(WOOD), WOOD_YIELD, "Reler não entrega de novo.")
-	_gather.tick(GatherView.RESULT_TEXT_SECONDS + 1.0)
-	assert_false(_gather.card().visible, "Passado o aviso, o cartão some.")
+	assert_eq([_owned(WOOD), _gather.indicator().gain_count()], [WOOD_YIELD, 1], "Reler não entrega nem anuncia de novo.")
+	_gather.tick(ActivityIndicator.GAIN_SECONDS + 0.1)
+	assert_eq(_gather.indicator().gain_count(), 0, "O +N sobe e some.")
 
 
 func test_the_stop_button_cancels_in_the_simulation_and_says_so() -> void:
 	_start_gathering()
-	_gather.card().stop_button().pressed.emit()
+	_press_stop()
 	assert_false(_bridge.peek_gather(_actor_id).active, "A simulação cancelou.")
-	assert_eq(_shown("Ga2Title"), _texts.get_text("ui.gather.stopped"))
+	assert_eq(_shown(ActivityIndicator.MESSAGE_NAME), _texts.get_text("ui.gather.stopped"))
+	assert_false(_row().visible)
 	_gather.refresh()
-	assert_eq(_shown("Ga2Title"), _texts.get_text("ui.gather.stopped"), "O aviso é o da parada, não o de afastamento.")
-	_advance(WOOD_MINUTES)
-	_gather.refresh()
-	assert_eq(_owned(WOOD), 0, "Nada vem de uma coleta parada.")
+	assert_eq(_shown(ActivityIndicator.MESSAGE_NAME), _texts.get_text("ui.gather.stopped"), "O aviso é o da parada, não o de afastamento.")
+	assert_eq(_gather.indicator().gain_count(), 0, "Parou no começo: nada entrou, nada sobe.")
+	_gather.tick(ActivityIndicator.MESSAGE_SECONDS + 0.1)
+	assert_false((_gather.find_child(ActivityIndicator.MESSAGE_NAME, true, false) as Label).visible, "O aviso some sozinho.")
 
 
-func test_walking_away_says_the_gathering_was_cancelled() -> void:
+func test_what_entered_the_backpack_by_the_time_of_stopping_floats_up() -> void:
+	_start_gathering()
+	# A coleta aos poucos (P55) põe a parte cumprida na mochila ao parar; aqui a madeira entra por fora, antes do ×.
+	assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, WOOD, 1).ok)
+	_press_stop()
+	assert_eq(_gather.indicator().gain_count(), 1)
+	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": 1, "good": _texts.get_text("good.wood.name")}))
+
+
+func test_walking_away_says_the_gathering_stopped() -> void:
 	_start_gathering()
 	_stand_at(_wood_position() + Vector3(-FAR_M, 0.0, 0.0))
 	_advance(1)
 	_gather.refresh()
 	assert_false(_bridge.peek_gather(_actor_id).active)
-	assert_eq(_shown("Ga2Title"), _texts.get_text(GatherView.KEY_CANCELLED))
+	assert_eq(_shown(ActivityIndicator.MESSAGE_NAME), _texts.get_text(GatherView.KEY_CANCELLED))
 
 
 func test_a_refused_delivery_stays_on_screen_while_the_gathering_is_pending() -> void:
@@ -130,15 +156,18 @@ func test_a_refused_delivery_stays_on_screen_while_the_gathering_is_pending() ->
 				break
 	_advance(WOOD_MINUTES)
 	_gather.refresh()
-	var refusal: String = _shown("Ga2Title")
+	var refusal: String = _shown(ActivityIndicator.MESSAGE_NAME)
 	assert_eq(_owned(WOOD), 0, "Sem espaço, a madeira não vem.")
 	assert_false(refusal.is_empty())
-	_gather.tick(GatherView.RESULT_TEXT_SECONDS + 1.0)
+	_gather.tick(ActivityIndicator.MESSAGE_SECONDS + 1.0)
 	assert_true(_bridge.peek_gather(_actor_id).active, "A coleta segue pendente.")
-	assert_eq([_gather.card().visible, _shown("Ga2Title")], [true, refusal], "A recusa não some enquanto a coleta espera.")
+	assert_true(_gather.indicator().is_message_pinned(), "A recusa não some enquanto a coleta espera.")
+	assert_eq(_shown(ActivityIndicator.MESSAGE_NAME), refusal)
+	_press_stop()
+	assert_false(_gather.indicator().is_message_pinned(), "Parou: a recusa dá lugar ao aviso curto.")
 
 
-func test_the_scene_mounts_the_card_and_the_variable_brings_the_panel_back() -> void:
+func test_the_scene_mounts_the_indicator_and_the_variable_brings_the_panel_back() -> void:
 	var old: String = OS.get_environment(CLASSIC_ENV)
 	for classic: bool in [false, true]:
 		if classic:
@@ -151,14 +180,23 @@ func test_the_scene_mounts_the_card_and_the_variable_brings_the_panel_back() -> 
 		var view: Node = main.get_node("GatherView")
 		assert_eq(view is Gather2View, not classic, "variável=%s" % classic)
 		if not classic:
-			var card: Control = (view as Gather2View).card()
-			assert_eq([card.mouse_filter, (card as Gather2Card).stop_button().focus_mode], [Control.MOUSE_FILTER_IGNORE, Control.FOCUS_NONE])
+			var indicator: ActivityIndicator = (view as Gather2View).indicator()
+			var stop: Button = indicator.find_child(ActivityIndicator.STOP_NAME, true, false) as Button
+			assert_eq([indicator.mouse_filter, stop.focus_mode], [Control.MOUSE_FILTER_IGNORE, Control.FOCUS_NONE], "Não rouba o mouse nem o teclado do jogo.")
 		remove_child(main)
 		main.free()
 	if old.is_empty():
 		OS.unset_environment(CLASSIC_ENV)
 	else:
 		OS.set_environment(CLASSIC_ENV, old)
+
+
+func _row() -> Control:
+	return _gather.find_child(ActivityIndicator.ROW_NAME, true, false) as Control
+
+
+func _press_stop() -> void:
+	(_gather.find_child(ActivityIndicator.STOP_NAME, true, false) as Button).pressed.emit()
 
 
 func _wood_position() -> Vector3:
@@ -190,15 +228,6 @@ func _owned(good_id: String) -> int:
 		if held["good_id"] == good_id:
 			return int(held["quantity"])
 	return 0
-
-
-func _wood_node() -> Dictionary:
-	var model: GatherViewModel = GatherViewModel.new()
-	model.refresh(_bridge, _actor_id)
-	for row: GatherViewModel.NodeRow in model.nodes():
-		if row.node_id == model.node_id():
-			return {"stock": row.stock, "max": row.max_stock}
-	return {}
 
 
 func _shown(node_name: String) -> String:

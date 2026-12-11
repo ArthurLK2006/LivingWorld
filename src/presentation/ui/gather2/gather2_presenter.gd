@@ -56,6 +56,11 @@ static func delivered(reply: BridgePlayerGatheringReplies.FinishReply, model: Ga
 
 
 ## Um cartão de uma frase só (a coleta cancelada, a recusa de hoje, o ponto vazio), sem imagem, barra nem botão. `key` é a chave da frase: `KEY_STOPPED` para "Coleta cancelada.".
+## O "+N" que sobe do recurso: a quantidade e o nome do bem que entrou na mochila.
+static func gain_text(good_id: String, quantity: int, texts: UiText) -> String:
+	return texts.get_text(KEY_RESULT, {"quantity": quantity, "good": texts.get_text(KEY_GOOD_NAME % good_id)})
+
+
 static func phrase(key: String, texts: UiText) -> Gather2CardData:
 	var data: Gather2CardData = Gather2CardData.new()
 	data.moment = Gather2CardData.Moment.STOPPED

@@ -1,91 +1,148 @@
 class_name Gather2View
 extends GatherView
-## A coleta do jogo: o CARTÃO NO CANTO de baixo à esquerda (escolhido por Arthur em 08/12/2026), no estilo do Livro do mercador, no lugar do painel anterior (`GatherView`, que volta com `LW_GATHER_CLASSIC=1`). Herda a leitura, a
-## regra de entregar UMA vez e o aviso de coleta cancelada; aqui muda o que se vê, mais o botão "Parar" (o cancelamento que a ponte já oferece, só de coleta). Parado não há cartão: a mochila é a do inventário. Sem regra de jogo; as
-## frases são as do `Gather2Presenter`. Nada nele pega o mouse nem o teclado, a não ser o botão (só o botão esquerdo): a câmera, o andar e o combate seguem como estão.
+## A coleta do jogo SEM cartão (direção de Arthur de 11/12/2026, indicador I1): uma barra sobre o recurso com o × de parar, o "+N" que sobe com o que entrou na mochila e um aviso curto; fora da coleta não há nada na tela. O "+N" sai só do que o jogador realmente recebeu. Herda de `GatherView` a leitura, a entrega única e o aviso de quando se afasta; o painel anterior volta com `LW_GATHER_CLASSIC=1`.
+## [LIM] O "N de M" ao lado da barra aparece só quando a simulação informa a parte já cumprida (`done_quantity` de `peek_gather`, da coleta aos poucos, P55).
 
-const CARD_ROOT_NAME: String = "Gather2Root"
-const CARD_NAME: String = "Gather2Card"
+const ROOT_UI_NAME: String = "Gather2Root"
+const INDICATOR_NAME: String = "Gather2Indicator"
+const KEY_SO_FAR: String = "ui.gather.so_far"
+const FIELD_DONE: StringName = &"done_quantity"
 
-var _card: Gather2Card
-var _notice_left_s: float = 0.0
-## O minuto de partida da coleta a que o aviso na tela se refere: uma coleta NOVA passa por cima do aviso.
-var _notice_minute: int = NO_MINUTE
+var _indicator: ActivityIndicator
+## Onde fica cada ponto do mundo (id do ponto → posição).
+var _points: Dictionary[String, Vector3] = {}
+## A coleta em andamento na última leitura: o início, o bem e quanto dele a mochila tinha. É com isso que se sabe quanto entrou.
+var _seen_minute: int = NO_MINUTE
+var _seen_good: String = ""
+var _seen_held: int = 0
 
 
-func card() -> Gather2Card:
-	return _card
+func indicator() -> ActivityIndicator:
+	return _indicator
 
 
-## Como a da base; ao fim do prazo do aviso o cartão volta a mostrar a coleta andando ou some.
+## A câmera da cena, para a barra aparecer sobre o recurso.
+func follow(camera: Camera3D) -> void:
+	_indicator.follow(camera)
+
+
 func tick(delta_seconds: float) -> void:
 	_refresh_left_s -= delta_seconds
 	if _refresh_left_s <= 0.0:
 		refresh()
-	if _notice_left_s > 0.0:
-		_notice_left_s -= delta_seconds
-		if _notice_left_s <= 0.0:
-			_show()
+	_indicator.tick(delta_seconds)
 
 
 func _build() -> void:
 	var root: Control = Control.new()
-	root.name = CARD_ROOT_NAME
+	root.name = ROOT_UI_NAME
 	root.theme = Inventory2Theme.build()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_card = Gather2Card.new()
-	_card.name = CARD_NAME
-	root.add_child(_card)
-	_card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, int(Gather2Card.EDGE_MARGIN_PX))
-	_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_card.visible = false
-	_card.stop_pressed.connect(_on_stop_pressed)
+	_indicator = ActivityIndicator.new()
+	_indicator.name = INDICATOR_NAME
+	root.add_child(_indicator)
+	_indicator.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_indicator.stop_pressed.connect(_on_stop_pressed)
+	for point: BridgeReplies.PointReply in _bridge.peek_points_of_interest().points:
+		_points[point.id] = Vector3(point.x, point.y, point.z)
 
 
 func _deliver() -> void:
-	var minute: int = _model.started_minute()
 	var reply: BridgePlayerGatheringReplies.FinishReply = _bridge.request_finish_gather(_actor_id)
 	_delivery_refused = not reply.result.ok and reply.result.code != CODE_NO_ACTIVITY
 	_model.refresh(_bridge, _actor_id)
-	_notice(Gather2Presenter.delivered(reply, _model, _texts), minute)
+	var key: String = GatherViewModel.finish_key(reply)
+	if key == BridgePlayerGatheringReplies.KEY_FINISHED:
+		_indicator.hide_message()
+		_gain(reply.good_id, reply.quantity)
+		# O que entrou já foi dito: a próxima leitura não conta de novo.
+		_forget()
+	else:
+		# Recusada a entrega, a coleta continua pendente e o aviso fica enquanto ela esperar.
+		_indicator.show_message(_texts.get_text(key), 0.0 if _delivery_refused else ActivityIndicator.MESSAGE_SECONDS)
 
 
-## "Parar": pede o cancelamento à ponte; se ela recusar, o cartão segue como está.
 func _on_stop_pressed() -> void:
-	var minute: int = _model.started_minute()
 	if not _bridge.request_cancel_gather(_actor_id).ok:
 		return
 	_model.refresh(_bridge, _actor_id)
-	# Foi o jogador que parou: o aviso de "cancelada por se afastar" da base não vale para esta.
+	# Foi o jogador que parou: o aviso de "você se afastou" da base não vale para esta.
 	_was_active = false
 	_delivery_refused = false
-	_notice(Gather2Presenter.phrase(Gather2Presenter.KEY_STOPPED, _texts), minute)
+	_gain_what_came_in()
+	_indicator.hide_progress()
+	_indicator.show_message(_texts.get_text(Gather2Presenter.KEY_STOPPED))
 
 
-## A base manda aqui o aviso de coleta cancelada (o jogador se afastou), já como frase pronta.
+## A base chama isto quando a coleta acaba por afastamento.
 func _show_result(text: String) -> void:
-	var data: Gather2CardData = Gather2CardData.new()
-	data.moment = Gather2CardData.Moment.STOPPED
-	data.title = text
-	_notice(data, NO_MINUTE)
+	_gain_what_came_in()
+	_indicator.show_message(text)
 
 
-func _notice(data: Gather2CardData, started_minute: int) -> void:
-	_notice_left_s = RESULT_TEXT_SECONDS
-	_notice_minute = started_minute
-	_card.show_card(data)
-	_card.visible = true
-
-
-## O aviso tem a vez até vencer o prazo, a não ser que uma coleta NOVA tenha começado. A entrega RECUSADA (peso) fica na tela enquanto a coleta continuar pendente: é o que diz por que ela não veio.
 func _show() -> void:
-	var is_this_one: bool = _model.is_active() and _model.started_minute() == _notice_minute
-	var is_new: bool = _model.is_active() and not is_this_one
-	if (_notice_left_s > 0.0 and not is_new) or (_delivery_refused and is_this_one):
+	if not _model.is_active():
+		_indicator.hide_progress()
+		# Um aviso preso à coleta que não existe mais sai junto.
+		if _indicator.is_message_pinned():
+			_indicator.hide_message()
+		_forget()
 		return
-	_card.visible = _model.is_active()
-	if _model.is_active():
-		_notice_left_s = 0.0
-		_card.show_card(Gather2Presenter.collecting(_model, _texts))
+	var good_id: String = _model.good_id()
+	var held: int = _held(good_id)
+	if _model.started_minute() != _seen_minute:
+		_indicator.hide_message()
+	elif held > _seen_held:
+		_gain(good_id, held - _seen_held)
+	_seen_minute = _model.started_minute()
+	_seen_good = good_id
+	_seen_held = held
+	var poi_id: String = _poi_of(_model.node_id())
+	if _points.has(poi_id):
+		_indicator.anchor(_points[poi_id])
+	_indicator.show_progress(_model.progress())
+	_indicator.set_count(_so_far())
+
+
+## Quanto entrou desde a última vez que a coleta foi vista em andamento.
+func _gain_what_came_in() -> void:
+	if _seen_good.is_empty():
+		return
+	var came: int = _held(_seen_good) - _seen_held
+	if came > 0:
+		_gain(_seen_good, came)
+	_forget()
+
+
+func _forget() -> void:
+	_seen_minute = NO_MINUTE
+	_seen_good = ""
+	_seen_held = 0
+
+
+func _gain(good_id: String, quantity: int) -> void:
+	_indicator.gain(Gather2Presenter.gain_text(good_id, quantity, _texts), good_id)
+
+
+## A parte já cumprida ("1 de 3"), que ainda NÃO está na mochila; vazio quando a simulação não informa.
+func _so_far() -> String:
+	var done: Variant = _bridge.peek_gather(_actor_id).get(FIELD_DONE)
+	if done == null:
+		return ""
+	return _texts.get_text(KEY_SO_FAR, {"done": int(done), "quantity": _model.quantity()})
+
+
+func _held(good_id: String) -> int:
+	for line: GatherViewModel.PackLine in _model.pack():
+		if line.good_id == good_id:
+			return line.quantity
+	return 0
+
+
+func _poi_of(node_id: String) -> String:
+	for row: GatherViewModel.NodeRow in _model.nodes():
+		if row.node_id == node_id:
+			return row.poi_id
+	return ""

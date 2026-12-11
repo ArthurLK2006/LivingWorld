@@ -15,7 +15,7 @@ const CARAVANS_VIEW_NAME: String = "CaravanBodiesView"
 const BODY_DRIVER_NAME: String = "NpcBodyDriver"
 const MARKET_VIEW_NAME: String = "MarketView"
 const GATHER_VIEW_NAME: String = "GatherView"
-## A coleta do jogo é o cartão no canto (`Gather2View`); só com esta variável de ambiente em "1" volta o painel anterior (`GatherView`).
+## A coleta do jogo é a barra sobre o recurso (`Gather2View`); só com esta variável de ambiente em "1" volta o painel anterior (`GatherView`).
 const GATHER_CLASSIC_ENV: String = "LW_GATHER_CLASSIC"
 const WORKSHOP_VIEW_NAME: String = "WorkshopView"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
@@ -160,6 +160,8 @@ func _setup_gather_view(bridge: SimBridge) -> void:
 		_gather_view.queue_free()
 		_gather_view = null
 		return
+	if _gather_view is Gather2View:
+		(_gather_view as Gather2View).follow(_camera)
 	_interaction_view.gather_requested.connect(_gather_view.refresh)
 
 
