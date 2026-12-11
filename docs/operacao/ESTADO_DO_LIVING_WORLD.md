@@ -8,7 +8,7 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 
 **B. No `main`, mas desligado.** Guerreira, peças, espada e animações (com o salto); cancelar coleta (sem botão).
 
-**C. Em PR ou protótipo.** Combate (cópia da Prova 1); a espada mais barata de fabricar ([#365](https://github.com/ArthurLK2006/LivingWorld/pull/365), aprovada; entra depois da validação conjunta com o metal); a proposta para o metal ([#366](https://github.com/ArthurLK2006/LivingWorld/pull/366)); telas de oficina e de coleta; guerreira no jogador (cópia local pronta para você ver).
+**C. Em PR ou protótipo.** Combate (cópia da Prova 1); a espada mais barata ([#365](https://github.com/ArthurLK2006/LivingWorld/pull/365)) e a regra do metal ([#368](https://github.com/ArthurLK2006/LivingWorld/pull/368)), candidatas; a prova da economia nova no mercado A (autorizada em 11/12, a fazer); telas de oficina e de coleta; guerreira no jogador (cópia local pronta para você ver).
 
 **D. A experiência que estamos concluindo:** a primeira versão do ciclo jogável.
 
@@ -19,12 +19,12 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 | Lutar contra um alvo | só na cópia da Prova 1 | seu teste, correções e integração | M1 |
 | Coletar materiais | no jogo | nada | |
 | Fabricar equipamento | no jogo (só a espada), com prejuízo | fabricação viável | M4 |
-| Vender | no jogo | aplicar o preço novo da espada (aprovado) | M4 |
+| Vender | no jogo | preço novo da espada e mercado que renova, em prova | M4 |
 | Salvar e continuar | F5 e F9 de desenvolvimento | save com o combate; conferir a recusa logo após coletar, fabricar ou vender | M1 |
 
-**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) A espada mais barata está aprovada, mas espera a validação junto com o metal; mesmo com ela, o ofício perde dinheiro no total dos 40 dias (2,5 a 3,4 mil) quando o metal encarece. (4) O metal some dos mercados em cerca de duas semanas e os mercados perdem dinheiro. (5) A recusa de salvar ainda não foi conferida.
+**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) A fabricação ainda dá prejuízo no total e os mercados ficam sem dinheiro e sem metal; a resposta em teste é a economia nova (prova no mercado A).
 
-**F. O que cada frente faz agora.** **Maestro:** juntar a espada, corrigir o que você apontar na guerreira e preparar a integração do combate (depois do seu teste). **Economia:** terminar a espada; validar espada e metal juntos; medir o que a P26 pede para o instrutor. **UX:** o que você apontar no inventário; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
+**F. O que cada frente faz agora.** **Maestro:** revisar a prova da economia, corrigir o que você apontar na guerreira e preparar a integração do combate (depois do seu teste). **Economia:** fazer a prova no mercado A, medindo nela a espada e a regra do metal. **UX:** o que você apontar no inventário; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
 
 **G. O que preciso de você** (nada vira aceite sozinho)
 0. **Ver a guerreira no lugar da cápsula** (cópia local `jogar-guerreira`, aberta com `-- --guerreira`): andar, correr, pular, pausar e abrir o inventário; dizer o que incomoda.
