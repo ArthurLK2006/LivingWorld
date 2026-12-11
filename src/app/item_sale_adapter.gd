@@ -25,7 +25,7 @@ func can_take(owner_id: int, item_id: int) -> ItemSalePort.CanTakeResult:
 	var valued: ItemValue = _character.peek_item_value(owner_id, item_id)
 	if valued == null or valued.result == null:
 		return ItemSalePort.CanTakeResult.new(_no_answer("can_take"))
-	return ItemSalePort.CanTakeResult.new(valued.result, valued.value)
+	return ItemSalePort.CanTakeResult.new(valued.result, valued.value, valued.def_id)
 
 
 ## TIRA a instância `item_id` de `owner_id` (`character.request_transfer_item` com a causa `sale`; irreversível, e o `character` publica o `ItemSold` como último ato). O `market_id` é só repassado: o `character` o trata como número opaco. A recusa do `character` segue como veio. **Resultado NULO do `character` PASSA como veio** (não vira falha): a economia o trata como falha de integridade, sem estorno (economy.md 18.12, passo 3); só SEM personagem a falha é limpa, porque nada pôde sair.

@@ -19,6 +19,8 @@ const KEY_TRADE_FLOW: String = "trade_flow"
 const KEY_RESOURCE_NODES: String = "resource_nodes"
 ## Só quando o livro da atividade do jogador NÃO é virgem (LW-160c1; 18.10); o valor é o objeto de `ActivityBook.serialize` (o ID do dono em texto, por ID crescente). Chave presente com objeto vazio é recusada: o livro virgem nem leva a chave. O dono e o tipo dele já estão no bloco `owners`.
 const KEY_ACTIVITIES: String = "activities"
+## A renovação comercial (PROVA, 11/12/2026): só entra no save quando há compra recente de peça num mercado que renova.
+const KEY_EXTERNAL_TRADE: String = "external_trade"
 
 
 ## Sem dono e sem movimento: bloco vazio (nada entra no hash além da presença do módulo).
@@ -44,6 +46,8 @@ static func serialize(state: EconomyState) -> Dictionary:
 		block[KEY_RESOURCE_NODES] = state.nodes.serialize()
 	if not state.activities.is_pristine():
 		block[KEY_ACTIVITIES] = state.activities.serialize()
+	if state.renewal != null and not state.renewal.is_pristine():
+		block[KEY_EXTERNAL_TRADE] = state.renewal.serialize()
 	return block
 
 
@@ -54,8 +58,8 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 		names.append(str(key))
 	names.sort()
 	for name: String in names:
-		if not [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW].has(name):
-			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s'." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW])
+		if not [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW, KEY_EXTERNAL_TRADE].has(name):
+			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s' (e '%s', com a renovação dos mercados)." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW, KEY_EXTERNAL_TRADE])
 	# Variant: valores crus do save (JSON); o tipo é conferido na linha seguinte.
 	var raw_owners: Variant = data.get(KEY_OWNERS)
 	var raw_ledger: Variant = data.get(KEY_LEDGER)
@@ -68,6 +72,9 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 	var raw_flow: Variant = data.get(KEY_TRADE_FLOW, {})
 	var raw_nodes: Variant = data.get(KEY_RESOURCE_NODES, {})
 	var raw_activities: Variant = data.get(KEY_ACTIVITIES, {})
+	var raw_external_trade: Variant = data.get(KEY_EXTERNAL_TRADE, {})
+	if typeof(raw_external_trade) != TYPE_DICTIONARY:
+		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s', se houver, deve ser um objeto." % KEY_EXTERNAL_TRADE)
 	if typeof(raw_owners) != TYPE_DICTIONARY or typeof(raw_ledger) != TYPE_DICTIONARY or typeof(raw_goods) != TYPE_DICTIONARY or typeof(raw_markets) != TYPE_DICTIONARY or typeof(raw_production) != TYPE_DICTIONARY or typeof(raw_posts) != TYPE_DICTIONARY or typeof(raw_contracts) != TYPE_DICTIONARY:
 		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s' e '%s' devem ser objetos e estar os dois no bloco 'economy' (e '%s', '%s', '%s', '%s' e '%s', se houver, também objetos)." % [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_CONTRACTS])
 	if typeof(raw_caravans) != TYPE_ARRAY:
@@ -162,6 +169,12 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 		var activity_problems: Array[String] = activities.validate()
 		if not activity_problems.is_empty():
 			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s': %s." % [KEY_ACTIVITIES, activity_problems[0]])
+	var renewal: ExternalTradeBook = ExternalTradeBook.new(target.definitions.market_renewal, ledger, goods, markets)
+	if data.has(KEY_EXTERNAL_TRADE):
+		var external_trade_data: Dictionary = raw_external_trade
+		loaded = renewal.load_from(external_trade_data)
+		if not loaded.ok:
+			return loaded
 	target.book = book
 	target.ledger = ledger
 	target.goods = goods
@@ -174,6 +187,7 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 	target.flow = flow
 	target.nodes = nodes
 	target.activities = activities
+	target.renewal = renewal
 	return Result.success()
 
 
