@@ -105,5 +105,6 @@
 | 10/12/2026 | M2, cópia da guerreira (ramo local) | Componente de apresentação ligado só com `--guerreira`, sem tocar a cápsula, a física nem os testes dela | Trocar o nó da cápsula; ligar por dado | Reversível, sem efeito no jogo normal e sem arquivo protegido |
 | 10/12/2026 | Inventário 2.0 (#360 e #361), acima do limite por PR | Aceitar os dois PRs grandes, com cada commit dentro do limite (UI-F7 a F11 e testes, 228 a 395 linhas) | Um PR por fatia | Já combinado com a UX antes de abrir; um PR por fatia daria cerca de nove CIs em fila |
 | 10/12/2026 | Integração da pilha do inventário aprovado | Entrar de uma vez pelo PR da ligação (base `main`), com um CI sobre o conjunto | Juntar de baixo para cima, um CI por PR | Os PRs empilhados não rodam CI; o conjunto é o que vai para o jogo |
+| 10/12/2026 | #364, ligação do inventário e testes de cena, acima do teto por tarefa | Aceitar, com cada commit dentro do teto e o teste de 495 linhas dividido em três (AGENTS 4.5) | Dividir a ligação em dois PRs | A ligação sem os testes de cena não provaria nada |
 
 **Nota sobre a linha da integração do PR #205.** Ela toca a regra de autorização do `AGENTS.md` (seção 0: silêncio ou costume não são autorização). Fica registrada, com a leitura que foi feita, para a auditoria de Arthur, sem afirmar que a regra foi cumprida.
