@@ -1,7 +1,6 @@
 extends GutTest
 ## PROVA da economia híbrida (autorizada por Arthur em 11/12/2026, desligada por padrão): o mercado que tem regra renova caixa e estoque, paga menos a cada peça recente e nada disso existe sem a tabela.
 
-const SaleRig = preload("res://tests/unit/support/sale_rig.gd")
 const SETTLEMENT_A: String = "test_settlement_a"
 const SETTLEMENT_B: String = "test_settlement_b"
 const METAL: String = "metal"
