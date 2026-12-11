@@ -9,12 +9,12 @@ Orientação de Arthur de 10/12 ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-1
 |---|---|---|---|---|
 | M1 combate | Prova 1 testada, corrigida e integrada | #207, #284, #285, #288, #289, #291 a #295, #298, #299, #302, #303, #309, #310 | `lw-maestro` | o teste dele; integrar exige ordem expressa (`project.godot`, save, documentos protegidos) |
 | M2 personagem | guerreira no lugar da cápsula, numa cópia | ramo local `jogar-guerreira` (sem PR), só com `--guerreira` | `lw-maestro`; `lw-arte` corrige o visual | cópia em montagem; avaliação visual dele |
-| M3 inventário | "Livro do mercador" funcionando no jogo | **FEITO em 10/12** (#364): é o inventário do jogo; painel antigo por `LW_INVENTORY_CLASSIC=1` | `lw-uxui` | o que ele apontar jogando |
+| M3 inventário | "Livro do mercador" funcionando no jogo | **FEITO em 10/12** (#364): é o inventário do jogo; painel antigo por `LW_INVENTORY_CLASSIC=1`; 11/12: pede refinamento visual (3 direções em maquete); oficina #372 e coleta #371 em rascunho, NÃO integrar como estão | `lw-uxui` | a direção visual que ele escolher |
 | M4 economia | economia híbrida simples (redirecionamento de 11/12) | prova no mercado A AUTORIZADA (11/12): rascunho, desligada, sem merge; #365 e #368 medidas dentro dela; análise #369 | `lw-economia`; `lw-maestro`: revisão, depois decisão, roadmap e contrato | os números da prova |
 
 - **Ordem até a primeira versão jogável:** pacote ligado (feito em 10/12); o teste dele (M1) e a cópia da guerreira (M2) em paralelo; integrar o combate; arma equipada visível no corpo; fabricação viável; uma cópia única com o ciclo completo e um roteiro curto para o aceite dele.
 - A prévia 3D do inventário (item 7 da tabela antiga) **não** é dependência do jogador visível: a prévia de hoje é uma imagem parada.
-- **Fora do caminho crítico (parados):** oficina e coleta (#345, #349, #351, #353; trabalho leve); rascunhos antigos do inventário (#280, #305, #307, #313, #314, #316, #324: o conteúdo está dentro do #331, que segue como fonte das fatias); caravana visível e encomendas (#152, #173, #175, #178, #180, #182 a #188); documentos antigos (#257, #272, #325).
+- **Fora do caminho crítico (parados):** oficina e coleta (#372 e #371, rascunhos que reúnem #345, #349, #351 e #353; esperam o visual novo); rascunhos antigos do inventário (#280, #305, #307, #313, #314, #316, #324: o conteúdo está dentro do #331, que segue como fonte das fatias); caravana visível e encomendas (#152, #173, #175, #178, #180, #182 a #188); documentos antigos (#257, #272, #325).
 
 ## Fila única das quatro frentes (07/12/2026; histórico: valem os marcos acima)
 **Atualização de 08/12, revista em 09/12** (vale sobre as linhas de 07/12 abaixo; decisões em [DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)):
