@@ -174,6 +174,8 @@ func _setup_workshop_view(bridge: SimBridge) -> void:
 		_workshop_view.queue_free()
 		_workshop_view = null
 		return
+	if _workshop_view is Workshop2View:
+		(_workshop_view as Workshop2View).follow(_camera, _player)
 	_interaction_view.workshop_requested.connect(_workshop_view.activate)
 	_workshop_view.opened.connect(_interaction_view.set_blocked.bind(true))
 	_workshop_view.closed.connect(_interaction_view.set_blocked.bind(false))

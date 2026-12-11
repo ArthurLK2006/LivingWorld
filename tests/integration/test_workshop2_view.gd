@@ -1,5 +1,5 @@
 extends GutTest
-## A oficina com o quadro de receitas (`Workshop2View`) numa partida real: cartões, Fabricar, acompanhamento, Cancelar, Concluir, afastamento e teclado; e, na cena principal, quem o jogo monta.
+## A oficina com o quadro de receitas (`Workshop2View`) numa partida real: cartões, Fabricar com o quadro aberto, andamento no cartão, indicador sobre a forja, Cancelar, Concluir, afastamento e teclado; e, na cena principal, quem o jogo monta.
 ## [LIM] Sem janela não há pixel: desenho e cor não são conferidos.
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
@@ -86,63 +86,102 @@ func test_the_board_has_a_card_per_recipe_with_the_real_numbers_and_fits_the_scr
 	assert_false(scroll.get_h_scroll_bar().visible, "Três cartões cabem sem rolar.")
 
 
-func test_the_focus_starts_on_the_first_recipe_and_the_world_buttons_never_take_it() -> void:
+func test_the_focus_starts_on_the_first_recipe_and_the_world_cross_never_takes_it() -> void:
 	_workshop.activate()
 	assert_eq(get_viewport().gui_get_focus_owner(), _workshop.card_of(SWORD_RECIPE).make_button())
-	for button_name: String in [Workshop2Layout.CANCEL_NAME, Workshop2Layout.FINISH_NAME]:
-		var button: Button = _node(button_name) as Button
-		assert_eq([button.focus_mode, button.button_mask], [Control.FOCUS_NONE, MOUSE_BUTTON_MASK_LEFT], button_name)
+	var cross: Button = _node(ActivityIndicator.STOP_NAME) as Button
+	assert_eq([cross.focus_mode, cross.button_mask], [Control.FOCUS_NONE, MOUSE_BUTTON_MASK_LEFT])
 
 
-func test_make_closes_the_board_and_the_tracking_offers_only_cancel() -> void:
+func test_make_keeps_the_board_open_and_the_card_tracks_the_craft() -> void:
 	_make_a_sword()
-	assert_false(_workshop.is_open())
-	assert_true(_node(WorkshopLayout.STATUS_NAME).visible)
-	assert_true(_node(Workshop2Layout.CANCEL_NAME).visible)
-	assert_false(_node(Workshop2Layout.FINISH_NAME).visible)
-	assert_eq((_node(Workshop2Layout.NOTE_NAME) as Label).text, _texts.get_text("ui.craft.cancel_note"))
+	assert_true(_workshop.is_open(), "Fabricar não fecha o quadro.")
+	var card: Workshop2Card = _workshop.card_of(SWORD_RECIPE)
+	assert_true(card.is_tracking())
+	assert_false(card.make_button().visible)
+	assert_eq(_card_text(Workshop2Card.LEFT_NAME), _texts.get_text("ui.craft.remaining", {"minutes": SWORD_MINUTES}))
+	assert_true(_card_node(Workshop2Card.CANCEL_NAME).visible)
+	assert_false(_card_node(Workshop2Card.FINISH_NAME).visible)
+	assert_ne(get_viewport().gui_get_focus_owner(), _card_node(Workshop2Card.CANCEL_NAME), "Um Enter a mais não cancela.")
+	assert_false(_node(WorkshopLayout.STATUS_NAME).visible, "Sem o cartão grande no alto.")
+	_advance(SWORD_MINUTES / 2)
+	_workshop.refresh()
+	assert_almost_eq((_card_node(Workshop2Card.BAR_NAME) as ProgressBar).value, 0.5, 0.001)
 
 
-func test_cancel_keeps_the_material_and_says_it_was_the_player() -> void:
+func test_cancel_in_the_card_keeps_the_material_and_says_it_was_the_player() -> void:
 	_make_a_sword()
-	(_node(Workshop2Layout.CANCEL_NAME) as Button).pressed.emit()
+	(_card_node(Workshop2Card.CANCEL_NAME) as Button).pressed.emit()
 	assert_false(_bridge.peek_craft(_actor_id).active, "A simulação cancelou.")
 	assert_eq(_held(METAL), HELD, "Cancelar não gasta o material.")
-	_workshop.refresh()
-	assert_eq((_node(WorkshopLayout.NOTICE_NAME) as Label).text, _texts.get_text("ui.craft.cancelled_by_player"))
-	assert_false(_node(Workshop2Layout.CANCEL_NAME).get_parent().visible)
+	assert_eq((_node(WorkshopLayout.RESULT_NAME) as Label).text, _texts.get_text("ui.craft.cancelled_by_player"))
+	assert_false(_workshop.card_of(SWORD_RECIPE).is_tracking())
+	assert_true(_workshop.card_of(SWORD_RECIPE).make_button().visible)
 
 
-func test_when_ready_finish_delivers_one_sword() -> void:
+func test_when_ready_finish_in_the_card_delivers_one_sword() -> void:
 	var swords: int = _swords()
 	_make_a_sword()
 	_advance(SWORD_MINUTES)
 	_workshop.refresh()
-	assert_eq((_node(WorkshopLayout.PROGRESS_NAME) as Label).text, _texts.get_text("ui.craft.ready", {"item": _texts.get_text("item.item_sword.name")}))
-	var finish: Button = _node(Workshop2Layout.FINISH_NAME) as Button
+	assert_eq(_card_text(Workshop2Card.LEFT_NAME), _texts.get_text("ui.craft.ready", {"item": _texts.get_text("item.item_sword.name")}))
+	var finish: Button = _card_node(Workshop2Card.FINISH_NAME) as Button
 	assert_true(finish.visible)
 	finish.pressed.emit()
 	finish.pressed.emit()
 	assert_eq([_swords(), _held(METAL)], [swords + 1, HELD - SWORD_METAL], "Uma espada, e o metal dela.")
-	assert_false(finish.get_parent().visible)
+	assert_true(_workshop.is_open(), "O quadro segue aberto mostrando o resultado.")
+	assert_false(_workshop.card_of(SWORD_RECIPE).is_tracking())
+
+
+func test_closed_board_leaves_only_a_small_bar_over_the_forge() -> void:
+	_make_a_sword()
+	_workshop.close()
+	var row: Control = _node(ActivityIndicator.ROW_NAME)
+	assert_true(row.visible)
+	assert_false(_node(WorkshopLayout.STATUS_NAME).visible)
+	_advance(SWORD_MINUTES)
+	_workshop.refresh()
+	assert_true(_workshop.indicator().is_message_pinned())
+	assert_eq((_node(ActivityIndicator.MESSAGE_NAME) as Label).text, _texts.get_text("ui.craft.ready_away", {"item": _texts.get_text("item.item_sword.name"), "interact_key": "E"}))
+	assert_false(_node(ActivityIndicator.STOP_NAME).visible, "Pronta, não há × para jogar fora a peça.")
+	_workshop.open()
+	assert_false(row.is_visible_in_tree() and row.visible, "Aberto o quadro, o indicador sai.")
+
+
+func test_the_cross_over_the_forge_cancels_and_keeps_the_material() -> void:
+	_make_a_sword()
+	_workshop.close()
+	(_node(ActivityIndicator.STOP_NAME) as Button).pressed.emit()
+	assert_false(_bridge.peek_craft(_actor_id).active)
+	assert_eq(_held(METAL), HELD)
+	assert_eq((_node(ActivityIndicator.MESSAGE_NAME) as Label).text, _texts.get_text("ui.craft.cancelled_by_player"))
+	assert_false(_node(ActivityIndicator.ROW_NAME).visible)
 
 
 func test_walking_away_cancels_with_the_distance_notice() -> void:
 	_make_a_sword()
+	_workshop.close()
 	_stand_at(_forge() + Vector3(-FAR_M, 0.0, 0.0))
 	_advance(1)
 	_workshop.refresh()
-	assert_eq((_node(WorkshopLayout.NOTICE_NAME) as Label).text, _texts.get_text("ui.craft.cancelled"))
+	assert_eq((_node(ActivityIndicator.MESSAGE_NAME) as Label).text, _texts.get_text("ui.craft.cancelled"))
 	assert_eq(_held(METAL), HELD)
 
 
-func test_reopening_while_crafting_hides_the_tracking_and_blocks_the_cards() -> void:
+func test_e_concludes_when_ready_and_closes_otherwise_and_escape_always_closes() -> void:
+	var swords: int = _swords()
 	_make_a_sword()
+	_press(InputActions.INTERACT)
+	assert_false(_workshop.is_open(), "Sem estar pronta, E fecha.")
 	_workshop.open()
-	assert_false(_node(WorkshopLayout.STATUS_NAME).visible)
-	assert_true(_workshop.card_of(SWORD_RECIPE).make_button().disabled)
-	_workshop.close()
-	assert_true(_node(WorkshopLayout.STATUS_NAME).visible, "Fechado o quadro, o acompanhamento volta na hora.")
+	_advance(SWORD_MINUTES)
+	_workshop.refresh()
+	_press(InputActions.INTERACT)
+	assert_eq(_swords(), swords + 1, "Pronta, E conclui.")
+	assert_true(_workshop.is_open())
+	_press(WorkshopView.ACTION_CANCEL)
+	assert_false(_workshop.is_open(), "Esc fecha.")
 
 
 func test_the_scene_mounts_the_board_and_the_variable_brings_the_panel_back() -> void:
@@ -167,6 +206,17 @@ func test_the_scene_mounts_the_board_and_the_variable_brings_the_panel_back() ->
 func _make_a_sword() -> void:
 	_workshop.activate()
 	_workshop.card_of(SWORD_RECIPE).make_button().pressed.emit()
+
+
+func _press(action: StringName) -> void:
+	var event: InputEventAction = InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_workshop._input(event)
+
+
+func _card_node(node_name: String) -> Control:
+	return _workshop.card_of(SWORD_RECIPE).find_child(node_name, true, false) as Control
 
 
 func _forge() -> Vector3:
