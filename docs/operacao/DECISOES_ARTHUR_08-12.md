@@ -78,3 +78,4 @@ Texto colado por ele (avaliação estratégica). **Não é aceite de tarefa nem 
 - Peça de cabeça: só existem os espaços `weapon` e `armor`, e o montador não tem espaço de equipamento para a cabeça.
 - Liga (bronze, aço): a receita da forja gasta **um** bem só; dois insumos pedem formato novo.
 - Vários materiais na produção dos NPCs: cada local de produção tem uma receita (informado pela economia).
+13. **11/12, redirecionamento da economia (REPASSE da `lw-economia`, mensagem dele a ela):** economia híbrida bem mais simples; mercados com orçamento e estoque renováveis, com a emissão explícita no livro-caixa; moeda fixa deixa de ser exigência, a discutir com o Maestro antes de implementar; preços dinâmicos preservados; nada já integrado se reverte; **o #365 e a regra da mina e dos cortadores (#368) viram candidatas e não entram.** Análise em `docs/economia/REDIRECIONAMENTO_ECONOMIA_11-12.md` (#369). Nada implementado.
