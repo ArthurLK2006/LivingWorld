@@ -5,8 +5,8 @@ const OWNER_UNKNOWN: int = 987654
 const NO_SUCH_ITEM: String = "item_nothing"
 ## Peso que NÃO cabe: o jogador carrega até 60 e a espada pesa 4.
 const HUGE_WEIGHT: int = 1000
-## O metal que sobra na mochila depois de gastar 3 dos 6 (peso 5 por unidade).
-const WEIGHT_AFTER: int = 15
+## O metal que sobra na mochila depois de gastar 2 dos 4 (peso 5 por unidade).
+const WEIGHT_AFTER: int = 10
 ## O `weight_capacity` do tipo `player` em `owner_kinds.json` (a do jogo real).
 const PLAYER_CAPACITY: int = 60
 ## Um `item_id` que nenhuma instância tem.

@@ -1,7 +1,7 @@
 extends GutTest
 ## LW-148 T6: a interface da OFICINA (`WorkshopView`, `WorkshopLayout` e `WorkshopViewModel`, com o ramo da oficina da `InteractionView`), SEM janela, com o jogo REAL (`GameAppNode.start_default_game`: terreno, pontos, economia, `character`, receitas e a porta de entrega reais), a ponte real e os textos reais (`data/text/pt_br.json`), no molde de `test_gather_view.gd` e de `test_craft_cycle.gd`: o `PlayerBody` real nasce
-## (com o kit: espada e armadura leve de qualidade 30) e abre a conta, a `InteractionView` e a `WorkshopView` são ligadas como a cena principal as liga (`workshop_requested` chama `activate`; `opened` e `closed` bloqueiam e liberam a `InteractionView`) e o jogador fica a 2 m da oficina (`poi_workshop_a`) com 6 de metal na mochila (dois ciclos; o metal vem do mercado por transferência de depuração).
-## Confere: a tecla abre o painel (lista, dicas das travadas, linha da habilidade e da mochila); o Fabricar PARTE a sessão e FECHA o painel; a barra anda com o relógio do JOGO; a tecla antes da hora só abre o painel; com a sessão pronta o aviso vira Concluir e a tecla conclui (a espada de qualidade 30 na lista, o metal desce 3, a habilidade sobe 1 uso, a mensagem sai); o segundo ciclo; afastar-se cancela e avisa; sem metal, longe, pesado demais
+## (com o kit: espada e armadura leve de qualidade 30) e abre a conta, a `InteractionView` e a `WorkshopView` são ligadas como a cena principal as liga (`workshop_requested` chama `activate`; `opened` e `closed` bloqueiam e liberam a `InteractionView`) e o jogador fica a 2 m da oficina (`poi_workshop_a`) com 4 de metal na mochila (dois ciclos; o metal vem do mercado por transferência de depuração).
+## Confere: a tecla abre o painel (lista, dicas das travadas, linha da habilidade e da mochila); o Fabricar PARTE a sessão e FECHA o painel; a barra anda com o relógio do JOGO; a tecla antes da hora só abre o painel; com a sessão pronta o aviso vira Concluir e a tecla conclui (a espada de qualidade 30 na lista, o metal desce 2, a habilidade sobe 1 uso, a mensagem sai); o segundo ciclo; afastar-se cancela e avisa; sem metal, longe, pesado demais
 ## e travada (botão desabilitado e nenhum pedido enviado, inclusive com a receita ensinada por instrutor, que passa a valer); o número nunca é velho; o relógio pausado não envia nada; salvar e carregar no meio da fabricação (a mesma barra volta; o load não vira "cancelada"); ler nunca muda o `state_hash`; nenhum texto de chave que falta.
 
 const SETTLEMENT: String = "test_settlement_a"
@@ -11,8 +11,8 @@ const LIGHT_RECIPE: String = "forge_armor_light"
 const HEAVY_RECIPE: String = "forge_armor_heavy"
 const METAL: String = "metal"
 const SKILL: String = "forging"
-const HELD: int = 6
-const SWORD_METAL: int = 3
+const HELD: int = 4
+const SWORD_METAL: int = 2
 const SWORD_MINUTES: int = 20
 const LIGHT_MINUTES: int = 30
 const HALF_MINUTES: int = 10
@@ -33,7 +33,7 @@ const TEXT_NO_MATERIAL: String = "Você não tem material suficiente."
 const TEXT_TOO_HEAVY: String = "Você não consegue carregar mais nada."
 const TEXT_TOO_FAR: String = "Você está longe demais. Chegue mais perto da oficina."
 const TEXT_UNAVAILABLE: String = "A oficina não está disponível agora."
-const TEXT_SWORD_DETAILS: String = "Metal 3 (você tem %d) · 20 min · Qualidade: Comum (30)"
+const TEXT_SWORD_DETAILS: String = "Metal 2 (você tem %d) · 20 min · Qualidade: Comum (30)"
 const TEXT_LIGHT_HINT: String = "Travada: patamar Profissional"
 const TEXT_HEAVY_HINT: String = "Travada: patamar Mestre"
 const TEXT_KIT_PACK: String = "Na mochila: Espada (Comum) · Armadura leve (Comum)"
@@ -336,7 +336,7 @@ func test_the_whole_cycle_start_the_bar_the_early_key_the_finish_and_a_second_cy
 	assert_eq(_label(WorkshopLayout.NOTICE_NAME).text, TEXT_FINISHED, "A mensagem diz o que foi fabricado e a qualidade.")
 	assert_false(_bridge.peek_craft(_actor_id).active, "A sessão acabou.")
 	assert_false(_bar().visible, "E a barra some.")
-	assert_eq([_metal(), _swords()], [HELD - SWORD_METAL, 2], "O metal desceu 3 e a espada nova chegou.")
+	assert_eq([_metal(), _swords()], [HELD - SWORD_METAL, 2], "O metal desceu 2 e a espada nova chegou.")
 	var items: BridgePlayerItemsReplies.PlayerItemsReply = _bridge.peek_player_items(_actor_id)
 	assert_eq([items.items.size(), items.items[2].def_id, items.items[2].quality, items.items[2].quality_tier], [3, "item_sword", 30, "common"], "A espada de qualidade 30 (Comum), a mais nova.")
 	assert_eq(_label(WorkshopLayout.PACK_NAME).text, TEXT_KIT_PACK + " · Espada (Comum)", "Na lista \"Na mochila\".")

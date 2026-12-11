@@ -1,5 +1,5 @@
 [
-	{"id": "item_sword", "name_key": "item.item_sword.name", "slot": "weapon", "combat_def_id": "weapon_sword", "weight": 4, "base_value": 60, "durability_max": 100, "rarity": "common"},
+	{"id": "item_sword", "name_key": "item.item_sword.name", "slot": "weapon", "combat_def_id": "weapon_sword", "weight": 4, "base_value": 100, "durability_max": 100, "rarity": "common"},
 	{"id": "item_armor_light", "name_key": "item.item_armor_light.name", "slot": "armor", "combat_def_id": "armor_light", "weight": 6, "base_value": 70, "durability_max": 80, "rarity": "common"},
 	{"id": "item_armor_heavy", "name_key": "item.item_armor_heavy.name", "slot": "armor", "combat_def_id": "armor_heavy", "weight": 12, "base_value": 140, "durability_max": 120, "rarity": "common"}
 ]

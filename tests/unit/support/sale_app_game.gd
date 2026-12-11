@@ -14,14 +14,14 @@ const RECIPE: String = "forge_sword"
 const SWORD: String = "item_sword"
 const ARMOR: String = "item_armor_light"
 const METAL: String = "metal"
-## Os números dos dados reais: a espada vale 60 de base; Comum (qualidade 30) 100%, Bem-feito (50) 200%; o mercado paga 5000 bp (metade).
+## Os números dos dados reais: a espada vale 100 de base; Comum (qualidade 30) 100%, Bem-feito (50) 200%; o mercado paga 5000 bp (metade).
 const QUALITY_COMMON: int = 30
 const QUALITY_WELL_MADE: int = 50
-const VALUE_COMMON: int = 60
-const VALUE_WELL_MADE: int = 120
-const PAID_COMMON: int = 30
-const PAID_WELL_MADE: int = 60
-const CRAFT_METAL: int = 3
+const VALUE_COMMON: int = 100
+const VALUE_WELL_MADE: int = 200
+const PAID_COMMON: int = 50
+const PAID_WELL_MADE: int = 100
+const CRAFT_METAL: int = 2
 const BESIDE_M: float = 2.0
 const FAR_M: float = 80.0
 const REFUSED: String = "SALE_APP_GAME_TAKE_REFUSED"

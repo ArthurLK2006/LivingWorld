@@ -1,7 +1,7 @@
 extends GutTest
 ## Jornada do jogador na CENA PRINCIPAL REAL (`res://scenes/main.tscn`), SEM janela: comprar a ferramenta, coletar, comprar material, fabricar, abrir a mochila, equipar, trocar e guardar, vender uma peça NÃO equipada, receber o dinheiro, ver a proficiência subir, salvar e carregar (F5 e F9). Prova que nada se perde nem duplica.
 ## O jogador age pelas TELAS: teclas do InputMap passadas pelo viewport e cliques do mouse (`UiProbe.click` nos botões; o mesmo clique num ponto da linha nas listas). Só o CAMINHAR é emulado (o corpo é posto no lugar e a posição relatada pela ponte) e o TEMPO é avançado pelo runner. O teste LÊ o estado pela ponte e pelos módulos, nunca age por eles. Jogo NOVO num host próprio (o dos autoloads volta no fim) e salvamento numa pasta temporária.
-## Contas à mão (dados de `data/`, mercado `a_market_01` no estoque inicial): ferramenta 26 + margem 2 = 28; metal 17 + 18 + 21 = 56 (o preço sobe a cada unidade que sai); espada do kit: valor 60 e o mercado paga 50% = 30; coleta (dificuldade 5, nível 0): 3 madeiras e 4 x 225% = 9 pontos; forja (dificuldade 20, nível 0): 4 x 600% = 24 pontos = nível 2 (custos 10 e 12) e sobram 2.
+## Contas à mão (dados de `data/`, mercado `a_market_01` no estoque inicial): ferramenta 26 + margem 2 = 28; metal 17 + 18 = 35 (o preço sobe a cada unidade que sai: a terceira já pediria 21); espada do kit: valor 100 e o mercado paga 50% = 50; coleta (dificuldade 5, nível 0): 3 madeiras e 4 x 225% = 9 pontos; forja (dificuldade 20, nível 0): 4 x 600% = 24 pontos = nível 2 (custos 10 e 12) e sobram 2.
 ## [LIM] Sem janela não há pixel: cor, contraste e desenho não são conferidos. Depois do F9 a recarga da cena é EMULADA (o teste solta a cena e monta outra: sem cena atual, o jogo não recarrega sozinho aqui).
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
@@ -140,17 +140,19 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 	assert_eq(_skill("gathering"), [0, 9], "Um uso de coleta.")
 	_assert_valid("coleta")
 
-	# 3. Três de metal, a espada na oficina e a mochila aberta com a fabricação em andamento.
+	# 3. Dois de metal, a espada na oficina e a mochila aberta com a fabricação em andamento.
 	await _open_market()
-	for ask: int in [17, 18, 21]:
+	for ask: int in [17, 18]:
 		await _buy("metal", ask)
+	var goods: Tree = _market.find_child("MarketGoods", true, false) as Tree
+	assert_eq(int(_row(goods, MarketLayout.COLUMN_NAME, "metal").get_text(ASK_COLUMN)), 21, "A terceira unidade já pediria 21.")
 	await _click(_market, "MarketClose")
-	assert_eq([_funds(), _owned("metal"), _economy().carried_weight], [16, 3, 42])
+	assert_eq([_funds(), _owned("metal"), _economy().carried_weight], [37, 2, 37])
 	await _open_workshop()
 	assert_eq(_label(_workshop, WorkshopLayout.SKILL_NAME), "Forja: Aprendiz, nível 0, pontos: 0")
 	await _click(_workshop, WorkshopLayout.MAKE_PREFIX + RECIPE)
 	assert_false(_workshop.is_open(), "Fabricar fecha o painel.")
-	assert_eq([_app.peek_bridge().peek_craft(_actor_id).active, _owned("metal")], [true, 3], "Em andamento; o metal só sai na conclusão.")
+	assert_eq([_app.peek_bridge().peek_craft(_actor_id).active, _owned("metal")], [true, 2], "Em andamento; o metal só sai na conclusão.")
 	await _open_inventory()
 	await _equip(kit_sword)
 	assert_eq(_slot_of(kit_sword), WEAPON, "A espada do kit equipada durante a fabricação.")
@@ -169,7 +171,7 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 		return
 	var forged: int = swords[1] if swords[0] == kit_sword else swords[0]
 	assert_eq(_piece_ids(), [kit_sword, light, forged] as Array[int], "As duas de antes e a nova.")
-	assert_eq([_owned("metal"), _economy().carried_weight, _funds()], [0, 31, 16])
+	assert_eq([_owned("metal"), _economy().carried_weight, _funds()], [0, 31, 37])
 	assert_eq(_skill("forging"), [2, 2], "Um uso de forja.")
 	assert_eq(_slot_of(kit_sword), WEAPON)
 	_assert_valid("fabricação")
@@ -208,20 +210,20 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 		assert_true(sell.disabled, "Peça equipada: Vender apagado.")
 	await _click_row(list, _row(list, SaleLayout.COLUMN_ITEM, kit_sword))
 	var offer: TreeItem = _row(list, SaleLayout.COLUMN_ITEM, kit_sword)
-	assert_eq([offer.get_text(SaleLayout.COLUMN_VALUE), offer.get_text(SaleLayout.COLUMN_PAID), offer.get_text(SaleLayout.COLUMN_STATUS)], ["60", "30", ""])
+	assert_eq([offer.get_text(SaleLayout.COLUMN_VALUE), offer.get_text(SaleLayout.COLUMN_PAID), offer.get_text(SaleLayout.COLUMN_STATUS)], ["100", "50", ""])
 	await _click(_market, "SaleSell")
-	assert_eq(_label(_market, "SaleConfirmText"), "Vender Espada (Comum) por 30 moedas? A venda não se desfaz.")
-	assert_eq([_funds(), _piece_ids().size()], [16, 3], "Abrir a confirmação ainda não vende.")
+	assert_eq(_label(_market, "SaleConfirmText"), "Vender Espada (Comum) por 50 moedas? A venda não se desfaz.")
+	assert_eq([_funds(), _piece_ids().size()], [37, 3], "Abrir a confirmação ainda não vende.")
 	var till: int = _market_balance()
 	await _click(_market, "SaleConfirmYes")
-	assert_eq(_funds(), 46, "O dinheiro sobe exatamente o valor mostrado.")
-	assert_eq(_market_balance(), till - 30, "O mercado paga exatamente o que o jogador recebe.")
+	assert_eq(_funds(), 87, "O dinheiro sobe exatamente o valor mostrado.")
+	assert_eq(_market_balance(), till - 50, "O mercado paga exatamente o que o jogador recebe.")
 	_assert_conserved("venda")
 	assert_eq(_piece_ids(), [light, forged] as Array[int], "Só a peça vendida some.")
 	assert_eq([_slot_of(light), _slot_of(forged)], [ARMOR, WEAPON])
 	assert_eq([_economy().carried_weight, _owned("wood"), _owned("tool")], [27, 3, 1])
 	await _click(_market, "MarketTabMarket")
-	assert_eq(_label(_market, "MarketFunds"), "Dinheiro: 46")
+	assert_eq(_label(_market, "MarketFunds"), "Dinheiro: 87")
 	await _click(_market, "MarketClose")
 	_assert_free("mercado")
 	_assert_valid("venda")
@@ -255,7 +257,7 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 	assert_eq(_host.character.peek_actor_ids(), [_actor_id] as Array[int], "Um só jogador.")
 	assert_eq(_snapshot(), saved, "Peças (ids e equipadas), dinheiro, peso, bens, proficiências e posição do F5.")
 	assert_almost_eq(Vector2(_player.global_position.x, _player.global_position.z), Vector2(saved_position.x, saved_position.z), POSITION_TOLERANCE, "O corpo volta ao lugar salvo.")
-	assert_eq([_funds(), _economy().carried_weight, _owned("wood"), _owned("tool"), _owned("metal"), _owned("bread")], [46, 27, 3, 1, 0, 0])
+	assert_eq([_funds(), _economy().carried_weight, _owned("wood"), _owned("tool"), _owned("metal"), _owned("bread")], [87, 27, 3, 1, 0, 0])
 	await _open_inventory()
 	assert_eq(_label(_inventory, WEIGHT_NODE), "Peso 27 / 60")
 	_assert_backpack(forged, light, [] as Array[int], "depois do F9")
@@ -417,7 +419,7 @@ func _check_backpack(step: String, expected: Dictionary) -> void:
 			worn[expected[item_id]] = item_id
 	_assert_backpack(worn[WEAPON], worn[ARMOR], loose, step)
 	assert_eq(_label(_inventory, WEIGHT_NODE), "Peso 31 / 60", "Equipar e guardar não mudam o peso.")
-	assert_eq([_economy().carried_weight, _funds()], [31, 16])
+	assert_eq([_economy().carried_weight, _funds()], [31, 37])
 	_assert_valid(step)
 
 

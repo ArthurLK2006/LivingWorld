@@ -141,7 +141,7 @@ func test_every_item_and_tier_is_worth_and_pays_at_least_1_and_a_better_tier_pay
 			paid.append(payment)
 		assert_true(paid[2] > paid[1] and paid[1] > paid[0], "%s: Excelente > Bem-feito > Comum no pago, veio %s" % [item.id, str(paid)])
 		paid_by_item[item.id] = paid
-	assert_eq(paid_by_item, {"item_sword": [30, 60, 75], "item_armor_light": [35, 70, 87], "item_armor_heavy": [70, 140, 175]}, "O que o mercado paga com os valores de Arthur e a recompra vigente (5000), por conta à mão.")
+	assert_eq(paid_by_item, {"item_sword": [50, 100, 125], "item_armor_light": [35, 70, 87], "item_armor_heavy": [70, 140, 175]}, "O que o mercado paga com os valores de Arthur e a recompra vigente (5000), por conta à mão.")
 
 
 func test_each_value_goes_to_its_own_field_and_the_extremes_are_accepted() -> void:

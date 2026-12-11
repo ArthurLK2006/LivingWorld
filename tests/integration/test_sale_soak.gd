@@ -8,7 +8,7 @@ const CYCLES_PER_DAY: int = 3
 const SLOT_MINUTES: int = 480
 const DAY_MINUTES: int = 1440
 const SETTLEMENTS: Array[String] = ["test_settlement_a", "test_settlement_b", "test_settlement_c"]
-const QUOTED: Array[int] = [3, 4, 8]
+const QUOTED: Array[int] = [2, 4, 8]
 ## O patamar de cada dia: o nome, a faixa de qualidade que sai, o nível da `forging` (os marcos 25 e 60 de `skills.json`) e o `value_bp` da faixa (`quality_tiers.json`).
 const TIERS: Array[Dictionary] = [
 	{"name": "Aprendiz", "tier": "common", "level": 0, "value_bp": 10000, "quality": 30},
@@ -16,7 +16,7 @@ const TIERS: Array[Dictionary] = [
 	{"name": "Mestre", "tier": "excellent", "level": 60, "value_bp": 25000, "quality": 85},
 ]
 const DEFS: Array[Dictionary] = [
-	{"def": "item_sword", "base": 60, "values": [60, 120, 150], "paid": [30, 60, 75]},
+	{"def": "item_sword", "base": 100, "values": [100, 200, 250], "paid": [50, 100, 125]},
 	{"def": "item_armor_light", "base": 70, "values": [70, 140, 175], "paid": [35, 70, 87]},
 	{"def": "item_armor_heavy", "base": 140, "values": [140, 280, 350], "paid": [70, 140, 175]},
 ]
@@ -37,7 +37,7 @@ func _market_rows(game: SaleCycleGame) -> Array:
 	return [balances, stocks, game.funds()]
 
 
-## A cotação de `QUANTITY` unidades de metal em cada mercado, no dia 0, ANTES de qualquer compra: `[A, B, C]` para 3, 4 e 8 (-1 = recusada).
+## A cotação de `QUANTITY` unidades de metal em cada mercado, no dia 0, ANTES de qualquer compra: `[A, B, C]` para 2, 4 e 8 (-1 = recusada).
 func _quotes(game: SaleCycleGame) -> Dictionary:
 	var found: Dictionary = {}
 	for quantity: int in QUOTED:
@@ -182,7 +182,7 @@ func test_three_days_of_selling_in_the_three_tiers_are_deterministic_conserved_a
 		var run: Dictionary = runs[label]
 		assert_eq(run["open_days"], [] as Array[int], "Rodada %s: o dinheiro, os bens e o `validate` fecham todo ciclo e todo dia." % label)
 		assert_true(run["pieces_ok"], "Rodada %s: as peças são o kit mais as fabricadas menos as vendidas." % label)
-		assert_true(run["forged_ok"], "Rodada %s: o metal destruído é 3 por espada fabricada." % label)
+		assert_true(run["forged_ok"], "Rodada %s: o metal destruído é 2 por espada fabricada." % label)
 		assert_eq(run["minute"], first["minute"], "Rodada %s: o mesmo relógio." % label)
 		assert_eq(int(run["created_end"]) - int(run["topped_up"]), int(run["created_start"]), "Rodada %s: nenhuma moeda foi CRIADA durante os dias, fora o capital de teste (conferência INDEPENDENTE do `Ledger`, que só confere a soma contra o que ele mesmo registrou como criado)." % label)
 		assert_eq(run["destroyed_end"], run["destroyed_start"], "Rodada %s: nenhuma moeda foi destruída." % label)

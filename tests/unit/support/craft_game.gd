@@ -11,14 +11,14 @@ const RECIPE: String = "forge_sword"
 const ITEM: String = "item_sword"
 const METAL: String = "metal"
 const SKILL: String = "forging"
-## Os números de `forge_recipes.json` para a espada: 3 de metal, 20 minutos, dificuldade 20, qualidade 30 (patamar Aprendiz, bônus 0: "common").
-const QUANTITY: int = 3
+## Os números de `forge_recipes.json` para a espada: 2 de metal, 20 minutos, dificuldade 20, qualidade 30 (patamar Aprendiz, bônus 0: "common").
+const QUANTITY: int = 2
 const MINUTES: int = 20
 const DIFFICULTY: int = 20
 const QUALITY: int = 30
 const QUALITY_TIER: String = "common"
-## Metal na mochila ao montar: dois ciclos (6 x peso 5 = 30 de 60).
-const HELD: int = 6
+## Metal na mochila ao montar: dois ciclos (4 x peso 5 = 20 de 60).
+const HELD: int = 4
 const UNDO_REFUSED: String = "CRAFT_GAME_UNDO_REFUSED"
 
 var host: SimulationHostNode

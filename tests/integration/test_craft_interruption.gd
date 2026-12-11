@@ -1,6 +1,6 @@
 extends GutTest
 ## LW-148 T5b1 (docs/modules/economy.md, 18.11, "salvar e carregar" e "falhas forçadas"; docs/modules/app.md, A7): a INTERRUPÇÃO da forja no JOGO REAL (`CraftGame`: dados reais, `SimulationHostNode`, `GameModules.register`, sem janela e sem ponte). (a) Salvar e carregar num MUNDO NOVO (o load real do host: runner e módulos novos pelo mesmo `register`) nos CINCO pontos (antes do `start`, logo depois, no meio, no minuto do fim antes do `finish`, depois do `finish`), terminar e conferir: 1 instância por ciclo, o metal consumido uma vez, 1 uso de `forging` e a PORTA VOLTA LIGADA depois do load (o `finish` que dá certo prova). (b) Falhas FORÇADAS no jogo real, com invólucros de teste no estoque (`CraftRig.RefusingStore`) e na porta (`CraftGame.FlakyPort`), SEM mudar código de produção. (c) Nada aqui depende da fila de eventos: cada cenário roda COM um ouvinte do `GoodsForged` e SEM nenhum (o barramento descarta o evento) e o estado final é o mesmo.
-## Contas à mão: espada = 3 de metal, 20 minutos, dificuldade 20, qualidade 30; o jogador começa com 6 de metal. O `world.validate()` só vale entre passos, com a fila despachada: é conferido depois de um `wait(1)`.
+## Contas à mão: espada = 2 de metal, 20 minutos, dificuldade 20, qualidade 30; o jogador começa com 4 de metal. O `world.validate()` só vale entre passos, com a fila despachada: é conferido depois de um `wait(1)`.
 
 ## O meio da sessão de 20 minutos (estritamente entre o começo e o fim).
 const MID: int = 10
