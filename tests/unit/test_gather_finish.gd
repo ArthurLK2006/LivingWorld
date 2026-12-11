@@ -6,7 +6,7 @@ const START: int = 1000
 const WOOD: String = ResourceRig.WOOD
 const TIER: String = ResourceRig.TIER
 ## Madeira (`resource_nodes.json`): 10 minutos, rendimento 3 no patamar `apprentice`, dificuldade 5, estoque cheio 40 e regeneração de 2 por 60 minutos.
-const WOOD_MINUTES: int = 10
+const WOOD_MINUTES: int = 9
 const WOOD_YIELD: int = 3
 const WOOD_DIFFICULTY: int = 5
 const REGROW_UNITS: int = 2

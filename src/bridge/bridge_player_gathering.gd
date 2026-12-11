@@ -54,7 +54,7 @@ static func finish(character: CharacterModule, economy: EconomyModule, interacti
 	return BridgePlayerGatheringReplies.FinishReply.new(done.result, done.quantity, done.good_id)
 
 
-## CANCELA a coleta do ator, sem entregar nada: o ator é um personagem do `character` (senão, o código dele) e UMA leitura da atividade (`peek_activity`; a falha dela volta como veio). Só com uma COLETA em curso há cancelamento:
+## CANCELA a coleta do ator, e entra a parte cumprida (P55; a resposta da economia diz quanto veio): o ator é um personagem do `character` (senão, o código dele) e UMA leitura da atividade (`peek_activity`; a falha dela volta como veio). Só com uma COLETA em curso há cancelamento:
 ## sem atividade, ou com uma FABRICAÇÃO em curso, é sucesso SEM efeito e a fabricação continua (quem a cancela é `request_cancel_craft`).
 static func cancel(character: CharacterModule, economy: EconomyModule, actor_id: int) -> Result:
 	var known: CharacterQuery = character.peek_character(actor_id)
@@ -65,7 +65,7 @@ static func cancel(character: CharacterModule, economy: EconomyModule, actor_id:
 		return activity.result
 	if not activity.active or activity.kind != ACTIVITY_KIND:
 		return Result.success()
-	return economy.request_cancel_activity(actor_id)
+	return economy.request_cancel_activity(actor_id, BridgePlayerEconomy.piece_weight(character, actor_id))
 
 
 ## Cancela a coleta do ator se o ponto do nó dela NÃO está ao alcance da posição GUARDADA no `character` (nunca a da apresentação); devolve verdadeiro se cancelou. O `SimBridge` chama a cada relato de posição aceito, então é BARATA: sem atividade, uma só pergunta à
@@ -80,7 +80,7 @@ static func cancel_if_out_of_reach(character: CharacterModule, economy: EconomyM
 		return false
 	if interaction.peek_within_reach(known.position, node.poi_id).ok:
 		return false
-	return economy.request_cancel_activity(actor_id).ok
+	return economy.request_cancel_activity(actor_id, BridgePlayerEconomy.piece_weight(character, actor_id)).ok
 
 
 ## A coleta em andamento do ator, SÓ LEITURA e em cópia: o que `peek_activity` e `peek_resource_node` dão, sem conta nova de jogo. Ator desconhecido: o código do `character`. Sem atividade, ou com uma sessão de OUTRO tipo (a fabricação não é coleta): `active` falso e os outros campos nos valores iniciais, sem erro.
@@ -94,7 +94,10 @@ static func view(character: CharacterModule, economy: EconomyModule, actor_id: i
 	var node: ResourceNodeReplies.ResourceNodeQuery = economy.peek_resource_node(activity.target_id)
 	if not node.result.ok:
 		return BridgePlayerGatheringReplies.GatherViewReply.new(node.result)
-	return BridgePlayerGatheringReplies.GatherViewReply.new(Result.success(), true, activity.target_id, node.poi_id, node.good_id, activity.started_minute, activity.ends_minute, activity.remaining_minutes, activity.quantity)
+	var reply: BridgePlayerGatheringReplies.GatherViewReply = BridgePlayerGatheringReplies.GatherViewReply.new(Result.success(), true, activity.target_id, node.poi_id, node.good_id, activity.started_minute, activity.ends_minute, activity.remaining_minutes, activity.quantity)
+	# P55: o que entraria se parasse agora (ainda não está na mochila); a conta é da economia.
+	reply.done_quantity = economy.peek_gather_part(actor_id, BridgePlayerEconomy.piece_weight(character, actor_id))
+	return reply
 
 
 ## A habilidade de coleta (`gathering`) do ator, SÓ LEITURA e em cópia (LW-160e): o que `peek_skill` do `character` dá (nível, pontos e o id do patamar), sem conta nova de jogo. Ator desconhecido ou habilidade ausente: a falha do `character`.

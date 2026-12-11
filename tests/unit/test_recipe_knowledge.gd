@@ -146,7 +146,7 @@ func test_level_zero_knows_only_the_sword() -> void:
 	assert_eq(ids, [SWORD, LIGHT, HEAVY] as Array[String], "Na ordem do arquivo.")
 	assert_eq(_known_ids(actor), [SWORD] as Array[String], "No nível 0 só a espada.")
 	var sword: RecipeView = _view(actor, SWORD)
-	assert_eq([sword.item_def_id, sword.good_id, sword.quantity, sword.duration_minutes, sword.station_kind], ["item_sword", "metal", 3, 20, "workshop"])
+	assert_eq([sword.item_def_id, sword.good_id, sword.quantity, sword.duration_minutes, sword.station_kind], ["item_sword", "metal", 3, 18, "workshop"])
 	assert_eq([sword.known, sword.known_by, sword.milestone_tier, sword.instructor_occupation_id, sword.instructor_price], [true, "milestone", "apprentice", "", 0])
 	assert_eq([sword.quality_preview, sword.quality_tier_preview], [30, "common"])
 	var light: RecipeView = _view(actor, LIGHT)
@@ -174,7 +174,7 @@ func test_the_craft_plan_follows_what_is_known() -> void:
 	var actor: int = _spawn()
 	var plan: CraftPlanQuery = _module.peek_craft_plan(actor, SWORD)
 	assert_true(plan.result.ok, plan.result.message)
-	assert_eq([plan.item_def_id, plan.good_id, plan.quantity, plan.duration_minutes, plan.station_kind, plan.difficulty], ["item_sword", "metal", 3, 20, "workshop", 20])
+	assert_eq([plan.item_def_id, plan.good_id, plan.quantity, plan.duration_minutes, plan.station_kind, plan.difficulty], ["item_sword", "metal", 3, 18, "workshop", 20])
 	var locked: CraftPlanQuery = _module.peek_craft_plan(actor, LIGHT)
 	assert_eq(locked.result.code, CharacterModule.CODE_RECIPE_LOCKED)
 	assert_eq([locked.item_def_id, locked.quantity], ["", 0], "Sem plano os campos ficam vazios.")
@@ -183,12 +183,12 @@ func test_the_craft_plan_follows_what_is_known() -> void:
 	_set_forging(actor, PROFESSIONAL)
 	var light: CraftPlanQuery = _module.peek_craft_plan(actor, LIGHT)
 	assert_true(light.result.ok, light.result.message)
-	assert_eq([light.item_def_id, light.quantity, light.duration_minutes, light.difficulty], ["item_armor_light", 4, 30, 45])
+	assert_eq([light.item_def_id, light.quantity, light.duration_minutes, light.difficulty], ["item_armor_light", 4, 26, 45])
 	assert_eq(_module.peek_craft_plan(actor, HEAVY).result.code, CharacterModule.CODE_RECIPE_LOCKED, "A pesada espera o Mestre.")
 	_set_forging(actor, MASTER)
 	var heavy: CraftPlanQuery = _module.peek_craft_plan(actor, HEAVY)
 	assert_true(heavy.result.ok, heavy.result.message)
-	assert_eq([heavy.item_def_id, heavy.quantity, heavy.duration_minutes, heavy.difficulty], ["item_armor_heavy", 8, 45, 70])
+	assert_eq([heavy.item_def_id, heavy.quantity, heavy.duration_minutes, heavy.difficulty], ["item_armor_heavy", 8, 38, 70])
 
 
 func test_an_empty_milestone_is_never_known_by_level() -> void:

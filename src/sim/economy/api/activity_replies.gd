@@ -21,6 +21,19 @@ class ActivityQuery:
 		result = query_result
 
 
+## A resposta do cancelamento (`request_cancel_activity`; P55): um `Result` de sucesso que também diz quanto ENTROU na parada da coleta (`good_id` vazio quando não havia coleta a entregar: fabricação ou nada).
+class CancelResult:
+	extends Result
+
+	var quantity: int = 0
+	var good_id: String = ""
+
+	func _init(delivered: int = 0, delivered_good_id: String = "") -> void:
+		super(true, "", "")
+		quantity = delivered
+		good_id = delivered_good_id
+
+
 ## O resultado de PARTIR a coleta (`request_start_gather`; LW-160c2): `result` (ok ou o código da recusa) e `ends_minute`, o minuto de simulação em que ela termina (0 na recusa).
 class ActivityResult:
 	extends RefCounted
