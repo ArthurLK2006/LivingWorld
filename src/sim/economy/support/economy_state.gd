@@ -21,6 +21,8 @@ var flow: FlowBook
 var nodes: ResourceNodeBook
 ## A atividade do jogador (LW-160c1; 18.10): nasce VIRGEM (só a coleta, da 160c2, cria uma).
 var activities: ActivityBook
+## A renovação comercial (PROVA, 11/12/2026): inerte sem as regras de `market_renewal.json`.
+var renewal: ExternalTradeBook
 
 
 func _init(economy_definitions: EconomyDefinitions, trade_rules: TradeRules, history: bool) -> void:
@@ -44,6 +46,7 @@ static func create(economy_definitions: EconomyDefinitions, trade_rules: TradeRu
 	state.flow = FlowBook.new(state.book, state.markets, state.goods)
 	state.nodes = ResourceNodeBook.new(state.book, state.goods, economy_definitions)
 	state.activities = ActivityBook.new(state.book, economy_definitions)
+	state.renewal = ExternalTradeBook.new(economy_definitions.market_renewal, state.ledger, state.goods, state.markets)
 	return state
 
 

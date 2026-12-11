@@ -10,10 +10,13 @@ class CanTakeResult:
 
 	var result: Result
 	var item_value: int = 0
+	## O tipo da peça (`items.json`), para o preço que cai por tipo; vazio = um tipo só.
+	var item_def_id: String = ""
 
-	func _init(command_result: Result, value: int = 0) -> void:
+	func _init(command_result: Result, value: int = 0, def_id: String = "") -> void:
 		result = command_result
 		item_value = value
+		item_def_id = def_id
 
 
 ## SÓ CONFERE (não escreve): dono conhecido, a instância existe, é do dono, não está equipada e o valor é de 1 ou mais (tudo o que o `take` vai exigir).

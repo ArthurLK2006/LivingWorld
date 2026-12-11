@@ -29,7 +29,7 @@ static func check(caller: String, characters: Dictionary[int, CharacterState], a
 	var tier: ItemDef.QualityTier = catalog.tier_row_of(instance.quality)
 	if tier == null:
 		return ItemValue.new(Result.failure(CharacterModule.CODE_INVALID_VALUE, "CharacterModule.%s: ator %d, o item %d tem qualidade %d sem faixa; esperada uma faixa de %d a %d." % [caller, actor_id, item_id, instance.quality, ItemRule.QUALITY_MIN, ItemRule.QUALITY_MAX]))
-	return ItemValue.new(Result.success(), value_of(def.base_value, tier.value_bp), instance.quality, tier.id)
+	return ItemValue.new(Result.success(), value_of(def.base_value, tier.value_bp), instance.quality, tier.id, instance.def_id)
 
 
 ## O comando `request_transfer_item` (o ator `from_id`, que quem chama já conferiu): confere a causa (só `sale`) e a MESMA `check` da consulta, ANTES de escrever (falhou: nada mudou e nada é publicado); passando, apaga SÓ a instância `item_id` (sem gravar marca de origem) e, como ÚLTIMO ato, publica `ItemSold` com a marca que ela já tinha. `to_id` é o `market_id`: só vai ao evento.

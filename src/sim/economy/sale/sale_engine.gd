@@ -6,6 +6,8 @@ extends RefCounted
 const SELLER_KINDS: Array[String] = [ActivityBook.KIND_PLAYER, "npc"]
 
 var _state: EconomyState
+## O tipo da peça da última cotação (o `SaleEngine` é criado a cada chamada).
+var _item_def_id: String = ""
 
 
 func _init(economy_state: EconomyState) -> void:
@@ -32,7 +34,11 @@ func quote(market_id: int, seller_id: int, item_id: int, port: ItemSalePort) -> 
 	var params: BuybackParams = _state.definitions.buyback_params
 	if params == null:
 		return _refused(EconomyCodes.DATA_INVALID, "SaleEngine.quote: falta o buyback_params (data/economy/buyback_params.json) nas definições; sem ele o mercado não sabe quanto pagar.")
+	_item_def_id = answer.item_def_id
 	var paid: int = _paid_for(value, params.buyback_bp)
+	if _state.renewal != null:
+		# PROVA da economia híbrida: o mercado que renova paga menos a cada compra recente do mesmo tipo.
+		paid = maxi(1, IntMath.floor_div(paid * _state.renewal.item_factor_bp(market_id, _item_def_id), PriceMath.BASIS))
 	var funds: Result = _state.ledger.check_transfer(market_id, seller_id, paid, Ledger.REASON_ITEM_SALE)
 	if not funds.ok:
 		if funds.code == EconomyCodes.INSUFFICIENT_FUNDS:
@@ -57,6 +63,8 @@ func sell(market_id: int, seller_id: int, item_id: int, port: ItemSalePort) -> S
 	if taken == null:
 		return _integrity_fault(market_id, seller_id, item_id, offer, "o take da porta devolveu nulo ou um tipo errado: não se sabe se a peça saiu, então NÃO houve estorno")
 	if taken.ok:
+		if _state.renewal != null:
+			_state.renewal.note_item_bought(market_id, _item_def_id)
 		return SaleReplies.SellResult.new(Result.success(), offer.item_value, paid)
 	var refund: Result = _result_of(_state.ledger.transfer(seller_id, market_id, paid, Ledger.REASON_ITEM_SALE_UNDO))
 	if refund == null or not refund.ok:
