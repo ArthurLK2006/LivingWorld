@@ -1,5 +1,7 @@
 # Pacote integrado de economia: mina, lenha e espada (11/12/2026)
 
+> **Nota de 11/12, depois deste texto:** Arthur redirecionou a economia para um modelo mais simples. A regra e a espada viraram **candidatas**: nenhuma das duas deve ser integrada antes de avaliada no modelo novo. Os vereditos abaixo valem para o modelo atual.
+
 Resposta ao pedido de Arthur de 10/12 (aprovações e consolidação do ciclo econômico). Este PR leva a regra de rentabilidade à mina e ao corte de madeira. A espada ([PR #365](https://github.com/ArthurLK2006/LivingWorld/pull/365): 2 de metal e valor 100) continua separada e **segura**. Dá sequência à [proposta de 10/12](PROPOSTA_METAL_E_MERCADOS_10-12.md). Tudo o que é "teste" abaixo foi medido em cópia descartável e **não está no repositório**.
 
 ## 1. Veredito
