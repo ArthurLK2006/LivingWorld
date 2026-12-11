@@ -16,7 +16,7 @@ const UNKNOWN_POI: String = "poi_nowhere"
 const SETTLEMENT: String = "test_settlement_a"
 const UNKNOWN_ACTOR: int = 999999
 ## Madeira (`resource_nodes.json`): 10 minutos por coleta. O rendimento do patamar é a conta de `gather_tiers.json` (pontos-base sobre 10000), feita aqui com os dados lidos.
-const WOOD_MINUTES: int = 10
+const WOOD_MINUTES: int = 9
 const BASIS_POINTS: int = 10000
 const BESIDE_M: float = 2.0
 const FAR_M: float = 80.0
@@ -54,7 +54,7 @@ class CountingEconomy:
 		node_peeks += 1
 		return ResourceNodeReplies.ResourceNodeQuery.new(Result.success())
 
-	func request_cancel_activity(_owner_id: int) -> Result:
+	func request_cancel_activity(_owner_id: int, _carried_item_weight: int = 0) -> Result:
 		cancels += 1
 		return Result.success()
 
@@ -343,6 +343,19 @@ func test_reporting_a_position_beyond_the_reach_cancels_the_gather_and_within_it
 	assert_eq([_bridge.request_finish_gather(_actor_id).result.code, _owned(WOOD)], [EconomyCodes.NO_ACTIVITY, 0], "Cancelada: nada a terminar e nada entregue.")
 
 
+func test_walking_away_in_the_middle_brings_the_done_part_and_the_view_shows_it_before() -> void:
+	_open_game()
+	_give_tool()
+	var started: BridgePlayerGatheringReplies.StartReply = _start_ok()
+	_advance_to(started.ends_minute - 1)
+	var view: BridgePlayerGatheringReplies.GatherViewReply = _bridge.peek_gather(_actor_id)
+	assert_gt(view.done_quantity, 0, "Perto do fim já há parte cumprida.")
+	assert_true(view.done_quantity < view.quantity, "E ainda não é tudo.")
+	assert_eq(_owned(WOOD), 0, "O que a tela mostra como cumprido ainda não está na mochila.")
+	assert_true(_move_far().ok)
+	assert_eq([_bridge.peek_gather(_actor_id).active, _owned(WOOD)], [false, view.done_quantity], "Afastou: entra a parte cumprida.")
+
+
 func test_a_refused_report_does_not_cancel_and_the_position_used_is_the_stored_one() -> void:
 	_open_game()
 	_give_tool()
@@ -476,15 +489,15 @@ func test_the_bridge_asks_the_world_for_the_reach_and_uses_its_answer() -> void:
 	assert_false(_bridge.peek_gather(_actor_id).active, "Recusa não muda nada.")
 
 
-func test_cancel_after_the_end_delivers_nothing() -> void:
+func test_cancel_after_the_end_brings_the_whole_part() -> void:
 	_open_game()
 	_give_tool()
 	var started: BridgePlayerGatheringReplies.StartReply = _start_ok()
 	_advance_to(started.ends_minute)
 	var at_the_end: BridgePlayerGatheringReplies.GatherViewReply = _bridge.peek_gather(_actor_id)
-	assert_eq([at_the_end.active, at_the_end.remaining_minutes], [true, 0], "Pronta para terminar.")
+	assert_eq([at_the_end.active, at_the_end.remaining_minutes, at_the_end.done_quantity], [true, 0, at_the_end.quantity], "Pronta para terminar.")
 	assert_true(_bridge.request_cancel_gather(_actor_id).ok)
-	assert_eq(_owned(WOOD), 0, "Cancelar DEPOIS do fim também não entrega nada.")
+	assert_eq(_owned(WOOD), at_the_end.quantity, "Parar DEPOIS do fim entrega a coleta inteira (P55).")
 	assert_false(_bridge.peek_gather(_actor_id).active)
 	assert_eq(_bridge.request_finish_gather(_actor_id).result.code, EconomyCodes.NO_ACTIVITY, "Não há mais o que terminar.")
 

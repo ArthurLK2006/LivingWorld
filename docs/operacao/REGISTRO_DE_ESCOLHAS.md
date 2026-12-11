@@ -108,5 +108,6 @@
 | 10/12/2026 | #364, ligação do inventário e testes de cena, acima do teto por tarefa | Aceitar, com cada commit dentro do teto e o teste de 495 linhas dividido em três (AGENTS 4.5) | Dividir a ligação em dois PRs | A ligação sem os testes de cena não provaria nada |
 | 11/12/2026 | Oficina aberta durante a fabricação (#372) | Com o quadro aberto, E conclui se a peça está pronta e senão fecha; Esc sempre fecha | E só fechar e concluir apenas por botão | Mantém a regra de hoje (com a sessão pronta a mesma tecla conclui) e apertar sem querer não perde nada |
 | 11/12/2026 | Coleta nova (P55): cancelar com o tempo já cumprido (só acontece se a entrega foi recusada, como mochila cheia) | Entrega o que couber, sem prática | Tratar como conclusão | Uma regra só para cancelar; hoje o jogador nesse caso não recebe nada |
+| 11/12/2026 | Coleta nova (#376) acima do teto por tarefa (24 arquivos de código e teste) | Aceitar num PR só | Separar os tempos da regra | A maior parte é troca de constantes dos tempos nos testes; regra e tempos foram aprovados juntos |
 
 **Nota sobre a linha da integração do PR #205.** Ela toca a regra de autorização do `AGENTS.md` (seção 0: silêncio ou costume não são autorização). Fica registrada, com a leitura que foi feita, para a auditoria de Arthur, sem afirmar que a regra foi cumprida.

@@ -8,7 +8,7 @@ const WOOD_POI: String = "poi_wood_a"
 const ORE_POI: String = "poi_ore_b"
 const TEST_POI: String = "test_marker_near"
 const SWORD_RECIPE: String = "forge_sword"
-const SWORD_MINUTES: int = 20
+const SWORD_MINUTES: int = 18
 const METAL: String = "metal"
 const HELD: int = 6
 const BESIDE_M: float = 2.0
@@ -109,7 +109,7 @@ func _metal() -> int:
 	return 0
 
 
-## A sessão da espada começa pela PONTE (a tela não existe aqui): 3 de metal, 20 minutos.
+## A sessão da espada começa pela PONTE (a tela não existe aqui): 3 de metal, 18 minutos.
 func _start_a_sword() -> void:
 	assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, METAL, HELD).ok, "O metal vai do mercado para a mochila.")
 	var started: BridgePlayerCraftingReplies.StartCraftReply = _bridge.request_start_craft(_actor_id, SWORD_RECIPE)

@@ -14,7 +14,7 @@ const SECOND_PLAYER: int = 12
 ## 29 ferramentas (peso 2) pesam 58 dos 60 do jogador: sobram 2 e não cabe uma madeira (peso 5).
 const FULL_BAG_TOOLS: int = 29
 ## A duração da coleta de madeira (10 min) e o rendimento no patamar `apprentice` (3), de `resource_nodes.json`.
-const WOOD_MINUTES: int = 10
+const WOOD_MINUTES: int = 9
 const WOOD_YIELD: int = 3
 
 var _rigs: Array[ResourceRig] = []

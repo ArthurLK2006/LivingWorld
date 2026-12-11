@@ -308,9 +308,14 @@ func request_finish_gather(owner_id: int, carried_item_weight: int = 0) -> Activ
 	return done
 
 
-## CANCELA a atividade do dono, coleta ou produção (LW-160c2 e LW-148 T2b; 18.10 e 18.11): apaga o registro SEM entregar nada e sem mexer no nó nem nos bens (na `craft` o material só sai no `finish`, então não há o que devolver); sem atividade (ou dono que nem existe) é sucesso sem efeito. Quem decide cancelar (o jogador saiu do alcance, abriu outra tela) é a ponte.
-func request_cancel_activity(owner_id: int) -> Result:
-	return Gathering.new(_state).cancel(owner_id)
+## CANCELA a atividade do dono, coleta ou produção (LW-160c2 e LW-148 T2b; 18.10 e 18.11). Na coleta (P55) entra a parte cumprida, medida com as PEÇAS (`carried_item_weight`) somadas aos bens, e a resposta (`ActivityReplies.CancelResult`) diz quanto veio; sem evento. Na `craft` nada entra nem sai (o material só sai no `finish`). Sem atividade (ou dono que nem existe) é sucesso sem efeito. Quem decide cancelar (o jogador saiu do alcance, abriu outra tela) é a ponte.
+func request_cancel_activity(owner_id: int, carried_item_weight: int = 0) -> Result:
+	return Gathering.new(_state).cancel(owner_id, _now(), carried_item_weight)
+
+
+## SÓ LEITURA (P55): quanto a coleta em curso do dono entregaria se parasse agora (0 sem coleta).
+func peek_gather_part(owner_id: int, carried_item_weight: int = 0) -> int:
+	return Gathering.new(_state).part_now(owner_id, _now(), carried_item_weight)
 
 
 ## Liga a PORTA de entrega do item forjado (LW-148 T2b; 18.11): o `app` a injeta na montagem (o `ForgeDeliveryAdapter`, que chama o `character`); nos testes é um duplo. Campo do módulo, fora do `_state`: o `on_load` não a apaga. Nula desliga (o `finish` recusa com `ECON_NO_DELIVERY`).

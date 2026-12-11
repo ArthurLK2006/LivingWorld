@@ -16,9 +16,9 @@ const SWORD: String = "forge_sword"
 const LIGHT: String = "forge_armor_light"
 const HEAVY: String = "forge_armor_heavy"
 const SWORD_ITEM: String = "item_sword"
-## A espada (`forge_recipes.json`): 3 de metal e 20 minutos.
+## A espada (`forge_recipes.json`): 3 de metal e 18 minutos.
 const SWORD_METAL: int = 3
-const SWORD_MINUTES: int = 20
+const SWORD_MINUTES: int = 18
 ## Metal de sobra para qualquer receita (a pesada gasta 8).
 const HEAVY_METAL: int = 8
 const BESIDE_M: float = 2.0
@@ -65,9 +65,9 @@ class WrappedEconomy:
 		activity_peeks += 1
 		return inner.peek_activity(owner_id)
 
-	func request_cancel_activity(owner_id: int) -> Result:
+	func request_cancel_activity(owner_id: int, carried_item_weight: int = 0) -> Result:
 		cancels += 1
-		return inner.request_cancel_activity(owner_id)
+		return inner.request_cancel_activity(owner_id, carried_item_weight)
 
 
 ## Um `InteractionService` falso: a decisão do alcance é a que o teste mandar, SEM olhar a distância (prova que a ponte PERGUNTA ao `world` e usa a resposta dele). Os pontos são os reais (a ponte escolhe a estação entre eles).
