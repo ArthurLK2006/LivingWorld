@@ -64,6 +64,9 @@ static func from_dir(data_dir: String = DEFAULT_DIR, is_development_build: bool 
 	var renewal: MarketRenewalLoader.LoadResult = MarketRenewalLoader.load_dir(data_dir)
 	if not renewal.result.ok:
 		return setup._fail("renovação dos mercados", renewal.result)
+	var renewal_names: Result = MarketRenewalLoader.check_references(renewal.renewal, markets.targets)
+	if not renewal_names.ok:
+		return setup._fail("renovação dos mercados", renewal_names)
 	var conflict: String = place_conflict(production.sites, posts.posts)
 	if not conflict.is_empty():
 		return setup._fail("locais de trabalho", Result.failure(EconomyCodes.DATA_INVALID, conflict))

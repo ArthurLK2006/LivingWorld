@@ -21,6 +21,14 @@ func is_empty() -> bool:
 	return _rules.is_empty()
 
 
+## Os povoados com regra, em ordem.
+func settlement_ids() -> Array[String]:
+	var ids: Array[String] = []
+	ids.assign(_rules.keys())
+	ids.sort()
+	return ids
+
+
 ## A regra do povoado, ou `null` (o povoado não renova).
 func rule_of(settlement_id: String) -> Rule:
 	return _rules.get(settlement_id)

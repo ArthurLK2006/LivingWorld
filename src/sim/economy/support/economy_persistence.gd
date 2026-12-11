@@ -220,6 +220,8 @@ static func validation_problems(state: EconomyState) -> Array[String]:
 		problems.append("[resource_node] " + problem)
 	for problem: String in state.activities.validate():
 		problems.append("[activity] " + problem)
+	for problem: String in state.renewal.validate():
+		problems.append("[external_trade] " + problem)
 	return problems
 
 
@@ -249,4 +251,7 @@ static func summary(state: EconomyState) -> Dictionary:
 	# As atividades do jogador (LW-160c1; AGENTS 4.15): a chave só aparece quando o livro não é virgem, pelo mesmo motivo acima.
 	if not state.activities.is_pristine():
 		report["activities"] = state.activities.owner_ids().size()
+	# A renovação comercial (prova; AGENTS 4.15): a chave só aparece quando há compra recente lembrada.
+	if not state.renewal.is_pristine():
+		report["external_trade_markets"] = state.renewal.serialize().size()
 	return report

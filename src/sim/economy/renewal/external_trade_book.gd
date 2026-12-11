@@ -2,6 +2,9 @@ class_name ExternalTradeBook
 extends RefCounted
 ## O estado e o passo da renovação comercial (`MarketRenewal`): quantas peças de cada tipo cada mercado comprou há pouco (é o que baixa o preço) e o fim do dia, que roda ANTES de o mercado recalcular os preços (depois, o bem reposto sairia mais barato que o normal). A moeda nasce no `Ledger` pelo motivo `external_trade`, e os bens, no estoque, por `external_supply`. Sem regra para o povoado nada muda e nada entra no save.
 
+## Teto das compras lembradas: um número absurdo vindo do save não pode estourar a conta do preço.
+const MAX_RECENT: int = 1000000
+
 var _renewal: MarketRenewal
 var _ledger: Ledger
 var _goods: GoodsStore
@@ -33,7 +36,7 @@ func note_item_bought(market_id: int, item_def_id: String) -> void:
 	if _rule_of_market(market_id) == null:
 		return
 	var counts: Dictionary = _purchases.get(market_id, {})
-	counts[item_def_id] = int(counts.get(item_def_id, 0)) + 1
+	counts[item_def_id] = mini(MAX_RECENT, int(counts.get(item_def_id, 0)) + 1)
 	_purchases[market_id] = counts
 
 
@@ -76,20 +79,38 @@ func serialize() -> Dictionary:
 func load_from(data: Dictionary) -> Result:
 	var staged: Dictionary[int, Dictionary] = {}
 	for key: Variant in data:
-		if typeof(key) != TYPE_STRING or not str(key).is_valid_int() or typeof(data[key]) != TYPE_DICTIONARY or (data[key] as Dictionary).is_empty():
+		var market_id: int = EconomyJson.id_of_key(key)
+		if market_id == IdGenerator.NO_ID or typeof(data[key]) != TYPE_DICTIONARY or (data[key] as Dictionary).is_empty():
 			return _invalid("a linha do mercado '%s' é inválida" % str(key))
-		var market_id: int = str(key).to_int()
 		if _markets == null or not _markets.has_market(market_id):
 			return _invalid("o mercado %d não existe" % market_id)
 		var counts: Dictionary = {}
 		var raw: Dictionary = data[key]
 		for def_id: Variant in raw:
-			if typeof(def_id) != TYPE_STRING or not EconomyJson.is_int_like(raw[def_id]) or EconomyJson.to_int(raw[def_id]) < 1:
+			if typeof(def_id) != TYPE_STRING or not EconomyJson.is_int_like(raw[def_id]) or EconomyJson.to_int(raw[def_id]) < 1 or EconomyJson.to_int(raw[def_id]) > MAX_RECENT:
 				return _invalid("a contagem de '%s' no mercado %d é inválida" % [str(def_id), market_id])
 			counts[str(def_id)] = EconomyJson.to_int(raw[def_id])
-		staged[market_id] = counts
+		# Mercado sem regra não guarda memória: com a renovação desligada o save volta a ser o de hoje.
+		if _rule_of_market(market_id) != null:
+			staged[market_id] = counts
 	_purchases = staged
 	return Result.success()
+
+
+## O que não pode existir no livro (AGENTS 4.15); a carga já recusa tudo isto.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	var market_ids: Array[int] = []
+	market_ids.assign(_purchases.keys())
+	market_ids.sort()
+	for market_id: int in market_ids:
+		if _rule_of_market(market_id) == null:
+			problems.append("o mercado %d guarda compras sem ter regra" % market_id)
+		for def_id: String in _purchases[market_id]:
+			var count: int = _purchases[market_id][def_id]
+			if count < 1 or count > MAX_RECENT:
+				problems.append("a contagem de '%s' no mercado %d está fora da faixa (%d)" % [def_id, market_id, count])
+	return problems
 
 
 func _invalid(problem: String) -> Result:

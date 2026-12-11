@@ -59,6 +59,22 @@ static func _finish(bundle: DataBundle) -> LoadResult:
 	return LoadResult.new(Result.success(), MarketRenewal.new(rules, restocks))
 
 
+## Os nomes apontam para o que existe (AGENTS 12.6): o povoado tem mercado e o bem reposto é negociado nele; senão a regra carregaria calada e nunca agiria.
+static func check_references(renewal: MarketRenewal, targets: Array[MarketTargetDef]) -> Result:
+	var settlements: Dictionary[String, bool] = {}
+	var traded: Dictionary[String, bool] = {}
+	for target: MarketTargetDef in targets:
+		settlements[target.settlement_id] = true
+		traded["%s/%s" % [target.settlement_id, target.good_id]] = true
+	for settlement_id: String in renewal.settlement_ids():
+		if not settlements.has(settlement_id):
+			return Result.failure(EconomyCodes.DATA_INVALID, "%s: o povoado '%s' não tem mercado." % [RENEWAL_FILE, settlement_id])
+		for restock: MarketRenewal.Restock in renewal.restocks_of(settlement_id):
+			if not traded.has("%s/%s" % [settlement_id, restock.good_id]):
+				return Result.failure(EconomyCodes.DATA_INVALID, "%s: o mercado de '%s' não negocia '%s'." % [RESTOCK_FILE, settlement_id, restock.good_id])
+	return Result.success()
+
+
 ## Um povoado, uma regra; um povoado e um bem, um piso; e piso só em povoado com regra.
 static func _check_rows(bundle: DataBundle) -> void:
 	var settlements: Dictionary[String, bool] = {}
