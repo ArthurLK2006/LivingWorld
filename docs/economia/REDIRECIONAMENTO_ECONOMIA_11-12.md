@@ -94,6 +94,6 @@ Ficam como estão: o preço sobe quando o estoque cai (até 3 vezes) e desce qua
 
 ## Decisões de Arthur, depois do alinhamento
 
-1. Aprovar o modelo: orçamento renovável com emissão registrada, piso de estoque e preço da peça que cai.
-2. Aprovar a prova no mercado de A.
-3. Quando entram as ferramentas e a loja de equipamento.
+A prova pequena Arthur já pediu: começa depois do alinhamento. Ficam:
+1. Aprovar o modelo (orçamento renovável com emissão registrada, piso de estoque e preço da peça que cai), com o registro nas decisões pelo Maestro.
+2. Quando entram as ferramentas e a loja de equipamento.
