@@ -290,14 +290,14 @@ static func _ruled_box() -> StyleBoxFlat:
 	return box
 
 
-## A placa da ficha grande: fundo mais escuro que a página, moldura e cantos cortados.
+## A placa da ficha grande: fundo mais escuro que a página, moldura e cantos arredondados.
 static func _plate_box() -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = Inventory2Theme.COLOR_PLATE
 	box.border_color = Inventory2Theme.COLOR_BORDER
 	box.set_border_width_all(RULE_PX)
 	box.set_corner_radius_all(Inventory2Theme.PANEL_RADIUS_PX)
-	box.corner_detail = Inventory2Theme.CHAMFER_DETAIL
+	box.corner_detail = Inventory2Theme.CORNER_DETAIL
 	box.set_content_margin_all(BIG_PLATE_MARGIN_PX)
 	return box
 
