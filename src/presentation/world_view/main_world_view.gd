@@ -16,6 +16,8 @@ const BODY_DRIVER_NAME: String = "NpcBodyDriver"
 const MARKET_VIEW_NAME: String = "MarketView"
 const GATHER_VIEW_NAME: String = "GatherView"
 const WORKSHOP_VIEW_NAME: String = "WorkshopView"
+## A oficina do jogo é o quadro de receitas (`Workshop2View`); só com esta variável de ambiente em "1" volta o painel anterior (`WorkshopView`).
+const WORKSHOP_CLASSIC_ENV: String = "LW_WORKSHOP_CLASSIC"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
 ## A mochila do jogo é o Livro do mercador (`Inventory2View`); só com esta variável de ambiente em "1" volta o painel anterior (`InventoryView`).
 const INVENTORY_CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
@@ -161,7 +163,10 @@ func _setup_gather_view(bridge: SimBridge) -> void:
 ## A interface da oficina (LW-148 T6): o painel (lista de receitas e botão Fabricar) e a barra da fabricação, no padrão do mercado para abrir e fechar: o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então só a tela lê o `interact`. A tecla perto da oficina chega pelo sinal da `InteractionView` (`workshop_requested`: abre o painel ou, com a fabricação
 ## pronta, conclui). `setup` que falha: a tela é descartada e a cena segue sem ela (a oficina vira um ponto comum).
 func _setup_workshop_view(bridge: SimBridge) -> void:
-	_workshop_view = WorkshopView.new()
+	if OS.get_environment(WORKSHOP_CLASSIC_ENV) == "1":
+		_workshop_view = WorkshopView.new()
+	else:
+		_workshop_view = Workshop2View.new()
 	_workshop_view.name = WORKSHOP_VIEW_NAME
 	add_child(_workshop_view)
 	var frozen: Array[Node] = [_player, _camera]
