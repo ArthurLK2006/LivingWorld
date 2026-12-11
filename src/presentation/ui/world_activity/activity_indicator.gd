@@ -1,0 +1,219 @@
+class_name ActivityIndicator
+extends Control
+## O indicador discreto de uma atividade no mundo (coleta, fabricação), preso a um ponto dele: a barra com o × de parar, um aviso curto e os "+N" que sobem e somem. Só desenha o que lhe mandam e não lê a simulação. O tempo anda por `tick` (a tela dona chama).
+
+signal stop_pressed
+
+## A altura do indicador sobre o ponto (m): acima da cabeça, sem cobrir o recurso.
+const HEIGHT_M: float = 2.2
+const BAR_SIZE: Vector2 = Vector2(104.0, 10.0)
+const STOP_SIZE_PX: float = 22.0
+const GAP_PX: float = 6.0
+const MESSAGE_SECONDS: float = 3.5
+const GAIN_SECONDS: float = 1.8
+const GAIN_RISE_PX: float = 46.0
+const GAIN_ICON_PX: float = 32.0
+## A folga até a beirada da tela quando o ponto está fora do quadro.
+const EDGE_PX: float = 80.0
+## Onde o indicador fica (fração da tela) sem câmera ou com o ponto atrás dela.
+const FALLBACK_AT: Vector2 = Vector2(0.5, 0.62)
+const OUTLINE_PX: int = 6
+const COLOR_TRACK: Color = Color(0.08, 0.086, 0.07, 0.68)
+const COLOR_RING: Color = Color(1.0, 1.0, 1.0, 0.4)
+const COLOR_FILL: Color = Color("ffd37a")
+## O × sob o mouse: o coral do botão principal.
+const COLOR_STOP_HOVER: Color = Color("d9694a")
+## Raio grande o bastante para barra, aviso e × virarem cápsulas.
+const CAPSULE_RADIUS_PX: int = 64
+const ROW_NAME: String = "ActivityRow"
+const BAR_NAME: String = "ActivityBar"
+const STOP_NAME: String = "ActivityStop"
+const COUNT_NAME: String = "ActivityCount"
+const MESSAGE_NAME: String = "ActivityMessage"
+const GAIN_NAME: String = "ActivityGain"
+const STOP_MARK: String = "×"
+
+var _camera: Camera3D
+var _point: Vector3 = Vector3.ZERO
+var _has_point: bool = false
+var _row: HBoxContainer
+var _bar: ProgressBar
+var _count: Label
+var _stop: Button
+var _message: Label
+var _message_left_s: float = 0.0
+var _gains: Array[Control] = []
+var _gain_ages_s: Array[float] = []
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row = Inventory2Nodes.add(self, HBoxContainer.new(), ROW_NAME) as HBoxContainer
+	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row.add_theme_constant_override(&"separation", int(GAP_PX))
+	_bar = Inventory2Nodes.add(_row, ProgressBar.new(), BAR_NAME) as ProgressBar
+	_bar.max_value = 1.0
+	_bar.step = 0.001
+	_bar.show_percentage = false
+	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bar.custom_minimum_size = BAR_SIZE
+	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var track: StyleBoxFlat = _pill_box(COLOR_TRACK)
+	track.border_color = COLOR_RING
+	track.set_border_width_all(1)
+	_bar.add_theme_stylebox_override(&"background", track)
+	_bar.add_theme_stylebox_override(&"fill", _pill_box(COLOR_FILL))
+	_count = Inventory2Nodes.label(_row, COUNT_NAME, Inventory2Theme.SMALL)
+	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_outline(_count)
+	_count.visible = false
+	_stop = Inventory2Nodes.add(_row, Button.new(), STOP_NAME) as Button
+	_stop.text = STOP_MARK
+	_stop.focus_mode = Control.FOCUS_NONE
+	_stop.button_mask = MOUSE_BUTTON_MASK_LEFT
+	_stop.custom_minimum_size = Vector2(STOP_SIZE_PX, STOP_SIZE_PX)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]:
+		var round_box: StyleBoxFlat = _pill_box(COLOR_STOP_HOVER if state == &"hover" else COLOR_TRACK)
+		_stop.add_theme_stylebox_override(state, round_box)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color"]:
+		_stop.add_theme_color_override(color_name, Color.WHITE)
+	_stop.pressed.connect(func() -> void: stop_pressed.emit())
+	_message = Inventory2Nodes.label(self, MESSAGE_NAME, Inventory2Theme.SMALL)
+	_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_message.add_theme_color_override(&"font_color", Color.WHITE)
+	var pill: StyleBoxFlat = _pill_box(COLOR_TRACK)
+	pill.content_margin_left = Inventory2Theme.MARGIN_PX + Inventory2Theme.TIGHT_PX
+	pill.content_margin_right = Inventory2Theme.MARGIN_PX + Inventory2Theme.TIGHT_PX
+	pill.content_margin_top = Inventory2Theme.TIGHT_PX
+	pill.content_margin_bottom = Inventory2Theme.TIGHT_PX
+	_message.add_theme_stylebox_override(&"normal", pill)
+	_row.visible = false
+	_message.visible = false
+
+
+## A câmera que diz onde o ponto aparece na tela.
+func follow(camera: Camera3D) -> void:
+	_camera = camera
+
+
+## O ponto do mundo (o pé do recurso ou da forja).
+func anchor(point: Vector3) -> void:
+	_point = point
+	_has_point = true
+	_place()
+
+
+## A barra (0 a 1), com o × só quando dá para parar por ele.
+func show_progress(fraction: float, can_stop: bool = true) -> void:
+	_bar.value = fraction
+	_stop.visible = can_stop
+	_row.visible = true
+	_place()
+
+
+func hide_progress() -> void:
+	_row.visible = false
+	_count.visible = false
+
+
+## Um texto curto ao lado da barra (o quanto a atividade já cumpriu); vazio, não aparece. Não é recompensa recebida: essa é o `gain`.
+func set_count(text: String) -> void:
+	_count.text = text
+	_count.visible = not text.is_empty()
+	_place()
+
+
+## Um aviso curto sobre a barra; com `seconds` 0 ele fica até `hide_message`.
+func show_message(text: String, seconds: float = MESSAGE_SECONDS) -> void:
+	_message.text = text
+	_message.visible = true
+	_message_left_s = seconds
+	_message.reset_size()
+	_place()
+
+
+func hide_message() -> void:
+	_message.visible = false
+	_message_left_s = 0.0
+
+
+## Um "+N" que sobe do ponto e some: o que o jogador acabou de receber.
+func gain(text: String, icon_id: String) -> void:
+	var line: HBoxContainer = Inventory2Nodes.add(self, HBoxContainer.new(), GAIN_NAME) as HBoxContainer
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not icon_id.is_empty():
+		Inventory2Nodes.icon(line, "ActivityGainIcon", icon_id, GAIN_ICON_PX).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label: Label = Inventory2Nodes.label(line, "ActivityGainText", Inventory2Theme.VALUE)
+	label.text = text
+	label.add_theme_font_size_override(&"font_size", Inventory2Theme.FONT_HEADING)
+	_outline(label)
+	line.reset_size()
+	_gains.append(line)
+	_gain_ages_s.append(0.0)
+	_place()
+
+
+## O aviso que fica até `hide_message` está na tela.
+func is_message_pinned() -> bool:
+	return _message.visible and _message_left_s <= 0.0
+
+
+## Os "+N" ainda na tela.
+func gain_count() -> int:
+	return _gains.size()
+
+
+func tick(delta_seconds: float) -> void:
+	if _message.visible and _message_left_s > 0.0:
+		_message_left_s -= delta_seconds
+		if _message_left_s <= 0.0:
+			_message.visible = false
+	for index: int in range(_gains.size() - 1, -1, -1):
+		_gain_ages_s[index] += delta_seconds
+		if _gain_ages_s[index] >= GAIN_SECONDS:
+			_gains[index].queue_free()
+			_gains.remove_at(index)
+			_gain_ages_s.remove_at(index)
+	_place()
+
+
+## Onde o ponto aparece na tela, sem sair do quadro.
+func screen_position() -> Vector2:
+	var area: Vector2 = get_viewport_rect().size if is_inside_tree() else size
+	var spot: Vector2 = area * FALLBACK_AT
+	if _has_point and _camera != null and _camera.is_inside_tree():
+		var above: Vector3 = _point + Vector3(0.0, HEIGHT_M, 0.0)
+		if not _camera.is_position_behind(above):
+			spot = _camera.unproject_position(above)
+	var edge: Vector2 = Vector2(EDGE_PX, EDGE_PX).min(area * 0.5)
+	return spot.clamp(edge, area - edge)
+
+
+func _place() -> void:
+	var at: Vector2 = screen_position()
+	var bar_size: Vector2 = _row.get_combined_minimum_size()
+	_row.size = bar_size
+	_row.position = (at - bar_size * 0.5).round()
+	var message_size: Vector2 = _message.get_combined_minimum_size()
+	_message.position = Vector2(at.x - message_size.x * 0.5, at.y - bar_size.y * 0.5 - message_size.y - GAP_PX).round()
+	for index: int in _gains.size():
+		var line: Control = _gains[index]
+		var age: float = _gain_ages_s[index] / GAIN_SECONDS
+		var line_size: Vector2 = line.get_combined_minimum_size()
+		line.position = Vector2(at.x - line_size.x * 0.5, at.y - line_size.y - GAIN_RISE_PX * age).round()
+		# Some só no fim da subida.
+		line.modulate.a = clampf((1.0 - age) * 2.5, 0.0, 1.0)
+
+
+## Letra branca com contorno escuro: lê-se sobre qualquer fundo do mundo.
+static func _outline(label: Label) -> void:
+	label.add_theme_color_override(&"font_color", Color.WHITE)
+	label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.05, 0.04, 0.9))
+	label.add_theme_constant_override(&"outline_size", OUTLINE_PX)
+
+
+static func _pill_box(fill: Color) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = fill
+	box.set_corner_radius_all(CAPSULE_RADIUS_PX)
+	return box
