@@ -36,3 +36,23 @@ static func gem(parent: Node, rarity: String, side: float) -> Inventory2Icon:
 	var made: Inventory2Icon = icon(parent, "Inv2Gem", Inventory2Icon.GEM, side)
 	made.modulate = Inventory2Theme.rarity_color(rarity)
 	return made
+
+
+## A barra de andamento (0 a 1) no tom do livro: trilho do fundo, preenchimento na cor de destaque, pontas redondas, sem número.
+static func bar(parent: Node, node_name: String, height: float) -> ProgressBar:
+	var made: ProgressBar = add(parent, ProgressBar.new(), node_name) as ProgressBar
+	made.max_value = 1.0
+	made.step = 0.001
+	made.show_percentage = false
+	made.custom_minimum_size = Vector2(0.0, height)
+	var track: StyleBoxFlat = StyleBoxFlat.new()
+	track.bg_color = Inventory2Theme.COLOR_BACK
+	track.border_color = Inventory2Theme.COLOR_BORDER
+	track.set_border_width_all(1)
+	track.set_corner_radius_all(int(height))
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = Inventory2Theme.COLOR_ACCENT
+	fill.set_corner_radius_all(int(height))
+	made.add_theme_stylebox_override("background", track)
+	made.add_theme_stylebox_override("fill", fill)
+	return made
