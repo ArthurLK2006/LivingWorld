@@ -1,61 +1,78 @@
-# Biblioteca visual da interface (levantamento, atualizado em 08/12/2026)
+# Kit de interface: identidade Clareira (atualizado em 14/12/2026)
 
-Pedido de Arthur: base visual comum, prática e reutilizável, sem motor de interface paralelo. Identidade: **"Livro do mercador"**, aprovada por Arthur em 08/12/2026 (variantes B1 grade e B2 livro-razão). Nem toda tela precisa ser um livro: o que se compartilha são letras, cores, materiais e peças.
+Identidade visual compartilhada do Living World. Arthur escolheu a maquete **R3 "Clareira"** e o indicador **I1** em 11/12. Está implementada em rascunho (#377 o tema, #371 a coleta, #372 a oficina). **Vira padrão quando Arthur validar jogando.** Antes dela valia o "Livro do mercador" (08/12): a organização do Inventário 2.0 continua a mesma; o que mudou foi a aparência.
 
-**Isto é levantamento, não implementação.** O código está no PR #331 (rascunho, ramo `ux-inv2-livro`); as letras e imagens, nos PRs #333 a #335. Regra do Maestro: componente comum **nasce com o primeiro uso** (o mercado será o primeiro).
+Regra do Maestro: componente comum **nasce com o segundo uso**. Sem motor de interface paralelo, sem classe-base de tela.
 
-## 1. Fundamentos
+## 1. Três níveis de interface (direção de Arthur, 14/12)
 
-| Item | Valor aprovado | Onde está |
+| Nível | Telas | Característica |
 |---|---|---|
-| Letra de título | IM Fell English SC (OFL) | `assets/ui/fontes/IMFeENsc28P.ttf` |
-| Letra de texto | EB Garamond, peso 500 e 700, e itálico (OFL) | `assets/ui/fontes/EBGaramond*.ttf` |
-| Tamanhos | título 25, nome 19, corpo 15, pequeno 13, carimbo 21 | `Inventory2Theme` |
-| Superfícies | pergaminho (`e9dab4`, fundo `d9c696`) e couro (`3a2314`, borda `8d6c34`) | `assets/ui/texturas/` |
-| Texto | `2b2116`; título `3a2415`; apagado `5a4630` | idem |
-| Destaque e avisos | vinho `7a2a1a`; aviso `8e2416`; âmbar `a8620f`; ouro `80520a` | idem |
-| Qualidade e raridade | comum `5a4630`, bem-feito `2f5e2a`, excelente `80520a`; raro `2d5a8e` | idem |
-| Cantos | chanfrados: botão 4, painel 5, janela 12 (px) | idem |
-| Espaços | margem 8, separação 6, justo 4; página 16 x 10 (px) | idem |
-| Véu | `Color(0.09, 0.055, 0.03, 0.55)`: o mundo continua visível | idem |
+| Gestão | inventário, mercado, fabricação | completa, organizada, com a identidade inteira |
+| Mundo | coleta, mineração, interações, andamento da forja | discreta, contextual e temporária, sem cartão fixo |
+| Combate | vida, habilidades, inimigos (ainda não feito) | legível, dinâmica, resposta imediata |
 
-## 2. Estados de interação
+## 2. Fundamentos
 
-| Estado | Como aparece | Não depende só de cor? |
+Valores no código: `src/presentation/ui/inventory2/inventory2_theme.gd` (`Inventory2Theme`).
+
+| Item | Valor |
+|---|---|
+| Título | **Lora** peso 600 (OFL), 23; nome 18; carimbo 19; coluna 13 |
+| Texto | **Figtree** 500 e 700 (OFL), corpo 14, pequeno 12 |
+| Capa e moldura | verde-azulado `3a808a`, faixa `4f929a`, filete `cfe9e2`, lombada `2a5c64` |
+| Páginas e janela | `fffdf7`; fundo `efe8da`; borda da folha `e0d7c2`; linha `d9d0bd` |
+| Texto | `2b2b35`; título `245e66`; apagado `656270` |
+| Destaque | verde `2e7d73` (seleção, progresso, foco) |
+| Ação principal | coral `d9694a` (apontado `e27a5b`, apertado `c25638`, degrau `a2442b`) |
+| Avisos | vermelho `bf3b30`; âmbar `c9820f`; ouro `9a610b` |
+| Qualidade e raridade | comum `656270`, bem-feito `2e7d4f`, excelente `9a610b`; raro `2d5a8e` |
+| Cantos (arredondados) | botão 9, painel 11, janela 24, cápsula 64 (px) |
+| Espaços | margem 8, justo 4; página 16 x 10 (px) |
+| Sombras | só onde algo se levanta: casa apontada ou selecionada e a janela |
+| Véu | o mundo continua visível atrás da janela |
+
+As texturas de couro e pergaminho e as letras IM Fell e EB Garamond ficaram **sem uso** (ainda no repositório).
+
+## 3. Componentes
+
+| Componente | Padrão | Onde está |
 |---|---|---|
-| Repouso / apontado / apertado | fundo do botão (`d9c596`, `e6d6ae`, `8e3320`) | n/a |
-| Selecionado | fundo vinho ou claro e borda de 2 px | sim (borda) |
-| Foco do teclado | película clara e borda | sim |
+| Janela | capa verde-azulada, páginas claras, cantos 24, centralizada (900x570 a 1400x820) | `Inventory2Window`, `Inventory2Layout` |
+| Botão principal | coral com degrau de 3 px; apertado desce 2 px | `Inventory2Theme.PRIMARY` |
+| Botão comum | branco com linha fina; foco com película verde | tema |
+| Abas e filtros | marcadores arredondados só em cima; pílulas | `Inventory2Layout` (ainda dentro do layout) |
+| Busca | cápsula | tema (`LineEdit`) |
+| Cartão de item | imagem, nome, estado, linhas chave/valor, botão principal | `Inventory2Card`; receita: `Workshop2Card` |
+| Casa de grade e linha de lista | imagem, nome, quantidade, selo, quebrada | `Inventory2Tiles`, `Inventory2Ledger` |
+| Dica ao pousar | papel claro, texto escuro | tema (`TooltipPanel`/`TooltipLabel`) |
+| Barra de progresso na gestão | verde, pontas redondas | `Inventory2Nodes.bar` |
+| Indicador no mundo | barra curta sobre o ponto, × para parar, "N de M", "+N" que sobe e some, aviso curto | `ui/world_activity/activity_indicator.gd` (coleta e forja) |
+| Ícones | imagem por id em `assets/ui/itens/` (provisórias); sem imagem, forma desenhada | `Inventory2Icon` |
+| Teclas | desenhadas como tecla | `Inventory2Hints` |
+| Confirmação | **ainda no estilo antigo** (`SaleConfirm`, `AbandonConfirm`); entra no Mercado 2.0 como peça única | `ui/market/` |
+
+## 4. Estados
+
+| Estado | Como aparece | Sem depender só de cor |
+|---|---|---|
+| Apontado / apertado | fundo claro esverdeado / botão desce | sim (posição) |
+| Selecionado | borda verde de 2 px e fundo claro | sim (borda) |
+| Foco do teclado | película e borda | sim |
 | Equipada | selo redondo com marca | sim (forma) |
-| Quebrada | palavra **quebrada** e imagem apagada (grade, lista, boneco, "Vestindo agora"; cartão com a frase "Quebrada") | sim (palavra) |
-| Indisponível | apagado, com "em breve" ou dica | sim (texto) |
-| Pausado | ações desligadas | parcial |
-| Aviso (peso acima do limite) | texto em vermelho com frase; barra com excesso depois da marca | sim (frase e marca) |
+| Quebrada | palavra "quebrada" e imagem apagada | sim (palavra) |
+| Indisponível | apagado, com texto ("em breve", motivo ou dica) | sim (texto) |
+| Vazio | frase curta ("Nada para mostrar.") | sim (texto) |
+| Aviso de limite | frase em vermelho; barra com o excesso depois da marca | sim (frase e marca) |
 
-## 3. Peças reutilizáveis
+## 5. Retorno de cada ação
 
-"Pronta" = pode servir a outra tela como está ou com troca pequena de parâmetros.
+Proporcional à importância: apertar mexe o botão; ganhar recurso mostra "+N" com a imagem e some; parar ou afastar-se mostra uma frase curta; recusa fica na tela enquanto a causa durar; concluir na forja mostra a peça pronta e a tecla. O "+N" conta **só o que entrou de fato na mochila**.
 
-| Peça | O que faz | Para o mercado |
-|---|---|---|
-| `Inventory2Theme` | papéis de letra, botão e painel | pronta; renomear só ao mover para pasta comum |
-| `Inventory2Window` | janela centralizada entre 900x570 e 1400x820 | pronta |
-| `Inventory2Icon` | imagem do item por id (`assets/ui/itens/`), com forma de reserva; moeda, cadeado, selo | pronta (bens e moeda já têm imagem) |
-| `Inventory2Tiles` | quadro de grade: imagem, nome, quantidade, selo, quebrada | adaptar: precisa de preço no quadro |
-| `Inventory2Ledger` | linha de livro-razão com cabeçalho de colunas | adaptar: colunas de preço e estoque |
-| `Inventory2Card` | ficha: imagem, nome, estado, linhas chave/valor, comparação, botão (compacta e grande) | pronta para bem e peça; falta o campo de quantidade da ordem |
-| `Inventory2Bar` | barra com marca de limite e excesso | pronta (carga depois da compra) |
-| `Inventory2Hints` | teclas desenhadas como tecla | pronta |
-| Abas e filtros | marcadores de categoria e pílulas (`Inventory2Layout`) | extrair: hoje estão dentro do layout |
-| `Inventory2Preview` / `Inventory2Stage` | imagem do personagem; placa grande com carimbo | só a placa serve ao mercado |
-| `Inventory2HiddenLayers` | esconde os textos da tela atrás de uma janela | pronta para qualquer tela cheia |
-| Confirmação | `SaleConfirm` e `AbandonConfirm` (mercado atual): mesmo molde duplicado | candidata a uma peça só, no mercado novo |
+## 6. O que ainda não existe
 
-Ainda **não existe**: controle de quantidade no estilo do livro (o mercado atual usa o `SpinBox` padrão), selo de preço, tabela com várias colunas ordenáveis, balança de comparação.
+Controle de quantidade no estilo da identidade (o mercado usa o campo padrão do motor), selo de preço, confirmação no estilo Clareira, comparação de equipamentos no mercado, notificação geral (só o aviso no mundo) e tudo do combate.
 
-## 4. Como compartilhar (sem motor)
+## 7. Limpeza futura (pequena e separada, depois da validação)
 
-1. Pasta `src/presentation/ui/common/` só com o que **duas telas** já usem. Sem classe-base de tela.
-2. Mover cada peça no PR que traz o segundo uso (Mercado 2.0), com os testes dela.
-3. O `MarketTheme` (cinza-azulado) sai quando a última tela deixar de usá-lo.
-4. Ordem sugerida: mercado, oficina e coleta, diálogos de confirmação; HUD e HUD de combate só em acordo com o Maestro.
+`assets/ui/texturas/couro.webp` e `pergaminho.webp`, as letras IM Fell e EB Garamond (um teste ainda cita a IM Fell) e `gather2_card.gd` com `gather2_card_data.gd` (cartão antigo da coleta) não são mais montados pelo jogo. Manter as telas antigas enquanto as variáveis `LW_*_CLASSIC` forem a alternativa de segurança. Apagar arquivo pede autorização de Arthur.
