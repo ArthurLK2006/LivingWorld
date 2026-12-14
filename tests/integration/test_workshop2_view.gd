@@ -212,16 +212,16 @@ func test_a_refused_conclusion_with_the_board_closed_stays_long_enough_to_be_rea
 	assert_true(_host.economy.request_transfer_goods(_actor_id, market_id, METAL, HELD).ok)
 	_advance(SWORD_MINUTES)
 	_workshop.refresh()
-	var ready: String = _away_message()
+	var ready_notice: String = _away_message()
 	_workshop.finish_craft()
 	var refusal: String = _away_message()
-	assert_ne(refusal, ready, "A forja recusa e diz por quê.")
+	assert_ne(refusal, ready_notice, "A forja recusa e diz por quê.")
 	assert_true(_model().is_active(), "A fabricação segue pendente.")
 	_workshop.refresh()
 	assert_eq(_away_message(), refusal, "A leitura seguinte não passa o aviso de pronta por cima.")
 	_workshop.tick(ActivityIndicator.MESSAGE_SECONDS + 1.0)
 	_workshop.refresh()
-	assert_eq(_away_message(), ready, "Depois do tempo dela, volta o aviso de pronta.")
+	assert_eq(_away_message(), ready_notice, "Depois do tempo dela, volta o aviso de pronta.")
 
 
 func _away_message() -> String:
