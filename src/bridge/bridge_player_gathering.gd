@@ -51,10 +51,10 @@ static func finish(character: CharacterModule, economy: EconomyModule, interacti
 			if not reach.ok:
 				return BridgePlayerGatheringReplies.FinishReply.new(reach)
 	var done: ActivityReplies.GatherResult = economy.request_finish_gather(actor_id, BridgePlayerEconomy.piece_weight(character, actor_id))
-	return BridgePlayerGatheringReplies.FinishReply.new(done.result, done.quantity, done.good_id)
+	return BridgePlayerGatheringReplies.FinishReply.new(done.result, done.quantity, done.good_id, done.delivered_now)
 
 
-## CANCELA a coleta do ator, e entra a parte cumprida (P55; a resposta da economia diz quanto veio): o ator é um personagem do `character` (senão, o código dele) e UMA leitura da atividade (`peek_activity`; a falha dela volta como veio). Só com uma COLETA em curso há cancelamento:
+## CANCELA a coleta do ator; as unidades já cumpridas ficam e não há parte (18.10; a resposta da economia diz quanto ainda entrou): o ator é um personagem do `character` (senão, o código dele) e UMA leitura da atividade (`peek_activity`; a falha dela volta como veio). Só com uma COLETA em curso há cancelamento:
 ## sem atividade, ou com uma FABRICAÇÃO em curso, é sucesso SEM efeito e a fabricação continua (quem a cancela é `request_cancel_craft`).
 static func cancel(character: CharacterModule, economy: EconomyModule, actor_id: int) -> Result:
 	var known: CharacterQuery = character.peek_character(actor_id)
@@ -94,9 +94,10 @@ static func view(character: CharacterModule, economy: EconomyModule, actor_id: i
 	var node: ResourceNodeReplies.ResourceNodeQuery = economy.peek_resource_node(activity.target_id)
 	if not node.result.ok:
 		return BridgePlayerGatheringReplies.GatherViewReply.new(node.result)
-	var reply: BridgePlayerGatheringReplies.GatherViewReply = BridgePlayerGatheringReplies.GatherViewReply.new(Result.success(), true, activity.target_id, node.poi_id, node.good_id, activity.started_minute, activity.ends_minute, activity.remaining_minutes, activity.quantity)
-	# P55: o que entraria se parasse agora (ainda não está na mochila); a conta é da economia.
-	reply.done_quantity = economy.peek_gather_part(actor_id, BridgePlayerEconomy.piece_weight(character, actor_id))
+	# A economia guarda o que FALTA; o total (`quantity`) soma o que já entrou na mochila (`done_quantity`, 18.10).
+	var delivered: int = economy.peek_gather_delivered(actor_id)
+	var reply: BridgePlayerGatheringReplies.GatherViewReply = BridgePlayerGatheringReplies.GatherViewReply.new(Result.success(), true, activity.target_id, node.poi_id, node.good_id, activity.started_minute, activity.ends_minute, activity.remaining_minutes, activity.quantity + delivered)
+	reply.done_quantity = delivered
 	return reply
 
 
