@@ -140,3 +140,19 @@ func _node(node_id: String, good: String, stock: int, max_stock: int) -> BridgeP
 
 func _finish(quantity: int, good: String) -> BridgePlayerGatheringReplies.FinishReply:
 	return BridgePlayerGatheringReplies.FinishReply.new(Result.success(), quantity, good)
+
+
+class TotalOnlyReply:
+	extends RefCounted
+	var quantity: int = 3
+
+
+class UnitByUnitReply:
+	extends RefCounted
+	var quantity: int = 3
+	var delivered_now: int = 1
+
+
+func test_the_gain_uses_only_what_entered_in_that_request() -> void:
+	assert_eq(Gather2Presenter.entered_now(TotalOnlyReply.new()), 3, "Regra de hoje: a entrega traz tudo.")
+	assert_eq(Gather2Presenter.entered_now(UnitByUnitReply.new()), 1, "Uma a uma: só o que entrou agora, sem contar em dobro.")

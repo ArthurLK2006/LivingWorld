@@ -55,6 +55,12 @@ static func delivered(reply: BridgePlayerGatheringReplies.FinishReply, model: Ga
 	return data
 
 
+## Quanto entrou NAQUELE pedido de entrega. Na coleta uma a uma a resposta traz o total em `quantity` e a parte de agora em `delivered_now`; sem esse campo, é o total.
+static func entered_now(reply: Object) -> int:
+	var entered: Variant = reply.get(&"delivered_now")
+	return int(reply.get(&"quantity")) if entered == null else int(entered)
+
+
 ## O "+N" que sobe do recurso: a quantidade e o nome do bem que entrou na mochila.
 static func gain_text(good_id: String, quantity: int, texts: UiText) -> String:
 	return texts.get_text(KEY_RESULT, {"quantity": quantity, "good": texts.get_text(KEY_GOOD_NAME % good_id)})
