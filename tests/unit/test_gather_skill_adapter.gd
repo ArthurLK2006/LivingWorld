@@ -16,8 +16,8 @@ const DIFFICULTY: int = 5
 const OTHER_DIFFICULTY: int = 2
 const QUANTITY: int = 3
 const UNKNOWN_ACTOR: int = 987654
-## Madeira (`resource_nodes.json`): 10 minutos e dificuldade 5.
-const WOOD_MINUTES: int = 10
+## Madeira (`resource_nodes.json`): 5 minutos e dificuldade 5.
+const WOOD_MINUTES: int = 5
 const WOOD_DIFFICULTY: int = 5
 const IDLE_STEPS: int = 30
 const FEW_STEPS: int = 5

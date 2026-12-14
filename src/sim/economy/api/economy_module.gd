@@ -53,6 +53,8 @@ var _world: WorldModule
 var _last_hour: int = 0
 ## A porta de entrega do item forjado (LW-148 T2b; 18.11): CAMPO DO MÓDULO, fora do `_state` (não é estado de jogo e não vai no save), então o `on_load` não a apaga; o `app` a injeta na montagem (`set_forge_delivery_port`). Nula = não ligada: o `request_finish_craft` recusa com `ECON_NO_DELIVERY` e o material nunca é destruído.
 var _forge_port: ForgeDeliveryPort
+## A porta do peso das peças, usada pela entrega da coleta no passo do relógio (18.10).
+var _weight_port: PieceWeightPort
 ## A porta de venda do equipamento (LW-148c C5-T3; 18.12): CAMPO DO MÓDULO como a da forja (o `on_load` não a apaga); o `app` a injeta na montagem (`set_item_sale_port`). Nula = não ligada: a venda recusa com `ECON_NO_SALE_PORT` e nada muda.
 var _sale_port: ItemSalePort
 ## A FALHA DE INTEGRIDADE (a dupla falha da conclusão ou o `deliver` sem resultado utilizável, 18.11; a dupla falha da venda ou o `take` sem resposta válida, 18.12): o texto técnico, vazio = íntegro. NÃO é salva, de propósito (o save só tem estado íntegro); o `validate()` a acusa, a fabricação e a venda ficam bloqueadas e o `on_load` a limpa.
@@ -102,6 +104,9 @@ func tick(_elapsed_minutes: int) -> void:
 	if _state.markets == null or _clock == null:
 		return
 	EconomyRuntime.check_arrivals(_state, _world, _events, _clock.total_minutes())
+	# 18.10 (14/12): cada unidade da coleta do jogador entra quando se cumpre; sem coleta, nada a fazer.
+	if not _state.activities.is_pristine():
+		Gathering.new(_state).deliver_due(_clock.total_minutes(), _weight_port)
 	var hour: int = _current_hour()
 	while _last_hour < hour:
 		_last_hour += 1
@@ -298,7 +303,7 @@ func request_start_gather(owner_id: int, node_id: String, tier_id: String, carri
 	return Gathering.new(_state).start(owner_id, node_id, tier_id, _now(), _ids, carried_item_weight)
 
 
-## O FIM da coleta (LW-160c2; 18.10), feito pelo `Gathering`: no minuto de `ends_minute` ou depois, entrega `min(rendimento, estoque do nó, o que cabe)` por TRANSFERÊNCIA nó para jogador (materializa a regeneração antes) e encerra a atividade, UMA vez: o segundo pedido é `ECON_NO_ACTIVITY`. Nó vazio no fim encerra com `quantity` 0; nada cabe é `ECON_CAPACITY_EXCEEDED` e a atividade fica. Publica o `GoodsGathered` UMA vez, só se o resultado é ok e `quantity` é 1 ou mais, depois de o estado mudar.
+## O FIM da coleta (LW-160c2; 18.10), feito pelo `Gathering`: no minuto de `ends_minute` ou depois, entrega o que falta, `min(resto, estoque do nó, o que cabe)`, por TRANSFERÊNCIA nó para jogador (materializa a regeneração antes) e encerra a atividade, UMA vez: o segundo pedido é `ECON_NO_ACTIVITY`. A resposta traz o total da coleta (`quantity`) e o que entrou agora (`delivered_now`). Nada cabe sem nada ter entrado antes é `ECON_CAPACITY_EXCEEDED` e a atividade fica. Publica o `GoodsGathered` UMA vez, com o total, só se o resultado é ok e o total é 1 ou mais, depois de o estado mudar.
 ## Falhas: `ECON_NO_ACTIVITY`, `ECON_ACTIVITY_NOT_DONE`, `ECON_OWNER_CLOSED` (ou `ECON_UNKNOWN_OWNER`), `ECON_UNKNOWN_NODE` e `ECON_CAPACITY_EXCEEDED`; nada muda se falha.
 ## O que cabe é medido com as PEÇAS (`carried_item_weight`) somadas aos bens.
 func request_finish_gather(owner_id: int, carried_item_weight: int = 0) -> ActivityReplies.GatherResult:
@@ -308,14 +313,19 @@ func request_finish_gather(owner_id: int, carried_item_weight: int = 0) -> Activ
 	return done
 
 
-## CANCELA a atividade do dono, coleta ou produção (LW-160c2 e LW-148 T2b; 18.10 e 18.11). Na coleta (P55) entra a parte cumprida, medida com as PEÇAS (`carried_item_weight`) somadas aos bens, e a resposta (`ActivityReplies.CancelResult`) diz quanto veio; sem evento. Na `craft` nada entra nem sai (o material só sai no `finish`). Sem atividade (ou dono que nem existe) é sucesso sem efeito. Quem decide cancelar (o jogador saiu do alcance, abriu outra tela) é a ponte.
+## CANCELA a atividade do dono, coleta ou produção (LW-160c2 e LW-148 T2b; 18.10 e 18.11). Na coleta não há parte: entra só o que já se cumpriu e ainda não tinha entrado, medido com as PEÇAS (`carried_item_weight`) somadas aos bens, e a resposta (`ActivityReplies.CancelResult`) diz quanto; sem evento. Na `craft` nada entra nem sai (o material só sai no `finish`). Sem atividade (ou dono que nem existe) é sucesso sem efeito. Quem decide cancelar (o jogador saiu do alcance, abriu outra tela) é a ponte.
 func request_cancel_activity(owner_id: int, carried_item_weight: int = 0) -> Result:
 	return Gathering.new(_state).cancel(owner_id, _now(), carried_item_weight)
 
 
-## SÓ LEITURA (P55): quanto a coleta em curso do dono entregaria se parasse agora (0 sem coleta).
-func peek_gather_part(owner_id: int, carried_item_weight: int = 0) -> int:
-	return Gathering.new(_state).part_now(owner_id, _now(), carried_item_weight)
+## SÓ LEITURA (18.10): quantas unidades da coleta em curso do dono já entraram na mochila (0 sem coleta).
+func peek_gather_delivered(owner_id: int) -> int:
+	return Gathering.new(_state).delivered_in(owner_id)
+
+
+## Liga a PORTA do peso das peças (18.10): o `app` a injeta na montagem (o `PieceWeightAdapter`); nos testes é um duplo. Campo do módulo, fora do `_state`. Nula: peso 0.
+func set_piece_weight_port(port: PieceWeightPort) -> void:
+	_weight_port = port
 
 
 ## Liga a PORTA de entrega do item forjado (LW-148 T2b; 18.11): o `app` a injeta na montagem (o `ForgeDeliveryAdapter`, que chama o `character`); nos testes é um duplo. Campo do módulo, fora do `_state`: o `on_load` não a apaga. Nula desliga (o `finish` recusa com `ECON_NO_DELIVERY`).
