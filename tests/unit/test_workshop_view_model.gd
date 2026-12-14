@@ -16,7 +16,7 @@ const UNKNOWN_ACTOR: int = 999999
 const MAX_STEPS: int = 200
 ## Os números da espada (`forge_recipes.json`): 3 de metal, 20 minutos, qualidade 30 (Comum).
 const SWORD_METAL: int = 3
-const SWORD_MINUTES: int = 20
+const SWORD_MINUTES: int = 18
 const SWORD_QUALITY: int = 30
 const FIFTH: int = 5
 ## A armadura leve: 4 de metal e 30 minutos (terços que não dão porcentagem exata).
@@ -163,12 +163,12 @@ func test_the_session_numbers_and_progress_come_from_what_the_simulation_decided
 	assert_eq(_model.percent(), 0)
 	_advance(FIFTH)
 	_refresh()
-	assert_eq([_model.remaining_minutes(), _model.percent()], [SWORD_MINUTES - FIFTH, 25], "Cinco de vinte: 25%.")
-	assert_almost_eq(_model.progress(), 0.25, 0.0001)
+	assert_eq([_model.remaining_minutes(), _model.percent()], [SWORD_MINUTES - FIFTH, 27], "Cinco de dezoito: 27%.")
+	assert_almost_eq(_model.progress(), 5.0 / 18.0, 0.0001)
 	assert_false(_model.is_done(), "Ainda não.")
 	_advance(SWORD_MINUTES - FIFTH - 1)
 	_refresh()
-	assert_eq([_model.remaining_minutes(), _model.percent(), _model.is_done()], [1, 95, false], "Falta um minuto: 95% e ainda não pronta (nunca arredonda para cima).")
+	assert_eq([_model.remaining_minutes(), _model.percent(), _model.is_done()], [1, 94, false], "Falta um minuto: 94% e ainda não pronta (nunca arredonda para cima).")
 	_advance(1)
 	_refresh()
 	assert_true(_model.is_done(), "Sem minutos por esperar: pronta.")
@@ -189,17 +189,17 @@ func test_the_session_numbers_and_progress_come_from_what_the_simulation_decided
 
 func test_the_percent_is_never_rounded_up_even_when_the_division_is_not_exact() -> void:
 	_open_game()
-	assert_true(_host.character.request_learn_recipe(_actor_id, LIGHT_RECIPE).ok, "O instrutor ensina a armadura leve (30 minutos).")
+	assert_true(_host.character.request_learn_recipe(_actor_id, LIGHT_RECIPE).ok, "O instrutor ensina a armadura leve (26 minutos).")
 	_give_metal(LIGHT_METAL)
 	var started: BridgePlayerCraftingReplies.StartCraftReply = _bridge.request_start_craft(_actor_id, LIGHT_RECIPE)
 	assert_true(started.result.ok, started.result.message)
 	_advance(TEN_MINUTES)
 	_refresh()
-	assert_eq([_model.remaining_minutes(), _model.percent()], [2 * TEN_MINUTES, 33], "10 de 30 é 33,3%: mostra 33 (arredondar para cima daria 34).")
-	assert_almost_eq(_model.progress(), 1.0 / 3.0, 0.0001)
+	assert_eq([_model.remaining_minutes(), _model.percent()], [16, 38], "10 de 26 é 38,5%: mostra 38 (arredondar para cima daria 39).")
+	assert_almost_eq(_model.progress(), 10.0 / 26.0, 0.0001)
 	_advance(TEN_MINUTES)
 	_refresh()
-	assert_eq([_model.remaining_minutes(), _model.percent()], [TEN_MINUTES, 66], "20 de 30 é 66,7%: mostra 66 (arredondar daria 67).")
+	assert_eq([_model.remaining_minutes(), _model.percent()], [6, 76], "20 de 26 é 76,9%: mostra 76 (arredondar daria 77).")
 
 
 func test_the_skill_line_the_equipment_list_and_the_copies() -> void:
