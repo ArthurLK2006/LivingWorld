@@ -150,7 +150,7 @@ Os códigos `ore` e `metal` **não mudam** (só o nome mostrado), então os save
 |---|---|
 | Maestro | juntar o #386 e as fatias; registrar ECO-3 e ECO-4 como proposta na fila; atributos de combate por material |
 | Arte | ícones de minério e barra por material; picareta e machado por nível (há modelos na biblioteca, sem aceite) |
-| UX/UI | mostrar nível da ferramenta, requisito do nó, material da peça e a cotação já com a queda (precisa vir pronto da leitura) |
+| UX/UI | mostrar nível da ferramenta, requisito do nó e material da peça. A oferta de venda já chega da leitura com a queda (E1) |
 
 ## 11. Decisões que dependem de Arthur
 
