@@ -13,9 +13,9 @@ const METAL: String = "metal"
 const SKILL: String = "forging"
 const HELD: int = 6
 const SWORD_METAL: int = 3
-const SWORD_MINUTES: int = 20
-const LIGHT_MINUTES: int = 30
-const HALF_MINUTES: int = 10
+const SWORD_MINUTES: int = 18
+const LIGHT_MINUTES: int = 26
+const HALF_MINUTES: int = 9
 const QUARTER_MINUTES: int = 5
 const DIFFICULTY: int = 20
 const BESIDE_M: float = 2.0
@@ -33,7 +33,7 @@ const TEXT_NO_MATERIAL: String = "Você não tem material suficiente."
 const TEXT_TOO_HEAVY: String = "Você não consegue carregar mais nada."
 const TEXT_TOO_FAR: String = "Você está longe demais. Chegue mais perto da oficina."
 const TEXT_UNAVAILABLE: String = "A oficina não está disponível agora."
-const TEXT_SWORD_DETAILS: String = "Metal 3 (você tem %d) · 20 min · Qualidade: Comum (30)"
+const TEXT_SWORD_DETAILS: String = "Metal 3 (você tem %d) · 18 min · Qualidade: Comum (30)"
 const TEXT_LIGHT_HINT: String = "Travada: patamar Profissional"
 const TEXT_HEAVY_HINT: String = "Travada: patamar Mestre"
 const TEXT_KIT_PACK: String = "Na mochila: Espada (Comum) · Armadura leve (Comum)"
@@ -302,14 +302,14 @@ func test_the_whole_cycle_start_the_bar_the_early_key_the_finish_and_a_second_cy
 	assert_true(_label(WorkshopLayout.NOTICE_NAME).visible)
 	assert_true(_bar().visible and _label(WorkshopLayout.PROGRESS_NAME).visible, "A barra aparece com a sessão.")
 	assert_eq(_label(WorkshopLayout.PROGRESS_NAME).text, "Fabricando Espada… 0%")
-	assert_eq(_label(WorkshopLayout.REMAINING_NAME).text, "Faltam 20 min")
+	assert_eq(_label(WorkshopLayout.REMAINING_NAME).text, "Faltam 18 min")
 	assert_almost_eq(_bar().value, 0.0, BAR_TOLERANCE)
 	assert_eq(_metal(), HELD, "O metal só é gasto na conclusão.")
 	assert_eq(_body.process_mode, Node.PROCESS_MODE_INHERIT, "Fechou: o jogador está solto.")
 	_advance(HALF_MINUTES)
 	_workshop.refresh()
 	assert_eq(_label(WorkshopLayout.PROGRESS_NAME).text, "Fabricando Espada… 50%", "O tempo passa pelo relógio do jogo.")
-	assert_eq(_label(WorkshopLayout.REMAINING_NAME).text, "Faltam 10 min")
+	assert_eq(_label(WorkshopLayout.REMAINING_NAME).text, "Faltam 9 min")
 	assert_almost_eq(_bar().value, 0.5, BAR_TOLERANCE)
 	_interaction.refresh()
 	assert_eq(_prompt.text, "[E] Oficina", "Antes da hora o aviso segue Oficina.")
@@ -473,23 +473,23 @@ func test_save_and_load_in_the_middle_of_the_craft_bring_the_same_bar_back_witho
 	_start_a_sword()
 	_advance(8)
 	_workshop.refresh()
-	assert_eq(_label(WorkshopLayout.PROGRESS_NAME).text, "Fabricando Espada… 40%")
+	assert_eq(_label(WorkshopLayout.PROGRESS_NAME).text, "Fabricando Espada… 44%")
 	assert_true(_app.quick_save().ok, "O jogo salva no meio da fabricação.")
 	_advance(6)
 	_workshop.refresh()
-	assert_eq(_label(WorkshopLayout.PROGRESS_NAME).text, "Fabricando Espada… 70%", "O jogo seguiu.")
+	assert_eq(_label(WorkshopLayout.PROGRESS_NAME).text, "Fabricando Espada… 77%", "O jogo seguiu.")
 	assert_true(_app.quick_load().ok, "E o load devolve o mundo salvo.")
 	_workshop.refresh()
 	assert_true(_bar().visible, "A vista antiga volta com a barra.")
-	assert_eq(_label(WorkshopLayout.PROGRESS_NAME).text, "Fabricando Espada… 40%", "A mesma barra de antes do load.")
-	assert_almost_eq(_bar().value, 0.4, BAR_TOLERANCE)
-	assert_eq(_label(WorkshopLayout.REMAINING_NAME).text, "Faltam 12 min")
+	assert_eq(_label(WorkshopLayout.PROGRESS_NAME).text, "Fabricando Espada… 44%", "A mesma barra de antes do load.")
+	assert_almost_eq(_bar().value, 8.0 / 18.0, BAR_TOLERANCE)
+	assert_eq(_label(WorkshopLayout.REMAINING_NAME).text, "Faltam 10 min")
 	assert_ne(_label(WorkshopLayout.NOTICE_NAME).text, TEXT_CANCELLED, "O load não é cancelamento.")
 	var fresh: WorkshopView = WorkshopView.new()
 	add_child_autofree(fresh)
 	assert_true(fresh.setup(_app.peek_bridge(), _texts, _actor_id, []), "A cena recriada monta uma vista nova sobre a ponte renovada.")
-	assert_eq((fresh.find_child(WorkshopLayout.PROGRESS_NAME, true, false) as Label).text, "Fabricando Espada… 40%", "A vista nova mostra a mesma barra.")
-	assert_almost_eq((fresh.find_child(WorkshopLayout.BAR_NAME, true, false) as ProgressBar).value, 0.4, BAR_TOLERANCE)
+	assert_eq((fresh.find_child(WorkshopLayout.PROGRESS_NAME, true, false) as Label).text, "Fabricando Espada… 44%", "A vista nova mostra a mesma barra.")
+	assert_almost_eq((fresh.find_child(WorkshopLayout.BAR_NAME, true, false) as ProgressBar).value, 8.0 / 18.0, BAR_TOLERANCE)
 	_advance(12)
 	_workshop.refresh()
 	_interaction.refresh()

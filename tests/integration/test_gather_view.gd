@@ -16,7 +16,7 @@ const ORE: String = "ore"
 const BREAD: String = "bread"
 const TOOL: String = "tool"
 const UNKNOWN_ACTOR: int = 999999
-const WOOD_MINUTES: int = 10
+const WOOD_MINUTES: int = 9
 const HALF_MINUTES: int = 5
 const BESIDE_M: float = 2.0
 const NEAR_M: float = 1.0
@@ -207,11 +207,11 @@ func test_the_bar_walks_with_the_time_and_the_view_delivers_by_itself_exactly_on
 	_start_gathering()
 	_advance(HALF_MINUTES)
 	_gather.refresh()
-	assert_eq(_label(GatherView.PROGRESS_NAME).text, "Coletando Madeira… 50%")
-	assert_almost_eq(_bar().value, 0.5, BAR_TOLERANCE)
-	_advance(HALF_MINUTES - 1)
+	assert_eq(_label(GatherView.PROGRESS_NAME).text, "Coletando Madeira… 55%")
+	assert_almost_eq(_bar().value, 5.0 / 9.0, BAR_TOLERANCE)
+	_advance(WOOD_MINUTES - HALF_MINUTES - 1)
 	_gather.refresh()
-	assert_eq(_label(GatherView.PROGRESS_NAME).text, "Coletando Madeira… 90%")
+	assert_eq(_label(GatherView.PROGRESS_NAME).text, "Coletando Madeira… 88%")
 	assert_eq([_delivered.size(), _owned(WOOD)], [0, 0], "Faltando 1 minuto, nada foi entregue.")
 	var expected: int = _bridge.peek_gather(_actor_id).quantity
 	assert_gt(expected, 0, "A coleta rende madeira.")
@@ -286,9 +286,9 @@ func test_walking_out_of_reach_cancels_and_the_bar_goes_away() -> void:
 	assert_false(_bar().visible or _label(GatherView.PROGRESS_NAME).visible, "Cancelada: a barra some.")
 	_advance(WOOD_MINUTES)
 	_gather.refresh()
-	assert_eq([_owned(WOOD), _delivered.size()], [0, 0], "Cancelada: nada entregue, nem depois do tempo que faltava.")
+	assert_eq([_owned(WOOD), _delivered.size()], [1, 0], "Afastou no meio (5 de 9 minutos): entra a parte cumprida, sem o evento, e nada mais depois.")
 	assert_true(_label(GatherView.RESULT_NAME).visible)
-	assert_eq(_label(GatherView.RESULT_NAME).text, "Você se afastou: a coleta foi cancelada.", "Cancelada: o aviso da chave de cancelamento, sem nenhuma entrega.")
+	assert_eq(_label(GatherView.RESULT_NAME).text, "Você se afastou: a coleta foi cancelada.", "Cancelada: o aviso da chave de cancelamento.")
 	_assert_no_missing_text()
 	_gather.tick(GatherView.RESULT_TEXT_SECONDS + 1.0)
 	assert_false(_label(GatherView.RESULT_NAME).visible, "O aviso some depois de alguns segundos.")
