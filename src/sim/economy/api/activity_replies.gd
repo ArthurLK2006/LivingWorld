@@ -21,7 +21,7 @@ class ActivityQuery:
 		result = query_result
 
 
-## A resposta do cancelamento (`request_cancel_activity`; P55): um `Result` de sucesso que também diz quanto ENTROU na parada da coleta (`good_id` vazio quando não havia coleta a entregar: fabricação ou nada).
+## A resposta do cancelamento (`request_cancel_activity`; 18.10, emenda de 14/12): um `Result` de sucesso que também diz quanto ENTROU na parada da coleta (`good_id` vazio quando não havia coleta a entregar: fabricação ou nada).
 class CancelResult:
 	extends Result
 

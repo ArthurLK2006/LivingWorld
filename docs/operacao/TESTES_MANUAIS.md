@@ -37,7 +37,7 @@ Para conferir o primeiro ciclo jogável de uma vez, na cópia jogável, **nesta 
 4. **Chegar a até 3 m.** Aparece o aviso **"[E] Coletar"**.
 5. **Apertar E.** Aparece a barra **"Coletando Madeira... N%"**. A coleta de madeira dura 5 minutos de jogo, cerca de 6 s a 1× (3 s com a tecla 2).
 6. **Receber.** Cada madeira entra sozinha na mochila assim que é coletada; a última, no fim (a linha "Mochila" mostra os itens e o peso, por exemplo "Peso: 27 de 60": o total soma os bens e as peças do kit, 10). O rendimento é **3** madeiras como Aprendiz, **4** como Profissional e **6** como Mestre.
-7. **Conferir a proficiência.** A linha **"Coleta: Aprendiz, nível N, pontos: P"** sobe a cada coleta. (Chegar a Profissional leva umas 2,6 horas reais a 1×: é o que o playtest deve dizer se está lento.)
+7. **Conferir a proficiência.** A linha **"Coleta: Aprendiz, nível N, pontos: P"** sobe a cada coleta. (Chegar a Profissional pede cerca de 650 coletas: de barra são perto de 1,3 h a 1×, mas os pontos se renovam devagar e a conta fica em pelo menos umas 11 h reais. É o que o playtest deve dizer se está lento.)
 8. **Cancelar.** Aperte **E**, e no meio da barra ande mais de 3 m (segure S por cerca de 1 s): a barra some e aparece **"Você se afastou: a coleta foi cancelada."**; o que já tinha entrado fica na mochila e o resto não entra.
 9. **Encher a mochila.** Repita até encher (com o kit e a ferramenta, a **3ª coleta** quase enche e a **4ª já não começa**): aparece **"Você não consegue carregar mais nada."**. Se só parte da coleta couber, entra essa parte e o resto fica no bosque.
 10. **Minério.** A jazida fica a leste, em (760, 625) (marcador cinza-azulado); funciona igual, dura 7 minutos e rende **2**, **3** e **4** por patamar.
