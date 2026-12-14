@@ -65,7 +65,8 @@ func _deliver() -> void:
 
 
 func _on_stop_pressed() -> void:
-	if not _bridge.request_cancel_gather(_actor_id).ok:
+	# Com o relógio parado nada é enviado (o contrato da coleta).
+	if _is_game_paused() or not _bridge.request_cancel_gather(_actor_id).ok:
 		return
 	_model.refresh(_bridge, _actor_id)
 	# Foi o jogador que parou: o aviso de "você se afastou" da base não vale para esta.
@@ -88,12 +89,15 @@ func _show() -> void:
 		# Um aviso preso à coleta que não existe mais sai junto.
 		if _indicator.is_message_pinned():
 			_indicator.hide_message()
-		_forget()
+		# Se acabou por outro caminho (a tecla entregou), o que entrou ainda é dito.
+		_gain_what_came_in()
 		return
 	var good_id: String = _model.good_id()
 	var held: int = _held(good_id)
 	if _model.started_minute() != _seen_minute:
-		_indicator.hide_message()
+		# A recusa de uma entrega feita nesta mesma leitura fica na tela.
+		if not (_model.is_done() and _delivery_refused):
+			_indicator.hide_message()
 	elif held > _seen_held:
 		_gain(good_id, held - _seen_held)
 	_seen_minute = _model.started_minute()
@@ -102,7 +106,8 @@ func _show() -> void:
 	var poi_id: String = _poi_of(_model.node_id())
 	if _points.has(poi_id):
 		_indicator.anchor(_points[poi_id])
-	_indicator.show_progress(_model.progress())
+	# Pausado o × não envia nada: ele some.
+	_indicator.show_progress(_model.progress(), not _is_game_paused())
 	_indicator.set_count(_so_far())
 
 
