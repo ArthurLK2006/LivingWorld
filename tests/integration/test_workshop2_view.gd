@@ -203,6 +203,31 @@ func test_the_scene_mounts_the_board_and_the_variable_brings_the_panel_back() ->
 		OS.set_environment(CLASSIC_ENV, old)
 
 
+func test_a_refused_conclusion_with_the_board_closed_stays_long_enough_to_be_read() -> void:
+	_workshop.open()
+	_workshop.start_craft(SWORD_RECIPE)
+	_workshop.close()
+	# O metal sai da mochila antes de concluir: a forja recusa (o material só é cobrado na conclusão).
+	var market_id: int = _host.economy.peek_market_of(SETTLEMENT).market_id
+	assert_true(_host.economy.request_transfer_goods(_actor_id, market_id, METAL, HELD).ok)
+	_advance(SWORD_MINUTES)
+	_workshop.refresh()
+	var ready: String = _away_message()
+	_workshop.finish_craft()
+	var refusal: String = _away_message()
+	assert_ne(refusal, ready, "A forja recusa e diz por quê.")
+	assert_true(_model().is_active(), "A fabricação segue pendente.")
+	_workshop.refresh()
+	assert_eq(_away_message(), refusal, "A leitura seguinte não passa o aviso de pronta por cima.")
+	_workshop.tick(ActivityIndicator.MESSAGE_SECONDS + 1.0)
+	_workshop.refresh()
+	assert_eq(_away_message(), ready, "Depois do tempo dela, volta o aviso de pronta.")
+
+
+func _away_message() -> String:
+	return (_workshop.indicator().find_child(ActivityIndicator.MESSAGE_NAME, true, false) as Label).text
+
+
 func _make_a_sword() -> void:
 	_workshop.activate()
 	_workshop.card_of(SWORD_RECIPE).make_button().pressed.emit()

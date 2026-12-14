@@ -192,9 +192,12 @@ func _show_indicator(is_active: bool, is_done: bool) -> void:
 			_indicator.hide_message()
 		return
 	_anchor_forge()
-	_indicator.show_progress(_model.progress(), not is_done)
+	# Pausado o cancelar não é enviado: o × some.
+	_indicator.show_progress(_model.progress(), not is_done and not _is_paused)
 	if is_done:
-		_indicator.show_message(_texts.get_text(KEY_READY_AWAY, {"item": _item_name(_model.item_def_id()), "interact_key": _key_of(InputActions.INTERACT)}), 0.0)
+		# Uma recusa recém-dita (peso) fica o tempo dela antes de o aviso de pronta voltar.
+		if _notice_left_s <= 0.0:
+			_indicator.show_message(_texts.get_text(KEY_READY_AWAY, {"item": _item_name(_model.item_def_id()), "interact_key": _key_of(InputActions.INTERACT)}), 0.0)
 	elif _indicator.is_message_pinned():
 		_indicator.hide_message()
 
