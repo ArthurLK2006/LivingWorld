@@ -21,6 +21,7 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 | Inventário 2.0 (M3) | Livro (08/12), aparência agora R3 | no `main` no estilo do livro; R3 no #377 | feita na junção | sim (#364) | sim; `LW_INVENTORY_CLASSIC=1` volta ao painel antigo | não | #377 | jogar com o R3 |
 | Coleta (M4) | barra sobre o recurso, I1 (11/12) | #371, rascunho, com o #376 | 14/12, achados corrigidos | não | não (tela antiga) | não | avaliação | na versão de teste |
 | Oficina (M4) | quadro B (08/12), aberta (11/12) | #372, rascunho (inclui o #371) | 14/12, achados corrigidos | não | não (tela antiga) | não | #371 antes | na versão de teste |
+| Mercado de hoje com Clareira (M4) | "Sim, só o visual" (14/12, relatado pelo Maestro) | ramo `ux-mercado-visual` (inclui o #377), PR a abrir | não | não | não (tela antiga) | não | #377 | na versão de teste, depois de #371 e #372 |
 | Mercado 2.0 (M4) | balcão A (08/12) + Clareira | não | não | não | não (tela antiga) | não | inventário, coleta e oficina avaliados; peso unitário (U2) | peças comuns, com liberação do Maestro |
 | Prévia 3D e equipamento (M2) | não | não | não | peças da Arte, desligadas | não | não | catálogo e ligação item → peça (Arte, Maestro) | depois do mercado |
 | HUD de combate (M1) | provisório | frente do Maestro | | | | não | Maestro | identidade depois do mercado |
@@ -58,7 +59,7 @@ Etapas podem andar em paralelo quando não disputam arquivos com o Maestro, a Ar
 | Maestro | U4: vida atual e máxima do jogador na leitura do combate | aberto |
 | Arte | miniaturas oficiais; peças trocáveis (inclusive armadura pesada e sem armadura); animações de coleta e fabricação; efeito simples de ganho e conclusão | 14/12: nada mudou no repositório; pesadas em produção, locais e sem aceite (não contar) |
 | Economia | avisar antes de mudar leituras ou criar bem | 14/12: o #375 não muda campos nem recusas do mercado |
-| Arthur | avaliar a versão de teste; como quer a coleta aos poucos; mercado: só pintar a tela de hoje primeiro, ou direto o balcão A | aguardando |
+| Arthur | avaliar a versão de teste (mercado respondido em 14/12: só o visual na tela de hoje; coleta uma a uma aprovada) | aguardando |
 
 ## 6. Regras desta fase
 
