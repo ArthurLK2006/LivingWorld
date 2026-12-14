@@ -13,7 +13,7 @@ const BONES: int = 65
 ## O teto do pedido do jogo para o personagem inteiro (triângulos das peças vistas juntas, sem arma).
 const TRIANGLES_CAP: int = 10000
 ## Teto próprio da pasta das armaduras, em bytes (hoje 11,8 MiB). O teto de 20 MiB de test_character_assets conta só os ativos da Quaternius e não muda; este
-## é um acréscimo que depende do aceite de Arthur, e crescer além dele exige nova decisão.
+## é o orçamento desta entrega, aceito por Arthur em 14/12 (não é o limite da biblioteca artística), e crescer além dele exige nova decisão.
 const MAX_BYTES: int = 12 * 1024 * 1024
 ## Altura do conjunto montado, do chão do montador ao ponto mais alto (topo da crista, dos chifres ou do elmo), em m.
 const HEIGHT_MIN_M: float = 1.70

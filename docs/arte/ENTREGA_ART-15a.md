@@ -1,6 +1,6 @@
 # Entrega ART-15a: armaduras pesadas em peças (frente artística → Maestro)
 
-14/12/2026. PR em rascunho, sem auto-merge. **Não integrar** sem a resposta de Arthur sobre o tamanho (seção 2). Nada aqui liga as armaduras ao jogo.
+14/12/2026. PR sem auto-merge; a integração é decisão do Maestro e de Arthur. Nada aqui liga as armaduras ao jogo.
 
 ## 1. O que entra
 - `assets/characters/lwae/armaduras/`: bronze, ferro, aço, osso e cristal, mulher e homem, em `torso_arms`, `legs` e `boots` (o formato das peças da ART-13b,
@@ -11,7 +11,10 @@
   publicar".
 - Fora: lança e escudo, o catálogo público, a ligação ao jogo, a engine, as receitas e os arquivos-mestres.
 
-## 2. Tamanho (decisão de Arthur, P44)
+## 2. Tamanho (P44)
+**Aceito por Arthur em 14/12:** "Aceito o acréscimo de 11,7 MiB, mantendo os cinco materiais e os dois corpos. Concordo com o orçamento específico de 12 MiB
+para esta entrega, sem transformá-lo em um limite definitivo de toda a biblioteca artística." Nenhuma compressão ou otimização agora.
+
 | | bytes |
 |---|---|
 | Armaduras (33 GLB e `conjuntos.json`) | 12.307.998 (11,7 MiB) |
@@ -21,7 +24,7 @@
 - **Por que a pasta é separada da contada:** `assets/characters/lwae/` é a pasta da obra própria desde a ART-13 (ferreiro e guerreira); o teste de 20 MiB soma só
   o pacote de terceiros. As armaduras **não caberiam** no teto de 20 MiB: são um acréscimo real de 11,7 MiB ao jogo. Nada foi movido para fugir de verificador, e
   o teto de 20 MiB não mudou.
-- **Teto proposto:** o teste novo limita a pasta das armaduras a 12 MiB (12.582.912).
+- **Teto desta entrega:** o teste novo limita a pasta das armaduras a 12 MiB (12.582.912).
 - **O que dá para reduzir** (não aplicado):
   - pesos da pele em 16 bits em vez de 32: cerca de 1,7 MB, sem perda visível (conversão na exportação);
   - publicar só um sexo: cerca de 6,1 MB (mulher) ou 6,2 MB (homem), em vez de 12,3 MB;
