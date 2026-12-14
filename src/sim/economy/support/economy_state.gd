@@ -17,6 +17,8 @@ var posts: ServicePostBook
 var contracts: ContractBook
 var caravans: CaravanBook
 var flow: FlowBook
+## As compras recentes de peças por mercado (E1-2): virgem até a primeira venda num mercado com regra de renovação.
+var recent_sales: RecentSalesBook
 ## Os nós de recurso já abertos (LW-160b2; 18.10): nasce VIRGEM (o nó só abre no primeiro uso do jogador).
 var nodes: ResourceNodeBook
 ## A atividade do jogador (LW-160c1; 18.10): nasce VIRGEM (só a coleta, da 160c2, cria uma).
@@ -44,6 +46,7 @@ static func create(economy_definitions: EconomyDefinitions, trade_rules: TradeRu
 	state.flow = FlowBook.new(state.book, state.markets, state.goods)
 	state.nodes = ResourceNodeBook.new(state.book, state.goods, economy_definitions)
 	state.activities = ActivityBook.new(state.book, economy_definitions)
+	state.recent_sales = RecentSalesBook.new(economy_definitions.market_renewal, state.markets)
 	return state
 
 

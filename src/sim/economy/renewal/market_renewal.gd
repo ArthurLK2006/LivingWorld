@@ -1,6 +1,6 @@
 class_name MarketRenewal
 extends RefCounted
-## A renovação periódica dos mercados (direção aprovada por Arthur em 14/12/2026): a cada `period_days` dias o caixa do mercado que tem regra volta ao teto e os bens listados voltam ao piso. Povoado sem regra não muda nada; sem as tabelas em `data/economy/` não há regra nenhuma.
+## A renovação periódica dos mercados (direção aprovada por Arthur em 14/12/2026): a cada `period_days` dias o caixa do mercado que tem regra volta ao teto e os bens listados voltam ao piso; o que o mercado paga por uma peça cai a cada compra recente daquele tipo (`item_drop_bp`, até `item_floor_bp`) e se recupera por dia (`item_recovery_per_day`; 0 nos três = sem queda). Povoado sem regra não muda nada; sem as tabelas em `data/economy/` não há regra nenhuma.
 
 var _rules: Dictionary[String, Rule] = {}
 var _restocks: Dictionary[String, Array] = {}
@@ -44,11 +44,17 @@ class Rule:
 	var settlement_id: String
 	var cash_cap: int
 	var period_days: int
+	var item_drop_bp: int
+	var item_floor_bp: int
+	var item_recovery_per_day: int
 
-	func _init(rule_settlement_id: String, rule_cash_cap: int, rule_period_days: int) -> void:
+	func _init(rule_settlement_id: String, rule_cash_cap: int, rule_period_days: int, rule_item_drop_bp: int = 0, rule_item_floor_bp: int = 0, rule_item_recovery_per_day: int = 0) -> void:
 		settlement_id = rule_settlement_id
 		cash_cap = rule_cash_cap
 		period_days = rule_period_days
+		item_drop_bp = rule_item_drop_bp
+		item_floor_bp = rule_item_floor_bp
+		item_recovery_per_day = rule_item_recovery_per_day
 
 
 class Restock:

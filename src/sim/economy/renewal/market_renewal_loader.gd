@@ -14,6 +14,9 @@ static func build_schemas() -> Array[DataSchema]:
 	renewal.add_field("settlement_id", DataSchema.FieldType.STRING)
 	renewal.add_field("cash_cap", DataSchema.FieldType.INT).set_range(0, MAX_VALUE)
 	renewal.add_field("period_days", DataSchema.FieldType.INT).set_range(1, 365)
+	renewal.add_field("item_drop_bp", DataSchema.FieldType.INT, false).set_range(0, PriceMath.BASIS)
+	renewal.add_field("item_floor_bp", DataSchema.FieldType.INT, false).set_range(0, PriceMath.BASIS)
+	renewal.add_field("item_recovery_per_day", DataSchema.FieldType.INT, false).set_range(0, MAX_VALUE)
 	var restock: DataSchema = DataSchema.new(RESTOCK_TABLE, RESTOCK_FILE)
 	restock.add_field("settlement_id", DataSchema.FieldType.STRING)
 	restock.add_field("good_id", DataSchema.FieldType.STRING)
@@ -49,7 +52,7 @@ static func _finish(bundle: DataBundle) -> LoadResult:
 		return LoadResult.new(Result.failure(EconomyCodes.DATA_INVALID, bundle.describe_issues()), MarketRenewal.new())
 	var rules: Array[MarketRenewal.Rule] = []
 	for record: Dictionary in bundle.tables.get(RENEWAL_TABLE, []):
-		rules.append(MarketRenewal.Rule.new(str(record["settlement_id"]), record["cash_cap"], record["period_days"]))
+		rules.append(MarketRenewal.Rule.new(str(record["settlement_id"]), record["cash_cap"], record["period_days"], record.get("item_drop_bp", 0), record.get("item_floor_bp", 0), record.get("item_recovery_per_day", 0)))
 	var restocks: Array[MarketRenewal.Restock] = []
 	for record: Dictionary in bundle.tables.get(RESTOCK_TABLE, []):
 		restocks.append(MarketRenewal.Restock.new(str(record["settlement_id"]), str(record["good_id"]), record["floor"]))

@@ -15,6 +15,8 @@ const KEY_CONTRACTS: String = ContractBook.KEY_CONTRACTS
 const KEY_CARAVANS: String = "caravans"
 ## Só quando o livro do fluxo NÃO é virgem (9.16.6); o valor é o objeto de `FlowBook.serialize`. Chave presente com objeto vazio é recusada: o livro virgem nem leva a chave.
 const KEY_TRADE_FLOW: String = "trade_flow"
+## As compras recentes de peças (E1-2): só entra no save quando há compra recente num mercado com regra de renovação.
+const KEY_RECENT_SALES: String = "recent_item_sales"
 ## Só quando o livro dos nós de recurso NÃO é virgem (LW-160b2; 18.10); o valor é o objeto de `ResourceNodeBook.serialize`. Chave presente com objeto vazio é recusada: o livro virgem nem leva a chave. O dono do nó e o estoque dele já estão nos blocos `owners` e `goods`.
 const KEY_RESOURCE_NODES: String = "resource_nodes"
 ## Só quando o livro da atividade do jogador NÃO é virgem (LW-160c1; 18.10); o valor é o objeto de `ActivityBook.serialize` (o ID do dono em texto, por ID crescente). Chave presente com objeto vazio é recusada: o livro virgem nem leva a chave. O dono e o tipo dele já estão no bloco `owners`.
@@ -44,18 +46,20 @@ static func serialize(state: EconomyState) -> Dictionary:
 		block[KEY_RESOURCE_NODES] = state.nodes.serialize()
 	if not state.activities.is_pristine():
 		block[KEY_ACTIVITIES] = state.activities.serialize()
+	if not state.recent_sales.is_pristine():
+		block[KEY_RECENT_SALES] = state.recent_sales.serialize()
 	return block
 
 
-## Aceita o bloco vazio ou os campos conhecidos (`owners` e `ledger` sempre; `goods`, `markets`, `production`, `posts`, `contracts`, `caravans`, `trade_flow`, `resource_nodes` e `activities` quando há), tudo conferido antes de trocar o estado; qualquer outra chave é recusada com mensagem clara.
+## Aceita o bloco vazio ou os campos conhecidos (`owners` e `ledger` sempre; `goods`, `markets`, `production`, `posts`, `contracts`, `caravans`, `trade_flow`, `resource_nodes`, `activities` e `recent_item_sales` quando há), tudo conferido antes de trocar o estado; qualquer outra chave é recusada com mensagem clara.
 static func load_into(target: EconomyState, data: Dictionary) -> Result:
 	var names: PackedStringArray = PackedStringArray()
 	for key: Variant in data.keys():
 		names.append(str(key))
 	names.sort()
 	for name: String in names:
-		if not [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW].has(name):
-			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s'." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW])
+		if not [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW, KEY_RECENT_SALES].has(name):
+			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s'." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW, KEY_RECENT_SALES])
 	# Variant: valores crus do save (JSON); o tipo é conferido na linha seguinte.
 	var raw_owners: Variant = data.get(KEY_OWNERS)
 	var raw_ledger: Variant = data.get(KEY_LEDGER)
@@ -68,6 +72,7 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 	var raw_flow: Variant = data.get(KEY_TRADE_FLOW, {})
 	var raw_nodes: Variant = data.get(KEY_RESOURCE_NODES, {})
 	var raw_activities: Variant = data.get(KEY_ACTIVITIES, {})
+	var raw_recent_sales: Variant = data.get(KEY_RECENT_SALES, {})
 	if typeof(raw_owners) != TYPE_DICTIONARY or typeof(raw_ledger) != TYPE_DICTIONARY or typeof(raw_goods) != TYPE_DICTIONARY or typeof(raw_markets) != TYPE_DICTIONARY or typeof(raw_production) != TYPE_DICTIONARY or typeof(raw_posts) != TYPE_DICTIONARY or typeof(raw_contracts) != TYPE_DICTIONARY:
 		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s' e '%s' devem ser objetos e estar os dois no bloco 'economy' (e '%s', '%s', '%s', '%s' e '%s', se houver, também objetos)." % [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_CONTRACTS])
 	if typeof(raw_caravans) != TYPE_ARRAY:
@@ -78,6 +83,8 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s', se houver, deve ser um objeto." % KEY_RESOURCE_NODES)
 	if typeof(raw_activities) != TYPE_DICTIONARY:
 		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s', se houver, deve ser um objeto." % KEY_ACTIVITIES)
+	if typeof(raw_recent_sales) != TYPE_DICTIONARY:
+		return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s', se houver, deve ser um objeto." % KEY_RECENT_SALES)
 	var market_data: Dictionary = raw_markets
 	var book: OwnerBook = OwnerBook.new()
 	var loaded: Result = book.load_from(raw_owners)
@@ -162,6 +169,12 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 		var activity_problems: Array[String] = activities.validate()
 		if not activity_problems.is_empty():
 			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: '%s': %s." % [KEY_ACTIVITIES, activity_problems[0]])
+	var recent_sales: RecentSalesBook = RecentSalesBook.new(target.definitions.market_renewal, markets)
+	if data.has(KEY_RECENT_SALES):
+		var recent_sales_data: Dictionary = raw_recent_sales
+		loaded = recent_sales.load_from(recent_sales_data)
+		if not loaded.ok:
+			return loaded
 	target.book = book
 	target.ledger = ledger
 	target.goods = goods
@@ -174,6 +187,7 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 	target.flow = flow
 	target.nodes = nodes
 	target.activities = activities
+	target.recent_sales = recent_sales
 	return Result.success()
 
 
@@ -206,6 +220,8 @@ static func validation_problems(state: EconomyState) -> Array[String]:
 		problems.append("[resource_node] " + problem)
 	for problem: String in state.activities.validate():
 		problems.append("[activity] " + problem)
+	for problem: String in state.recent_sales.validate():
+		problems.append("[recent_item_sales] " + problem)
 	return problems
 
 
@@ -235,4 +251,7 @@ static func summary(state: EconomyState) -> Dictionary:
 	# As atividades do jogador (LW-160c1; AGENTS 4.15): a chave só aparece quando o livro não é virgem, pelo mesmo motivo acima.
 	if not state.activities.is_pristine():
 		report["activities"] = state.activities.owner_ids().size()
+	# As compras recentes (E1-2; AGENTS 4.15): a chave só aparece quando há alguma, pelo mesmo motivo acima.
+	if not state.recent_sales.is_pristine():
+		report["recent_item_sales_markets"] = state.recent_sales.serialize().size()
 	return report

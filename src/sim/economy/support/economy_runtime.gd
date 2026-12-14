@@ -28,6 +28,7 @@ static func open_new_game(state: EconomyState, ids: IdGenerator) -> void:
 static func close_day(state: EconomyState, events: EventBus, day: int) -> void:
 	# A renovação dos mercados vem ANTES de eles recalcularem os preços.
 	MarketRefill.run(state, day)
+	state.recent_sales.close_day()
 	for event: SimEvent in state.markets.end_of_day():
 		events.publish(event)
 	if state.production != null:
