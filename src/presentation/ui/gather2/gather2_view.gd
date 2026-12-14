@@ -1,11 +1,12 @@
 class_name Gather2View
 extends GatherView
-## A coleta do jogo SEM cartão (direção de Arthur de 11/12/2026, indicador I1): uma barra sobre o recurso com o × de parar, o "+N" que sobe com o que entrou na mochila e um aviso curto; fora da coleta não há nada na tela. O "+N" sai só do que o jogador realmente recebeu. Herda de `GatherView` a leitura, a entrega única e o aviso de quando se afasta; o painel anterior volta com `LW_GATHER_CLASSIC=1`.
+## A coleta do jogo SEM cartão (direção de Arthur de 11/12/2026, indicador I1): uma barra sobre o recurso com o × de parar, o "+N" que sobe com o que entrou na mochila e um aviso curto; fora da coleta não há nada na tela. O "+N" sai só do que o jogador realmente recebeu, e quando a entrega traz menos do que o anunciado um aviso curto diz quanto ficou. Herda de `GatherView` a leitura, a entrega única e o aviso de quando se afasta; o painel anterior volta com `LW_GATHER_CLASSIC=1`.
 ## [LIM] O "N de M" ao lado da barra aparece só quando a simulação informa a parte já cumprida (`done_quantity` de `peek_gather`, da coleta aos poucos, P55).
 
 const ROOT_UI_NAME: String = "Gather2Root"
 const INDICATOR_NAME: String = "Gather2Indicator"
 const KEY_SO_FAR: String = "ui.gather.so_far"
+const KEY_SHORT: String = "ui.gather.short"
 const FIELD_DONE: StringName = &"done_quantity"
 
 var _indicator: ActivityIndicator
@@ -52,6 +53,7 @@ func _build() -> void:
 func _deliver() -> void:
 	# O que a simulação já pôs na mochila desde a última leitura sobe antes de pedir o resto.
 	_gain_what_came_in()
+	var planned: int = _model.quantity()
 	var reply: BridgePlayerGatheringReplies.FinishReply = _bridge.request_finish_gather(_actor_id)
 	_delivery_refused = not reply.result.ok and reply.result.code != CODE_NO_ACTIVITY
 	_model.refresh(_bridge, _actor_id)
@@ -61,6 +63,9 @@ func _deliver() -> void:
 		var entered: int = Gather2Presenter.entered_now(reply)
 		if entered > 0:
 			_gain(reply.good_id, entered)
+		# Veio menos do que o anunciado (mochila cheia, ponto esgotado): diz quanto ficou, sem adivinhar a causa.
+		if reply.quantity < planned:
+			_indicator.show_message(_texts.get_text(KEY_SHORT, {"done": reply.quantity, "quantity": planned}))
 		# O que entrou já foi dito: a próxima leitura não conta de novo.
 		_forget()
 	else:

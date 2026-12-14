@@ -112,6 +112,7 @@ func test_delivery_happens_once_and_only_what_came_in_floats_up() -> void:
 	assert_eq(_owned(WOOD), _yield, "A madeira entra na mochila.")
 	assert_eq(_floated(), _yield, "O que sobe soma exatamente o que entrou.")
 	assert_false(_row().visible, "Acabou: a barra some.")
+	assert_false((_gather.find_child(ActivityIndicator.MESSAGE_NAME, true, false) as Label).visible, "Veio tudo: sem aviso.")
 	var floats: int = _gather.indicator().gain_count()
 	_gather.refresh()
 	assert_eq([_owned(WOOD), _gather.indicator().gain_count()], [_yield, floats], "Reler não entrega nem anuncia de novo.")
@@ -126,6 +127,23 @@ func test_minute_by_minute_what_floats_up_is_exactly_what_entered() -> void:
 		_gather.refresh()
 		assert_eq(_floated(), _owned(WOOD), "Minuto %d: cada unidade sobe quando entra, uma vez só." % (minute + 1))
 	assert_eq([_floated(), _bridge.peek_gather(_actor_id).active], [_yield, false])
+
+
+func test_when_less_comes_in_than_announced_it_says_how_much_stayed() -> void:
+	_start_gathering()
+	_advance(1)
+	var wood_weight: int = _weight_of_one(WOOD)
+	_fill_pack()
+	for _unit: int in MAX_FILL:
+		if _free_weight() >= wood_weight:
+			break
+		assert_true(_host.economy.request_transfer_goods(_actor_id, _market_id, "ore", 1).ok, "Sobra lugar para uma parte só.")
+	_advance(_duration - 1)
+	_gather.refresh()
+	var kept: int = _owned(WOOD)
+	assert_between(kept, 1, _yield - 1, "Nem tudo coube.")
+	assert_eq(_shown(ActivityIndicator.MESSAGE_NAME), _texts.get_text(Gather2View.KEY_SHORT, {"done": kept, "quantity": _yield}))
+	assert_false(_gather.indicator().is_message_pinned(), "É um aviso curto.")
 
 
 func test_the_stop_button_cancels_in_the_simulation_and_says_so() -> void:
@@ -167,10 +185,7 @@ func test_walking_away_says_the_gathering_stopped() -> void:
 
 func test_a_refused_delivery_stays_on_screen_while_the_gathering_is_pending() -> void:
 	_start_gathering()
-	for good_id: String in ["ore", "bread"]:
-		for _unit: int in MAX_FILL:
-			if not _host.economy.request_transfer_goods(_market_id, _actor_id, good_id, 1).ok:
-				break
+	_fill_pack()
 	_advance(_duration)
 	_gather.refresh()
 	var refusal: String = _shown(ActivityIndicator.MESSAGE_NAME)
@@ -212,10 +227,7 @@ func test_a_delivery_made_by_the_key_still_floats_up() -> void:
 func test_a_refusal_found_on_the_first_read_stays_on_screen() -> void:
 	_interaction.gather_requested.disconnect(_gather.refresh)
 	_start_gathering()
-	for good_id: String in ["ore", "bread"]:
-		for _unit: int in MAX_FILL:
-			if not _host.economy.request_transfer_goods(_market_id, _actor_id, good_id, 1).ok:
-				break
+	_fill_pack()
 	_advance(_duration)
 	_gather.refresh()
 	assert_eq(_owned(WOOD), 0, "Sem espaço, a madeira não vem.")
@@ -302,6 +314,27 @@ func _start_gathering() -> void:
 func _advance(minutes: int) -> void:
 	for _minute: int in minutes:
 		_host.runner.step_once()
+
+
+func _fill_pack() -> void:
+	for good_id: String in ["ore", "bread"]:
+		for _unit: int in MAX_FILL:
+			if not _host.economy.request_transfer_goods(_market_id, _actor_id, good_id, 1).ok:
+				break
+
+
+## Quanto ainda cabe, com as peças equipadas na conta.
+func _free_weight() -> int:
+	var player: BridgePlayerEconomyReplies.PlayerEconomyReply = _bridge.peek_player_economy(_actor_id)
+	return player.capacity - player.carried_weight
+
+
+func _weight_of_one(good_id: String) -> int:
+	var before: int = _free_weight()
+	assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, good_id, 1).ok)
+	var weight: int = before - _free_weight()
+	assert_true(_host.economy.request_transfer_goods(_actor_id, _market_id, good_id, 1).ok)
+	return weight
 
 
 func _half() -> int:
