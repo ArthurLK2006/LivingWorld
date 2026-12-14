@@ -188,8 +188,8 @@ func test_the_key_beside_the_ore_starts_the_ore_gathering() -> void:
 
 func test_a_ready_gathering_refused_by_weight_and_left_behind_shows_the_cancellation_and_delivers_nothing() -> void:
 	_start_gathering()
+	_fill_the_pack()  # antes de tudo: as unidades entram durante a coleta (18.10)
 	_advance(WOOD_MINUTES)
-	_fill_the_pack()
 	_gather.refresh()
 	assert_true(_bridge.peek_gather(_actor_id).active, "Recusada por peso: a coleta continua pronta.")
 	assert_eq(_label(GatherView.RESULT_NAME).text, TOO_HEAVY_TEXT, "A tela tentou entregar e foi recusada.")
@@ -203,9 +203,9 @@ func test_a_ready_gathering_refused_by_weight_and_left_behind_shows_the_cancella
 
 func test_a_refused_delivery_followed_by_the_key_delivering_is_not_shown_as_a_cancellation() -> void:
 	_start_gathering()
+	_fill_the_pack()  # antes de tudo: as unidades entram durante a coleta (18.10)
 	_advance(WOOD_MINUTES)
 	var expected: int = _bridge.peek_gather(_actor_id).quantity
-	_fill_the_pack()
 	_gather.refresh()
 	assert_eq(_label(GatherView.RESULT_NAME).text, TOO_HEAVY_TEXT, "A tela tentou entregar e foi recusada.")
 	assert_true(_host.economy.request_transfer_goods(_actor_id, _market_id, ORE, ORE_TAKEN_BACK).ok, "Abre espaço na mochila.")
