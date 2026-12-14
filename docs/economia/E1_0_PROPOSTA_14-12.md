@@ -35,7 +35,7 @@ O que a adoção precisa mostrar: toda moeda e todo bem com origem e destino; de
 - **Dados, opcionais.** `market_renewal.json`: `id`, `settlement_id`, `cash_cap` (0 a 1.000.000.000), `period_days` (1 a 365) e, opcionais, `item_drop_bp` e `item_floor_bp` (0 a 10000) e `item_recovery_per_day` (0 ou mais). `market_restock.json`: `id`, `settlement_id`, `good_id`, `floor` (1 ou mais). Uma regra por povoado; piso só em povoado com regra; os nomes são conferidos contra os mercados. Sem o primeiro arquivo nada muda.
 - **Fim do dia**, antes de os preços serem recalculados: (1) nos dias múltiplos do período, caixa ao teto e estoque ao piso, só o que falta, o estoque limitado à capacidade; (2) a memória de compras perde `item_recovery_per_day`.
 - **Venda de peça (complementa a 18.12).** `paid = max(1, floor_div(preço da 18.12 × fator, 10000))`, com `fator = max(item_floor_bp, 10000 − item_drop_bp × compras recentes daquele tipo naquele mercado)`. A cotação mostra o mesmo que a venda paga; só a venda que dá certo conta.
-- **Porta.** `ItemSalePort.CanTakeResult` ganha `item_def_id` (vazio = um tipo só).
+- **Porta.** `ItemSalePort.CanTakeResult` ganha `item_def_id` (vazio = um tipo só) e a resposta `ItemValue` do `peek_item_value` (`character.md`, E11) ganha `def_id`.
 - **Save.** Motivos novos no `Ledger` (`external_trade`) e nos bens (`external_supply`); chave opcional `recent_item_sales` (`market_id` → `item_def_id` → contagem). Save antigo carrega; save feito com a regra ligada não abre no código anterior.
 - **Erros:** nenhum código novo; dado inválido é `ECON_DATA_INVALID` e save inválido, `ECON_INVALID_SAVE`.
 
