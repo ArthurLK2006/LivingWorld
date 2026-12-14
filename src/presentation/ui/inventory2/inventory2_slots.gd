@@ -14,6 +14,7 @@ const PLATE_FONT_PX: int = 12
 func add_slot(slot: String) -> void:
 	var plate: Button = Inventory2Nodes.add(self, Button.new(), "Inv2Slot_" + slot) as Button
 	plate.theme_type_variation = Inventory2Theme.SLOT
+	plate.draw.connect(Inventory2Ornaments.unavailable_outline.bind(plate))
 	plate.add_theme_font_size_override(&"font_size", PLATE_FONT_PX)
 	var art: Inventory2Icon = Inventory2Nodes.icon(plate, "Inv2SlotIcon_" + slot, Inventory2Icon.UNKNOWN, 0.0)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, ART_MARGIN_PX)

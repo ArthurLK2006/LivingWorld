@@ -15,7 +15,6 @@ const EMPTY_NOTE_PX: float = 24.0
 ## Medidas [HIP] (px), pensadas para a janela de 1088 x 596 que a tela de 1152 x 648 recebe (`Inventory2Window`).
 const COVER_MARGIN_PX: int = 6
 const SPINE_PX: float = 8.0
-const RULE_PX: float = 2.0
 const MODE_WIDTH_PX: float = 76.0
 const CLOSE_BUTTON_PX: float = 30.0
 const CLOSE_ICON_PX: float = 14.0
@@ -85,9 +84,9 @@ func build(parent: Control) -> void:
 	back.color = Inventory2Theme.COLOR_VEIL
 	back.mouse_filter = Control.MOUSE_FILTER_STOP
 	window = Inventory2Nodes.add(parent, PanelContainer.new(), "Inv2Window") as PanelContainer
-	window.theme_type_variation = Inventory2Theme.WINDOW
+	window.theme_type_variation = Inventory2Theme.BOOK_WINDOW
 	var cover: PanelContainer = Inventory2Nodes.add(window, PanelContainer.new(), "Inv2Cover") as PanelContainer
-	cover.theme_type_variation = Inventory2Theme.COVER
+	cover.theme_type_variation = Inventory2Theme.BOOK_COVER
 	var margin: MarginContainer = Inventory2Nodes.add(cover, MarginContainer.new(), "Inv2Margin") as MarginContainer
 	for side: String in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, COVER_MARGIN_PX)
@@ -102,6 +101,7 @@ func build(parent: Control) -> void:
 	spine.color = Inventory2Theme.COLOR_SPINE
 	spine.custom_minimum_size = Vector2(SPINE_PX, 0.0)
 	spine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spine.draw.connect(Inventory2Ornaments.ribbon.bind(spine))
 	_right = _page(body, "Inv2RightPage")
 	_build_backpack(_right)
 	_build_bottom(column)
@@ -211,7 +211,7 @@ func _build_header(column: Node) -> void:
 		categories[category].theme_type_variation = Inventory2Theme.BOOKMARK
 	# O ✕ é só do mouse (o teclado fecha com a tecla, o Esc e o Fechar de baixo) e é desenhado, não escrito: não depende de a fonte ter o glifo.
 	close_top = Inventory2Nodes.add(header, Button.new(), "Inv2CloseTop") as Button
-	close_top.theme_type_variation = Inventory2Theme.PRIMARY
+	close_top.theme_type_variation = Inventory2Theme.CLOSE_MARK
 	close_top.focus_mode = Control.FOCUS_NONE
 	close_top.custom_minimum_size = Vector2(CLOSE_BUTTON_PX, CLOSE_BUTTON_PX)
 	Inventory2Nodes.icon(close_top, "Inv2CloseIcon", Inventory2Icon.CLOSE, CLOSE_ICON_PX).set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
@@ -342,17 +342,15 @@ static func _page(parent: Node, node_name: String) -> Node:
 	var page: PanelContainer = Inventory2Nodes.add(parent, PanelContainer.new(), node_name) as PanelContainer
 	page.theme_type_variation = Inventory2Theme.PAGE
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.draw.connect(Inventory2Ornaments.page_corners.bind(page))
 	return Inventory2Nodes.add(page, VBoxContainer.new(), node_name + "Column")
 
 
-## O título da página, no meio, sobre um filete simples.
+## O título da página, no meio, sobre o filete com losango.
 static func _page_title(page: Node, node_name: String) -> Label:
-	var title: Label = Inventory2Nodes.label(page, node_name, Inventory2Theme.TITLE)
+	var title: Label = Inventory2Nodes.label(page, node_name, Inventory2Theme.BOOK_TITLE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var rule: ColorRect = Inventory2Nodes.add(page, ColorRect.new(), node_name + "Rule") as ColorRect
-	rule.color = Inventory2Theme.COLOR_BORDER
-	rule.custom_minimum_size = Vector2(0.0, RULE_PX)
-	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Inventory2Nodes.add(page, Inventory2Ornaments.Divider.new(), node_name + "Rule")
 	return title
 
 

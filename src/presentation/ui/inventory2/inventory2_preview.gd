@@ -9,10 +9,15 @@ const MIN_SIZE: Vector2 = Vector2(100.0, 200.0)
 const SILHOUETTE_BOX: Vector2 = Vector2(100.0, 200.0)
 const COLOR_FIGURE: Color = Inventory2Theme.COLOR_BORDER
 const COLOR_PEDESTAL: Color = Inventory2Theme.COLOR_BACK
+## Onde ficam os pés nas imagens (fração da largura e da altura), medido na imagem sem espada: na com espada o ponto mais baixo é a ponta da lâmina.
+const FEET_AT: Vector2 = Vector2(0.707, 0.894)
+## A sombra em relação ao tamanho com que a imagem é desenhada: meia largura e meia altura.
+const SHADOW_HALF_OF_IMAGE: Vector2 = Vector2(0.25, 0.022)
 const BODY: Array[Vector2] = [Vector2(36, 48), Vector2(64, 48), Vector2(80, 108), Vector2(68, 112), Vector2(62, 86), Vector2(64, 174), Vector2(53, 174), Vector2(50, 122), Vector2(47, 174), Vector2(36, 174), Vector2(38, 86), Vector2(32, 112), Vector2(20, 108)]
 const PEDESTAL: Array[Vector2] = [Vector2(14, 176), Vector2(86, 176), Vector2(96, 186), Vector2(86, 196), Vector2(14, 196), Vector2(4, 186)]
 const HEAD_CENTER: Vector2 = Vector2(50, 30)
 const HEAD_RADIUS: float = 15.0
+const COLOR_SHADOW: Color = Inventory2Theme.COLOR_FIGURE_SHADOW
 
 var _picture: TextureRect
 var _path: String = ""
@@ -37,6 +42,8 @@ func load_picture(path: String = UNARMED_PATH) -> bool:
 		_picture = null
 	_path = path
 	queue_redraw()
+	if not resized.is_connected(queue_redraw):
+		resized.connect(queue_redraw)
 	var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	if texture == null:
 		return false
@@ -63,9 +70,20 @@ func picture_path() -> String:
 
 func _draw() -> void:
 	if has_picture():
+		_draw_shadow()
 		return
 	var unit: float = minf(size.x / SILHOUETTE_BOX.x, size.y / SILHOUETTE_BOX.y)
 	draw_set_transform((size - SILHOUETTE_BOX * unit) * 0.5, 0.0, Vector2(unit, unit))
 	draw_colored_polygon(PackedVector2Array(PEDESTAL), COLOR_PEDESTAL)
 	draw_colored_polygon(PackedVector2Array(BODY), COLOR_FIGURE)
 	draw_circle(HEAD_CENTER, HEAD_RADIUS, COLOR_FIGURE)
+
+
+## A sombra no chão, sob os pés, desenhada antes da imagem (que é filha). A conta repete a da imagem: proporção mantida, no centro.
+func _draw_shadow() -> void:
+	var picture: Vector2 = _picture.texture.get_size()
+	if picture.x <= 0.0 or picture.y <= 0.0:
+		return
+	var drawn: Vector2 = picture * minf(size.x / picture.x, size.y / picture.y)
+	var feet: Vector2 = (size - drawn) * 0.5 + drawn * FEET_AT
+	Inventory2Ornaments.ground_shadow(self, feet, drawn * SHADOW_HALF_OF_IMAGE, COLOR_SHADOW)

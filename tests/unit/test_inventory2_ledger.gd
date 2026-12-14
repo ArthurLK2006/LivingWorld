@@ -186,7 +186,7 @@ func test_the_big_sheet_has_the_stamp_the_two_columns_and_what_is_worn() -> void
 	var view: Inventory2View = await _open_ledger(SIZES[1])
 	view.equip(sword)
 	await _choose(view, sword)
-	assert_eq((_node(view, "Inv2DetailName") as Label).theme_type_variation, Inventory2Theme.TITLE, "O nome é o título da página.")
+	assert_eq((_node(view, "Inv2DetailName") as Label).theme_type_variation, Inventory2Theme.BOOK_TITLE, "O nome é o título da página.")
 	var stamp: Label = _node(view, "Inv2Stamp") as Label
 	assert_true(stamp.is_visible_in_tree())
 	assert_eq([stamp.text, stamp.theme_type_variation], [_word("stamp.equipped"), Inventory2Theme.STAMP])

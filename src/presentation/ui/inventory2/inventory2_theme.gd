@@ -9,8 +9,13 @@ const PAGE: StringName = &"Inv2Page"
 const INSET: StringName = &"Inv2Inset"
 const PILL: StringName = &"Inv2Pill"
 const KEYCAP: StringName = &"Inv2KeyCap"
+## Só do livro (inventário): a janela e a capa começam abaixo do alto do controle, para os marcadores saltarem para fora como na maquete R3.
+const BOOK_WINDOW: StringName = &"Inv2BookWindow"
+const BOOK_COVER: StringName = &"Inv2BookCover"
 ## Rótulos: o título de página, o nome do item, o texto pequeno e o apagado, o aviso, o dourado das moedas, o estado em destaque, o nome de uma linha chave/valor, o valor dela, a legenda, o título de grupo e o texto sobre a capa.
 const TITLE: StringName = &"Inv2Title"
+## O título das páginas do livro, maior que os títulos das outras telas.
+const BOOK_TITLE: StringName = &"Inv2BookTitle"
 const HEADING: StringName = &"Inv2Heading"
 const SMALL: StringName = &"Inv2Small"
 const MUTED: StringName = &"Inv2Muted"
@@ -32,6 +37,8 @@ const COLUMN_HEAD: StringName = &"Inv2ColumnHead"
 const BOOKMARK: StringName = &"Inv2Bookmark"
 const MODE: StringName = &"Inv2Mode"
 const PRIMARY: StringName = &"Inv2Primary"
+## O ✕ do alto do livro.
+const CLOSE_MARK: StringName = &"Inv2CloseMark"
 
 const FONT_TITLE_PATH: String = "res://assets/ui/fontes/Lora-wght.ttf"
 const FONT_TEXT_PATH: String = "res://assets/ui/fontes/Figtree-wght.ttf"
@@ -46,6 +53,9 @@ const COLOR_TEXT: Color = Color("2b2b35")
 const COLOR_TITLE: Color = Color("245e66")
 const COLOR_MUTED: Color = Color("656270")
 const COLOR_BORDER: Color = Color("d9d0bd")
+## Os enfeites finos (filetes, cantoneiras, pontilhado) e a sombra sob a personagem.
+const COLOR_ORNAMENT: Color = Color("e6ddcb")
+const COLOR_FIGURE_SHADOW: Color = Color(0.27, 0.18, 0.08, 0.18)
 const COLOR_ACCENT: Color = Color("2e7d73")
 const COLOR_CREAM: Color = Color("f4fbf8")
 const COLOR_TRIM: Color = Color("f6c9a8")
@@ -99,6 +109,10 @@ const TIER_COLORS: Dictionary[String, Color] = {"common": COLOR_TIER_COMMON, "we
 
 ## Lora e Figtree são mais largas que as letras anteriores: os corpos são um ponto menores.
 const FONT_TITLE: int = 23
+## O título das páginas do livro: os 30 px da maquete (1280 de largura) na área virtual de 1152.
+const FONT_BOOK_TITLE: int = 27
+## Quanto a capa do livro começa abaixo do alto da janela.
+const BOOK_TAB_OVERHANG_PX: int = 18
 const FONT_HEADING: int = 18
 const FONT_BODY: int = 14
 const FONT_SMALL: int = 12
@@ -155,6 +169,7 @@ static func build() -> Theme:
 		theme.set_constant("margin_" + side, &"MarginContainer", MARGIN_PX)
 	theme.set_color(&"font_color", &"Label", COLOR_TEXT)
 	_label_role(theme, TITLE, FONT_TITLE, COLOR_TITLE, title_font)
+	_label_role(theme, BOOK_TITLE, FONT_BOOK_TITLE, COLOR_TITLE, title_font)
 	_label_role(theme, HEADING, FONT_HEADING, COLOR_TEXT, title_font)
 	_label_role(theme, SMALL, FONT_SMALL, COLOR_TEXT, text_font)
 	_label_role(theme, MUTED, FONT_SMALL, COLOR_MUTED, soft_font)
@@ -210,6 +225,11 @@ static func _style_panels(theme: Theme) -> void:
 	var cover: StyleBoxFlat = _box(COLOR_COVER, COLOR_COVER_EDGE, 0, WINDOW_RADIUS_PX - WINDOW_BORDER_PX)
 	cover.set_border_width_all(COVER_EDGE_PX)
 	theme.set_stylebox(&"panel", COVER, cover)
+	for pair: Array in [[BOOK_WINDOW, window], [BOOK_COVER, cover]]:
+		theme.set_type_variation(pair[0], &"PanelContainer")
+		var lowered: StyleBoxFlat = (pair[1] as StyleBoxFlat).duplicate() as StyleBoxFlat
+		lowered.expand_margin_top = -BOOK_TAB_OVERHANG_PX
+		theme.set_stylebox(&"panel", pair[0], lowered)
 	theme.set_type_variation(PAGE, &"PanelContainer")
 	var page: StyleBoxFlat = _box(COLOR_WINDOW, COLOR_PAGE_EDGE, 0, PANEL_RADIUS_PX)
 	page.set_border_width_all(0)
@@ -276,7 +296,14 @@ static func _style_buttons(theme: Theme, text_font: Font, bold_font: Font, soft_
 		theme.set_font(&"font", role, text_font)
 		theme.set_font_size(&"font_size", role, FONT_SMALL)
 	theme.set_font(&"font", SLOT, soft_font)
+	# A casa sem uso é só o tracejado (desenhado pela própria casa), sem fundo.
+	var unused: StyleBoxFlat = theme.get_stylebox(&"disabled", SLOT) as StyleBoxFlat
+	unused.draw_center = false
+	unused.set_border_width_all(0)
+	# Menos folga: na janela mínima a placa é pequena e o texto não pode alargá-la além de um quadrado.
+	unused.set_content_margin_all(TIGHT_PX / 2.0)
 	_style_primary(theme, title_font)
+	_style_close_mark(theme)
 
 
 ## Um botão: repouso, mouse em cima, marcado (borda de destaque), desligado e o foco (borda na cor do texto e película), com a cor da letra de cada estado.
@@ -317,6 +344,14 @@ static func _style_primary(theme: Theme, title_font: Font) -> void:
 	theme.set_color(&"font_disabled_color", PRIMARY, COLOR_DISABLED)
 	theme.set_font(&"font", PRIMARY, title_font)
 	theme.set_font_size(&"font_size", PRIMARY, FONT_BODY + 2)
+
+
+## O ✕ do alto do livro: na cor do destaque, com o filete creme, como na maquete. Não recebe o foco do teclado.
+static func _style_close_mark(theme: Theme) -> void:
+	theme.set_type_variation(CLOSE_MARK, &"Button")
+	var fills: Dictionary[StringName, Color] = {&"normal": COLOR_ACCENT, &"hover": COLOR_ACCENT.lightened(0.14), &"pressed": COLOR_MODE, &"hover_pressed": COLOR_MODE}
+	for state: StringName in fills:
+		theme.set_stylebox(state, CLOSE_MARK, _box(fills[state], COLOR_TRIM, BUTTON_PADDING_PX, PANEL_RADIUS_PX))
 
 
 ## A busca (uma cápsula branca) e a barra de rolagem.
