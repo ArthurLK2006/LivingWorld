@@ -112,7 +112,7 @@ const FONT_TITLE: int = 23
 ## O título das páginas do livro: os 30 px da maquete (1280 de largura) na área virtual de 1152.
 const FONT_BOOK_TITLE: int = 27
 ## Quanto a capa do livro começa abaixo do alto da janela.
-const BOOK_TAB_OVERHANG_PX: int = 18
+const BOOK_TAB_OVERHANG_PX: int = 22
 const FONT_HEADING: int = 18
 const FONT_BODY: int = 14
 const FONT_SMALL: int = 12
