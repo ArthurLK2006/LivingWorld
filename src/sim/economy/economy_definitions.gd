@@ -33,6 +33,8 @@ var forgeable_goods: Array[ForgeableGoodDef] = []
 var buyback_params: BuybackParams
 ## As horas de serviço dos postos (`service_hours.json`, lido pelo `ServiceHoursLoader`; APROVADO por Arthur em 09/12/2026 (incremental)): OPCIONAIS e fora do construtor. Sem o arquivo a tabela é vazia (nenhum ofício tem janela) e todo posto paga toda hora, como antes. O `EconomySetup` a põe aqui e o `ServicePostBook` a recebe na criação.
 var service_hours: ServiceHours = ServiceHours.new()
+## A renovação comercial dos mercados (`market_renewal.json` e `market_restock.json`, lidos pelo `MarketRenewalLoader`; PROVA autorizada por Arthur em 11/12/2026). Vazia (o jogo de hoje), nenhum mercado renova.
+var market_renewal: MarketRenewal = MarketRenewal.new()
 
 
 func _init(good_defs: Array[GoodDef] = [], kind_defs: Array[OwnerKindDef] = [], targets: Array[MarketTargetDef] = [], params: PriceParams = null, development_build: bool = false, rules: TradeRules = null, recipe_defs: Dictionary[String, RecipeDef] = {}, params_of_sites: SiteParams = null, site_defs: Array[SiteDef] = [], post_defs: Array[PostDef] = [], caravan: CaravanParams = null, template_defs: Array[ContractTemplateDef] = [], limit_defs: Array[ContractLimitDef] = []) -> void:

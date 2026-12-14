@@ -25,7 +25,10 @@ static func open_new_game(state: EconomyState, ids: IdGenerator) -> void:
 			_open_service_post(state, ids, definition)
 
 
-static func close_day(state: EconomyState, events: EventBus) -> void:
+static func close_day(state: EconomyState, events: EventBus, day: int) -> void:
+	# A renovação comercial vem ANTES de o mercado recalcular os preços.
+	if state.renewal != null:
+		state.renewal.close_day(day)
 	for event: SimEvent in state.markets.end_of_day():
 		events.publish(event)
 	if state.production != null:

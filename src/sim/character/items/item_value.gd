@@ -6,9 +6,12 @@ var result: Result
 var value: int
 var quality: int
 var tier_id: String
+## O tipo da peça (`items.json`).
+var def_id: String
 
 
-func _init(query_result: Result, item_value: int = 0, item_quality: int = 0, item_tier_id: String = "") -> void:
+func _init(query_result: Result, item_value: int = 0, item_quality: int = 0, item_tier_id: String = "", item_def_id: String = "") -> void:
+	def_id = item_def_id
 	result = query_result
 	value = item_value
 	quality = item_quality
