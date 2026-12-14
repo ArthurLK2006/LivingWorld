@@ -7,7 +7,7 @@ const CLASSIC_ENV: String = "LW_GATHER_CLASSIC"
 const SETTLEMENT: String = "test_settlement_a"
 const WOOD_POI: String = "poi_wood_a"
 const WOOD: String = "wood"
-const WOOD_MINUTES: int = 10
+const WOOD_MINUTES: int = 9
 const HALF_MINUTES: int = 5
 const WOOD_YIELD: int = 3
 const BESIDE_M: float = 2.0
@@ -79,7 +79,7 @@ func test_the_bar_only_exists_while_gathering_and_follows_the_progress() -> void
 	assert_true((_gather.find_child(ActivityIndicator.STOP_NAME, true, false) as Button).visible)
 	_advance(HALF_MINUTES)
 	_gather.refresh()
-	assert_almost_eq((_gather.find_child(ActivityIndicator.BAR_NAME, true, false) as ProgressBar).value, 0.5, 0.001)
+	assert_almost_eq((_gather.find_child(ActivityIndicator.BAR_NAME, true, false) as ProgressBar).value, float(HALF_MINUTES) / float(WOOD_MINUTES), 0.001)
 	assert_eq(_gather.indicator().gain_count(), 0, "Nada entrou ainda: nada sobe.")
 
 
@@ -97,8 +97,10 @@ func test_the_bar_sits_above_the_resource_on_screen() -> void:
 func test_the_part_done_so_far_shows_beside_the_bar_and_leaves_with_it() -> void:
 	_start_gathering()
 	var count: Label = _gather.find_child(ActivityIndicator.COUNT_NAME, true, false) as Label
-	_gather.indicator().set_count(_texts.get_text(Gather2View.KEY_SO_FAR, {"done": 1, "quantity": WOOD_YIELD}))
-	assert_eq([count.visible, count.text], [true, "1 de 3"])
+	_advance(HALF_MINUTES)
+	_gather.refresh()
+	assert_eq([count.visible, count.text], [true, "1 de 3"], "Quanto viria se parasse agora (5 de 9 minutos).")
+	assert_eq(_owned(WOOD), 0, "Durante a coleta nada entra na mochila ainda.")
 	_press_stop()
 	assert_false(count.is_visible_in_tree(), "Sem a barra, sem a contagem.")
 
@@ -132,20 +134,26 @@ func test_the_stop_button_cancels_in_the_simulation_and_says_so() -> void:
 
 func test_what_entered_the_backpack_by_the_time_of_stopping_floats_up() -> void:
 	_start_gathering()
-	# A coleta aos poucos (P55) põe a parte cumprida na mochila ao parar; aqui a madeira entra por fora, antes do ×.
-	assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, WOOD, 1).ok)
+	_advance(HALF_MINUTES)
 	_press_stop()
+	assert_eq(_owned(WOOD), 1, "Parar entrega a parte cumprida (P55).")
 	assert_eq(_gather.indicator().gain_count(), 1)
 	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": 1, "good": _texts.get_text("good.wood.name")}))
 
 
 func test_walking_away_says_the_gathering_stopped() -> void:
 	_start_gathering()
+	_advance(HALF_MINUTES)
+	_gather.refresh()
 	_stand_at(_wood_position() + Vector3(-FAR_M, 0.0, 0.0))
 	_advance(1)
 	_gather.refresh()
 	assert_false(_bridge.peek_gather(_actor_id).active)
 	assert_eq(_shown(ActivityIndicator.MESSAGE_NAME), _texts.get_text(GatherView.KEY_CANCELLED))
+	var came: int = _owned(WOOD)
+	assert_between(came, 1, WOOD_YIELD - 1, "Afastar-se entrega a parte cumprida, não tudo.")
+	assert_eq(_gather.indicator().gain_count(), 1)
+	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": came, "good": _texts.get_text("good.wood.name")}))
 
 
 func test_a_refused_delivery_stays_on_screen_while_the_gathering_is_pending() -> void:
