@@ -39,6 +39,8 @@
 | P53 | **Prova no mercado de A**, desligada por padrão (pede uma linha no roadmap, protegido)? | A primeira prova do modelo | Sim, antes do instrutor | **RESPONDIDA (11/12):** "Sim, faça a prova" (só no mercado A, desligada) |
 | P54 | Quando entram as **ferramentas** e a **loja de equipamento**? | A progressão | Depois da prova | ABERTA (11/12/2026) |
 | P55 | **Coleta nova (pedido de 11/12):** aprova (a) a emenda à regra 18.10 do contrato `economy`: ao cancelar ou se afastar, o jogador fica com a parte já cumprida, `piso(quantity × tempo passado ÷ duração)`, limitada ao estoque do ponto e à mochila; a habilidade só sobe e `GoodsGathered` só sai na conclusão inteira; sem material extra, sem campo novo no save, sem passo novo e sem mudança na fabricação (o teste que hoje exige "cancelar não entrega" passa a exigir a parte cumprida); (b) tempos de teste, em minutos de jogo: madeira 10→9, minério 15→13, espada 20→18, armadura leve 30→26, pesada 45→38? | A coleta nova (#371) e os tempos | Sim às duas; (b) é só dado e dá ao jogador de 11 a 18% a mais onde o tempo limita (estimativa da `lw-economia`) | **RESPONDIDA (11/12):** "Aos poucos e mais rápida" (as duas) |
+| P56 | **Golpe crítico:** quer golpe crítico por sorte? Hoje não existe: o número laranja marca o golpe de lado ou pelas costas, que já dá 25% ou 50% a mais | Nada | Manter sem sorte no v0.1 (seria regra nova) | ABERTA (14/12/2026) |
+| P57 | **Armaduras pesadas (PR #381):** aceita cerca de 11,7 MiB a mais no repositório (teto próprio de 12 MiB; o teto de 20 MiB não sobe, P44) e autoriza juntar? | Só o #381 | Decidir depois de ver as armaduras | ABERTA (14/12/2026) |
 
 ## Respondidas
 | Id | Resposta de Arthur | Data | Onde ficou registrada |
