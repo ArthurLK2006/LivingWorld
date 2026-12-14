@@ -59,7 +59,7 @@ static func load_into(target: EconomyState, data: Dictionary) -> Result:
 	names.sort()
 	for name: String in names:
 		if not [KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW, KEY_RECENT_SALES].has(name):
-			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s'." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW, KEY_RECENT_SALES])
+			return Result.failure(CODE_INVALID_SAVE, "EconomyModule.on_load: o bloco 'economy' do save tem %d chave(s) (%s); esperado vazio ou só '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' e '%s'." % [names.size(), ", ".join(names), KEY_OWNERS, KEY_LEDGER, KEY_GOODS, KEY_MARKETS, KEY_PRODUCTION, KEY_POSTS, KEY_RECENT_SALES, KEY_RESOURCE_NODES, KEY_ACTIVITIES, KEY_CONTRACTS, KEY_CARAVANS, KEY_TRADE_FLOW])
 	# Variant: valores crus do save (JSON); o tipo é conferido na linha seguinte.
 	var raw_owners: Variant = data.get(KEY_OWNERS)
 	var raw_ledger: Variant = data.get(KEY_LEDGER)
