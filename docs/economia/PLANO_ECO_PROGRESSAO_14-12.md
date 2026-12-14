@@ -7,7 +7,7 @@
 | Etapa | No jogo (main) | Pronto em PR | Falta para fechar |
 |---|---|---|---|
 | ECO-1 economia comercial | mercados com preço por estoque, livro-razão, compra, venda, save | #375 (prova, desligada), #365 (espada; precisa atualizar com o main), #368 (mina; não recomendada agora), #369 (análise) | decidir a adoção e revisar as decisões (seção 3) |
-| ECO-2 primeiro ciclo | coleta aos poucos (#376), fabricação, instrutor, venda de peça, save/load | telas #371, #372, #377 (aguardam teste de Arthur) | fabricar dar lucro, ritmo de aprendizado, caixa dos mercados (seção 4) |
+| ECO-2 primeiro ciclo | coleta mais rápida, que guarda a parte feita ao parar (#376), fabricação, instrutor, venda de peça, save/load | telas #371, #372, #377 (rascunhos) | fabricar dar lucro, ritmo de aprendizado, caixa dos mercados, ritmo da coleta (seção 4) |
 | ECO-3 materiais | 10 bens genéricos (um "minério" e um "metal") | — | desenho (seção 6) e decisão de escopo |
 | ECO-4 ferramentas | uma "ferramenta" sem níveis, exigida na coleta | — | desenho (seção 7) e decisão |
 | ECO-5 equipamentos | espada, armadura leve e pesada; 3 faixas de qualidade | — | materiais, armadura média e peça de cabeça |
@@ -49,6 +49,7 @@ Robôs, 40 dias, moedas por dia de jogo (10 primeiros dias entre parênteses); d
 | Aprender é lento demais | profissional em forja só depois de ~230 espadas (60 dias de jogo no robô); a armadura leve ainda pede 400 moedas e a pesada exige mestre e 1.200 | ajustar o ganho da perícia (dado) para um alvo de tempo |
 | Mercado sem caixa | sem renovação, o mercado A tem 3 moedas no dia 40 | ECO-1 |
 | Telas | oficina e coleta novas em rascunho | teste de Arthur (#371, #372, #377) |
+| Coleta ainda lenta e sem ver os itens entrando | teste de Arthur em 14/12 | o Maestro levou a proposta a Arthur (cada unidade cai na mochila, metade do tempo); efeito na economia pequeno |
 | Diversão | nenhum robô mede | Arthur jogar um roteiro curto depois da adoção |
 
 ## 5. Critérios: o que continua, o que muda, o que fica para depois
