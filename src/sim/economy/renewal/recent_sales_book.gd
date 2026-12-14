@@ -74,6 +74,9 @@ func serialize() -> Dictionary:
 ## Tudo ou nada: com qualquer linha inválida o livro fica como estava.
 # Variant: o que vem do save não é confiável; tipo e faixa são conferidos antes de usar.
 func load_from(data: Dictionary) -> Result:
+	# Como as outras chaves do bloco: o livro virgem nem leva a chave, então um objeto vazio é um save adulterado.
+	if data.is_empty():
+		return _invalid("a chave está presente e vazia")
 	var staged: Dictionary[int, Dictionary] = {}
 	for key: Variant in data:
 		var market_id: int = EconomyJson.id_of_key(key)
