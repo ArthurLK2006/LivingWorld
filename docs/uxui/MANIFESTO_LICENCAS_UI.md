@@ -2,7 +2,7 @@
 
 Origem, licença, tamanho e SHA-256 de **todo** arquivo versionado em `assets/ui/`. O teste `tests/unit/test_ui_assets_manifest.gd` falha se um arquivo ficar sem registro, mudar de conteúdo ou sumir. Os `.import` são gerados pelo Godot e não entram na tabela.
 
-Total: **23 arquivos, 3.040.063 bytes** (letras 1.798.333; imagens de itens 775.722; imagens da personagem 418.028; texturas 47.980).
+Total: **27 arquivos, 3.323.782 bytes** (letras 2.082.052; imagens de itens 775.722; imagens da personagem 418.028; texturas 47.980).
 
 ## 1. Letras
 
@@ -21,6 +21,12 @@ Download autorizado por Arthur em 07/12/2026 ("Autorizo"), só estes três arqui
 | `assets/ui/fontes/EBGaramond-Italic-wght.ttf` | 754468 | `bba2c4499c93c9612b90b9825d32b07da52fce2fe57562a1eb6b833553f93c4e` | OFL 1.1 |
 | `assets/ui/fontes/OFL-IMFellEnglishSC.txt` | 4359 | `8548dead93b1e3272e6f107452f8f3698627b21172b91f7b0fbd505c394bd6d2` | texto da licença |
 | `assets/ui/fontes/OFL-EBGaramond.txt` | 4398 | `0985066662eb755ed3683ae5482a81a9195b49ce3f7e165cc2388b3dbece7dd7` | texto da licença |
+| `assets/ui/fontes/Lora-wght.ttf` | 212196 | `822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7` | OFL 1.1 |
+| `assets/ui/fontes/Figtree-wght.ttf` | 62712 | `26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714` | OFL 1.1 |
+| `assets/ui/fontes/OFL-Lora.txt` | 4423 | `1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716` | texto da licença |
+| `assets/ui/fontes/OFL-Figtree.txt` | 4388 | `140d37233e7f3ce7313798befa9600893bcceaf41a55fa0fa5ad52f7f657a268` | texto da licença |
+
+**Letras da direção R3 (11/12/2026).** Download autorizado por Arthur ("Sim, baixe"), só estes dois arquivos de letra e os dois textos de licença, de `github.com/google/fonts`, commit `97b86ff6f36da243cc5de16185f9e82eebec2970` (pastas `ofl/lora/` e `ofl/figtree/`), idênticos aos de origem (SHA-1 de blob conferido). Só o nome do arquivo mudou (`[wght]` virou `-wght`). Lora: Copyright 2011 The Lora Project Authors, nome reservado "Lora". Figtree: Copyright 2022 The Figtree Project Authors. As quatro letras e os textos acima da R3 ficam no projeto; a IM Fell e a EB Garamond não são mais usadas pelo tema (não foram apagadas).
 
 ## 2. Imagens e texturas
 

@@ -42,7 +42,7 @@ func test_the_manifest_has_no_row_for_a_file_that_is_gone() -> void:
 
 
 func test_every_font_has_its_license_text_beside_it() -> void:
-	var families: Dictionary = {"IMFeENsc28P": "OFL-IMFellEnglishSC.txt", "EBGaramond": "OFL-EBGaramond.txt"}
+	var families: Dictionary = {"IMFeENsc28P": "OFL-IMFellEnglishSC.txt", "EBGaramond": "OFL-EBGaramond.txt", "Lora": "OFL-Lora.txt", "Figtree": "OFL-Figtree.txt"}
 	var checked: int = 0
 	for path: String in _files(ASSETS):
 		if not FONT_EXTENSIONS.has(path.get_extension().to_lower()):
