@@ -30,6 +30,8 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 
 ## 3. Sequência (pedida por Arthur em 14/12)
 
+Antes de tudo (prioridades de 14/12, item 18): fechar a primeira experiência de RPG completa e jogável, **sem ampliar o escopo** e sem novas alternativas visuais; o Mercado 2.0 só começa depois.
+
 1. **Consolidar Clareira, inventário, coleta e oficina:** uma única versão de teste (a do Maestro, sem push) com #377, #371 e #372; avaliação de Arthur; correções; junção na ordem **#377, #371, #372** só com a aprovação dele; telas antigas como alternativa (`LW_*_CLASSIC=1`) por um tempo.
 2. **Mercado 2.0** (`MERCADO_2.md`, seção 9).
 3. Prévia 3D, personagem, equipamentos e atributos.
