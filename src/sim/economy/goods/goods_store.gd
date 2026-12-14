@@ -6,6 +6,8 @@ extends RefCounted
 ## os bens dele continuam na soma. Quantidade zero não é guardada (um estado, uma forma, um hash). O dinheiro NÃO passa por aqui: é do `Ledger`.
 
 const REASON_PRODUCED: String = "produced"
+## A reposição periódica do estoque de um mercado (`MarketRefill`).
+const REASON_EXTERNAL_SUPPLY: String = "external_supply"
 const REASON_GAME_START: String = "game_start"
 ## Regeneração de um nó de recurso (LW-160b1): só o motivo, ainda sem quem o use (a LW-160b2 o usa). Entra em "criado", como `produced` e `game_start`.
 const REASON_REGROWTH: String = "regrowth"
@@ -14,7 +16,7 @@ const REASON_MAINTENANCE: String = "maintenance"
 const REASON_SPOILED: String = "spoiled"
 ## O material consumido na forja do jogador (LW-148 T2a; 18.3): só o `EconomyModule.request_forge_goods` o usa. Entra em "destruído", como os outros.
 const REASON_FORGED: String = "forged"
-const CREATE_REASONS: Array[String] = [REASON_PRODUCED, REASON_GAME_START, REASON_REGROWTH]
+const CREATE_REASONS: Array[String] = [REASON_PRODUCED, REASON_GAME_START, REASON_REGROWTH, REASON_EXTERNAL_SUPPLY]
 const DESTROY_REASONS: Array[String] = [REASON_CONSUMED, REASON_MAINTENANCE, REASON_SPOILED, REASON_FORGED]
 const KEY_STOCK: String = "stock"
 const KEY_CREATED: String = "created"
