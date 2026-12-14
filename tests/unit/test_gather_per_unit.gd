@@ -3,7 +3,7 @@ extends GutTest
 
 const START: int = 1000
 const WOOD: String = ResourceRig.WOOD
-const WOOD_MINUTES: int = 9
+const WOOD_MINUTES: int = 5
 const WOOD_YIELD: int = 3
 ## Peças tão pesadas que nada cabe na mochila.
 const TOO_HEAVY: int = 10000
@@ -58,7 +58,7 @@ func test_each_unit_enters_when_completed_and_the_end_brings_the_rest() -> void:
 	var player: int = rig.gather_start()
 	var stock: int = _stock(rig)
 	var minute: int = 0
-	for step: Array in [[2, 0], [3, 1], [5, 1], [6, 2], [8, 2], [9, 2], [12, 2]]:
+	for step: Array in [[1, 0], [2, 1], [3, 1], [4, 2], [5, 2], [9, 2]]:
 		rig.runner.run_steps(step[0] - minute)
 		minute = step[0]
 		assert_eq([rig.held(player, "wood"), rig.module.peek_gather_delivered(player), _stock(rig)], [step[1], step[1], stock - step[1]], "no minuto %d" % minute)
@@ -78,7 +78,7 @@ func test_stopping_after_two_units_keeps_them_and_brings_nothing_more() -> void:
 	var seen: Array[SimEvent] = rig.listen_gathered()
 	var player: int = rig.gather_start()
 	var stock: int = _stock(rig)
-	rig.runner.run_steps(8)
+	rig.runner.run_steps(4)
 	var stopped: ActivityReplies.CancelResult = rig.module.request_cancel_activity(player) as ActivityReplies.CancelResult
 	assert_eq([stopped.ok, stopped.quantity], [true, 0], "parar não traz parte")
 	rig.runner.run_steps(WOOD_MINUTES)
@@ -126,7 +126,7 @@ func test_room_that_opens_in_the_middle_receives_the_units_already_completed() -
 	var carry: CarryDouble = _carry(rig)
 	var player: int = rig.gather_start()
 	carry.weight = TOO_HEAVY
-	rig.runner.run_steps(7)
+	rig.runner.run_steps(3)
 	assert_eq(rig.held(player, "wood"), 0)
 	carry.weight = 0
 	rig.runner.run_steps(1)
@@ -158,15 +158,15 @@ func test_saving_after_one_unit_loads_and_continues_without_repeating() -> void:
 
 	var first: ResourceRig = _rig()
 	var player: int = first.gather_start()
-	first.runner.run_steps(4)
+	first.runner.run_steps(3)
 	assert_eq(first.held(player, "wood"), 1)
 	var block: Dictionary = first.module.serialize()
 	var saved: Dictionary = block["activities"][str(player)]
 	assert_eq(saved.keys().size(), ActivityBook.FIELDS.size(), "sem campo novo no save")
 	assert_eq(saved["quantity"], WOOD_YIELD - 1, "a linha guarda o que falta")
-	var second: ResourceRig = _rig(START + 4, block)
+	var second: ResourceRig = _rig(START + 3, block)
 	assert_eq(second.module.peek_gather_delivered(player), 1)
-	second.runner.run_steps(WOOD_MINUTES - 4)
+	second.runner.run_steps(WOOD_MINUTES - 3)
 	assert_eq(second.held(player, "wood"), 2)
 	var done: ActivityReplies.GatherResult = _finish(second, player)
 	assert_eq([done.quantity, done.delivered_now, second.held(player, "wood")], [WOOD_YIELD, 1, WOOD_YIELD])

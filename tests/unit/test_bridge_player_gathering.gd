@@ -15,8 +15,8 @@ const MARKER_POI: String = "test_marker_near"
 const UNKNOWN_POI: String = "poi_nowhere"
 const SETTLEMENT: String = "test_settlement_a"
 const UNKNOWN_ACTOR: int = 999999
-## Madeira (`resource_nodes.json`): 10 minutos por coleta. O rendimento do patamar é a conta de `gather_tiers.json` (pontos-base sobre 10000), feita aqui com os dados lidos.
-const WOOD_MINUTES: int = 9
+## Madeira (`resource_nodes.json`): 5 minutos por coleta. O rendimento do patamar é a conta de `gather_tiers.json` (pontos-base sobre 10000), feita aqui com os dados lidos.
+const WOOD_MINUTES: int = 5
 const BASIS_POINTS: int = 10000
 const BESIDE_M: float = 2.0
 const FAR_M: float = 80.0

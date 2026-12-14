@@ -7,7 +7,7 @@ const SOLD_KEY: String = "sale.sold"
 const REPEATS: int = 3
 const SOME_FUNDS: int = 10
 const QUALITY_TIER: String = "common"
-const WOOD_GATHER_MINUTES: int = 9
+const WOOD_GATHER_MINUTES: int = 5
 
 var _game: SaleCycleGame
 

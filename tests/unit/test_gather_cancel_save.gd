@@ -5,7 +5,7 @@ extends GutTest
 const START: int = 1000
 const WOOD: String = ResourceRig.WOOD
 const TIER: String = ResourceRig.TIER
-const WOOD_MINUTES: int = 9
+const WOOD_MINUTES: int = 5
 const WOOD_YIELD: int = 3
 const REGROW_MINUTES: int = 60
 
@@ -59,9 +59,9 @@ func test_cancel_at_the_end_brings_only_the_last_unit_without_the_event_and_allo
 	assert_true(rig.module.peek_goods_conservation().ok)
 
 
-## Madeira do Aprendiz: 3 unidades em 9 minutos; cada uma entra quando se cumpre (a última só no fim), e parar não traz parte.
+## Madeira do Aprendiz: 3 unidades em 5 minutos; cada uma entra quando se cumpre (a última só no fim), e parar não traz parte.
 func test_the_units_enter_as_completed_and_stopping_brings_no_part() -> void:
-	for step: Array in [[0, 0, 0], [2, 0, 0], [3, 1, 0], [5, 1, 0], [6, 2, 0], [8, 2, 0], [20, 2, 1]]:
+	for step: Array in [[0, 0, 0], [1, 0, 0], [2, 1, 0], [3, 1, 0], [4, 2, 0], [5, 2, 1], [20, 2, 1]]:
 		var rig: ResourceRig = _track(ResourceRig.with_module(START))
 		var player: int = rig.gather_start()
 		rig.runner.run_steps(step[0])
@@ -96,21 +96,21 @@ func test_the_part_stops_at_the_backpack_and_at_the_node_and_the_rest_stays() ->
 func test_stopping_again_and_again_never_yields_more_than_finishing() -> void:
 	var rig: ResourceRig = _track(ResourceRig.with_module(START))
 	var player: int = rig.gather_start()
-	rig.runner.run_steps(5)
+	rig.runner.run_steps(3)
 	assert_eq(_stop(rig, player).quantity, 0)
 	var twice: ActivityReplies.CancelResult = _stop(rig, player)
 	assert_eq([twice.ok, twice.quantity, twice.good_id], [true, 0, ""], "parar sem coleta não entrega")
 	assert_true(rig.module.request_start_gather(player, WOOD, TIER).result.ok)
-	rig.runner.run_steps(WOOD_MINUTES - 5)
+	rig.runner.run_steps(WOOD_MINUTES - 3)
 	assert_eq(_stop(rig, player).quantity, 0)
-	assert_eq(rig.held(player, "wood"), 2, "em 9 minutos aos pedaços vieram 2; inteiros seriam 3")
+	assert_eq(rig.held(player, "wood"), 2, "em 5 minutos aos pedaços vieram 2; inteiros seriam 3")
 
 
 func test_saving_in_the_middle_and_stopping_after_the_load_keeps_the_unit_once() -> void:
 	var first: ResourceRig = _track(ResourceRig.with_module(START))
 	var player: int = first.gather_start()
-	first.runner.run_steps(5)
-	var second: ResourceRig = _track(ResourceRig.with_module(START + 5, first.module.serialize()))
+	first.runner.run_steps(3)
+	var second: ResourceRig = _track(ResourceRig.with_module(START + 3, first.module.serialize()))
 	assert_eq(_stop(second, player).quantity, 0)
 	assert_eq(second.held(player, "wood"), 1)
 	assert_false(second.module.serialize().has("activities"))
