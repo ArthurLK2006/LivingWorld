@@ -94,6 +94,6 @@ Arthur escolheu a A em 08/12/2026 e, no mesmo dia, aprovou as telas desenhadas d
 | 5 | ligação na cena atrás de `LW_MARKET_CLASSIC`, textos e prova na cena | 2 a 4; `pt_br.json` e a cena com o Maestro | 1 |
 
 - Pasta `ui/market2/`; a tela de hoje e os testes dela ficam intactos até o aceite. As leituras já separadas (`market_view_model`, `sale_view_model`, `contracts_view_model`) são reaproveitadas sem mudar; o que faltar vai num modelo novo.
-- **Economia:** o experimento #375 não traz campo novo de mercado na ponte (conferido em 14/12); se o modelo híbrido criar orçamento ou reposição, a tela ganha linhas novas sem refazer a disposição. Confirmação pedida à `lw-economia`.
+- **Economia:** o experimento #375 não traz campo novo de mercado na ponte (conferido em 14/12); a `lw-economia` confirmou em 14/12: sem campo nem recusa nova; se o modelo for adotado, os mesmos campos mudam de valor (venda de peça mais barata; caixa e estoque do mercado sobem na renovação) e a tela só lê.
 - **Prova:** na cena real, comprar e vender, cada aviso da seção 4, venda com confirmação, aceitar, entregar e abandonar, teclado completo, tudo em 1152×648, tela de hoje sem mudança; captura de tela só com autorização de Arthur.
 - **Atalho possível, à parte:** pintar a tela de hoje com o Clareira (só o estilo do mercado, mesma disposição), 1 PR. Só se Arthur quiser antes da proposta A.

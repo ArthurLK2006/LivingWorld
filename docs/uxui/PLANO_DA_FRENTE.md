@@ -54,7 +54,7 @@ Etapas podem andar em paralelo quando não disputam arquivos com o Maestro, a Ar
 | Maestro | U3: guerreira num catálogo e ligação item → arma e armadura (`PREVIA_3D.md`) | aberto |
 | Maestro | U4: vida atual e máxima do jogador na leitura do combate | aberto |
 | Arte | miniaturas oficiais; peças trocáveis (inclusive armadura pesada e sem armadura); animações de coleta e fabricação; efeito simples de ganho e conclusão | lista enviada 14/12; sem prazo |
-| Economia | avisar antes de mudar leituras ou criar bem; dizer se o #375 muda o que o mercado lê | pergunta enviada 14/12 |
+| Economia | avisar antes de mudar leituras ou criar bem | 14/12: o #375 não muda campos nem recusas do mercado |
 | Arthur | avaliar a versão de teste; como quer a coleta aos poucos; mercado: só pintar a tela de hoje primeiro, ou direto o balcão A | aguardando |
 
 ## 6. Regras desta fase
