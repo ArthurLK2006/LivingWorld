@@ -19,8 +19,8 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 |---|---|---|---|---|---|---|---|---|
 | Identidade Clareira | R3 (11/12) | #377, rascunho | não | não | não | não | avaliação de Arthur | na versão de teste |
 | Inventário 2.0 (M3) | Livro (08/12), aparência agora R3 | no `main` no estilo do livro; R3 no #377 | feita na junção | sim (#364) | sim; `LW_INVENTORY_CLASSIC=1` volta ao painel antigo | não | #377 | jogar com o R3 |
-| Coleta (M4) | barra sobre o recurso, I1 (11/12) | #371, rascunho, com o #376 | em andamento | não | não (tela antiga) | não | avaliação | na versão de teste |
-| Oficina (M4) | quadro B (08/12), aberta (11/12) | #372, rascunho (inclui o #371) | em andamento | não | não (tela antiga) | não | #371 antes | na versão de teste |
+| Coleta (M4) | barra sobre o recurso, I1 (11/12) | #371, rascunho, com o #376 | 14/12, achados corrigidos | não | não (tela antiga) | não | avaliação | na versão de teste |
+| Oficina (M4) | quadro B (08/12), aberta (11/12) | #372, rascunho (inclui o #371) | 14/12, achados corrigidos | não | não (tela antiga) | não | #371 antes | na versão de teste |
 | Mercado 2.0 (M4) | balcão A (08/12) + Clareira | não | não | não | não (tela antiga) | não | inventário, coleta e oficina avaliados; peso unitário (U2) | peças comuns, com liberação do Maestro |
 | Prévia 3D e equipamento (M2) | não | não | não | peças da Arte, desligadas | não | não | catálogo e ligação item → peça (Arte, Maestro) | depois do mercado |
 | HUD de combate (M1) | provisório | frente do Maestro | | | | não | Maestro | identidade depois do mercado |
@@ -42,7 +42,7 @@ Etapas podem andar em paralelo quando não disputam arquivos com o Maestro, a Ar
 ## 4. Coleta: regra de hoje × pedido de Arthur
 
 - **No `main` (#376):** a parte cumprida entra **só ao parar ou afastar-se** (proporcional ao tempo); ao terminar, entra tudo. Durante a coleta nada entra na mochila. A tela mostra "N de M" (quanto viria se parasse agora) e "+N" quando entra.
-- **Pedido original de Arthur:** receber os recursos **aos poucos, durante** a coleta. Não é a mesma coisa. É regra de economia (Economia e Maestro), não de tela; se mudar, a tela passa a mostrar cada chegada com um ajuste pequeno.
+- **Pedido original de Arthur:** receber os recursos **aos poucos, durante** a coleta. Não é a mesma coisa. É regra de economia (Economia e Maestro), não de tela; a tela nova já mostra um "+N" a cada chegada, se a regra passar a entregar durante a coleta.
 - Evolução futura do tempo por ferramenta e perícia: depois das ferramentas melhores (P45).
 
 ## 5. Dependências e pedidos
@@ -53,7 +53,7 @@ Etapas podem andar em paralelo quando não disputam arquivos com o Maestro, a Ar
 | Maestro | U2: peso unitário de cada bem negociado na leitura do mercado | aberto |
 | Maestro | U3: guerreira num catálogo e ligação item → arma e armadura (`PREVIA_3D.md`) | aberto |
 | Maestro | U4: vida atual e máxima do jogador na leitura do combate | aberto |
-| Arte | miniaturas oficiais; peças trocáveis (inclusive armadura pesada e sem armadura); animações de coleta e fabricação; efeito simples de ganho e conclusão | lista enviada 14/12; sem prazo |
+| Arte | miniaturas oficiais; peças trocáveis (inclusive armadura pesada e sem armadura); animações de coleta e fabricação; efeito simples de ganho e conclusão | 14/12: nada mudou no repositório; pesadas em produção, locais e sem aceite (não contar) |
 | Economia | avisar antes de mudar leituras ou criar bem | 14/12: o #375 não muda campos nem recusas do mercado |
 | Arthur | avaliar a versão de teste; como quer a coleta aos poucos; mercado: só pintar a tela de hoje primeiro, ou direto o balcão A | aguardando |
 
