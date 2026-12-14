@@ -15,9 +15,9 @@ const LOCKED_RECIPE: String = "forge_armor_light"
 const ITEM: String = "item_sword"
 const METAL: String = "metal"
 const SKILL: String = "forging"
-## Os números de `forge_recipes.json` para a espada: 2 de metal, 20 minutos, dificuldade 20, qualidade 30 (patamar Aprendiz, bônus 0: "common").
+## Os números de `forge_recipes.json` para a espada: 2 de metal, 18 minutos, dificuldade 20, qualidade 30 (patamar Aprendiz, bônus 0: "common").
 const QUANTITY: int = 2
-const MINUTES: int = 20
+const MINUTES: int = 18
 const DIFFICULTY: int = 20
 const QUALITY: int = 30
 const BESIDE_M: float = 2.0

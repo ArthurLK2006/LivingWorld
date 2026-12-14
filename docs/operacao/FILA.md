@@ -2,19 +2,18 @@
 
 Reflete o roadmap oficial ([DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md)) e o [ROADMAP_STATUS.md](../ROADMAP_STATUS.md); **não os substitui** (em conflito, valem eles). O Maestro a atualiza a cada PR. Método aprovado por Arthur em 14/11/2026 (Opção A: roadmap integral, sem corte nem antecipação de fase).
 
-## Marcos jogáveis (10/12/2026, leia primeiro)
-Orientação de Arthur de 10/12 ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)); relatório em [ESTADO_DO_LIVING_WORLD.md](ESTADO_DO_LIVING_WORLD.md). Nada de módulo novo antes destas entregas; nenhum PR é fechado sem ordem dele.
+## Prioridades de Arthur (14/12/2026, leia primeiro)
+Fechar a primeira experiência completa e jogável ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md), item 18); relatório em [ESTADO_DO_LIVING_WORLD.md](ESTADO_DO_LIVING_WORLD.md). Sem mecânica, protótipo ou alternativa visual nova; nenhum PR é fechado sem ordem dele.
 
-| Marco | Entrega verificável | Caminho crítico | Frente | O que impede |
+| Prioridade | Entrega | Onde está | Frente | O que impede |
 |---|---|---|---|---|
-| M1 combate | Prova 1 testada, corrigida e integrada | #207, #284, #285, #288, #289, #291 a #295, #298, #299, #302, #303, #309, #310 | `lw-maestro` | o teste dele; integrar exige ordem expressa (`project.godot`, save, documentos protegidos) |
-| M2 personagem | guerreira no lugar da cápsula, numa cópia | ramo local `jogar-guerreira` (sem PR), só com `--guerreira` | `lw-maestro`; `lw-arte` corrige o visual | cópia em montagem; avaliação visual dele |
-| M3 inventário | "Livro do mercador" funcionando no jogo | APROVADO por ele em 10/12: revisões de #360 e #361 e o PR da ligação (painel antigo por variável de ambiente); a pilha entra junto por ele | `lw-uxui`: ligação; `lw-maestro`: revisão e integração | revisões e CI |
-| M4 economia | pacote ligado e fabricação viável | pacote LIGADO em 10/12 (#362); falta a espada (2 metais, valor 100; aprovada) e o caminho até Profissional | `lw-economia` | PR da espada |
+| 1 combate | Prova 1 testada, corrigida e integrada | cópia `jogar-experiencia`; contrato #207 e pilha #285 a #310 | `lw-maestro` | o teste dele; integrar pede ordem expressa |
+| 2 personagem | guerreira com espada e animações no lugar da cápsula | cópia `jogar-experiencia`, com `-- --guerreira` | `lw-maestro`; `lw-arte` corrige o visual | a avaliação dele |
+| 3 telas | coleta gradual na tela, oficina aberta, visual R3 | #371, #372 e #377 (rascunhos); a regra #376 está no `main` | `lw-uxui` | CI da #372; o aceite dele |
+| 4 economia | coletar, fabricar e vender viável e divertido | prova #375 (rascunho, desligada) | `lw-economia`; `lw-maestro`: decisões | os resultados; nada se adota sem autorização |
+| 5 versão única | explorar, equipar, lutar, coletar, fabricar, vender, salvar | `.worktrees/jogar-experiencia` (local, sem push) | `lw-maestro` | as telas da UX e a economia |
 
-- **Ordem até a primeira versão jogável:** pacote ligado (feito em 10/12); o teste dele (M1) e a cópia da guerreira (M2) em paralelo; integrar o combate; arma equipada visível no corpo; fabricação viável; uma cópia única com o ciclo completo e um roteiro curto para o aceite dele.
-- A prévia 3D do inventário (item 7 da tabela antiga) **não** é dependência do jogador visível: a prévia de hoje é uma imagem parada.
-- **Fora do caminho crítico (parados):** oficina e coleta (#345, #349, #351, #353; trabalho leve); rascunhos antigos do inventário (#280, #305, #307, #313, #314, #316, #324: o conteúdo está dentro do #331, que segue como fonte das fatias); caravana visível e encomendas (#152, #173, #175, #178, #180, #182 a #188); documentos antigos (#257, #272, #325).
+- O inventário novo (M3) está no `main` desde 10/12.
 
 ## Fila única das quatro frentes (07/12/2026; histórico: valem os marcos acima)
 **Atualização de 08/12, revista em 09/12** (vale sobre as linhas de 07/12 abaixo; decisões em [DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)):

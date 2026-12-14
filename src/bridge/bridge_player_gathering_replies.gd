@@ -73,6 +73,8 @@ class GatherViewReply:
 	var ends_minute: int
 	var remaining_minutes: int
 	var quantity: int
+	## P55: quanto entraria se a coleta parasse agora (0 a `quantity`); ainda NÃO está na mochila.
+	var done_quantity: int = 0
 
 	func _init(reply_result: Result, is_active: bool = false, id_of_node: String = "", id_of_poi: String = "", id_of_good: String = "", minute_started: int = 0, minute_ending: int = 0, minutes_left: int = 0, units: int = 0) -> void:
 		result = reply_result

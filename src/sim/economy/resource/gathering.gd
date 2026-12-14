@@ -1,7 +1,7 @@
 class_name Gathering
 extends RefCounted
 ## Os comandos da COLETA do jogador (LW-160c2; docs/modules/economy.md, 18.10): PARTIR (`start`), TERMINAR (`finish`) e CANCELAR (`cancel`). O par do `ResourceNodes` e do `FlowRunner`: trabalha sobre o `EconomyState` do momento (montado por chamada, só guarda a referência) e o `EconomyModule` só delega, com o minuto de simulação e o gerador de IDs. Não sorteia (o rendimento é determinístico), não agenda e não lê o relógio: tudo é por comando.
-## `start` confere TUDO antes de escrever (sempre pela PROJEÇÃO do nó, `ResourceNodes.view_of`) e só depois materializa a regeneração, abre o nó (no primeiro uso) e guarda a atividade com a quantidade já calculada: recusa não muda nada, nem gasta ID. `finish` entrega por TRANSFERÊNCIA nó para jogador (nada é criado nem destruído; só a materialização cria, com o motivo `regrowth`) e apaga a atividade na mesma operação, então um segundo `finish` é `ECON_NO_ACTIVITY`: nenhuma entrega dupla. A ferramenta é exigida na partida e NÃO se gasta (v0.1). `cancel` não entrega nada e não mexe no nó.
+## `start` confere TUDO antes de escrever (sempre pela PROJEÇÃO do nó, `ResourceNodes.view_of`) e só depois materializa a regeneração, abre o nó (no primeiro uso) e guarda a atividade com a quantidade já calculada: recusa não muda nada, nem gasta ID. `finish` entrega por TRANSFERÊNCIA nó para jogador (nada é criado nem destruído; só a materialização cria, com o motivo `regrowth`) e apaga a atividade na mesma operação, então um segundo `finish` é `ECON_NO_ACTIVITY`: nenhuma entrega dupla. A ferramenta é exigida na partida e NÃO se gasta (v0.1). `cancel` (P55) entrega antes a PARTE CUMPRIDA do tempo, limitada pelo estoque e pela mochila, materializando o nó; sem `GoodsGathered` nem perícia. Na fabricação, cancelar não entrega nada.
 
 ## Pontos-base: 10000 = 100% (o `yield_bp` dos patamares de `gather_tiers.json`).
 const BASIS_POINTS: int = 10000
@@ -63,10 +63,51 @@ func finish(owner_id: int, now: int, item_weight: int = 0) -> ActivityReplies.Ga
 	return ActivityReplies.GatherResult.new(Result.success(), fits, node.id, node.good_id, node.difficulty)
 
 
-## CANCELA a atividade do dono: apaga o registro SEM entregar nada e sem mexer no nó. Sem atividade (inclusive dono que nem existe) é sucesso sem efeito.
-func cancel(owner_id: int) -> Result:
+## CANCELA a atividade do dono (idempotente: sem atividade é sucesso sem efeito). Na COLETA (P55, aprovada por Arthur em 11/12/2026) entra antes a PARTE CUMPRIDA, por transferência do nó, e o resto fica nele; sem `GoodsGathered` (a habilidade só sobe na conclusão inteira). Na fabricação nada entra. Coleta que não dá para entregar (dono fechado, nó fora dos dados) encerra sem entrega.
+func cancel(owner_id: int, now: int, item_weight: int = 0) -> ActivityReplies.CancelResult:
+	var row: ActivityBook.ActivityRow = _state.activities.row_of(owner_id)
+	var done: ActivityReplies.CancelResult = ActivityReplies.CancelResult.new()
+	if row != null and row.kind == ActivityBook.ACTIVITY_GATHER and _can_deliver(owner_id, row):
+		done = _deliver_part(owner_id, row, now, item_weight)
 	_state.activities.end(owner_id)
-	return Result.success()
+	return done
+
+
+## Quanto a coleta em curso entregaria se parasse agora (SÓ LEITURA; 0 sem coleta).
+func part_now(owner_id: int, now: int, item_weight: int = 0) -> int:
+	var row: ActivityBook.ActivityRow = _state.activities.row_of(owner_id)
+	if row == null or row.kind != ActivityBook.ACTIVITY_GATHER or not _can_deliver(owner_id, row):
+		return 0
+	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, row.target_id)
+	var available: int = ResourceNodes.new(_state).view_of(row.target_id, now).stock
+	return _fits(owner_id, node.good_id, mini(_done_of(row, now), available), item_weight)
+
+
+func _can_deliver(owner_id: int, row: ActivityBook.ActivityRow) -> bool:
+	return _state.book.check_open(owner_id).ok and ResourceNodeBook.definition_in(_state.definitions, row.target_id) != null and _state.nodes.row_of(row.target_id) != null
+
+
+## `piso(quantity × min(agora − partida, duração) ÷ duração)` (18.10, P55).
+func _done_of(row: ActivityBook.ActivityRow, now: int) -> int:
+	var duration: int = row.ends_minute - row.started_minute
+	if duration <= 0:
+		return row.quantity
+	return IntMath.floor_div(row.quantity * clampi(now - row.started_minute, 0, duration), duration)
+
+
+func _deliver_part(owner_id: int, row: ActivityBook.ActivityRow, now: int, item_weight: int) -> ActivityReplies.CancelResult:
+	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, row.target_id)
+	var part: int = part_now(owner_id, now, item_weight)
+	var materialized: Result = ResourceNodes.new(_state).materialize(row.target_id, now)
+	if not materialized.ok:
+		push_error("Gathering.cancel: o nó '%s' não materializou: %s" % [row.target_id, materialized.message])
+		return ActivityReplies.CancelResult.new(0, node.good_id)
+	if part > 0:
+		var moved: Result = _state.goods.transfer(_state.nodes.row_of(row.target_id).owner_id, owner_id, node.good_id, part)
+		if not moved.ok:
+			push_error("Gathering.cancel: a parte da coleta do dono %d não passou do nó '%s': %s" % [owner_id, row.target_id, moved.message])
+			part = 0
+	return ActivityReplies.CancelResult.new(part, node.good_id)
 
 
 ## A primeira recusa da partida, na ordem do contrato (18.10); nenhuma escreve.
