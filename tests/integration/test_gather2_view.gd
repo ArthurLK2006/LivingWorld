@@ -175,6 +175,43 @@ func test_a_refused_delivery_stays_on_screen_while_the_gathering_is_pending() ->
 	assert_false(_gather.indicator().is_message_pinned(), "Parou: a recusa dá lugar ao aviso curto.")
 
 
+func test_the_stop_button_is_gone_and_sends_nothing_while_the_game_is_paused() -> void:
+	_start_gathering()
+	_advance(HALF_MINUTES)
+	assert_true(_bridge.request_pause(true).ok)
+	_gather.refresh()
+	var stop: Button = _gather.find_child(ActivityIndicator.STOP_NAME, true, false) as Button
+	assert_false(stop.visible)
+	_press_stop()
+	assert_true(_bridge.peek_gather(_actor_id).active, "Pausado, o × não envia nada.")
+	assert_eq(_owned(WOOD), 0)
+	assert_true(_bridge.request_pause(false).ok)
+	_gather.refresh()
+	assert_true(stop.visible)
+
+
+func test_a_delivery_made_by_the_key_still_floats_up() -> void:
+	_start_gathering()
+	_advance(WOOD_MINUTES)
+	assert_true(_bridge.request_finish_gather(_actor_id).result.ok)
+	_gather.refresh()
+	assert_eq(_gather.indicator().gain_count(), 1)
+	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": WOOD_YIELD, "good": _texts.get_text("good.wood.name")}))
+
+
+func test_a_refusal_found_on_the_first_read_stays_on_screen() -> void:
+	_interaction.gather_requested.disconnect(_gather.refresh)
+	_start_gathering()
+	for good_id: String in ["ore", "bread"]:
+		for _unit: int in MAX_FILL:
+			if not _host.economy.request_transfer_goods(_market_id, _actor_id, good_id, 1).ok:
+				break
+	_advance(WOOD_MINUTES)
+	_gather.refresh()
+	assert_eq(_owned(WOOD), 0, "Sem espaço, a madeira não vem.")
+	assert_true(_gather.indicator().is_message_pinned(), "A recusa aparece e fica.")
+
+
 func test_the_scene_mounts_the_indicator_and_the_variable_brings_the_panel_back() -> void:
 	var old: String = OS.get_environment(CLASSIC_ENV)
 	for classic: bool in [false, true]:
