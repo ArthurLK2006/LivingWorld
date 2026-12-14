@@ -124,7 +124,7 @@ func test_recent_sales_are_saved_an_older_save_loads_and_a_broken_line_is_refuse
 	assert_eq(loaded._state.recent_sales.recent_of(a, SWORD), 0)
 	assert_true(loaded.on_load(block).ok)
 	var broken: Dictionary = block.duplicate(true)
-	for bad: Dictionary in [{str(a): {SWORD: 0}}, {"0" + str(a): {SWORD: 1}}, {str(a): {SWORD: 1000001}}]:
+	for bad: Dictionary in [{}, {str(a): {}}, {str(a): {SWORD: 0}}, {"0" + str(a): {SWORD: 1}}, {str(a): {SWORD: 1000001}}]:
 		broken["recent_item_sales"] = bad
 		assert_false(loaded.on_load(broken).ok, str(bad))
 	assert_eq(loaded._state.recent_sales.recent_of(a, SWORD), 1, "carga recusada não mexe no estado")
