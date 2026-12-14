@@ -212,6 +212,19 @@ func test_a_refusal_found_on_the_first_read_stays_on_screen() -> void:
 	assert_true(_gather.indicator().is_message_pinned(), "A recusa aparece e fica.")
 
 
+func test_each_unit_that_enters_the_backpack_while_gathering_floats_up() -> void:
+	_start_gathering()
+	_advance(1)
+	_gather.refresh()
+	for unit: int in 2:
+		# Quando cada unidade entra é regra da simulação; aqui ela entra por fora, com a coleta em andamento.
+		assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, WOOD, 1).ok)
+		_gather.refresh()
+		assert_eq(_gather.indicator().gain_count(), unit + 1, "Um +N por chegada, sem esperar o fim.")
+	assert_true(_bridge.peek_gather(_actor_id).active)
+	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": 1, "good": _texts.get_text("good.wood.name")}))
+
+
 func test_the_scene_mounts_the_indicator_and_the_variable_brings_the_panel_back() -> void:
 	var old: String = OS.get_environment(CLASSIC_ENV)
 	for classic: bool in [false, true]:
