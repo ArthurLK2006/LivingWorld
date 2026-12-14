@@ -416,6 +416,33 @@ func test_the_look_cuts_nothing_and_fits_the_smallest_window_on_the_three_tabs()
 		assert_gt(controls.size(), 8, "%s: há o que conferir." % tab)
 		for problems: Array[String] in [UiProbe.outside_window(controls), UiProbe.cut_texts(controls), UiProbe.overlaps(controls)]:
 			assert_eq(problems.size(), 0, "%s: %s" % [tab, "; ".join(problems)])
+		# As tabelas desenham o próprio texto: títulos e linhas têm de caber na coluna.
+		for node: Node in _view.find_children("*", "Tree", true, false):
+			if (node as Tree).is_visible_in_tree():
+				_assert_columns_fit(node as Tree, tab)
 	_view.close()
 	get_tree().root.size = original
+
+
+func _assert_columns_fit(tree: Tree, tab: String) -> void:
+	var title_font: Font = tree.get_theme_font(&"title_button_font")
+	var title_size: int = tree.get_theme_font_size(&"title_button_font_size")
+	var text_font: Font = tree.get_theme_font(&"font")
+	var text_size: int = tree.get_theme_font_size(&"font_size")
+	for column: int in tree.columns:
+		var room: float = float(tree.get_column_width(column))
+		if tree.column_titles_visible:
+			var title: String = tree.get_column_title(column)
+			var needed: float = title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x
+			assert_true(needed <= room, "%s, %s: o título \"%s\" pede %d px e a coluna tem %d." % [tab, tree.name, title, ceili(needed), floori(room)])
+		var item: TreeItem = tree.get_root().get_first_child() if tree.get_root() != null else null
+		while item != null:
+			var shown: float = text_font.get_string_size(item.get_text(column), HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+			var space: float = room
+			# A linha de lista vazia se estende pelas colunas vazias à direita (`set_expand_right`).
+			if item.get_expand_right(column):
+				for right: int in range(column + 1, tree.columns):
+					space += float(tree.get_column_width(right)) if item.get_text(right).is_empty() else 0.0
+			assert_true(shown <= space, "%s, %s: \"%s\" pede %d px e tem %d." % [tab, tree.name, item.get_text(column), ceili(shown), floori(space)])
+			item = item.get_next()
 
