@@ -1,142 +1,159 @@
-# Economia e progressão: ECO-1 a ECO-8 (PROPOSTA de 14/12)
+# Economia e progressão: ECO-1 a ECO-8 (atualizado em 14/12)
 
-**Nada aqui está adotado.** Organiza a frente da economia a partir do pedido de Arthur de 14/12; os nomes ECO-1 a ECO-8 não mudam o roadmap oficial. Cada mudança no jogo passa por revisão das decisões, autorização específica de Arthur e integração pelo Maestro. Todos os números de materiais e ferramentas são **[HIP]** e ainda não foram balanceados.
+**Aprovado por Arthur em 14/12:** a coleta unidade a unidade (#383, já no `main`), a direção do #375 e o #365 como base da espada. **Escopo (14/12, confirmado por Arthur ao Maestro):** só o mercado novo; materiais e picareta por nível ficam para depois da primeira experiência jogável aceita. **Todo o resto é proposta.** Números de materiais e ferramentas são **[HIP]**. Os nomes ECO-1 a ECO-8 não mudam o roadmap oficial.
 
 ## 1. Onde estamos
 
-| Etapa | No jogo (main) | Pronto em PR | Falta para fechar |
+| Etapa | Estado | Falta |
+|---|---|---|
+| ECO-1 economia comercial | direção e emendas aprovadas (E1-0, #386); E1-1 a E1-3 em rascunho (#387, #388, #389; não mudam o jogo) | juntar as fatias; E1-4 e E1-5 |
+| ECO-2 primeiro ciclo | coleta nova no `main`; comprar, fabricar, vender e aprender funcionam | seção 4 |
+| ECO-3 materiais | só proposta: matriz e piloto (seções 5 e 7) | adiado; depois, o save aceitar bem novo (seção 8) |
+| ECO-4 ferramentas | só proposta: níveis (seção 6) | adiado |
+| ECO-5 equipamentos | espada e duas armaduras; a arte tem a pesada aceita em bronze, ferro e aço | armadura média e peça de cabeça |
+| ECO-6 a 8 | direção registrada (seção 9) | decisões futuras |
+
+## 2. ECO-1: adoção oficial
+
+| Fatia | O quê | Ramo | Muda o jogo? |
 |---|---|---|---|
-| ECO-1 economia comercial | mercados com preço por estoque, livro-razão, compra, venda, save | #375 (prova, desligada), #365 (espada; precisa atualizar com o main), #368 (mina; não recomendada agora), #369 (análise) | decidir a adoção e revisar as decisões (seção 3) |
-| ECO-2 primeiro ciclo | coleta mais rápida, que guarda a parte feita ao parar (#376), fabricação, instrutor, venda de peça, save/load | telas #371, #372, #377 (rascunhos) | fabricar dar lucro, ritmo de aprendizado, caixa dos mercados, ritmo da coleta (seção 4) |
-| ECO-3 materiais | 10 bens genéricos (um "minério" e um "metal") | — | desenho (seção 6) e decisão de escopo |
-| ECO-4 ferramentas | uma "ferramenta" sem níveis, exigida na coleta | — | desenho (seção 7) e decisão |
-| ECO-5 equipamentos | espada, armadura leve e pesada; 3 faixas de qualidade | — | materiais, armadura média e peça de cabeça |
-| ECO-6 profissões | 6 perícias (coleta, forja, comércio e 3 de combate) | — | perícias novas por uso |
-| ECO-7 propriedades | casa fora do v0.1 | — | decisão futura |
-| ECO-8 automação | emprego de NPC por contrato | — | decisão futura |
+| E1-0 | emendas à DEC-149 e DEC-046 e contrato 18.13, autorizados por Arthur em 14/12 | #386 | não |
+| E1-1 | renovação do caixa e reposição do estoque | #387 | não (sem tabelas) |
+| E1-2 | memória de vendas e preço que cai | #388 | não |
+| E1-3 | o tipo da peça na cotação | #389 | não |
+| E1-4 | espada: 2 metais e valor 100 | #365 | sim |
+| E1-5 | tabelas nos três mercados, teste do ciclo, valores de referência | medida, sem publicar; precisa do seu sim (2.1) | sim |
 
-## 2. Resultado da prova (#375)
+**ECO-1 fecha quando:** as fatias estiverem juntadas; um save antigo carregar e passar a renovar (já testado em E1-1 e E1-2); e a ativação for aprovada com o antes e o depois (2.1). O #368 fica fora, guardado.
 
-Robôs, 40 dias, moedas por dia de jogo (10 primeiros dias entre parênteses); detalhes no corpo do #375.
+### 2.1 O que a ativação (E1-5) muda: é o que pede o seu sim
 
-| Jogada | Hoje | Só mercado A + #365 | Três mercados + #365 |
+| Item | Antes | Depois |
+|---|---|---|
+| Caixa dos 3 mercados | só entra com o comércio do mundo (A chega a 2 a 4 moedas em 40 dias) | volta a 3.000 a cada 2 dias |
+| Metal no mercado de A | só o que a produção entrega | volta a 10 a cada 2 dias |
+| Preço pago por peça | fixo | 10% menor a cada compra recente do mesmo tipo, nunca abaixo de 30% do preço; 2 compras esquecidas por dia |
+| Espada (E1-4) | 3 de metal, paga 30 | 2 de metal, paga 50 |
+| Valores de referência (DEC-175) | | nenhum hash muda |
+| Testes que esperam o comportamento antigo (4) | a 2ª espada Comum paga 50; nenhuma moeda nasce | paga 45 (a 3ª, 40); o comércio de fora aparece no livro-razão (1.219 moedas num ensaio de 3 dias com venda, 844 sem) |
+
+Os números são [HIP] e ficam em dois arquivos de dados (`market_renewal.json` e `market_restock.json`), fáceis de ajustar.
+
+## 3. Balanço medido (coleta nova)
+
+Robô de 40 dias no jogo real, sem tela. Ele conhece os preços e anda a 4 m/s; não mede diversão nem erro de jogador. **Hoje** = `main` com o #383. **Mercado novo** = E1-1 a E1-3 ligadas nos três mercados (caixa de 3.000 a cada 2 dias, piso de 10 de metal em A, peça 10% mais barata a cada compra recente, nunca abaixo de 30% do preço, 2 compras esquecidas por dia) com a espada do #365. Uma rodada por jogada (semente 1).
+
+| Caminho | Hoje: moedas por dia | Mercado novo: moedas por dia | Mercado novo: moedas por hora ativa |
 |---|---|---|---|
-| Coletar e vender | 47 | 47 | 47 |
-| Só revender (limite 1/4 do coletor) | 27 (72) | 27 (72) | 27 (68) |
-| Só fabricar e vender (limite 3 vezes) | 0 | 48 (148) | 22 (25) |
-| Coletar e fabricar sem olhar o preço | −2 | 51 | −2 |
+| Coletar e vender | 47 | 47 | 170 |
+| Comprar metal, forjar e vender | 0 (a conta não fecha) | 24 (30 nos 10 primeiros dias) | 235 |
+| Coletar, comprar e forjar sem olhar o preço | perde um pouco (92 moedas no dia 40) | empata (107 moedas) | cerca de 0 |
+| Revender entre mercados | 27 (72 nos 10 primeiros dias) | 27 (72 nos 10 primeiros dias) | 204 |
 
-- O mercado A, que hoje chega ao dia 40 com 3 moedas, passa a ter 3.000.
-- Sem o #365, fabricar continua dando prejuízo mesmo com a regra.
-- Só revender: igual a hoje; ganho único que acaba por volta do dia 20.
-- Nos três mercados o abuso de fabricação fica contido, mas o ferreiro atento ganha menos da metade do coletor.
+- **Fabricar passa a ser opção de verdade para quem olha o preço:** por hora ativa rende mais que coletar. Pede capital (3.836 moedas em metal para 4.730 em vendas; 96 espadas, forja 22 no dia 40), é limitado pelo metal e pelo preço que cai e tem muita espera.
+- **Forjar sem olhar o preço é o custo do treino:** cada espada dá prejuízo (vende por 29 em média, o metal custa 46), a coleta paga a conta e a forja chega a Profissional no dia 36, com 233 espadas.
+- **Coletar continua sendo a renda sem capital e sem risco.**
+- **Revender segue acima do limite experimental** (até 1/4 do que se ganha coletando): o mercado novo não muda nada nisso. São cerca de 1.100 moedas de lucro, quase todas nos primeiros 20 dias, das diferenças de preço com que o mundo começa; depois não sobra diferença que pague a viagem. Não recomendo mexer antes da primeira experiência jogável.
+- **Fabricar fica dentro do limite** (até 3 vezes o coletor).
 
-**Recomendação: corrigir pontualmente e então adotar** (regra nos três mercados, junto com o #365, margem da fabricação calibrada até o ferreiro atento ganhar ao menos o mesmo que o coletor, #368 fora). Viabilidade: medida. Diversão: só Arthur jogando.
+## 4. ECO-2: o que ainda falta
 
-## 3. ECO-1: o mínimo para encerrar
-
-1. **Decisão de adotar** a economia híbrida: o mercado passa a ter fontes declaradas de moeda (renovação do orçamento e compra externa abstrata) e reposição de estoque com piso, sempre no livro-razão com motivo próprio.
-2. **Revisões formais:** DEC-149 (mercado só com o caixa inicial, sem sumidouro), DEC-046 (a economia segue conectada: registrar o comércio externo como fonte), o contrato da economia e os valores de referência da DEC-175 (mudam de propósito). A P29 segue só como diagnóstico, com os critérios da seção 5.
-3. **Regra nos três mercados**, não só no A.
-4. **Integrar a espada do #365** junto (sem ela fabricar dá prejuízo); ela precisa antes juntar o main, que mudou o mesmo arquivo com os tempos novos.
-5. **Testes de ciclo** no PR de adoção: integridade, determinismo, save/load, falta de estoque, falta de caixa e renovação (a prova já traz 10 testes de base).
-
-## 4. ECO-2: bloqueios restantes
-
-| Bloqueio | Evidência (medida) | Saída proposta |
+| Ponto | Evidência | Saída |
 |---|---|---|
-| Fabricar dá prejuízo | hoje a espada vende por 30 e o metal dela custa cerca de 60 | #365 (2 metais, valor 100) |
-| Aprender é lento demais | profissional em forja só depois de ~230 espadas (60 dias de jogo no robô); a armadura leve ainda pede 400 moedas e a pesada exige mestre e 1.200 | ajustar o ganho da perícia (dado) para um alvo de tempo |
-| Mercado sem caixa | sem renovação, o mercado A tem 3 moedas no dia 40 | ECO-1 |
-| Telas | oficina e coleta novas em rascunho | teste de Arthur (#371, #372, #377) |
-| Coleta ainda lenta e sem ver os itens entrando | teste de Arthur em 14/12 | o Maestro levou a proposta a Arthur (cada unidade cai na mochila, metade do tempo); efeito na economia pequeno |
-| Diversão | nenhum robô mede | Arthur jogar um roteiro curto depois da adoção |
+| Fabricar precisa valer a pena | seção 3 | #365 junto da E1-5 |
+| Aprender é lento demais | Profissional em forja pede cerca de 228 espadas (86 minutos reais só de bigorna) e o mercado não absorve tanto | depois: subir o ganho da perícia de forja (dado): 4 → 16 dá cerca de 55 peças |
+| Mercado fica sem caixa | o mercado A chega ao dia 40 com 2 a 4 moedas; com a renovação, fica em 3.000 | E1 |
+| Telas | oficina e coleta novas em rascunho (#371, #372, #377) | UX/UI e teste de Arthur, que não bloqueia o resto |
+| Diversão | nenhum robô mede | Arthur jogar um roteiro curto depois da E1-5 |
 
-## 5. Critérios: o que continua, o que muda, o que fica para depois
+## 5. Matriz de materiais (proposta, para depois)
 
-- **Continuam:** conservação contábil (toda moeda e bem com origem e destino), determinismo, save/load, nenhuma exploração trivial de dinheiro infinito.
-- **Mudam (precisam de decisão escrita):** "quantidade de dinheiro fixa" vira "fontes e destinos declarados"; a régua de sustentabilidade de centenas de dias vira os 10 passos do jogador (começar, comprar ferramenta, coletar, vender, comprar material, fabricar, lucrar, aprender, reinvestir, continuar depois das renovações).
-- **Ficam para depois:** equilíbrio financeiro de cada NPC, soak de 1 ano como portão da progressão, propriedades.
+Classes: coletáveis (madeira, lã, pele, osso), minérios (cobre, estanho, ferro), metais refinados (cobre, ferro), ligas (bronze, aço), orgânicos (tecido, couro, osso) e raros ou fantásticos (obsidiana, mithril, cristal).
 
-## 6. Matriz de materiais
+| Material | Origem e processamento | Ferramenta | Perícia | Disponibilidade | Preço relativo |
+|---|---|---|---|---|---|
+| Tecido | tosquia → lã → tecelagem | tesoura, tear | aprendiz | comum | 0,6 |
+| Couro | caça → pele → curtume | faca de caça | aprendiz | comum | 0,8 |
+| Osso | caça → osso → limpeza | faca de caça | aprendiz | comum | 0,5 |
+| Cobre | nó de cobre → fundição com madeira | picareta rústica | aprendiz | comum | 0,8 |
+| Bronze | cobre + estanho; no piloto, o "minério" e o "metal" de hoje | picareta rústica | aprendiz | comum | 1 (16 moedas) |
+| Ferro | nó de ferro, mais longe → fundição | picareta de bronze | profissional | incomum | 2 |
+| Aço | ferro + carvão (madeira) no forno | usa o ferro | profissional | raro | 3,5 |
+| Obsidiana | área perigosa → lapidação, sem fundir | picareta de aço | profissional | raro | 5 |
+| Mithril | veio raro, com combate → fundição especial | picareta de aço | mestre | muito raro | 10 |
+| Cristal | masmorra → entalhe sobre base de metal | picareta de aço | mestre | excepcional | 12 |
 
-"Pano" (arte) e "tecido" (dados) são o mesmo material. Preço relativo: 1 = o metal de hoje (16 moedas).
-
-| Nº | Material | Classe | Obtenção | Processamento | Requisito | Raridade | Preço rel. | Hoje no jogo |
-|---|---|---|---|---|---|---|---|---|
-| 1 | Tecido | orgânico | lã (tosquia) | tecelagem: lã → tecido | costura, aprendiz | comum | 0,6 | lã e tecido existem; não há roupa |
-| 2 | Couro | orgânico | pele (caça) | curtume: pele → couro | couraria, aprendiz | comum | 0,8 | não |
-| 3 | Osso | orgânico | osso (mesma caça) | corte e limpeza | fabricação, aprendiz | comum | 0,5 | não |
-| 4 | Cobre | metal | minério de cobre | fundição: minério + madeira | forja, aprendiz | comum | 1 | proposta: o "minério" e o "metal" de hoje viram cobre (só o nome) |
-| 5 | Bronze | liga | cobre + estanho | fundição de liga | forja, aprendiz avançado | incomum | 1,6 | não (receita com 2 insumos já existe) |
-| 6 | Ferro | metal | minério de ferro, mais longe | fundição | forja, profissional | incomum | 2 | não |
-| 7 | Aço | liga | ferro + carvão | forno de refino | forja, profissional | raro | 3,5 | não |
-| 8 | Obsidiana | mineral raro | área perigosa | lapidação, sem fundir | forja, profissional | raro | 5 | não |
-| 9 | Mithril | metal fantástico | veio raro, exige combate | fundição especial | forja, mestre | muito raro | 10 | não |
-| 10 | Cristal | fantástico | masmorra | entalhe sobre base de metal | forja, mestre | excepcional | 12 | não |
-
-**Uma estrutura para os dez:** cada material é um conjunto de dados, sem sistema próprio: bens (bruto e processado), nó ou fonte, receita de processamento, nível de ferramenta para coletar, e receitas de peça com multiplicadores de defesa, ataque, durabilidade e peso. Os carregadores atuais de bens, nós, receitas, itens e forja já leem isso de `data/`; o que pede código é: nível de ferramenta no nó, armadura média, peça de cabeça e espólio de caça.
-
-**Ordem de entrada proposta:** 4 e 5 (cobre, bronze), depois 1, 2 e 3 (tecido, couro, osso, que pedem estação e caça), 6 e 7 (ferro, aço), e por último 8, 9 e 10 (exploração e combate).
-
-## 7. Ferramentas
-
-Hoje: uma "ferramenta" genérica (feita de metal), exigida para madeira e minério, sem níveis e sem desgaste para o jogador.
-
-| Ferramenta | Serve para | Melhora com o nível |
-|---|---|---|
-| Picareta | minérios, obsidiana, cristal | acessa nó mais difícil, menos tempo, mais rendimento |
-| Machado | madeira | menos tempo, mais rendimento |
-| Faca de caça | pele e osso | mais rendimento |
-| Foice ou enxada | lavoura | mais rendimento |
-| Martelo e tenaz | forja | menos tempo, mais qualidade |
-| Instrumentos de costura e curtume | tecido e couro | menos tempo, mais qualidade |
-
-- **Níveis:** rústica (a de hoje) → cobre → bronze → ferro → aço → mithril.
-- **Regra única:** o nó pede um nível mínimo de ferramenta (acesso); o nível da ferramenta e a faixa da perícia somam em tempo e rendimento; o estoque do nó continua limitando a capacidade.
-- **Primeira entrega:** picareta e machado de cobre e de bronze. Sem desgaste na primeira versão.
-
-## 8. Equipamentos e profissões
-
-| Dimensão | O que decide | Estado |
-|---|---|---|
-| Material | defesa, ataque, durabilidade, peso | a criar (ECO-3) |
-| Qualidade | habilidade de fabricação (Comum, Bem-feito, Excelente) | existe |
-| Raridade | disponibilidade; afixos depois | tudo "comum" hoje; afixos são da Expansão D |
-| Elemento e encantamento | poderes e efeitos | Expansão A, por decisão própria |
-| Proficiência | o que se consegue fabricar e usar | existe para forja e combate |
-
-Fabricar, comprar, caçar, combater e explorar dão peças do mesmo catálogo. A arte já tem leve, média, pesada e peça de cabeça; o jogo só tem leve e pesada e não tem espaço de cabeça.
-
-**Profissões sem classe:** cada atividade é uma perícia que sobe com o uso (coleta, forja e comércio existem; mineração, lenha, caça, lavoura, couraria e costura entram como perícias novas ou divisões das atuais). Trocar de atividade é livre.
-
-## 9. Propriedades, funcionários e automação (direção, sem implementar)
-
-O **local de produção** de hoje (conta, estoque, insumos, capacidade, equipe, salário, manutenção, receita) é a base de fazenda, mina, madeireira, forja, oficina e laboratório: falta o dono jogador, comprar o local, contratar (os contratos de trabalho dos NPCs) e aportar ou retirar dinheiro. A loja do jogador vende para uma demanda agregada e limitada, com preço que cai, como na prova. A renovação dos mercados não pode virar dinheiro grátis para a propriedade.
-
-## 10. Mapa para o roadmap oficial
-
-| Etapa | Onde cai | Depende de | Decisão necessária |
+| Material | Receitas e equipamentos | Relação com os outros | Arte (14/12) |
 |---|---|---|---|
-| ECO-1 | emenda à economia dentro da Fase 5 (não está no plano atual) | prova, #365 | DEC-149, DEC-046, DEC-175 |
-| ECO-2 | critério de aceite do v0.1 (DEC-245): contratos 3, 4, 5 e 9 (LW-160, 148, 161, 173, 183, 184) | ECO-1, telas | nenhuma nova |
-| ECO-3 | escopo novo, depois do v0.1; mais perto da Expansão D | ECO-2 | materiais; emenda à DEC-129 |
-| ECO-4 | escopo novo, depois do v0.1 | ECO-3 (cobre, bronze) | ferramentas com nível |
-| ECO-5 | base no v0.1 (LW-148); categorias e afixos na Expansão D; encantamento na A | ECO-3, arte, combate | armadura média e cabeça |
-| ECO-6 | perícias no v0.1; marcos e talentos na Expansão B; alquimia na A | ECO-3 e 4 | por pacote |
-| ECO-7 | compra de casa na Expansão D; estabelecimento do jogador é escopo novo (fora pelo corte da LW-146) | ECO-1 a 4 | nova |
-| ECO-8 | não planejado; reaproveita vagas e contratos (DEC-157, DEC-165) | ECO-7 | nova |
+| Tecido | roupa e forro; armadura leve | base das leves | confirmar |
+| Couro | leve e média; tiras e cabos | depois do tecido | confirmar |
+| Osso | armas simples; leve e média | degrau antes do metal | confirmar |
+| Cobre | ferramentas e peças simples | matéria do bronze | sem aceite |
+| Bronze | espada, leve, pesada (piloto) | primeiro metal do piloto | leve, média e pesada aceitas (a leve masculina ainda com o corte feminino) |
+| Ferro | espada, leve, pesada de ferro | sucede o bronze; base do aço | pesada aceita |
+| Aço | espada e pesada de aço | sucede o ferro | pesada aceita |
+| Obsidiana | armas cortantes e armaduras | depois do aço | confirmar |
+| Mithril | armas e armaduras de elite | último metal | confirmar |
+| Cristal | peças de magia sobre metal | com encantamento | confirmar |
 
-## 11. O que anda sem esperar
+**Uma estrutura só:** cada material é um conjunto de linhas de dados (bem bruto, bem processado, nó, receita, item, defesa de combate). Nenhum código por material, ferramenta ou arma.
 
-Este desenho e o catálogo de dados dos materiais; medições em cópia (ritmo da perícia, preço dos materiais); testes de ciclo para o PR de adoção; alinhamento de nomes com a arte e das telas com a UX/UI. **Não anda sozinho:** adotar a economia, criar bens, itens ou níveis de ferramenta, mudar decisão.
+## 6. Ferramentas (proposta, para depois)
 
-## 12. Decisões que dependem de Arthur
+Hoje há uma "ferramenta" genérica, exigida na coleta, sem níveis.
 
-| Nº | Pergunta | Recomendação |
+| Nível | Picareta e machado | Abre | Tempo da coleta | Unidades por coleta | Como se consegue |
+|---|---|---|---|---|---|
+| 1 rústica | a "ferramenta" de hoje, serve aos dois | madeira e minério de hoje | 100% (5 e 7 min) | 3 e 2 | mercado, cerca de 28 |
+| 2 bronze | separadas | minério de ferro | 80% (4 e 5 min) | 3 e 2 | comprar ou fabricar (3 barras) |
+| 3 ferro | separadas | (reservado para o raro) | 80% | 4 e 3 | fabricar ou comprar |
+| 4 aço | separadas | obsidiana, mithril, cristal | 65% | 4 e 3 | fabricar |
+
+- **Acesso:** o nó pede um tipo e um nível mínimo; o jogo usa a melhor ferramenta da mochila.
+- **Rendimento:** soma ao da faixa da perícia. O nó continua se renovando no mesmo ritmo (48 madeiras e 24 minérios por dia), então ferramenta melhor poupa tempo e abre material, mas não multiplica a produção do mesmo nó.
+- **Primeira versão:** sem desgaste e sem peça única; ferramenta é um bem comum, como hoje.
+
+## 7. Primeiro piloto de progressão: o ciclo de dez passos (depois da primeira experiência jogável)
+
+Proposta: **bronze → ferro → aço**, porque as três têm armadura pesada aceita e ferro e aço se distinguem à primeira vista; o cobre não tem arte aceita. (A sugestão inicial de Arthur era cobre → ferro → aço: a decisão é dele.)
+
+| Passo | Hoje | O que falta |
 |---|---|---|
-| 1 | Adotar a economia híbrida, com os ajustes da seção 2? | Sim, depois da calibração e da revisão das decisões (DEC-149, DEC-046, contrato, DEC-175) |
-| 2 | O "metal" e o "minério" de hoje viram cobre? (só o nome) | Sim: a primeira forja do jogo passa a ser de cobre e o ferro fica como evolução |
-| 3 | Em quanto tempo de jogo o jogador deve chegar à armadura leve? | Algumas horas ativas, não semanas: ajustar o ganho da perícia |
-| 4 | Depois do ciclo básico, o próximo escopo é materiais e ferramentas (ECO-3 e ECO-4)? | Sim, começando por cobre e bronze, picareta e machado |
-| 5 | Armadura média e peça de cabeça entram na ECO-5? (a arte já tem as duas) | Sim, junto dos materiais |
+| 1 ferramenta inicial | compra no mercado (o robô pagou 28 das 100 moedas) | nada |
+| 2 coletar | madeira e minério, unidade a unidade | nada |
+| 3 vender ou processar | vender | fundição pelo jogador: oficina com receita de várias entradas e saída em bem |
+| 4 fabricar | espada, armadura | nada |
+| 5 ganhar dinheiro | vender a peça | mercado com caixa (E1) |
+| 6 ferramenta melhor | — | níveis de ferramenta; picareta de bronze |
+| 7 mais eficiência | — | tempo de 80% |
+| 8 material novo | — | nó de ferro, que pede picareta de bronze |
+| 9 equipamento superior | — | peças de ferro (dados e atributos de combate) |
+| 10 repetir | — | aço = ferro + carvão; picareta de ferro |
+
+## 8. O que precisa de código (e os saves)
+
+1. **E3-0, save antigo com bem novo.** Hoje um save deixa de carregar quando os dados ganham um bem de mercado (o carregamento exige exatamente os bens de cada mercado). Precisa criar o bem que falta como num jogo novo. Sem isto nenhum material novo entra.
+2. **E3-1, fundição pelo jogador:** receita de oficina com várias entradas e saída em bem.
+3. **E4-1, níveis de ferramenta:** dois campos no bem e no nó e uma tabela de níveis.
+
+Os códigos `ore` e `metal` **não mudam** (só o nome mostrado), então os saves de hoje não precisam de migração.
+
+## 9. Equipamento, profissões, propriedades e automação
+
+- **Material** dá defesa, ataque, durabilidade e peso. **Qualidade** (Comum, Bem-feito, Excelente) vem da perícia de quem fabrica. **Raridade** é disponibilidade. **Elemento e encantamento** são poderes adicionais, em dados separados do material.
+- **Profissões sem classe:** cada atividade é uma perícia que sobe com o uso.
+- **Futuro:** minas, fazendas, forjas e lojas próprias partem do local de produção que já existe (conta, estoque, equipe, salário). Nós, receitas e ferramentas não dependem de quem usa, então empregados poderão usá-los. Nada disso se constrói agora. A renovação dos mercados não pode virar dinheiro grátis para uma propriedade.
+
+## 10. Dependências
+
+| Frente | O que o piloto precisa |
+|---|---|
+| Maestro | juntar o #386 e as fatias; registrar ECO-3 e ECO-4 como proposta na fila; atributos de combate por material |
+| Arte | ícones de minério e barra por material; picareta e machado por nível (há modelos na biblioteca, sem aceite) |
+| UX/UI | mostrar nível da ferramenta, requisito do nó, material da peça e a cotação já com a queda (precisa vir pronto da leitura) |
+
+## 11. Decisões que dependem de Arthur
+
+**Agora (uma só):** ligar o mercado novo e a espada (E1-4 e E1-5) com os valores da seção 2.1. As emendas já foram autorizadas em 14/12 (#386).
+
+**Depois da primeira experiência jogável (registradas, sem pergunta agora):** a ordem dos metais (recomendação: bronze → ferro → aço, pela arte já aceita); o ritmo de aprendizado da forja (Profissional pede hoje cerca de 228 espadas); e materiais e ferramentas como próximo escopo.
