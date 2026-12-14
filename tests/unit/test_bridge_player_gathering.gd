@@ -321,6 +321,36 @@ func test_cancel_delivers_nothing_and_is_idempotent() -> void:
 	assert_eq(_bridge.request_cancel_gather(UNKNOWN_ACTOR).code, CharacterModule.CODE_UNKNOWN_ACTOR, "Ator desconhecido: o código do `character`.")
 
 
+## Revisão do #376: o peso das PEÇAS vai junto ao parar. O kit pesa 10 e a ferramenta 2; com 40 de pão sobram 8 dos 60: cabe 1 madeira (peso 5). Sem contar as peças caberiam 3.
+const BREAD_THAT_LEAVES_ONE_WOOD: int = 40
+
+
+func _start_with_a_nearly_full_pack() -> BridgePlayerGatheringReplies.StartReply:
+	_open_game()
+	_give_tool()
+	var market_id: int = _host.economy.peek_market_of(SETTLEMENT).market_id
+	assert_true(_host.economy.request_transfer_goods(market_id, _actor_id, "bread", BREAD_THAT_LEAVES_ONE_WOOD).ok, "O pão vai do mercado para a mochila.")
+	var pack: BridgePlayerEconomyReplies.PlayerEconomyReply = _bridge.peek_player_economy(_actor_id)
+	assert_eq([pack.carried_weight - pack.weight, pack.capacity - pack.carried_weight], [10, 8], "As peças do kit pesam 10 e sobram 8.")
+	var started: BridgePlayerGatheringReplies.StartReply = _start_ok()
+	_advance_to(started.ends_minute)
+	assert_eq([_bridge.peek_gather(_actor_id).quantity, _bridge.peek_gather(_actor_id).done_quantity], [3, 1], "A coleta valia 3; contando as peças, só 1 cabe.")
+	return started
+
+
+func test_stopping_counts_the_weight_of_the_pieces() -> void:
+	_start_with_a_nearly_full_pack()
+	assert_true(_bridge.request_cancel_gather(_actor_id).ok)
+	assert_eq(_owned(WOOD), 1, "Parar entrega só o que cabe com as peças.")
+
+
+func test_walking_away_counts_the_weight_of_the_pieces() -> void:
+	_start_with_a_nearly_full_pack()
+	assert_true(_move_far().ok)
+	assert_false(_bridge.peek_gather(_actor_id).active, "Afastar cancela.")
+	assert_eq(_owned(WOOD), 1, "O afastamento entrega só o que cabe com as peças.")
+
+
 ## Meio metro além do limite do `world`: a ponte não tem alcance próprio, então vale a decisão dele (3,0 m passa e 3,5 m não).
 const JUST_BEYOND_M: float = 0.5
 

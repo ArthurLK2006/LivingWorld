@@ -170,13 +170,23 @@ func test_a_huge_yield_is_capped_at_the_full_stock_and_the_saved_activity_reload
 	assert_eq(done.quantity, small_stock, "entrega o estoque inteiro, nunca mais")
 
 
+## O estoque GUARDADO do dono do nó (sem a reposição projetada).
+func _raw_wood(rig: ResourceRig) -> int:
+	for row: Dictionary in rig.module.peek_inventory(rig.node_owner(WOOD)).rows:
+		if row["good_id"] == "wood":
+			return row["quantity"]
+	return 0
+
+
 func test_cancel_materializes_the_regrowth_and_moves_only_the_done_part() -> void:
 	var rig: ResourceRig = _track(ResourceRig.with_module(START))
 	var player: int = rig.gather_start()
 	assert_true(rig.move(rig.node_owner(WOOD), rig.market_id(), "wood", 10).ok, "o nó perde 10: há regeneração por gravar")
 	rig.runner.run_steps(2 * REGROW_MINUTES)
 	var stock: int = rig.module.peek_resource_node(WOOD).stock
+	assert_lt(_raw_wood(rig), stock, "há reposição que ainda não entrou no estoque guardado")
 	assert_eq(_stop(rig, player).quantity, WOOD_YIELD)
+	assert_eq(_raw_wood(rig), stock - WOOD_YIELD, "a reposição foi gravada antes de sair a parte")
 	assert_eq(rig.module.peek_resource_node(WOOD).stock, stock - WOOD_YIELD, "regenerou e saiu só a parte")
 	assert_false(rig.module.serialize().has("activities"), "a atividade saiu do save")
 	assert_true(rig.module.peek_goods_conservation().ok)
