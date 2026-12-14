@@ -146,3 +146,24 @@ func test_a_save_recorded_by_main_loads_and_the_market_starts_renewing() -> void
 	assert_gt(module._state.ledger.balance_of(a), 2000, "o segundo dia fecha e o caixa volta ao teto (menos o que o mercado gasta na mesma hora)")
 	assert_true(JSON.stringify(module.serialize()).contains(Ledger.REASON_EXTERNAL_TRADE))
 	assert_true(module.peek_conservation().ok and module.peek_goods_conservation().ok)
+
+
+## O caminho que o jogo usa: as tabelas em disco, ao lado dos outros dados da economia, carregadas por `EconomySetup.from_dir`.
+func test_the_game_loads_the_tables_from_the_data_folder() -> void:
+	var folder: String = "user://renovacao_dados"
+	DirAccess.make_dir_recursive_absolute(folder)
+	for file_name: String in DirAccess.get_files_at(EconomySetup.DEFAULT_DIR):
+		assert_eq(DirAccess.copy_absolute(EconomySetup.DEFAULT_DIR.path_join(file_name), folder.path_join(file_name)), OK)
+	var rule: Dictionary = {"id": "r", "settlement_id": SETTLEMENT_A, "cash_cap": CASH_CAP, "period_days": 2}
+	var restock: Dictionary = {"id": "s", "settlement_id": SETTLEMENT_A, "good_id": METAL, "floor": METAL_FLOOR}
+	for table: Array in [["market_renewal.json", rule], ["market_restock.json", restock]]:
+		var file: FileAccess = FileAccess.open(folder.path_join(table[0]), FileAccess.WRITE)
+		file.store_string(JSON.stringify([table[1]]))
+		file.close()
+	var setup: EconomySetup = EconomySetup.from_dir(folder)
+	assert_true(setup.result.ok, setup.result.message)
+	var renewal: MarketRenewal = setup.definitions.market_renewal
+	assert_eq([renewal.rule_of(SETTLEMENT_A).cash_cap, renewal.restocks_of(SETTLEMENT_A)[0].floor_quantity], [CASH_CAP, METAL_FLOOR])
+	for file_name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file_name))
+	DirAccess.remove_absolute(folder)
