@@ -51,6 +51,7 @@ func build(parent: Control) -> void:
 	var action_row: Node = _add(page, HBoxContainer.new(), "SaleActionRow")
 	sell_button = _button(action_row, "SaleSell")
 	sell_button.disabled = true
+	sell_button.theme_type_variation = MarketTheme.ACTION
 	close_button = _button(action_row, "SaleClose")
 	result = _label(page, "SaleResult", MarketTheme.RESULT)
 	hints = _label(page, "SaleHints", MarketTheme.HINT)

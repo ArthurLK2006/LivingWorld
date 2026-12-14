@@ -403,3 +403,19 @@ func test_a_good_in_shortage_shows_the_shortage_text_in_the_stock_cell() -> void
 	for item: TreeItem in _items():
 		var good_id: String = str(item.get_metadata(MarketLayout.COLUMN_NAME))
 		assert_eq(_row_of(good_id)[MarketLayout.COLUMN_STOCK], _text("ui.market.shortage", {"stock": _state(good_id)["stock"]}), "A célula de estoque de %s mostra a falta, com o estoque real." % good_id)
+
+
+func test_the_look_cuts_nothing_and_fits_the_smallest_window_on_the_three_tabs() -> void:
+	var original: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(1152, 648)
+	_view.open(_market_id)
+	for tab: String in ["MarketTabMarket", "MarketTabContracts", "MarketTabSale"]:
+		(_node(tab) as Button).pressed.emit()
+		await wait_process_frames(3)
+		var controls: Array[Control] = UiProbe.visible_controls(_view)
+		assert_gt(controls.size(), 8, "%s: há o que conferir." % tab)
+		for problems: Array[String] in [UiProbe.outside_window(controls), UiProbe.cut_texts(controls), UiProbe.overlaps(controls)]:
+			assert_eq(problems.size(), 0, "%s: %s" % [tab, "; ".join(problems)])
+	_view.close()
+	get_tree().root.size = original
+
