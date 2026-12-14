@@ -88,8 +88,8 @@ func test_the_real_file_loads_the_two_nodes_with_the_values_of_the_data_doc() ->
 	var loaded: ResourceNodeLoader.LoadResult = ResourceNodeLoader.load_dir(DATA_DIR, _goods())
 	assert_true(loaded.result.ok, loaded.result.message)
 	assert_eq(loaded.nodes.size(), 2, "Dois nós de partida.")
-	assert_eq(_values_of(loaded.nodes[0]), ["node_wood_a", "wood", "poi_wood_a", 40, 2, 60, 3, 10, 5, "tool"])
-	assert_eq(_values_of(loaded.nodes[1]), ["node_ore_b", "ore", "poi_ore_b", 30, 1, 60, 2, 15, 10, "tool"])
+	assert_eq(_values_of(loaded.nodes[0]), ["node_wood_a", "wood", "poi_wood_a", 40, 2, 60, 3, 9, 5, "tool"])
+	assert_eq(_values_of(loaded.nodes[1]), ["node_ore_b", "ore", "poi_ore_b", 30, 1, 60, 2, 13, 10, "tool"])
 	assert_eq(_values_of(ResourceNodeLoader.load_dir(DATA_DIR, _goods()).nodes[0]), _values_of(loaded.nodes[0]), "Carregar duas vezes dá o mesmo.")
 
 

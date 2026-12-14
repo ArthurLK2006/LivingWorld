@@ -8,7 +8,7 @@ const WOOD_POI: String = "poi_wood_a"
 const WOOD: String = "wood"
 const TOOL: String = "tool"
 ## A espada: 3 de metal, 20 minutos, dificuldade 20 (`forge_recipes.json`).
-const FORGE_MINUTES: int = 20
+const FORGE_MINUTES: int = 18
 const FORGE_DIFFICULTY: int = 20
 ## A dificuldade acima de qualquer nível: cada uso de nível rende o ganho cheio.
 const LEVEL_DIFFICULTY: int = 100
