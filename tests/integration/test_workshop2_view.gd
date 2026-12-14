@@ -10,8 +10,7 @@ const SWORD_RECIPE: String = "forge_sword"
 const SWORD: String = "item_sword"
 const METAL: String = "metal"
 const HELD: int = 6
-const SWORD_METAL: int = 3
-const SWORD_MINUTES: int = 18
+const RECIPES_DIR: String = "res://data/character"
 const BESIDE_M: float = 2.0
 const FAR_M: float = 80.0
 const HUGE_BUDGET_MS: float = 1.0e9
@@ -19,6 +18,8 @@ const COLLISION_FRAMES: int = 4
 const BASE_SIZE: Vector2i = Vector2i(1152, 648)
 
 var _texts: UiText
+## A receita da espada vem dos dados: quantidade de metal e tempo mudam sem o teste precisar mudar.
+var _recipe: ForgeRecipeDef
 var _host: SimulationHostNode
 var _app: GameAppNode
 var _bridge: SimBridge
@@ -30,6 +31,9 @@ var _old_size: Vector2i
 
 func before_all() -> void:
 	_texts = UiText.from_file(UiText.DEFAULT_PATH).texts
+	for recipe: ForgeRecipeDef in ForgeRecipeLoader.load_dir(RECIPES_DIR).recipes:
+		if recipe.id == SWORD_RECIPE:
+			_recipe = recipe
 
 
 func before_each() -> void:
@@ -99,14 +103,15 @@ func test_make_keeps_the_board_open_and_the_card_tracks_the_craft() -> void:
 	var card: Workshop2Card = _workshop.card_of(SWORD_RECIPE)
 	assert_true(card.is_tracking())
 	assert_false(card.make_button().visible)
-	assert_eq(_card_text(Workshop2Card.LEFT_NAME), _texts.get_text("ui.craft.remaining", {"minutes": SWORD_MINUTES}))
+	assert_eq(_card_text(Workshop2Card.LEFT_NAME), _texts.get_text("ui.craft.remaining", {"minutes": _recipe.duration_minutes}))
 	assert_true(_card_node(Workshop2Card.CANCEL_NAME).visible)
 	assert_false(_card_node(Workshop2Card.FINISH_NAME).visible)
 	assert_ne(get_viewport().gui_get_focus_owner(), _card_node(Workshop2Card.CANCEL_NAME), "Um Enter a mais não cancela.")
 	assert_false(_node(WorkshopLayout.STATUS_NAME).visible, "Sem o cartão grande no alto.")
-	_advance(floori(SWORD_MINUTES / 2.0))
+	var half: int = floori(_recipe.duration_minutes / 2.0)
+	_advance(half)
 	_workshop.refresh()
-	assert_almost_eq((_card_node(Workshop2Card.BAR_NAME) as ProgressBar).value, 0.5, 0.001)
+	assert_almost_eq((_card_node(Workshop2Card.BAR_NAME) as ProgressBar).value, float(half) / _recipe.duration_minutes, 0.001)
 
 
 func test_cancel_in_the_card_keeps_the_material_and_says_it_was_the_player() -> void:
@@ -122,14 +127,14 @@ func test_cancel_in_the_card_keeps_the_material_and_says_it_was_the_player() -> 
 func test_when_ready_finish_in_the_card_delivers_one_sword() -> void:
 	var swords: int = _swords()
 	_make_a_sword()
-	_advance(SWORD_MINUTES)
+	_advance(_recipe.duration_minutes)
 	_workshop.refresh()
 	assert_eq(_card_text(Workshop2Card.LEFT_NAME), _texts.get_text("ui.craft.ready", {"item": _texts.get_text("item.item_sword.name")}))
 	var finish: Button = _card_node(Workshop2Card.FINISH_NAME) as Button
 	assert_true(finish.visible)
 	finish.pressed.emit()
 	finish.pressed.emit()
-	assert_eq([_swords(), _held(METAL)], [swords + 1, HELD - SWORD_METAL], "Uma espada, e o metal dela.")
+	assert_eq([_swords(), _held(METAL)], [swords + 1, HELD - _recipe.quantity], "Uma espada, e o metal dela.")
 	assert_true(_workshop.is_open(), "O quadro segue aberto mostrando o resultado.")
 	assert_false(_workshop.card_of(SWORD_RECIPE).is_tracking())
 
@@ -140,7 +145,7 @@ func test_closed_board_leaves_only_a_small_bar_over_the_forge() -> void:
 	var row: Control = _node(ActivityIndicator.ROW_NAME)
 	assert_true(row.visible)
 	assert_false(_node(WorkshopLayout.STATUS_NAME).visible)
-	_advance(SWORD_MINUTES)
+	_advance(_recipe.duration_minutes)
 	_workshop.refresh()
 	assert_true(_workshop.indicator().is_message_pinned())
 	assert_eq((_node(ActivityIndicator.MESSAGE_NAME) as Label).text, _texts.get_text("ui.craft.ready_away", {"item": _texts.get_text("item.item_sword.name"), "interact_key": "E"}))
@@ -175,7 +180,7 @@ func test_e_concludes_when_ready_and_closes_otherwise_and_escape_always_closes()
 	_press(InputActions.INTERACT)
 	assert_false(_workshop.is_open(), "Sem estar pronta, E fecha.")
 	_workshop.open()
-	_advance(SWORD_MINUTES)
+	_advance(_recipe.duration_minutes)
 	_workshop.refresh()
 	_press(InputActions.INTERACT)
 	assert_eq(_swords(), swords + 1, "Pronta, E conclui.")
@@ -210,7 +215,7 @@ func test_a_refused_conclusion_with_the_board_closed_stays_long_enough_to_be_rea
 	# O metal sai da mochila antes de concluir: a forja recusa (o material só é cobrado na conclusão).
 	var market_id: int = _host.economy.peek_market_of(SETTLEMENT).market_id
 	assert_true(_host.economy.request_transfer_goods(_actor_id, market_id, METAL, HELD).ok)
-	_advance(SWORD_MINUTES)
+	_advance(_recipe.duration_minutes)
 	_workshop.refresh()
 	var ready_notice: String = _away_message()
 	_workshop.finish_craft()
