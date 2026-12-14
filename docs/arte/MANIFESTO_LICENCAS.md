@@ -173,3 +173,42 @@ Arquivos gerados pelo próprio projeto (não são pacote baixado), em `assets/ch
 | `guerreira/head.glb` | 90896 | `fc04a56c574c33285ead852f24abe6a5fdeb13e294ce5bfd2aef4f37ce56b8a5` |
 | `guerreira/legs.glb` | 211396 | `b0d7f5234a0c80eb39fdefe9347fd604edeb5485f2df84fdce04f7d04ac8fda9` |
 | `guerreira/torso_arms.glb` | 863364 | `1154a14be66d5dde53c0faa5ecdb1bd638357b085faba56deea0d26d07cb1cc0` |
+
+- **Armaduras pesadas em peças (ART-15a):** bronze, ferro, aço, osso e cristal, mulher e homem, aprovadas por Arthur em 14/12/2026 e publicadas por ordem dele (14/12). Geradas por script do projeto (a engine LWAE, fora do repositório, assim como receitas e arquivos-mestres) sobre o corpo CC0 da Quaternius Universal Base Characters (mesma licença do ferreiro, seção 7.1); cor por vértice, sem textura. Lança e escudo não entraram. `conjuntos.json` são as linhas no formato do catálogo, fora do catálogo público; a mulher reaproveita a cabeça e as sobrancelhas da guerreira. Total: 12307998 bytes em 34 arquivos, **fora** do teto de 20 MiB (que conta só os ativos da Quaternius) e com orçamento próprio de 12 MiB no teste, aceito por Arthur em 14/12 para esta entrega (não é o limite da biblioteca artística).
+
+| Arquivo | Bytes | SHA-256 |
+|---|---|---|
+| `armaduras/aco_homem/boots.glb` | 163548 | `22e8d4fa2c8b40818a819ee56fb93934b3c8998b3851a017402b178c2674c7dd` |
+| `armaduras/aco_homem/legs.glb` | 216812 | `21cd916f65a9dc237b670fcae2132166f9c8b75a269fd84c9beae14712d4f412` |
+| `armaduras/aco_homem/torso_arms.glb` | 822836 | `bc894097900552b8458b89c91591cc261f094330a812369f91cc83a36a8fdcc8` |
+| `armaduras/aco_mulher/boots.glb` | 160984 | `5a77f7ced61b4573852c04dede247883e669ed4ec2bff5f9164a40f4011645e2` |
+| `armaduras/aco_mulher/legs.glb` | 212304 | `c54d6ab5be20dee659f084892cb64d6320f1282dffb2b9c7a20757917a20b280` |
+| `armaduras/aco_mulher/torso_arms.glb` | 827624 | `6a056af97ab5c24c609c7207c713e2b839bfb105a334749f5a5979f82abf83b5` |
+| `armaduras/bronze_homem/boots.glb` | 157036 | `c6aff156cdb16ac75001d56fa8d295f58d3a789eaece8b380dde7813f9168ea2` |
+| `armaduras/bronze_homem/legs.glb` | 210652 | `488581c0b1b0a415cbc547cb10e1252ca410b9ba47160b7629351d1330327948` |
+| `armaduras/bronze_homem/torso_arms.glb` | 851380 | `588878fa8eb80fd0eb181611191966f39fbff578a5a5c9b2d89d5186ed21b1b1` |
+| `armaduras/bronze_mulher/boots.glb` | 154476 | `f96b01197ef37760872f7606f7fd2ef910012d05875d439a1f88b8705feb6493` |
+| `armaduras/bronze_mulher/legs.glb` | 206148 | `926c9d1a19dcb663b93e90c48bfc9bf7eb2bf26a684575b506dc1afc23ea71f0` |
+| `armaduras/bronze_mulher/torso_arms.glb` | 844764 | `8207a03f9715b65f0ecb2711320262f36a3a5697ebd49ba45d624beae343a666` |
+| `armaduras/conjuntos.json` | 4550 | `4d816c9e8c71ad90adf1cc10fb5619df5897061e94cf48f87c74881a30ce5714` |
+| `armaduras/cristal_homem/boots.glb` | 153492 | `ef477ad5e76b097dbed974a668a2fab1f980c5000cc15b685ab1647d6da3edff` |
+| `armaduras/cristal_homem/legs.glb` | 219052 | `3012cd45c4c89a80832c67873d119abf63f809b19d0acdc15a6655cde2e812c4` |
+| `armaduras/cristal_homem/torso_arms.glb` | 844780 | `381ee5a73c8766c539df27c345eae32605c9b163390dc394e329b4fc783c981d` |
+| `armaduras/cristal_mulher/boots.glb` | 150932 | `4cf49632c0b361b14a3decb4e382a818700d2a7f25374e25cf33003964ff28a3` |
+| `armaduras/cristal_mulher/legs.glb` | 214544 | `1a925a4e1c00cc0958579e2a567da46dfd4fb0c8d88cb2437008f71dc0109c23` |
+| `armaduras/cristal_mulher/torso_arms.glb` | 849568 | `5b75cc7dd891c2c428fbb3dd8539a35291b3a0ad02b2ecd8909341d53ed5107d` |
+| `armaduras/ferro_homem/boots.glb` | 164400 | `ce948c0b624d70ba60d9a7ad3b32e19295e8daae39be67817256dad52f2c9019` |
+| `armaduras/ferro_homem/legs.glb` | 239188 | `ab9604a11adb0002546060ecdd50ad97c4ada3764e2daf1e4ebac8265b3010d3` |
+| `armaduras/ferro_homem/torso_arms.glb` | 831256 | `885db94fcd47bbb3bcc83ad51abbd14ee091a7fd6622bdc1c23dc075c04e726c` |
+| `armaduras/ferro_mulher/boots.glb` | 161840 | `ce37198f5f108abdc48ad129fb482ea7caeb76a4153beecaa0583fb52b303f2d` |
+| `armaduras/ferro_mulher/legs.glb` | 234684 | `0e4636d29168e8913177a00ed14b4ad11c2d3fe44da027fa8d0dab21b34a6419` |
+| `armaduras/ferro_mulher/torso_arms.glb` | 836040 | `a58aee20f4a3c4b510b6e9774191ac3d01af84bb554461cbea2ecc7788c76988` |
+| `armaduras/homem/beard.glb` | 55540 | `da8a41e18ccf17dddc720909f45a4c1750791fa7e0da50bb5c89cbd608feb009` |
+| `armaduras/homem/eyebrow.glb` | 26772 | `86f3322697ba17ed8de1b2b92fad778fd22f29fb310209ad0b6f186ca4f99478` |
+| `armaduras/homem/head.glb` | 84864 | `8b5dd9d7055df1937f2d88f8edf59874406730395e2d3d855e8c182da74e94ff` |
+| `armaduras/osso_homem/boots.glb` | 170636 | `a1621f238dde10725324defa8531e86ada56d63e6cc357b3ad388e56bce7a3a9` |
+| `armaduras/osso_homem/legs.glb` | 249220 | `1ac02c7f333d02a02a7a5a506592ca5b28a4607f8ccc9f186b25df78d189e07d` |
+| `armaduras/osso_homem/torso_arms.glb` | 785244 | `55ec6be21d1bb2c817adc1af6bebb59b9eb54a881ac4a338dbc4af5338f78920` |
+| `armaduras/osso_mulher/boots.glb` | 168084 | `08cc7e79ed6a6628499a654a9431dc6ce64bda5fdfc2697ded866eb2871d3f25` |
+| `armaduras/osso_mulher/legs.glb` | 244716 | `a67cb40e8502412a024411f4c0ab24b6da22c92ebe28958218b7aca2a7412f48` |
+| `armaduras/osso_mulher/torso_arms.glb` | 790032 | `2b0021e6c738ad755568846080fa0d99ed1868fbc84442c5e0e067ee8e2cc4a4` |

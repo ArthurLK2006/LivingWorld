@@ -1,0 +1,135 @@
+{
+  "bodies": [
+    {
+      "id": "lwae_armadura_mulher",
+      "gender": "female",
+      "head_scene": "res://assets/characters/lwae/guerreira/head.glb"
+    },
+    {
+      "id": "lwae_armadura_homem",
+      "gender": "male",
+      "head_scene": "res://assets/characters/lwae/armaduras/homem/head.glb"
+    }
+  ],
+  "outfits": [
+    {
+      "id": "armadura_bronze_mulher",
+      "gender": "female",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/bronze_mulher/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/bronze_mulher/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/bronze_mulher/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_bronze_homem",
+      "gender": "male",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/bronze_homem/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/bronze_homem/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/bronze_homem/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_ferro_mulher",
+      "gender": "female",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/ferro_mulher/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/ferro_mulher/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/ferro_mulher/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_ferro_homem",
+      "gender": "male",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/ferro_homem/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/ferro_homem/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/ferro_homem/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_aco_mulher",
+      "gender": "female",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/aco_mulher/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/aco_mulher/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/aco_mulher/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_aco_homem",
+      "gender": "male",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/aco_homem/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/aco_homem/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/aco_homem/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_osso_mulher",
+      "gender": "female",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/osso_mulher/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/osso_mulher/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/osso_mulher/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_osso_homem",
+      "gender": "male",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/osso_homem/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/osso_homem/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/osso_homem/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_cristal_mulher",
+      "gender": "female",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/cristal_mulher/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/cristal_mulher/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/cristal_mulher/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_cristal_homem",
+      "gender": "male",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/cristal_homem/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/cristal_homem/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/cristal_homem/boots.glb",
+        "extras": []
+      }
+    }
+  ],
+  "eyebrows": [
+    {
+      "id": "armadura_sobrancelhas_mulher",
+      "gender": "female",
+      "scene": "res://assets/characters/lwae/guerreira/eyebrow.glb"
+    },
+    {
+      "id": "armadura_sobrancelhas_homem",
+      "gender": "male",
+      "scene": "res://assets/characters/lwae/armaduras/homem/eyebrow.glb"
+    }
+  ],
+  "beards": [
+    {
+      "id": "armadura_barba_homem",
+      "gender": "male",
+      "scene": "res://assets/characters/lwae/armaduras/homem/beard.glb"
+    }
+  ]
+}
