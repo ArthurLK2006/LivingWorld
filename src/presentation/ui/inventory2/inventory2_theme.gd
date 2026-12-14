@@ -171,6 +171,7 @@ static func build() -> Theme:
 	theme.set_stylebox(&"normal", STAMP, _stamp_box())
 	_style_buttons(theme, text_font, bold_font, soft_font, title_font)
 	_style_inputs(theme, soft_font)
+	_style_tooltips(theme, text_font)
 	return theme
 
 
@@ -367,6 +368,14 @@ static func _lift(box: StyleBoxFlat) -> void:
 static func _tab(box: StyleBoxFlat) -> void:
 	box.corner_radius_bottom_left = 0
 	box.corner_radius_bottom_right = 0
+
+
+## A dica ao pousar o ponteiro: o mesmo papel claro e a mesma letra, no lugar do balão escuro do motor.
+static func _style_tooltips(theme: Theme, text_font: Font) -> void:
+	theme.set_stylebox(&"panel", &"TooltipPanel", _box(COLOR_WINDOW, COLOR_BORDER, MARGIN_PX))
+	theme.set_font(&"font", &"TooltipLabel", text_font)
+	theme.set_font_size(&"font_size", &"TooltipLabel", FONT_SMALL)
+	theme.set_color(&"font_color", &"TooltipLabel", COLOR_TEXT)
 
 
 static func _box(fill: Color, border: Color, padding: int, radius: int = RADIUS_PX) -> StyleBoxFlat:

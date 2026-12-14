@@ -15,6 +15,12 @@ func before_each() -> void:
 	_theme = Inventory2Theme.build()
 
 
+func test_the_tooltip_uses_the_light_paper_and_the_dark_text() -> void:
+	var box: StyleBoxFlat = _box(&"panel", &"TooltipPanel")
+	assert_eq(box.bg_color, Inventory2Theme.COLOR_WINDOW)
+	assert_eq(_theme.get_color(&"font_color", &"TooltipLabel"), Inventory2Theme.COLOR_TEXT)
+
+
 func test_frames_have_soft_round_corners() -> void:
 	var boxes: Array[StyleBoxFlat] = [_box(&"normal", &"Button"), _box(&"panel", &"PanelContainer"), _box(&"panel", Inventory2Theme.WINDOW), _box(&"normal", &"LineEdit")]
 	for box: StyleBoxFlat in boxes:
