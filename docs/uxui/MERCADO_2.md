@@ -1,6 +1,6 @@
 # Mercado 2.0: especificação da proposta A, "balcão de duas páginas"
 
-Arthur escolheu a A em 08/12/2026 e, no mesmo dia, aprovou as telas desenhadas dela ("Telas aprovadas"): mercado, venda, contratos e estados, no Canvas privado entregue a ele (versão `1796742169-73cb`). A aprovação é do **desenho**. **Nada está implementado:** o código só começa depois de o Inventário 2.0 estar integrado (ordem do Maestro), o aceite visual da tela pronta continua sendo de Arthur e o registro oficial é do Maestro.
+Arthur escolheu a A em 08/12/2026 e, no mesmo dia, aprovou as telas desenhadas dela ("Telas aprovadas"): mercado, venda, contratos e estados, no Canvas privado entregue a ele (versão `1796742169-73cb`). A aprovação é do **desenho**, ou seja, da organização; a aparência passa a ser a identidade **Clareira** (R3, 11/12; `KIT_DE_INTERFACE.md`). **Nada está implementado:** é a próxima grande entrega da UX depois de inventário, coleta e oficina (seção 9), o aceite visual da tela pronta continua sendo de Arthur e o registro oficial é do Maestro.
 
 ## 1. Escopo
 - Nova apresentação das três abas que já existem, com as mesmas regras, ações e teclas (Esc ou E fecham; setas escolhem; Tab muda de campo; Enter confirma).
@@ -60,7 +60,7 @@ Arthur escolheu a A em 08/12/2026 e, no mesmo dia, aprovou as telas desenhadas d
 
 ## 7. Peças
 
-**Reaproveitadas do inventário:** tema (cores, letras, couro, pergaminho), janela, imagem do item, linhas, abas, dicas de tecla e a forma de esconder o texto do jogo atrás do livro. Passam para `ui/common/` quando o mercado as usar.
+**Reaproveitadas do inventário:** tema Clareira (cores, letras, dica ao pousar), janela, imagem do item, linhas, abas, ficha da peça, dicas de tecla e a forma de esconder o texto do jogo atrás da janela. Passam para `ui/common/` quando o mercado as usar.
 
 **Novas:** seletor de quantidade; linha de preço; barra de pedido; cartão de encomenda; caixa de confirmação comum (hoje há duas iguais).
 
@@ -80,9 +80,20 @@ Arthur escolheu a A em 08/12/2026 e, no mesmo dia, aprovou as telas desenhadas d
 | `ui.sale.mine` | Suas peças |
 | `ui.contracts.empty_now` | Nenhuma encomenda neste mercado agora. |
 
-## 9. Como implementar, quando liberado
-- Pasta nova (`ui/market2/`), atrás de uma chave, como o Inventário 2.0: a tela de hoje e os testes dela ficam intactos até o aceite.
-- Reaproveitar as leituras já separadas (`market_view_model`, `sale_view_model`, `contracts_view_model`) sem alterá-las; o que faltar vai num modelo novo.
-- Fatias, cada uma dentro do teto do AGENTS 5.2.2: (0) peso unitário na ponte (Maestro); (1) peças comuns; (2) aba Mercado; (3) venda; (4) contratos; (5) ligação na cena e textos. Estimativa: 8 a 12 PRs, a confirmar.
-- Provar na cena real: comprar e vender, cada aviso da seção 4, a venda com confirmação, aceitar, entregar e abandonar, teclado completo, tudo cabendo em 1152×648 e a tela de hoje sem mudança.
-- Arquivos em disputa: `data/text/pt_br.json` e a ligação na cena (combinar com o Maestro).
+## 9. Plano de implementação (14/12/2026)
+
+**Começa** depois de inventário, coleta e oficina avaliados jogando e com a liberação do Maestro. As peças sem efeito no jogo (passo 1) podem ser preparadas antes, se o Maestro liberar. Nenhuma regra muda; a tela só lê e pede.
+
+| Passo | Entrega | Depende de | PRs (estimativa) |
+|---|---|---|---|
+| 0 | peso unitário de cada bem na leitura do mercado (pedido U2) | Maestro | 1 |
+| 1 | peças comuns: seletor de quantidade, uma só confirmação (no lugar de `SaleConfirm` e `AbandonConfirm`), ficha e linhas em `ui/common/` | nada de fora | 1 a 2 |
+| 2 | aba Mercado: duas páginas e barra de pedido (preço por unidade, total e média, valor recebido pela cotação, avisos da seção 4, "Máx.") | passo 1; passo 0 só para o "peso depois" | 3 a 4 |
+| 3 | aba Vender equipamento: ficha com comparação e confirmação | passo 1 | 1 a 2 |
+| 4 | aba Contratos, sem ligar o gerador de encomendas (lista vazia com texto próprio) | passo 1 | 1 a 2 |
+| 5 | ligação na cena atrás de `LW_MARKET_CLASSIC`, textos e prova na cena | 2 a 4; `pt_br.json` e a cena com o Maestro | 1 |
+
+- Pasta `ui/market2/`; a tela de hoje e os testes dela ficam intactos até o aceite. As leituras já separadas (`market_view_model`, `sale_view_model`, `contracts_view_model`) são reaproveitadas sem mudar; o que faltar vai num modelo novo.
+- **Economia:** o experimento #375 não traz campo novo de mercado na ponte (conferido em 14/12); se o modelo híbrido criar orçamento ou reposição, a tela ganha linhas novas sem refazer a disposição. Confirmação pedida à `lw-economia`.
+- **Prova:** na cena real, comprar e vender, cada aviso da seção 4, venda com confirmação, aceitar, entregar e abandonar, teclado completo, tudo em 1152×648, tela de hoje sem mudança; captura de tela só com autorização de Arthur.
+- **Atalho possível, à parte:** pintar a tela de hoje com o Clareira (só o estilo do mercado, mesma disposição), 1 PR. Só se Arthur quiser antes da proposta A.

@@ -1,5 +1,7 @@
 # Oficina, fabricação e coleta: auditoria e propostas (08/12/2026)
 
+> **Superado em parte (11/12):** a coleta passou à **barra curta sobre o recurso** (I1, sem cartão fixo) e a oficina **fica aberta** enquanto fabrica, na identidade Clareira (R3). Vale o `KIT_DE_INTERFACE.md` e o `PLANO_DA_FRENTE.md`; o texto abaixo registra a auditoria e as propostas de 08/12.
+
 Pedido de Arthur (08/12). **Arthur escolheu, em 08/12, a B (quadro de receitas) para a oficina e a 2 (cartão no canto) para a coleta.** A escolha é do formato: o aceite do desenho e da tela pronta continua sendo dele. **Em 09/12 há peças em rascunho, sem ligação com o jogo: na oficina, o cartão de receita (#345) e os textos e estados (#349); na coleta, o cartão (#351) e as frases dele (#353).** Em 08/12 o Maestro informou a direção de Arthur e liberou preparar a **oficina B em rascunho depois que o #340 (escala de tela) entrasse no `main`** (entrou em 09/12): sem tocar combate nem cena, avisando antes de mexer em `pt_br.json`, e com integração só com o aceite de Arthur. A coleta continua sem liberação de código. Não cria regra, atributo, receita nem profissão. Fontes: código do `main` em `52b90f59` (leitura; sem janela).
 
 Maquetes: Canvas privado https://claude.ai/artifact/BNpikemTxLfofDtU6Ji8Ye (versão `1796743550-fefe`). O fundo é ilustrativo e as imagens são provisórias.
