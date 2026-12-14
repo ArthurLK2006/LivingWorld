@@ -49,3 +49,5 @@ func _init(good_defs: Array[GoodDef] = [], kind_defs: Array[OwnerKindDef] = [], 
 	caravan_params = caravan
 	contract_templates = template_defs
 	contract_limits = limit_defs
+## A renovação periódica dos mercados (`market_renewal.json` e `market_restock.json`, lidos pelo `MarketRenewalLoader`): OPCIONAL e fora do construtor. Nula ou vazia = sem renovação.
+var market_renewal: MarketRenewal

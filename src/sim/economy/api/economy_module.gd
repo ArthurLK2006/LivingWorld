@@ -106,7 +106,7 @@ func tick(_elapsed_minutes: int) -> void:
 	while _last_hour < hour:
 		_last_hour += 1
 		if _last_hour % SimClock.HOURS_PER_DAY == 0:
-			EconomyRuntime.close_day(_state, _events)
+			EconomyRuntime.close_day(_state, _events, IntMath.floor_div(_last_hour, SimClock.HOURS_PER_DAY))
 		EconomyRuntime.run_flow_hour(_state, _world, _last_hour * SimClock.MINUTES_PER_HOUR)
 		EconomyRuntime.run_production_hour(_state, _events, _ids, _last_hour * SimClock.MINUTES_PER_HOUR)
 
