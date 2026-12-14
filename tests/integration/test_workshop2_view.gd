@@ -11,7 +11,7 @@ const SWORD: String = "item_sword"
 const METAL: String = "metal"
 const HELD: int = 6
 const SWORD_METAL: int = 3
-const SWORD_MINUTES: int = 20
+const SWORD_MINUTES: int = 18
 const BESIDE_M: float = 2.0
 const FAR_M: float = 80.0
 const HUGE_BUDGET_MS: float = 1.0e9
@@ -104,7 +104,7 @@ func test_make_keeps_the_board_open_and_the_card_tracks_the_craft() -> void:
 	assert_false(_card_node(Workshop2Card.FINISH_NAME).visible)
 	assert_ne(get_viewport().gui_get_focus_owner(), _card_node(Workshop2Card.CANCEL_NAME), "Um Enter a mais não cancela.")
 	assert_false(_node(WorkshopLayout.STATUS_NAME).visible, "Sem o cartão grande no alto.")
-	_advance(SWORD_MINUTES / 2)
+	_advance(floori(SWORD_MINUTES / 2.0))
 	_workshop.refresh()
 	assert_almost_eq((_card_node(Workshop2Card.BAR_NAME) as ProgressBar).value, 0.5, 0.001)
 
