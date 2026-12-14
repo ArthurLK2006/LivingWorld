@@ -27,6 +27,8 @@ var interaction: InteractionService
 var gather_skill_adapter: GatherSkillAdapter
 ## O adaptador da forja (LW-148 T5b1; DEC-246 emendada): cumpre a `ForgeDeliveryPort` da economia, que o guarda num campo (`set_forge_delivery_port`); este campo existe para os testes e o dono do jogo poderem vê-lo, a economia não depende dele.
 var forge_delivery_adapter: ForgeDeliveryAdapter
+## O adaptador do peso das peças (18.10): cumpre a `PieceWeightPort` da economia, usada pela coleta que entrega no passo do relógio.
+var piece_weight_adapter: PieceWeightAdapter
 ## O adaptador da venda de equipamento (LW-148c C5-T4; DEC-246 emendada): cumpre a `ItemSalePort` da economia, que o guarda num campo (`set_item_sale_port`); este campo existe para os testes e o dono do jogo poderem vê-lo, a economia não depende dele.
 var item_sale_adapter: ItemSaleAdapter
 
@@ -89,6 +91,9 @@ static func register(runner: SimulationRunner, terrain: TerrainData, points: Arr
 	# LW-148 T5b1: a porta de entrega do item forjado (síncrona, DENTRO do `request_finish_craft`) entra pelo setter da economia; o load real monta módulos novos por este mesmo `register`, então a porta volta ligada.
 	modules.forge_delivery_adapter = ForgeDeliveryAdapter.new(character_module)
 	economy_module.set_forge_delivery_port(modules.forge_delivery_adapter)
+	# A porta do peso das peças (18.10): a coleta entrega cada unidade no passo do relógio e conta as peças no limite de carga.
+	modules.piece_weight_adapter = PieceWeightAdapter.new(character_module)
+	economy_module.set_piece_weight_port(modules.piece_weight_adapter)
 	# LW-148c C5-T4: a porta de venda do equipamento (o `can_take` e o `take`, síncronos, DENTRO do `request_sell_item`) entra pelo setter da economia, como a da forja; o load real monta módulos novos por este mesmo `register`, então a porta volta ligada.
 	modules.item_sale_adapter = ItemSaleAdapter.new(character_module)
 	economy_module.set_item_sale_port(modules.item_sale_adapter)

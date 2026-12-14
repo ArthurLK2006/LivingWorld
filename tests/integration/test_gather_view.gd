@@ -212,9 +212,10 @@ func test_the_bar_walks_with_the_time_and_the_view_delivers_by_itself_exactly_on
 	_advance(WOOD_MINUTES - HALF_MINUTES - 1)
 	_gather.refresh()
 	assert_eq(_label(GatherView.PROGRESS_NAME).text, "Coletando Madeira… 88%")
-	assert_eq([_delivered.size(), _owned(WOOD)], [0, 0], "Faltando 1 minuto, nada foi entregue.")
 	var expected: int = _bridge.peek_gather(_actor_id).quantity
 	assert_gt(expected, 0, "A coleta rende madeira.")
+	assert_eq([_delivered.size(), _owned(WOOD)], [0, expected - 1], "Faltando 1 minuto, as unidades cumpridas já estão na mochila; o evento é só no fim.")
+	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("Ferramenta 1 · Madeira %d" % (expected - 1)), "A linha da mochila mostra as unidades entrando.")
 	_advance(1)
 	_gather.refresh()
 	assert_false(_bridge.peek_gather(_actor_id).active, "Entregue: a atividade acabou.")
@@ -244,9 +245,9 @@ func test_the_result_text_goes_away_after_a_few_seconds() -> void:
 
 func test_a_delivery_refused_by_weight_is_not_repeated_by_itself_and_the_key_delivers_later() -> void:
 	_start_gathering()
+	_fill_the_pack()  # antes de tudo: as unidades entram durante a coleta (18.10)
 	_advance(WOOD_MINUTES)
 	var expected: int = _bridge.peek_gather(_actor_id).quantity
-	_fill_the_pack()
 	_gather.refresh()
 	assert_true(_bridge.peek_gather(_actor_id).active, "Recusada: a coleta continua pronta.")
 	assert_eq(_label(GatherView.RESULT_NAME).text, "Você não consegue carregar mais nada.")
@@ -297,12 +298,13 @@ func test_walking_out_of_reach_cancels_and_the_bar_goes_away() -> void:
 func test_with_the_clock_paused_nothing_is_sent() -> void:
 	_start_gathering()
 	_advance(WOOD_MINUTES)
+	var expected: int = _bridge.peek_gather(_actor_id).quantity
 	assert_true(_bridge.request_pause(true).ok)
 	var text_before: String = _result.text
 	_gather.refresh()
 	_gather.tick(GatherView.REFRESH_INTERVAL_S)
 	assert_false(_interaction.interact(), "Pausado, a tecla não envia nada.")
-	assert_eq([_bridge.peek_gather(_actor_id).active, _owned(WOOD), _delivered.size(), _result.text], [true, 0, 0, text_before], "Pausado: a tela não entrega e a tecla não mostra nada novo.")
+	assert_eq([_bridge.peek_gather(_actor_id).active, _owned(WOOD), _delivered.size(), _result.text], [true, expected - 1, 0, text_before], "Pausado: a tela não entrega e a tecla não mostra nada novo (as cumpridas já tinham entrado).")
 	assert_true(_bridge.request_pause(false).ok)
 	_gather.refresh()
 	_advance(1)
