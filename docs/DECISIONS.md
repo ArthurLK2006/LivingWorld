@@ -952,7 +952,7 @@ Cada entrada tem: **Identificador** (`DEC-NNN`, sequencial, nunca reutilizado), 
 | **Contexto** | O BM define a economia como relações observáveis, não como cenário. |
 | **Decisão** | A economia representa **produção, distribuição e consumo** (e transporte, estoques, preços e escassez, §3), todos **conectados**, com **efeitos observáveis no mundo** (guerras interrompem rotas, escassez afeta preços e estabilidade, organizações dependem de recursos). Economia meramente cosmética deve ser evitada. |
 | **Justificativa** | Escolha de Arthur (pilar Economia e lista "evitar"). |
-| **Consequências** | A economia não pode ser decorativa nem independente da política e da guerra. **Não** estão decididos: modelo de preços, número de moedas, tipos de bens, cadeias (ver propostas DEC-047 a DEC-049). |
+| **Consequências** | A economia não pode ser decorativa nem independente da política e da guerra. **Não** estão decididos: modelo de preços, número de moedas, tipos de bens, cadeias (ver propostas DEC-047 a DEC-049). O comércio com fora do mundo simulado (DEC-149, emenda de 14/12/2026) é uma fonte declarada e registrada com motivo próprio; preços, estoques, escassez e rotas continuam conectados dentro do mundo. |
 | **Data / versão** | BM §3, §6 e §9 (sem data) · GDD 0.1 cap. 12 · registrada em 01/11/2026 |
 | **Relações** | DEC-004, DEC-047, DEC-048, DEC-049 |
 
@@ -2284,7 +2284,7 @@ Cada entrada tem: **Identificador** (`DEC-NNN`, sequencial, nunca reutilizado), 
 |---|---|
 | **Status** | APROVADA por Arthur em 11/11/2026 (em bloco, pré-voo da Fase 3). O texto da decisão é o do revisor, de 10/11/2026. Esta aprovação **não autoriza editar fixture protegida (DEC-172)** e **não transforma valor [HIP] em requisito**. |
 | **Contexto** | O mercado compra do produtor e vende ao consumidor; sem fundos a compra falha (pergunta Q5 do contrato da `economy`). |
-| **Decisão** | Conta de mercado com `mint` inicial e receita das vendas (o spread deixa margem); sem fundos, o erro é `ECON_MARKET_NO_FUNDS`; **sem sumidouro** na Fase 3. |
+| **Decisão** | Conta de mercado com `mint` inicial e receita das vendas (o spread deixa margem); sem fundos, o erro é `ECON_MARKET_NO_FUNDS`; **sem sumidouro** na Fase 3. **Emenda (Arthur, 14/12/2026):** o mercado com regra em `data/economy/market_renewal.json` tem duas fontes declaradas, que representam o comércio com o mundo de fora: a cada `period_days` o caixa volta ao teto (`mint`, motivo `external_trade`, nunca acima do teto) e os bens de `market_restock.json` voltam ao piso (motivo `external_supply`). O que o mercado paga por uma peça cai a cada compra recente do mesmo tipo, até um piso, e se recupera por dia. Mercado sem regra segue o texto anterior. Sem fundos, o erro continua o mesmo; continua sem sumidouro. |
 | **Justificativa** | Recomendação do contrato da `economy`. |
 | **Consequências** | A conta do mercado nasce com o `mint` inicial do tipo (DEC-147). |
 | **Data / versão** | `docs/decisions/0012-pre-voo-da-fase-3.md`, seção 5.2 · recomendação do contrato da `economy` (Q5) · registrada em 10/11/2026 (LW-087a) · aprovada por Arthur em 11/11/2026 (em bloco; LW-087a, rodada 5) |
