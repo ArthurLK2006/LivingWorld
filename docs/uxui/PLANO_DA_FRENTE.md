@@ -18,8 +18,8 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 | Interface | Desenho | Código | Revisão | No `main` | Ativo | Aceite | Depende de | Próxima entrega |
 |---|---|---|---|---|---|---|---|---|
 | Identidade Clareira | R3 (11/12) | #377, rascunho | não | não | não | não | avaliação de Arthur | na versão de teste |
-| Inventário 2.0 (M3) | Livro (08/12), aparência agora R3 | no `main` no estilo do livro; R3 no #377 | feita na junção | sim (#364) | sim; `LW_INVENTORY_CLASSIC=1` volta ao painel antigo | não | #377 | jogar com o R3 |
-| Coleta (M4) | barra sobre o recurso, I1 (11/12) | #371, rascunho, com o #376; testada com a regra uma a uma (#383) | 14/12, achados corrigidos | não | não (tela antiga) | não | avaliação | na versão de teste |
+| Inventário 2.0 (M3) | Livro (08/12), aparência agora R3 | no `main` no estilo do livro; R3 no #377, ajustado à maquete (14/12) | feita na junção | sim (#364) | sim; `LW_INVENTORY_CLASSIC=1` volta ao painel antigo | não | #377 | jogar com o R3 |
+| Coleta (M4) | barra sobre o recurso, I1 (11/12) | #371, rascunho, com o #376; vale com a regra uma a uma e metade do tempo (#383) | 14/12, achados corrigidos | não | não (tela antiga) | não | avaliação | na versão de teste |
 | Oficina (M4) | quadro B (08/12), aberta (11/12) | #372, rascunho (inclui o #371) | 14/12, achados corrigidos | não | não (tela antiga) | não | #371 antes | na versão de teste |
 | Mercado de hoje com Clareira (M4) | "Sim, só o visual" (14/12, relatado pelo Maestro) | #382, rascunho (inclui o #377) | não | não | não (tela antiga) | não | #377 | na versão de teste, depois de #371 e #372 |
 | Mercado 2.0 (M4) | balcão A (08/12) + Clareira | não | não | não | não (tela antiga) | não | inventário, coleta e oficina avaliados; peso unitário (U2) | peças comuns, com liberação do Maestro |
@@ -28,6 +28,8 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 | Perícias, NPCs, diário, mapa, menus | não | telas simples de hoje | | sim | sim | não | roadmap | por último |
 
 **Retorno de Arthur (14/12, relatado pelo Maestro, depois de jogar sem as três telas novas):** inventário, mercado, oficina e coleta ainda não têm a cara que ele quer; a coleta é demorada e os itens não entram aos poucos. A coleta aos poucos foi decidida depois (seção 4); para as telas, nenhuma alternativa antes de ele definir o "como".
+
+**Depois (14/12, relatado pelo Maestro):** o inventário que ele viu era o anterior ao R3; a versão de teste nova (tema, oficina, barra e mercado) ainda não foi comentada. Com o sim do Maestro, o #377 recebeu nove ajustes de aparência para ficar como a maquete (títulos e filetes, cantoneiras e fita, abas, ✕, casas "em breve", sombra, selo de equipado, número de qualidade e ficha). Esperam a opinião de Arthur: a barra de dicas com o botão "Fechar" no rodapé, o texto de peso e capacidade e o aviso "Imagem de exemplo (3D depois)".
 
 ## 3. Sequência (pedida por Arthur em 14/12)
 
@@ -45,8 +47,8 @@ Etapas podem andar em paralelo quando não disputam arquivos com o Maestro, a Ar
 ## 4. Coleta: uma unidade por vez (aprovado em 14/12)
 
 - Arthur, no chat do Maestro (14/12; `DECISOES_ARTHUR_08-12.md`, item 19, ramo `docs-decisoes-14-12`): cada unidade entra na mochila assim que colhida ("Sim, uma a uma"). A Economia implementa (muda o contrato 18.10); a UX só confere que a barra mostra o "+1" a cada unidade e o "N de M" certo, sem outra mudança de tela.
-- No `main` hoje (#376): a parte cumprida entra só ao parar ou afastar-se; ao terminar, entra tudo.
-- Em aberto com Arthur: o tempo da coleta. Não há animação ao coletar (Arte).
+- No `main` desde o #383: cada unidade entra quando se cumpre, e a coleta leva metade do tempo (Arthur: "Sim, pela metade"; madeira 5 minutos de jogo, minério 7; fabricação igual).
+- Em aberto: animação ao coletar (Arte).
 - Tempo por ferramenta e perícia: depois das ferramentas melhores (P45).
 
 ## 5. Dependências e pedidos
@@ -57,8 +59,8 @@ Etapas podem andar em paralelo quando não disputam arquivos com o Maestro, a Ar
 | Maestro | U2: peso unitário de cada bem negociado na leitura do mercado | aberto |
 | Maestro | U3: guerreira num catálogo e ligação item → arma e armadura (`PREVIA_3D.md`) | aberto |
 | Maestro | U4: vida atual e máxima do jogador na leitura do combate | aberto |
-| Arte | miniaturas oficiais; peças trocáveis (inclusive armadura pesada e sem armadura); animações de coleta e fabricação; efeito simples de ganho e conclusão | 14/12: nada mudou no repositório; pesadas em produção, locais e sem aceite (não contar) |
-| Economia | avisar antes de mudar leituras ou criar bem | 14/12: o #375 não muda campos nem recusas do mercado |
+| Arte | miniaturas oficiais; peças trocáveis (inclusive armadura pesada e sem armadura); animações de coleta e fabricação; efeito simples de ganho e conclusão | 14/12: pesadas no `main` (#381); miniaturas esperam o aceite de Arthur (o jogo usa sozinho o PNG oficial em `assets/ui/itens/<id do item>.png`) |
+| Economia | avisar antes de mudar leituras ou criar bem | 14/12: mercado novo (#387–#389) ainda desligado; o preço de venda já vem calculado. Um aviso de por que ele caiu seria texto novo: decidir com Arthur quando ligar |
 | Arthur | avaliar a versão de teste (mercado respondido em 14/12: só o visual na tela de hoje; coleta uma a uma aprovada) | aguardando |
 
 ## 6. Regras desta fase
