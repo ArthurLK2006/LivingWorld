@@ -31,7 +31,7 @@ func test_selling_conserves_the_money_removes_the_piece_and_the_f9_of_the_earlie
 	var heard: Array[SimEvent] = _game.listen_sold()
 	var sold: BridgePlayerSalesReplies.SellItemReply = _game.sell(sword)
 	assert_true(sold.result.ok, sold.result.message)
-	assert_eq([sold.item_id, sold.item_value, sold.paid, sold.text_key], [sword, SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE, "sale.sold"], "Bem-feito: 120 por 60.")
+	assert_eq([sold.item_id, sold.item_value, sold.paid, sold.text_key], [sword, SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE, "sale.sold"], "Bem-feito: 200 por 100.")
 	assert_eq([_game.funds() - int(before["funds"]), int(before["market_funds"]) - _game.market_funds()], [SaleAppGame.PAID_WELL_MADE, SaleAppGame.PAID_WELL_MADE], "CONSERVAÇÃO: o mercado perdeu exatamente o que o jogador ganhou.")
 	assert_eq(_game.economy().peek_conservation().sum, money_before, "Nenhuma moeda nasceu nem sumiu.")
 	assert_false(_game.item_ids().has(sword), "A peça SUMIU do jogador.")
