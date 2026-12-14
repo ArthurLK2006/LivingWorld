@@ -25,9 +25,9 @@ const STRING_COLUMNS: Array[String] = ["item_def_id", "good_id", "station_kind",
 const INT_COLUMNS: Array[String] = ["quantity", "quality", "duration_minutes", "difficulty", "instructor_price"]
 ## A partida do `dados.md`, na ordem do arquivo: id, item, bem, quantidade, qualidade, estação, duração, dificuldade, marco, instrutor e preço do instrutor.
 const START_ROWS: Array = [
-	["forge_sword", "item_sword", "metal", 3, 30, "workshop", 20, 20, "apprentice", "", 0],
-	["forge_armor_light", "item_armor_light", "metal", 4, 30, "workshop", 30, 45, "professional", "artisan", 400],
-	["forge_armor_heavy", "item_armor_heavy", "metal", 8, 30, "workshop", 45, 70, "master", "artisan", 1200],
+	["forge_sword", "item_sword", "metal", 3, 30, "workshop", 18, 20, "apprentice", "", 0],
+	["forge_armor_light", "item_armor_light", "metal", 4, 30, "workshop", 26, 45, "professional", "artisan", 400],
+	["forge_armor_heavy", "item_armor_heavy", "metal", 8, 30, "workshop", 38, 70, "master", "artisan", 1200],
 ]
 
 

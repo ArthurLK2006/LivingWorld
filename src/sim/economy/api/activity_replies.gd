@@ -21,6 +21,19 @@ class ActivityQuery:
 		result = query_result
 
 
+## A resposta do cancelamento (`request_cancel_activity`; 18.10, emenda de 14/12): um `Result` de sucesso que também diz quanto ENTROU na parada da coleta (`good_id` vazio quando não havia coleta a entregar: fabricação ou nada).
+class CancelResult:
+	extends Result
+
+	var quantity: int = 0
+	var good_id: String = ""
+
+	func _init(delivered: int = 0, delivered_good_id: String = "") -> void:
+		super(true, "", "")
+		quantity = delivered
+		good_id = delivered_good_id
+
+
 ## O resultado de PARTIR a coleta (`request_start_gather`; LW-160c2): `result` (ok ou o código da recusa) e `ends_minute`, o minuto de simulação em que ela termina (0 na recusa).
 class ActivityResult:
 	extends RefCounted
@@ -33,7 +46,7 @@ class ActivityResult:
 		ends_minute = end_minute
 
 
-## O resultado de TERMINAR a coleta (`request_finish_gather`; LW-160c2): `quantity` ENTREGUE (já limitada pelo estoque e pela mochila; 0 se o nó ficou vazio e na falha), `node_id`, `good_id` e `difficulty` do nó (vazios e 0 nos erros). Só campos simples.
+## O resultado de TERMINAR a coleta (`request_finish_gather`; LW-160c2): `quantity` é o TOTAL que a coleta pôs na mochila, durante a atividade e neste pedido (0 se nada entrou e na falha), e `delivered_now` só o que entrou neste pedido; `node_id`, `good_id` e `difficulty` do nó (vazios e 0 nos erros). Só campos simples.
 class GatherResult:
 	extends RefCounted
 
@@ -42,13 +55,15 @@ class GatherResult:
 	var node_id: String = ""
 	var good_id: String = ""
 	var difficulty: int = 0
+	var delivered_now: int = 0
 
-	func _init(command_result: Result, delivered: int = 0, gathered_node_id: String = "", gathered_good_id: String = "", gather_difficulty: int = 0) -> void:
+	func _init(command_result: Result, total: int = 0, gathered_node_id: String = "", gathered_good_id: String = "", gather_difficulty: int = 0, last_delivered: int = 0) -> void:
 		result = command_result
-		quantity = delivered
+		quantity = total
 		node_id = gathered_node_id
 		good_id = gathered_good_id
 		difficulty = gather_difficulty
+		delivered_now = last_delivered
 
 
 ## O resultado de TERMINAR a produção (`request_finish_craft`; LW-148 T2b; 18.11): `result` (ok ou o código da recusa) e, SÓ no sucesso, `recipe_id`, `good_id` e `quantity` (o bem destruído com o motivo `forged`) e `item_def_id` (o item que a porta entregou); vazios e 0 na falha. Só campos simples. O `item_id` da instância não vem aqui: é opaco para a economia.

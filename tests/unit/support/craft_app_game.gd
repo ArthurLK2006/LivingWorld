@@ -17,7 +17,7 @@ const METAL: String = "metal"
 const SKILL: String = "forging"
 ## Os números de `forge_recipes.json` para a espada: 3 de metal, 20 minutos, dificuldade 20, qualidade 30 (patamar Aprendiz, bônus 0: "common").
 const QUANTITY: int = 3
-const MINUTES: int = 20
+const MINUTES: int = 18
 const DIFFICULTY: int = 20
 const QUALITY: int = 30
 const BESIDE_M: float = 2.0

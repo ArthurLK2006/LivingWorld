@@ -7,7 +7,7 @@ const SOLD_KEY: String = "sale.sold"
 const REPEATS: int = 3
 const SOME_FUNDS: int = 10
 const QUALITY_TIER: String = "common"
-const WOOD_GATHER_MINUTES: int = 10
+const WOOD_GATHER_MINUTES: int = 5
 
 var _game: SaleCycleGame
 
@@ -83,11 +83,11 @@ func _buy_tool() -> int:
 func _gather() -> void:
 	assert_true(_game.go_wood().ok, "O jogador está junto do bosque.")
 	var wood_before: int = _game.held(SaleCycleGame.WOOD)
+	var stock_before: int = _game.wood_node().stock
 	var started: BridgePlayerGatheringReplies.StartReply = _game.bridge().request_start_gather(_game.player, SaleCycleGame.WOOD_POI)
 	assert_true(started.result.ok, started.result.message)
 	assert_eq(started.ends_minute - _game.minute(), WOOD_GATHER_MINUTES, "A coleta dura o que o dado do ponto manda.")
 	_run_closed(WOOD_GATHER_MINUTES)
-	var stock_before: int = _game.wood_node().stock
 	var done: BridgePlayerGatheringReplies.FinishReply = _game.bridge().request_finish_gather(_game.player)
 	assert_true(done.result.ok, done.result.message)
 	assert_eq(done.good_id, SaleCycleGame.WOOD, "Coletou madeira.")

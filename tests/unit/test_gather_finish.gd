@@ -6,7 +6,7 @@ const START: int = 1000
 const WOOD: String = ResourceRig.WOOD
 const TIER: String = ResourceRig.TIER
 ## Madeira (`resource_nodes.json`): 10 minutos, rendimento 3 no patamar `apprentice`, dificuldade 5, estoque cheio 40 e regeneração de 2 por 60 minutos.
-const WOOD_MINUTES: int = 10
+const WOOD_MINUTES: int = 5
 const WOOD_YIELD: int = 3
 const WOOD_DIFFICULTY: int = 5
 const REGROW_UNITS: int = 2
@@ -69,8 +69,8 @@ func test_the_delivery_is_a_transfer_the_event_goes_out_once_and_a_second_finish
 	var done: ActivityReplies.GatherResult = rig.module.request_finish_gather(player)
 	assert_true(done.result.ok, done.result.message)
 	assert_eq([done.quantity, done.node_id, done.good_id, done.difficulty], [WOOD_YIELD, WOOD, "wood", WOOD_DIFFICULTY])
-	assert_eq(rig.module.peek_resource_node(WOOD).stock, node_stock - WOOD_YIELD, "o estoque do nó cai o que foi entregue")
-	assert_eq(rig.held(player, "wood"), WOOD_YIELD, "e a mochila sobe o mesmo tanto")
+	assert_eq([done.delivered_now, rig.module.peek_resource_node(WOOD).stock], [1, node_stock - 1], "no `finish` só sai a última: as outras entraram durante a coleta (18.10)")
+	assert_eq(rig.held(player, "wood"), WOOD_YIELD, "e a mochila fica com a coleta inteira")
 	assert_eq(rig.held(player, rig.tool_good()), 1, "a ferramenta continua")
 	assert_true(rig.module.peek_goods_conservation().ok)
 	assert_eq(_totals(rig), totals, "nada foi criado nem destruído no `finish`: só a transferência")

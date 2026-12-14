@@ -15,8 +15,8 @@ const MARKER_POI: String = "test_marker_near"
 const UNKNOWN_POI: String = "poi_nowhere"
 const SETTLEMENT: String = "test_settlement_a"
 const UNKNOWN_ACTOR: int = 999999
-## Madeira (`resource_nodes.json`): 10 minutos por coleta. O rendimento do patamar é a conta de `gather_tiers.json` (pontos-base sobre 10000), feita aqui com os dados lidos.
-const WOOD_MINUTES: int = 10
+## Madeira (`resource_nodes.json`): 5 minutos por coleta. O rendimento do patamar é a conta de `gather_tiers.json` (pontos-base sobre 10000), feita aqui com os dados lidos.
+const WOOD_MINUTES: int = 5
 const BASIS_POINTS: int = 10000
 const BESIDE_M: float = 2.0
 const FAR_M: float = 80.0
@@ -54,7 +54,7 @@ class CountingEconomy:
 		node_peeks += 1
 		return ResourceNodeReplies.ResourceNodeQuery.new(Result.success())
 
-	func request_cancel_activity(_owner_id: int) -> Result:
+	func request_cancel_activity(_owner_id: int, _carried_item_weight: int = 0) -> Result:
 		cancels += 1
 		return Result.success()
 
@@ -273,12 +273,12 @@ func test_finishing_before_the_end_is_refused_and_at_the_end_delivers() -> void:
 	var early: BridgePlayerGatheringReplies.FinishReply = _bridge.request_finish_gather(_actor_id)
 	assert_eq([early.result.code, early.text_key, early.quantity, early.good_id], [EconomyCodes.ACTIVITY_NOT_DONE, "gather.not_done", 0, ""])
 	assert_true(_bridge.peek_gather(_actor_id).active, "Antes do fim a atividade continua.")
-	assert_eq(_owned(WOOD), 0, "Nada foi entregue.")
+	var expected: int = _expected_yield(TIERS[0])
+	assert_eq(_owned(WOOD), expected - 1, "As unidades cumpridas já entraram; a última é do fim.")
 	_advance_to(started.ends_minute)
 	var done: BridgePlayerGatheringReplies.FinishReply = _bridge.request_finish_gather(_actor_id)
 	assert_true(done.result.ok, done.result.message)
-	var expected: int = _expected_yield(TIERS[0])
-	assert_eq([done.quantity, done.good_id, done.text_key], [expected, WOOD, KEY_FINISHED])
+	assert_eq([done.quantity, done.good_id, done.text_key, done.delivered_now], [expected, WOOD, KEY_FINISHED, 1])
 	assert_eq(_owned(WOOD), expected, "Os bens do jogador subiram.")
 	assert_false(_bridge.peek_gather(_actor_id).active, "A atividade acabou.")
 	var again: BridgePlayerGatheringReplies.FinishReply = _bridge.request_finish_gather(_actor_id)
@@ -295,7 +295,7 @@ func test_finishing_far_from_the_node_is_refused_and_the_activity_continues() ->
 	var refused: BridgePlayerGatheringReplies.FinishReply = _bridge.request_finish_gather(_actor_id)
 	assert_eq([refused.result.code, refused.text_key, refused.quantity], [InteractionService.CODE_TOO_FAR, "gather.too_far", 0])
 	assert_true(_bridge.peek_gather(_actor_id).active, "Longe, a atividade CONTINUA.")
-	assert_eq(_owned(WOOD), 0, "Nada foi entregue.")
+	assert_eq(_owned(WOOD), _expected_yield(TIERS[0]) - 1, "O pedido recusado não entrega nada.")
 	assert_true(_host.character.report_position(_actor_id, _wood_position + Vector3(-BESIDE_M, 0.0, 0.0), 0.0).ok)
 	assert_true(_bridge.request_finish_gather(_actor_id).result.ok, "De volta ao alcance, termina.")
 
@@ -321,6 +321,37 @@ func test_cancel_delivers_nothing_and_is_idempotent() -> void:
 	assert_eq(_bridge.request_cancel_gather(UNKNOWN_ACTOR).code, CharacterModule.CODE_UNKNOWN_ACTOR, "Ator desconhecido: o código do `character`.")
 
 
+## Revisão do #376: o peso das PEÇAS vai junto ao parar. O kit pesa 10 e a ferramenta 2; com 40 de pão sobram 8 dos 60: cabe 1 madeira (peso 5). Sem contar as peças caberiam 3.
+const BREAD_THAT_LEAVES_ONE_WOOD: int = 40
+
+
+func _start_with_a_nearly_full_pack() -> BridgePlayerGatheringReplies.StartReply:
+	_open_game()
+	_give_tool()
+	var market_id: int = _host.economy.peek_market_of(SETTLEMENT).market_id
+	assert_true(_host.economy.request_transfer_goods(market_id, _actor_id, "bread", BREAD_THAT_LEAVES_ONE_WOOD).ok, "O pão vai do mercado para a mochila.")
+	var pack: BridgePlayerEconomyReplies.PlayerEconomyReply = _bridge.peek_player_economy(_actor_id)
+	assert_eq([pack.carried_weight - pack.weight, pack.capacity - pack.carried_weight], [10, 8], "As peças do kit pesam 10 e sobram 8.")
+	var started: BridgePlayerGatheringReplies.StartReply = _start_ok()
+	_advance_to(started.ends_minute)
+	assert_eq([_bridge.peek_gather(_actor_id).quantity, _bridge.peek_gather(_actor_id).done_quantity], [3, 1], "A coleta valia 3; contando as peças, só 1 cabe.")
+	assert_eq(_owned(WOOD), 1, "O passo da economia contou as peças (a porta está ligada).")
+	return started
+
+
+func test_stopping_counts_the_weight_of_the_pieces() -> void:
+	_start_with_a_nearly_full_pack()
+	assert_true(_bridge.request_cancel_gather(_actor_id).ok)
+	assert_eq(_owned(WOOD), 1, "Parar entrega só o que cabe com as peças.")
+
+
+func test_walking_away_counts_the_weight_of_the_pieces() -> void:
+	_start_with_a_nearly_full_pack()
+	assert_true(_move_far().ok)
+	assert_false(_bridge.peek_gather(_actor_id).active, "Afastar cancela.")
+	assert_eq(_owned(WOOD), 1, "O afastamento entrega só o que cabe com as peças.")
+
+
 ## Meio metro além do limite do `world`: a ponte não tem alcance próprio, então vale a decisão dele (3,0 m passa e 3,5 m não).
 const JUST_BEYOND_M: float = 0.5
 
@@ -341,6 +372,19 @@ func test_reporting_a_position_beyond_the_reach_cancels_the_gather_and_within_it
 	assert_false(_bridge.peek_gather(_actor_id).active, "Longe, a coleta é cancelada.")
 	_advance_to(started.ends_minute)
 	assert_eq([_bridge.request_finish_gather(_actor_id).result.code, _owned(WOOD)], [EconomyCodes.NO_ACTIVITY, 0], "Cancelada: nada a terminar e nada entregue.")
+
+
+func test_walking_away_in_the_middle_keeps_what_entered_and_the_view_shows_it() -> void:
+	_open_game()
+	_give_tool()
+	var started: BridgePlayerGatheringReplies.StartReply = _start_ok()
+	_advance_to(started.ends_minute - 1)
+	var view: BridgePlayerGatheringReplies.GatherViewReply = _bridge.peek_gather(_actor_id)
+	assert_gt(view.done_quantity, 0, "Perto do fim já há parte cumprida.")
+	assert_true(view.done_quantity < view.quantity, "E ainda não é tudo.")
+	assert_eq(_owned(WOOD), view.done_quantity, "O que a tela mostra como cumprido já está na mochila.")
+	assert_true(_move_far().ok)
+	assert_eq([_bridge.peek_gather(_actor_id).active, _owned(WOOD)], [false, view.done_quantity], "Afastou: fica o que entrou, sem parte.")
 
 
 func test_a_refused_report_does_not_cancel_and_the_position_used_is_the_stored_one() -> void:
@@ -476,15 +520,15 @@ func test_the_bridge_asks_the_world_for_the_reach_and_uses_its_answer() -> void:
 	assert_false(_bridge.peek_gather(_actor_id).active, "Recusa não muda nada.")
 
 
-func test_cancel_after_the_end_delivers_nothing() -> void:
+func test_cancel_after_the_end_brings_the_whole_part() -> void:
 	_open_game()
 	_give_tool()
 	var started: BridgePlayerGatheringReplies.StartReply = _start_ok()
 	_advance_to(started.ends_minute)
 	var at_the_end: BridgePlayerGatheringReplies.GatherViewReply = _bridge.peek_gather(_actor_id)
-	assert_eq([at_the_end.active, at_the_end.remaining_minutes], [true, 0], "Pronta para terminar.")
+	assert_eq([at_the_end.active, at_the_end.remaining_minutes, at_the_end.done_quantity], [true, 0, at_the_end.quantity - 1], "Pronta para terminar: a última entra no fim.")
 	assert_true(_bridge.request_cancel_gather(_actor_id).ok)
-	assert_eq(_owned(WOOD), 0, "Cancelar DEPOIS do fim também não entrega nada.")
+	assert_eq(_owned(WOOD), at_the_end.quantity, "Parar DEPOIS do fim deixa a coleta inteira: tudo já se cumpriu (18.10).")
 	assert_false(_bridge.peek_gather(_actor_id).active)
 	assert_eq(_bridge.request_finish_gather(_actor_id).result.code, EconomyCodes.NO_ACTIVITY, "Não há mais o que terminar.")
 

@@ -1,7 +1,7 @@
 class_name Gathering
 extends RefCounted
 ## Os comandos da COLETA do jogador (LW-160c2; docs/modules/economy.md, 18.10): PARTIR (`start`), TERMINAR (`finish`) e CANCELAR (`cancel`). O par do `ResourceNodes` e do `FlowRunner`: trabalha sobre o `EconomyState` do momento (montado por chamada, só guarda a referência) e o `EconomyModule` só delega, com o minuto de simulação e o gerador de IDs. Não sorteia (o rendimento é determinístico), não agenda e não lê o relógio: tudo é por comando.
-## `start` confere TUDO antes de escrever (sempre pela PROJEÇÃO do nó, `ResourceNodes.view_of`) e só depois materializa a regeneração, abre o nó (no primeiro uso) e guarda a atividade com a quantidade já calculada: recusa não muda nada, nem gasta ID. `finish` entrega por TRANSFERÊNCIA nó para jogador (nada é criado nem destruído; só a materialização cria, com o motivo `regrowth`) e apaga a atividade na mesma operação, então um segundo `finish` é `ECON_NO_ACTIVITY`: nenhuma entrega dupla. A ferramenta é exigida na partida e NÃO se gasta (v0.1). `cancel` não entrega nada e não mexe no nó.
+## `start` confere TUDO antes de escrever (sempre pela PROJEÇÃO do nó, `ResourceNodes.view_of`) e só depois materializa a regeneração, abre o nó (no primeiro uso) e guarda a atividade com a quantidade já calculada: recusa não muda nada, nem gasta ID. Cada unidade entra na mochila quando se cumpre (`deliver_due`, no passo do relógio; emenda de 14/12/2026) e a linha passa a guardar o que FALTA; `finish` entrega o resto e apaga a atividade na mesma operação, então um segundo `finish` é `ECON_NO_ACTIVITY`: nenhuma entrega dupla. Toda entrega é por TRANSFERÊNCIA nó para jogador (nada é criado nem destruído; só a materialização cria, com o motivo `regrowth`). A ferramenta é exigida na partida e NÃO se gasta (v0.1). `cancel` não entrega parte: só o que já se cumpriu e ainda não tinha entrado, sem `GoodsGathered` nem perícia. Na fabricação, cancelar não entrega nada.
 
 ## Pontos-base: 10000 = 100% (o `yield_bp` dos patamares de `gather_tiers.json`).
 const BASIS_POINTS: int = 10000
@@ -38,7 +38,7 @@ func start(owner_id: int, node_id: String, tier_id: String, now: int, ids: IdGen
 	return ActivityReplies.ActivityResult.new(Result.success(), ends_minute)
 
 
-## TERMINA a coleta do dono no minuto `now`, UMA vez. Falhas, nesta ordem e sem escrever: `ECON_NO_ACTIVITY` (sem atividade `gather`; dono desconhecido também), `ECON_ACTIVITY_NOT_DONE` (antes de `ends_minute`; NO minuto exato já vale), a falha do `OwnerBook.check_open` (dono fechado) e `ECON_UNKNOWN_NODE` (defensivo). Depois, pela projeção do nó e do inventário: nó VAZIO encerra a atividade com `quantity` 0 (sucesso); nada cabe (`ECON_CAPACITY_EXCEEDED`) MANTÉM a atividade e não grava nem a regeneração; senão entrega `min(quantidade da atividade, estoque, o que cabe)` por transferência, materializando a regeneração antes, e encerra a atividade.
+## TERMINA a coleta do dono no minuto `now`, UMA vez, entregando o que falta. Falhas, nesta ordem e sem escrever: `ECON_NO_ACTIVITY` (sem atividade `gather`; dono desconhecido também), `ECON_ACTIVITY_NOT_DONE` (antes de `ends_minute`; NO minuto exato já vale), a falha do `OwnerBook.check_open` (dono fechado) e `ECON_UNKNOWN_NODE` (defensivo). Depois, pela projeção do nó e do inventário: nó VAZIO encerra a atividade (sucesso, com o total do que já tinha entrado); se nada cabe e NADA entrou durante a atividade (`ECON_CAPACITY_EXCEEDED`), ela FICA e nem a regeneração se grava; senão entrega `min(o que falta, estoque, o que cabe)` por transferência, materializando a regeneração antes, e encerra a atividade.
 ## `item_weight` (peso das peças, também no `start`) ocupa capacidade junto dos bens.
 func finish(owner_id: int, now: int, item_weight: int = 0) -> ActivityReplies.GatherResult:
 	var row: ActivityBook.ActivityRow = _state.activities.row_of(owner_id)
@@ -47,26 +47,99 @@ func finish(owner_id: int, now: int, item_weight: int = 0) -> ActivityReplies.Ga
 		return ActivityReplies.GatherResult.new(refused)
 	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, row.target_id)
 	var nodes: ResourceNodes = ResourceNodes.new(_state)
+	var earlier: int = _delivered_of(row)
 	var available: int = nodes.view_of(row.target_id, now).stock
-	var wanted: int = mini(row.quantity, available)
-	var fits: int = _fits(owner_id, node.good_id, wanted, item_weight)
-	if available > 0 and fits <= 0:
+	var fits: int = _fits(owner_id, node.good_id, mini(row.quantity, available), item_weight)
+	if available > 0 and fits <= 0 and earlier == 0:
 		return _gather_failure(EconomyCodes.CAPACITY_EXCEEDED, "Gathering.finish: nada cabe no inventário do dono %d (peso %d de %d); libere espaço e termine de novo." % [owner_id, _state.goods.weight_of(owner_id) + item_weight, _state.goods.capacity_of(owner_id)])
 	var materialized: Result = nodes.materialize(row.target_id, now)
 	if not materialized.ok:
 		return ActivityReplies.GatherResult.new(materialized)
-	if available > 0:
+	if fits > 0:
 		var moved: Result = _state.goods.transfer(_state.nodes.row_of(row.target_id).owner_id, owner_id, node.good_id, fits)
 		if not moved.ok:
 			return ActivityReplies.GatherResult.new(moved)
 	_state.activities.end(owner_id)
-	return ActivityReplies.GatherResult.new(Result.success(), fits, node.id, node.good_id, node.difficulty)
+	return ActivityReplies.GatherResult.new(Result.success(), earlier + fits, node.id, node.good_id, node.difficulty, fits)
 
 
-## CANCELA a atividade do dono: apaga o registro SEM entregar nada e sem mexer no nó. Sem atividade (inclusive dono que nem existe) é sucesso sem efeito.
-func cancel(owner_id: int) -> Result:
+## Entrega as unidades já CUMPRIDAS das coletas em curso (18.10, emenda de 14/12/2026), no passo do relógio: cada uma quando se cumpre, limitada ao estoque do nó e ao que cabe (com as peças, pela porta `weights`; nula: peso 0); o que não coube tenta de novo no passo seguinte. Coleta que já chegou ao fim não é tocada: o resto é do `finish`. A linha guarda o que FALTA (`quantity`), sem campo novo no save. Sem evento: o `GoodsGathered` sai uma vez, no fim.
+func deliver_due(now: int, weights: PieceWeightPort) -> void:
+	for owner_id: int in _state.activities.owner_ids():
+		var row: ActivityBook.ActivityRow = _state.activities.row_of(owner_id)
+		if row.kind != ActivityBook.ACTIVITY_GATHER or now >= row.ends_minute:
+			continue
+		# A última unidade só se cumpre no fim; o limite guarda a linha válida (1 ou mais) mesmo se o dado mudar entre builds.
+		_take_due(owner_id, row, now, 0 if weights == null else weights.piece_weight(owner_id), row.quantity - 1)
+
+
+## CANCELA a atividade do dono (idempotente: sem atividade é sucesso sem efeito). Na COLETA não há parte (emenda de 14/12/2026): o que já entrou fica, e antes de encerrar entra só o que JÁ se cumpriu e ainda não tinha entrado (tempo esgotado sem o `finish`, ou mochila que abriu); sem `GoodsGathered` (a habilidade só sobe na conclusão). Na fabricação nada entra. Coleta que não dá para entregar (dono fechado, nó fora dos dados) encerra sem entrega.
+func cancel(owner_id: int, now: int, item_weight: int = 0) -> ActivityReplies.CancelResult:
+	var row: ActivityBook.ActivityRow = _state.activities.row_of(owner_id)
+	var done: ActivityReplies.CancelResult = ActivityReplies.CancelResult.new()
+	if row != null and row.kind == ActivityBook.ACTIVITY_GATHER and _can_deliver(owner_id, row):
+		var good_id: String = ResourceNodeBook.definition_in(_state.definitions, row.target_id).good_id
+		done = ActivityReplies.CancelResult.new(_take_due(owner_id, row, now, item_weight, row.quantity), good_id)
 	_state.activities.end(owner_id)
-	return Result.success()
+	return done
+
+
+## Quantas unidades da coleta em curso já entraram na mochila (SÓ LEITURA; 0 sem coleta).
+func delivered_in(owner_id: int) -> int:
+	var row: ActivityBook.ActivityRow = _state.activities.row_of(owner_id)
+	if row == null or row.kind != ActivityBook.ACTIVITY_GATHER:
+		return 0
+	return _delivered_of(row)
+
+
+func _can_deliver(owner_id: int, row: ActivityBook.ActivityRow) -> bool:
+	return _state.book.check_open(owner_id).ok and ResourceNodeBook.definition_in(_state.definitions, row.target_id) != null and _state.nodes.row_of(row.target_id) != null
+
+
+## O total da coleta: o rendimento do nó no patamar da partida, nunca menos que o que falta. Nó ou patamar fora dos dados: o total é o que falta.
+func _total_of(row: ActivityBook.ActivityRow) -> int:
+	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, row.target_id)
+	var tier: GatherTierDef = _tier_of(row.tier_id)
+	if node == null or tier == null:
+		return row.quantity
+	return maxi(row.quantity, _yield_of(node, tier))
+
+
+## O que já entrou: o total menos o que falta (a linha só guarda o que falta).
+func _delivered_of(row: ActivityBook.ActivityRow) -> int:
+	return _total_of(row) - row.quantity
+
+
+## Quantas unidades já se cumpriram: `piso(total × min(agora − partida, duração) ÷ duração)` (18.10).
+func _completed_of(row: ActivityBook.ActivityRow, now: int) -> int:
+	var duration: int = row.ends_minute - row.started_minute
+	if duration <= 0:
+		return _total_of(row)
+	return IntMath.floor_div(_total_of(row) * clampi(now - row.started_minute, 0, duration), duration)
+
+
+## Transfere do nó ao dono o que se cumpriu e ainda não entrou (no máximo `limit`, o estoque e o que cabe), materializando a regeneração antes, e desconta da linha. Devolve quanto entrou (0 se nada).
+func _take_due(owner_id: int, row: ActivityBook.ActivityRow, now: int, item_weight: int, limit: int) -> int:
+	if not _can_deliver(owner_id, row):
+		return 0
+	var due: int = mini(_completed_of(row, now) - _delivered_of(row), limit)
+	if due <= 0:
+		return 0
+	var node: ResourceNodeDef = ResourceNodeBook.definition_in(_state.definitions, row.target_id)
+	var nodes: ResourceNodes = ResourceNodes.new(_state)
+	var taken: int = _fits(owner_id, node.good_id, mini(due, nodes.view_of(row.target_id, now).stock), item_weight)
+	if taken <= 0:
+		return 0
+	var materialized: Result = nodes.materialize(row.target_id, now)
+	if not materialized.ok:
+		push_error("Gathering: o nó '%s' não materializou: %s" % [row.target_id, materialized.message])
+		return 0
+	var moved: Result = _state.goods.transfer(_state.nodes.row_of(row.target_id).owner_id, owner_id, node.good_id, taken)
+	if not moved.ok:
+		push_error("Gathering: a unidade da coleta do dono %d não passou do nó '%s': %s" % [owner_id, row.target_id, moved.message])
+		return 0
+	row.quantity -= taken
+	return taken
 
 
 ## A primeira recusa da partida, na ordem do contrato (18.10); nenhuma escreve.

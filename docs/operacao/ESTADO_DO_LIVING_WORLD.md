@@ -1,42 +1,37 @@
-# ESTADO DO LIVING WORLD — 10/12/2026
+# ESTADO DO LIVING WORLD — 14/12/2026
 
 Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) §9; fila em [FILA.md](FILA.md); sua orientação de 10/12 em [DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)). **Nenhum aceite é registrado em seu nome; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.**
 
-## Relatório de marco (10/12): vale sobre tudo o que está abaixo
+## Atualização simples (14/12): vale sobre tudo o que está abaixo
 
-**A. O que mudou no jogo que você abre.** **O inventário novo ("Livro do mercador") é o inventário do jogo** (10/12, tecla I; o painel antigo volta com a variável `LW_INVENTORY_CLASSIC=1`). E o **pacote econômico está ligado** (10/12): as casas gastam lenha, a fundição só trabalha quando compensa e guardas e estalajadeiros só recebem nas horas de serviço. Em simulações de 40 dias ([comparação no #362](https://github.com/ArthurLK2006/LivingWorld/pull/362)), **melhorou:** o coletor automático fica parado 26 a 27% do tempo (antes 95%) e termina com cerca de 2 mil moedas (antes 290); o ferreiro chega ao nível 23 de forja (antes 8); os mercados B e C terminam com dinheiro (cenário do coletor). **Continua ruim:** o mercado A ainda fica sem dinheiro (entre o dia 15 e o 28, conforme o cenário); o ferreiro termina quase sem moedas e ninguém chega a Profissional; guardas e estalajadeiros ganham menos da metade. **A sustentabilidade de longo prazo não está aprovada.** Também: a interface cresce com a janela e a oficina não anuncia mais um instrutor que não existe (09/12). O jogador continua cápsula e não há combate. Para abrir a versão oficial em dia, use a cópia `jogar-oficial` (a pasta principal do projeto está parada em 14/11).
+**O que você já pode jogar**
+- **Jogo oficial** (`.worktrees/jogar-oficial`): explorar, inventário novo, equipar, coletar (agora aos poucos e mais rápido), fabricar a espada, vender e salvar (F5/F9).
+- **Versão única de teste** (`.worktrees/jogar-experiencia`, local): tudo isso, mais o combate da Prova 1 contra o boneco de treino e a guerreira com espada no lugar da cápsula. Passou na bateria completa de testes (3.882); o último ajuste, a pasta de save, foi testado à parte.
 
-**B. No `main`, mas desligado.** Guerreira, peças, espada e animações (com o salto); cancelar coleta (sem botão).
+**O que falta para a primeira experiência completa**
+1. O seu aceite do combate; depois, corrigir e integrar.
+2. A sua avaliação da guerreira; depois, a espada só aparecer quando equipada.
+3. As telas novas (coleta, oficina, visual R3) nesta mesma versão.
+4. Fabricar e vender deixar de dar prejuízo.
 
-**C. Em PR ou protótipo.** Combate (cópia da Prova 1); a espada mais barata ([#365](https://github.com/ArthurLK2006/LivingWorld/pull/365)) e a regra do metal ([#368](https://github.com/ArthurLK2006/LivingWorld/pull/368)), candidatas; a prova da economia nova no mercado A (autorizada em 11/12, a fazer); telas de oficina e de coleta; guerreira no jogador (cópia local pronta para você ver).
+**O que cada frente entrega**
+- **Maestro:** as correções do seu teste, a integração do combate e a versão única.
+- **UX:** coleta e oficina prontas, com o visual R3 e a verificação verde na oficina.
+- **Economia:** o resultado da prova (coletar, fabricar e vender viável e divertido).
+- **Arte:** corrigir o que você apontar na guerreira.
 
-**D. A experiência que estamos concluindo:** a primeira versão do ciclo jogável.
+**O único teste que depende de você** (cerca de 15 minutos)
+`"/Applications/Godot 2.app/Contents/MacOS/Godot" --path /Users/arthurlk/LivingWorld/.worktrees/jogar-experiencia -- --guerreira`
+1. **I**: equipe a espada.
+2. Vá até a praça do povoado A (a leste), clique no boneco, clique de novo (ataque automático) e use **1 a 4**.
+3. No mercado de A (**E**), compre uma ferramenta; colete madeira perto da oficina; venda.
+4. Compre 3 metais, fabrique a espada na oficina e venda.
+5. **F5**, feche, abra de novo e **F9**.
 
-| Passo | Hoje | Falta | Marco |
-|---|---|---|---|
-| Personagem representado | cápsula | sua avaliação da cópia com a guerreira (pronta) | M2 |
-| Equipar uma arma | equipa no inventário novo (tecla I), sem aparecer no corpo | item equipado vira espada na mão (depois da Prova 1) | M2 e M3 |
-| Lutar contra um alvo | só na cópia da Prova 1 | seu teste, correções e integração | M1 |
-| Coletar materiais | no jogo | nada | |
-| Fabricar equipamento | no jogo (só a espada), com prejuízo | fabricação viável | M4 |
-| Vender | no jogo | preço novo da espada e mercado que renova, em prova | M4 |
-| Salvar e continuar | F5 e F9 de desenvolvimento | save com o combate; conferir a recusa logo após coletar, fabricar ou vender | M1 |
+Diga só: combate **aprovado**, **com correções** ou **reprovado**, e o que incomodou no resto. O F5 desta cópia grava numa pasta própria e não mexe no seu save do jogo oficial. Limites já conhecidos: a espada aparece na mão mesmo sem equipar; no ataque automático o dano sai um pouco antes do golpe; as telas de coleta e oficina ainda são as antigas.
 
-**E. O que impede.** (1) A Prova 1 espera o seu teste (a pilha do combate junta no `main` de hoje com conflito só em um documento). (2) A guerreira no jogador espera a sua avaliação visual (ninguém a viu em janela); a prévia do inventário **não** é dependência (é uma imagem parada). (3) A fabricação ainda dá prejuízo no total e os mercados ficam sem dinheiro e sem metal; a resposta em teste é a economia nova (prova no mercado A).
+**O que falta para a v0.1 oficial:** criaturas, ferimento e derrota, instrutor, crime, 8 eventos, casa do jogador, facções, política e militar, mapa, menus, salvamento completo, otimização e executável. Progresso oficial: **98 de 192 (51%)**, sem aceite novo desde 14/11; há 10 tarefas prontas esperando o seu aceite.
 
-**F. O que cada frente faz agora.** **Maestro:** revisar a prova da economia, corrigir o que você apontar na guerreira e preparar a integração do combate (depois do seu teste). **Economia:** fazer a prova no mercado A, medindo nela a espada e a regra do metal. **UX:** o que você apontar no inventário; oficina e coleta em trabalho leve. **Arte:** corrigir o que aparecer de errado na guerreira; estudos já autorizados.
-
-**G. O que preciso de você** (nada vira aceite sozinho)
-0. **Ver a guerreira no lugar da cápsula** (cópia local `jogar-guerreira`, aberta com `-- --guerreira`): andar, correr, pular, pausar e abrir o inventário; dizer o que incomoda.
-1. **Testar a Prova 1** (cerca de 10 min; roteiro no [#310](https://github.com/ArthurLK2006/LivingWorld/pull/310)) e dizer: aprovada, com correções ou reprovada. O F5 dentro dessa cópia grava um save que o jogo normal recusa.
-2. **As 10 tarefas sem aceite** (evidências em [VALIDACAO_UNICA_05-12](VALIDACAO_UNICA_05-12.md)):
-   - Aceitar sem olhar a tela: LW-100 (carreto automático), LW-147 (habilidade melhora com o uso).
-   - Aceitar depois de conferir na tela: LW-108 (painel econômico), LW-149 (origens e kit inicial).
-   - Precisam de uma decisão sua antes: LW-095 (salários; a ativação mudou a folha: guarda e estalajadeiro passam de 24 para 11 moedas por dia), LW-098 (comerciantes), LW-101 (comparação do carreto), LW-107 (encomendas), LW-117 e LW-118 (documentos de política e províncias).
-
-**H. Progresso oficial.** 98 de 192 (51,0%), sem aceite novo desde 14/11; 10 prontas sem aceite, 6 parciais, 78 pendentes ou bloqueadas. **Não contam na planilha:** arte (guerreira, salto, ferreiro, armaduras), melhorias de interface (escala, redesenho do inventário), correções, estudos da economia e os complementos LW-148b, 148c e 160b a 160e.
-
----
 ## Detalhes (histórico de 05 a 07/12; vale o relatório acima)
 As suas mensagens de 05/12 estão em [DECISOES_ARTHUR_05-12.md](DECISOES_ARTHUR_05-12.md).
 **Único aceite registrado aqui: o visual do ferreiro (06/12), que não é tarefa do roadmap; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.** O ferreiro ([#287](https://github.com/ArthurLK2006/LivingWorld/pull/287)) foi juntado ao `main` pela frente de arte às 10:14 de 06/12 (`7a9e504`), com a ordem que, segundo ela, você deu no chat dela; o Maestro registra só o fato, sem aceite novo em seu nome.
