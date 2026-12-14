@@ -50,13 +50,17 @@ func _build() -> void:
 
 
 func _deliver() -> void:
+	# O que a simulação já pôs na mochila desde a última leitura sobe antes de pedir o resto.
+	_gain_what_came_in()
 	var reply: BridgePlayerGatheringReplies.FinishReply = _bridge.request_finish_gather(_actor_id)
 	_delivery_refused = not reply.result.ok and reply.result.code != CODE_NO_ACTIVITY
 	_model.refresh(_bridge, _actor_id)
 	var key: String = GatherViewModel.finish_key(reply)
 	if key == BridgePlayerGatheringReplies.KEY_FINISHED:
 		_indicator.hide_message()
-		_gain(reply.good_id, reply.quantity)
+		var entered: int = Gather2Presenter.entered_now(reply)
+		if entered > 0:
+			_gain(reply.good_id, entered)
 		# O que entrou já foi dito: a próxima leitura não conta de novo.
 		_forget()
 	else:

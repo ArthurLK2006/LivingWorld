@@ -225,6 +225,15 @@ func test_each_unit_that_enters_the_backpack_while_gathering_floats_up() -> void
 	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": 1, "good": _texts.get_text("good.wood.name")}))
 
 
+func test_what_entered_just_before_the_end_still_floats_up_with_the_rest() -> void:
+	_start_gathering()
+	_advance(WOOD_MINUTES)
+	# Uma unidade entra entre a última leitura e o pedido do fim (coleta uma a uma): ela também sobe.
+	assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, WOOD, 1).ok)
+	_gather.refresh()
+	assert_eq(_gather.indicator().gain_count(), 2, "A que já tinha entrado e a entrega do fim.")
+
+
 func test_the_scene_mounts_the_indicator_and_the_variable_brings_the_panel_back() -> void:
 	var old: String = OS.get_environment(CLASSIC_ENV)
 	for classic: bool in [false, true]:
