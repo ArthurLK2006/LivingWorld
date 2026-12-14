@@ -42,7 +42,7 @@ class StartReply:
 		text_key = BridgePlayerGatheringReplies.KEY_STARTED if reply_result.ok else BridgePlayerGatheringReplies.failure_key(reply_result.code)
 
 
-## `request_finish_gather`: o desfecho de TERMINAR a coleta. `quantity` (o que foi entregue à mochila, já limitado pelo estoque e pelo peso; 0 se o nó ficou vazio) e `good_id` só valem se `result.ok`. `text_key` como em `StartReply`:
+## `request_finish_gather`: o desfecho de TERMINAR a coleta. `quantity` (o TOTAL que a coleta pôs na mochila, durante a atividade e neste pedido, já limitado pelo estoque e pelo peso; 0 se nada entrou), `delivered_now` (só o que entrou neste pedido) e `good_id` só valem se `result.ok`. `text_key` como em `StartReply`:
 ## no sucesso, `gather.finished`; na recusa, a do código ou a de reserva.
 class FinishReply:
 	extends RefCounted
@@ -51,11 +51,13 @@ class FinishReply:
 	var quantity: int
 	var good_id: String
 	var text_key: String
+	var delivered_now: int
 
-	func _init(reply_result: Result, delivered: int = 0, delivered_good_id: String = "") -> void:
+	func _init(reply_result: Result, total: int = 0, delivered_good_id: String = "", last_delivered: int = 0) -> void:
 		result = reply_result
-		quantity = delivered
+		quantity = total
 		good_id = delivered_good_id
+		delivered_now = last_delivered
 		text_key = BridgePlayerGatheringReplies.KEY_FINISHED if reply_result.ok else BridgePlayerGatheringReplies.failure_key(reply_result.code)
 
 
@@ -73,7 +75,7 @@ class GatherViewReply:
 	var ends_minute: int
 	var remaining_minutes: int
 	var quantity: int
-	## P55: quanto entraria se a coleta parasse agora (0 a `quantity`); ainda NÃO está na mochila.
+	## Quantas unidades desta coleta JÁ entraram na mochila (0 a `quantity`; 18.10, emenda de 14/12/2026).
 	var done_quantity: int = 0
 
 	func _init(reply_result: Result, is_active: bool = false, id_of_node: String = "", id_of_poi: String = "", id_of_good: String = "", minute_started: int = 0, minute_ending: int = 0, minutes_left: int = 0, units: int = 0) -> void:
