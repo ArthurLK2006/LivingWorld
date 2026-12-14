@@ -26,7 +26,7 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 | HUD de combate (M1) | provisório | frente do Maestro | | | | não | Maestro | identidade depois do mercado |
 | Perícias, NPCs, diário, mapa, menus | não | telas simples de hoje | | sim | sim | não | roadmap | por último |
 
-**Retorno de Arthur (14/12, relatado pelo Maestro, depois de jogar sem as três telas novas):** inventário, mercado, oficina e coleta ainda não têm a cara que ele quer; a coleta é demorada e os itens não entram aos poucos. Ele define o "como" depois da verificação do Maestro: nenhuma tela alternativa nem mudança de regra antes disso.
+**Retorno de Arthur (14/12, relatado pelo Maestro, depois de jogar sem as três telas novas):** inventário, mercado, oficina e coleta ainda não têm a cara que ele quer; a coleta é demorada e os itens não entram aos poucos. A coleta aos poucos foi decidida depois (seção 4); para as telas, nenhuma alternativa antes de ele definir o "como".
 
 ## 3. Sequência (pedida por Arthur em 14/12)
 
@@ -39,11 +39,12 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 
 Etapas podem andar em paralelo quando não disputam arquivos com o Maestro, a Arte ou a Economia. Sem datas: o ritmo se mede por entrega jogável.
 
-## 4. Coleta: regra de hoje × pedido de Arthur
+## 4. Coleta: uma unidade por vez (aprovado em 14/12)
 
-- **No `main` (#376):** a parte cumprida entra **só ao parar ou afastar-se** (proporcional ao tempo); ao terminar, entra tudo. Durante a coleta nada entra na mochila. A tela mostra "N de M" (quanto viria se parasse agora) e "+N" quando entra.
-- **Pedido original de Arthur:** receber os recursos **aos poucos, durante** a coleta. Não é a mesma coisa. É regra de economia (Economia e Maestro), não de tela; a tela nova já mostra um "+N" a cada chegada, se a regra passar a entregar durante a coleta.
-- Evolução futura do tempo por ferramenta e perícia: depois das ferramentas melhores (P45).
+- Arthur, no chat do Maestro (14/12; `DECISOES_ARTHUR_08-12.md`, item 19, ramo `docs-decisoes-14-12`): cada unidade entra na mochila assim que colhida ("Sim, uma a uma"). A Economia implementa (muda o contrato 18.10); a UX só confere que a barra mostra o "+1" a cada unidade e o "N de M" certo, sem outra mudança de tela.
+- No `main` hoje (#376): a parte cumprida entra só ao parar ou afastar-se; ao terminar, entra tudo.
+- Em aberto com Arthur: o tempo da coleta. Não há animação ao coletar (Arte).
+- Tempo por ferramenta e perícia: depois das ferramentas melhores (P45).
 
 ## 5. Dependências e pedidos
 
