@@ -462,3 +462,34 @@ func test_a_null_take_after_the_piece_left_is_an_integrity_fault_with_no_refund_
 	var again: SaleReplies.SellResult = modules.economy.request_sell_item(market, actor, _create(modules.character, actor, SWORD, QUALITY_COMMON))
 	assert_eq(again.result.code, EconomyCodes.INTEGRITY_FAULT, "enquanto a falha existir, nenhuma venda nova")
 	assert_eq(modules.economy.peek_balance(actor).balance, player_before + PAID_WELL_MADE, "e a recusa não muda dinheiro nenhum")
+
+
+## E1-3: o tipo da peça chega à economia (o mercado que renova cota cada tipo por si), também num save de personagem gravado pelo `main` (9aed46d7, antes desta fatia) com `JsonSaveCodec`: uma espada e uma armadura leve na mochila.
+const MAIN_SAVE_BASE64: String = "H4sIAAAAAAAAE5VR0W7jIBB872fw7EbY2I6TX4kqtIFNgopNCzhuFPnfu2zU3l2le6gfYJnZmVnDXZgLmtc0j2Iv6s50ppU7hdtmGMyxPfaNld2Apt2CHZRR2CupYNcM2JiuN0q1nTrJGpXsGguiEqcQR8jk5ZcEVyTkDCPqK8bkwkT4CG563gHatrdbot/g5gNYfbxlTGLfybYSRflH0qxPd5FoTDt7jGJ/F2MoZSqluUAEkx+4h5R1nElTSykrMeFH1nZGPtfrulZiCdFbFoaIvPtgXkuRQwavRzfNPEhxoH684pQ5yVne2NORRV3sfoItYXE6FyzliDAW+itWJ0RbrlkU6f9+4vvAVM3RGYvR4S4snjiHIZ3I1tId2jnC0XmXbzx39WBLX1OJEN3ZTTosE0bGiH+f4dGt6LCgO18yz/4zAOIYovbM/xsz/J2ifpHSry/06CG5zI97UBtZ1S0tzUYSc4OFtBu58vcJ4kR9uZ4CAAA="
+const MAIN_SAVE_ACTOR: int = 1
+const MAIN_SAVE_SWORD: int = 2
+const MAIN_SAVE_ARMOR: int = 3
+
+
+func test_the_adapter_tells_the_economy_which_piece_it_is() -> void:
+	var module: CharacterModule = _real()
+	var adapter: ItemSaleAdapter = ItemSaleAdapter.new(module)
+	var actor: int = _spawn(module)
+	for def_id: String in [SWORD, ARMOR]:
+		assert_eq(adapter.can_take(actor, _create(module, actor, def_id, QUALITY_COMMON)).item_def_id, def_id)
+
+
+func test_a_save_recorded_by_main_loads_and_each_piece_keeps_its_type() -> void:
+	var module: CharacterModule = CharacterModule.new(_terrain(), _setup().skills, _setup().items)
+	var runner: SimulationRunner = SimulationRunner.new(SEED)
+	_runners.append(runner)
+	assert_true(runner.register_module(GameModules.CHARACTER_NAME, module).ok)
+	var decoded: DecodedSave = JsonSaveCodec.new().decode(Marshalls.base64_to_raw(MAIN_SAVE_BASE64))
+	assert_true(decoded.result.ok, decoded.result.message)
+	var loaded: Result = runner.load_game(decoded.payload)
+	assert_true(loaded.ok, loaded.message)
+	var adapter: ItemSaleAdapter = ItemSaleAdapter.new(module)
+	var sword: ItemSalePort.CanTakeResult = adapter.can_take(MAIN_SAVE_ACTOR, MAIN_SAVE_SWORD)
+	var armor: ItemSalePort.CanTakeResult = adapter.can_take(MAIN_SAVE_ACTOR, MAIN_SAVE_ARMOR)
+	assert_eq([sword.result.ok, sword.item_value, sword.item_def_id], [true, VALUE_COMMON, SWORD])
+	assert_eq([armor.result.ok, armor.item_value, armor.item_def_id], [true, VALUE_ARMOR, ARMOR])
