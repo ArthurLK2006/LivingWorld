@@ -1,6 +1,6 @@
-# Economia e progressão: ECO-1 a ECO-8 (atualizado em 14/12)
+# Economia e progressão: ECO-1 a ECO-8 (atualizado em 15/12)
 
-**Aprovado por Arthur em 14/12:** a coleta unidade a unidade (#383, já no `main`), a direção do #375 e o #365 como base da espada. **Escopo (14/12, confirmado por Arthur ao Maestro):** só o mercado novo; materiais e picareta por nível ficam para depois da primeira experiência jogável aceita. **Todo o resto é proposta.** Números de materiais e ferramentas são **[HIP]**. Os nomes ECO-1 a ECO-8 não mudam o roadmap oficial.
+**Aprovado por Arthur em 14/12:** a coleta unidade a unidade (#383, já no `main`), a direção do #375 e o #365 como base da espada. **Autorizado por Arthur em 15/12 (por escrito, no chat da Economia e no do Maestro):** materiais e ferramentas começam já, em ramo isolado, sem esperar o aceite da primeira experiência jogável; mercado novo e espada nova seguem em rascunho até o teste e o "sim" dele; nada vai ao `main` antes da validação. **O restante é proposta.** Números de materiais e ferramentas são **[HIP]**. Os nomes ECO-1 a ECO-8 não mudam o roadmap oficial.
 
 ## 1. Onde estamos
 
@@ -8,8 +8,8 @@
 |---|---|---|
 | ECO-1 economia comercial | direção e emendas aprovadas (E1-0, #386); E1-1 a E1-3 juntadas no `main` (#387 a #389; não mudam o jogo) | E1-4 e E1-5, que Arthur testa antes |
 | ECO-2 primeiro ciclo | coleta nova no `main`; comprar, fabricar, vender e aprender funcionam | seção 4 |
-| ECO-3 materiais | só proposta: matriz e piloto (seções 5 e 7) | adiado; depois, o save aceitar bem novo (seção 8) |
-| ECO-4 ferramentas | só proposta: níveis (seção 6) | adiado |
+| ECO-3 materiais | piloto autorizado (15/12): bronze, ferro e aço (seções 5 e 7); a pedra é o material das ferramentas | fatias S3 a S7 (seção 8) |
+| ECO-4 ferramentas | picareta e machado por tipo e nível, autorizados (15/12); contrato 18.14 em `CONTRATO_18-14_PROPOSTA_15-12.md` | fatias S0 a S2, inertes; dados na S3 |
 | ECO-5 equipamentos | espada e duas armaduras; a arte tem a pesada aceita em bronze, ferro e aço | armadura média e peça de cabeça |
 | ECO-6 a 8 | direção registrada (seção 9) | decisões futuras |
 
@@ -98,15 +98,15 @@ Classes: coletáveis (madeira, lã, pele, osso), minérios (cobre, estanho, ferr
 
 **Uma estrutura só:** cada material é um conjunto de linhas de dados (bem bruto, bem processado, nó, receita, item, defesa de combate). Nenhum código por material, ferramenta ou arma.
 
-## 6. Ferramentas (proposta, para depois)
+## 6. Ferramentas (contrato 18.14 proposto; piloto autorizado em 15/12)
 
 Hoje há uma "ferramenta" genérica, exigida na coleta, sem níveis.
 
-**Pedido de Arthur (15/12, relatado pela UX/UI; só registro, sem decisão de dados):** ferramentas com níveis de aprimoramento, como as armaduras: picareta de pedra e machado de pedra, depois outros materiais; cada ferramenta é um item separado (não um conjunto "Ferramenta"), comprada ou fabricada, e cada nível pede minérios novos. O que isso muda neste plano: (1) o tipo (picareta, machado) entra desde o nível 1, então o bem único `tool` vira dois bens e as manutenções dos locais, a receita `forge_tool` e o kit inicial pedem revisão; (2) o nível 1 passa a ser de pedra, e de onde vem a pedra e como o jogo começa com a primeira ferramenta ficam em aberto; (3) a lista e as receitas de cada nível seguem sendo dados, sem código por ferramenta.
+**Decisão de Arthur (15/12):** ferramentas com níveis de aprimoramento, como as armaduras: picareta e machado de pedra, bronze, ferro e aço; cada ferramenta é um item separado (não um conjunto "Ferramenta"), comprada ou fabricada, e cada nível pede minérios novos. Resolvido neste plano: (1) o tipo (picareta, machado) entra desde o nível 1, e o bem genérico `tool` fica só nas manutenções dos locais dos NPCs, porque só o jogador coleta em nós (a economia antiga não muda); (2) o nível 1 é de pedra e se compra no mercado inicial, com reposição controlada, sem cadeia de produção de pedra; (3) a lista e as receitas de cada nível seguem sendo dados, sem código por ferramenta; (4) sem desgaste nem reparo agora.
 
 | Nível | Picareta e machado | Abre | Tempo da coleta | Unidades por coleta | Como se consegue |
 |---|---|---|---|---|---|
-| 1 pedra | a "ferramenta" de hoje, que serve aos dois, vira picareta de pedra e machado de pedra, itens separados (pedido de Arthur) | madeira e minério de hoje | 100% (5 e 7 min) | 3 e 2 | mercado, cerca de 28 |
+| 1 pedra | picareta de pedra e machado de pedra, itens separados | madeira e minério de hoje | 100% (5 e 7 min) | 3 e 2 | mercado inicial, cerca de 28 |
 | 2 bronze | separadas | minério de ferro | 80% (4 e 5 min) | 3 e 2 | comprar ou fabricar (3 barras) |
 | 3 ferro | separadas | (reservado para o raro) | 80% | 4 e 3 | fabricar ou comprar |
 | 4 aço | separadas | obsidiana, mithril, cristal | 65% | 4 e 3 | fabricar |
@@ -115,7 +115,7 @@ Hoje há uma "ferramenta" genérica, exigida na coleta, sem níveis.
 - **Rendimento:** soma ao da faixa da perícia. O nó continua se renovando no mesmo ritmo (48 madeiras e 24 minérios por dia), então ferramenta melhor poupa tempo e abre material, mas não multiplica a produção do mesmo nó.
 - **Primeira versão:** sem desgaste e sem peça única; ferramenta é um bem comum, como hoje.
 
-## 7. Primeiro piloto de progressão: o ciclo de dez passos (depois da primeira experiência jogável)
+## 7. Primeiro piloto de progressão: o ciclo de dez passos (autorizado em 15/12, em ramo isolado)
 
 Proposta: **bronze → ferro → aço**, porque as três têm armadura pesada aceita e ferro e aço se distinguem à primeira vista; o cobre não tem arte aceita. (A sugestão inicial de Arthur era cobre → ferro → aço: a decisão é dele.)
 
@@ -123,7 +123,7 @@ Proposta: **bronze → ferro → aço**, porque as três têm armadura pesada ac
 |---|---|---|
 | 1 ferramenta inicial | compra no mercado (o robô pagou 28 das 100 moedas) | nada |
 | 2 coletar | madeira e minério, unidade a unidade | nada |
-| 3 vender ou processar | vender | fundição pelo jogador: oficina com receita de várias entradas e saída em bem |
+| 3 vender ou processar | vender | fundição pelo jogador: receita da oficina com uma entrada e saída em bem (várias entradas, depois) |
 | 4 fabricar | espada, armadura | nada |
 | 5 ganhar dinheiro | vender a peça | mercado com caixa (E1) |
 | 6 ferramenta melhor | — | níveis de ferramenta; picareta de bronze |
@@ -134,11 +134,20 @@ Proposta: **bronze → ferro → aço**, porque as três têm armadura pesada ac
 
 ## 8. O que precisa de código (e os saves)
 
-1. **E3-0, save antigo com bem novo.** Hoje um save deixa de carregar quando os dados ganham um bem de mercado (o carregamento exige exatamente os bens de cada mercado). Precisa criar o bem que falta como num jogo novo. Sem isto nenhum material novo entra.
-2. **E3-1, fundição pelo jogador:** receita de oficina com várias entradas e saída em bem.
-3. **E4-1, níveis de ferramenta:** dois campos no bem e no nó e uma tabela de níveis.
+Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em rascunho e INERTE até os dados ligarem; o contrato está em `CONTRATO_18-14_PROPOSTA_15-12.md`). Tamanho: P até 150 linhas, M até ~450, contando testes.
 
-Os códigos `ore` e `metal` **não mudam** (só o nome mostrado), então os saves de hoje não precisam de migração.
+| Fatia | O que é | Tamanho | Depende de |
+|---|---|---|---|
+| S0 | texto do contrato 18.14 (proposta; vai a Arthur antes de `docs/modules`) | P | nada |
+| S1a, S1b | E4-1, ferramenta por tipo e nível: carregadores do bem e do nó; depois a coleta (melhor da mochila, recusa "ferramenta fraca", tempo e rendimento) | M + M | S0 |
+| S2a, S2b | E3-1, receita do jogador com saída em bem (uma entrada): receita e leitura (character); sessão da oficina, porta de entrega e save (economy) | M + M | S1b |
+| S3 | ligação dos dados: pedra e bronze (nós pedem tipo e nível; mercado A vende a pedra; fundir e forjar a picareta de bronze) | M | S1, S2 |
+| S4 | E3-0, save antigo com bem novo | M | S3 |
+| S5 | ferro: minério e barra, nó novo (PR de `pois.json` só com o ponto novo), picareta de ferro | M | S3 |
+| S6 | aço e machados, só dados | P | S5 |
+| S7 | medição do ciclo inteiro no robô, com a economia nova | M | S6 |
+
+**Saves (política aprovada pelo Maestro em 15/12):** o piloto isolado não espera a E3-0, mas ela é pré-condição de integrar QUALQUER bem novo ao `main`. Até lá: recusa clara em pt-BR de save antigo (texto novo, não a mensagem técnica), nada alterado em silêncio, e a cópia de teste grava em pasta própria (do Maestro). Os códigos `ore` e `metal` **não mudam** (só o nome mostrado). O bem genérico `tool` fica para a manutenção dos locais dos NPCs: só o jogador coleta em nós.
 
 ## 9. Equipamento, profissões, propriedades e automação
 
@@ -151,11 +160,13 @@ Os códigos `ore` e `metal` **não mudam** (só o nome mostrado), então os save
 | Frente | O que o piloto precisa |
 |---|---|
 | Maestro | juntar o #386 e as fatias; registrar ECO-3 e ECO-4 como proposta na fila; atributos de combate por material |
-| Arte | ícones de minério e barra por material; picareta e machado por nível (há modelos na biblioteca, sem aceite) |
-| UX/UI | mostrar nível da ferramenta, requisito do nó e material da peça. A oferta de venda já chega da leitura com a queda (E1) |
+| Arte | o Maestro pede à Arte 3 amostras de estilo para Arthur escolher; a lista de ícones (8 ferramentas, minério de ferro, barras) só depois da escolha |
+| UX/UI | nenhuma tela até a S3 ter dados; depois, no visual B: nível da ferramenta, requisito do nó e receitas com saída em bem. A oferta de venda já chega da leitura com a queda (E1) |
 
 ## 11. Decisões que dependem de Arthur
 
 **Agora:** nenhuma. Arthur pediu para testar antes: a ativação (E1-4 e E1-5, valores da seção 2.1) vai primeiro à versão de teste dele e só entra no `main` depois do teste e da aprovação dele. As emendas já foram autorizadas em 14/12 (#386).
 
-**Depois da primeira experiência jogável (registradas, sem pergunta agora):** a ordem dos metais (recomendação: bronze → ferro → aço, pela arte já aceita); o ritmo de aprendizado da forja (Profissional pede hoje cerca de 228 espadas); e materiais e ferramentas como próximo escopo, com a ferramenta única de hoje virando picareta e machado de pedra por nível (pedido dele de 15/12; de onde vem a pedra fica em aberto).
+**Decididas por Arthur em 15/12:** a ordem dos metais (bronze → ferro → aço); materiais e ferramentas começam já, em ramo isolado; as ferramentas são itens separados por tipo e nível (picareta e machado de pedra, bronze, ferro e aço); a pedra se compra no mercado inicial; sem desgaste nem reparo agora.
+
+**Em aberto (só dele): o ritmo de aprendizado da forja.** Teste isolado de 15/12 (modelo analítico da perícia, que reproduz os 228 de hoje; nada mudou no jogo): com ganho por uso 4, o Profissional pede 228 espadas (456 de metal); com 8, 133; com 16, 55 (110 de metal, cerca de 20 minutos de oficina a 1x). O trecho Profissional → Mestre quase não muda (de 1.656 para 1.304 armaduras leves; a pesada cai de 124 para 31), porque o ganho mínimo domina acima do nível 45. Leitura: 16 acelera o começo, mas o meio só deixa de ser repetição com receitas novas em dificuldades intermediárias, que é o que a fundição e as ferramentas trazem. A comparação de renda, tempo ativo, coleta e reinvestimento fica com a medição no robô (S7), porque depende dos dados novos.
