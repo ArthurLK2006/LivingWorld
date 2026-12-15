@@ -102,9 +102,11 @@ Classes: coletáveis (madeira, lã, pele, osso), minérios (cobre, estanho, ferr
 
 Hoje há uma "ferramenta" genérica, exigida na coleta, sem níveis.
 
+**Pedido de Arthur (15/12, relatado pela UX/UI; só registro, sem decisão de dados):** ferramentas com níveis de aprimoramento, como as armaduras: picareta de pedra e machado de pedra, depois outros materiais; cada ferramenta é um item separado (não um conjunto "Ferramenta"), comprada ou fabricada, e cada nível pede minérios novos. O que isso muda neste plano: (1) o tipo (picareta, machado) entra desde o nível 1, então o bem único `tool` vira dois bens e as manutenções dos locais, a receita `forge_tool` e o kit inicial pedem revisão; (2) o nível 1 passa a ser de pedra, e de onde vem a pedra e como o jogo começa com a primeira ferramenta ficam em aberto; (3) a lista e as receitas de cada nível seguem sendo dados, sem código por ferramenta.
+
 | Nível | Picareta e machado | Abre | Tempo da coleta | Unidades por coleta | Como se consegue |
 |---|---|---|---|---|---|
-| 1 rústica | a "ferramenta" de hoje, serve aos dois | madeira e minério de hoje | 100% (5 e 7 min) | 3 e 2 | mercado, cerca de 28 |
+| 1 pedra | a "ferramenta" de hoje, que serve aos dois, vira picareta de pedra e machado de pedra, itens separados (pedido de Arthur) | madeira e minério de hoje | 100% (5 e 7 min) | 3 e 2 | mercado, cerca de 28 |
 | 2 bronze | separadas | minério de ferro | 80% (4 e 5 min) | 3 e 2 | comprar ou fabricar (3 barras) |
 | 3 ferro | separadas | (reservado para o raro) | 80% | 4 e 3 | fabricar ou comprar |
 | 4 aço | separadas | obsidiana, mithril, cristal | 65% | 4 e 3 | fabricar |
@@ -156,4 +158,4 @@ Os códigos `ore` e `metal` **não mudam** (só o nome mostrado), então os save
 
 **Agora:** nenhuma. Arthur pediu para testar antes: a ativação (E1-4 e E1-5, valores da seção 2.1) vai primeiro à versão de teste dele e só entra no `main` depois do teste e da aprovação dele. As emendas já foram autorizadas em 14/12 (#386).
 
-**Depois da primeira experiência jogável (registradas, sem pergunta agora):** a ordem dos metais (recomendação: bronze → ferro → aço, pela arte já aceita); o ritmo de aprendizado da forja (Profissional pede hoje cerca de 228 espadas); e materiais e ferramentas como próximo escopo.
+**Depois da primeira experiência jogável (registradas, sem pergunta agora):** a ordem dos metais (recomendação: bronze → ferro → aço, pela arte já aceita); o ritmo de aprendizado da forja (Profissional pede hoje cerca de 228 espadas); e materiais e ferramentas como próximo escopo, com a ferramenta única de hoje virando picareta e machado de pedra por nível (pedido dele de 15/12; de onde vem a pedra fica em aberto).
