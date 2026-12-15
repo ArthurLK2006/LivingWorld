@@ -6,7 +6,7 @@
 
 | Etapa | Estado | Falta |
 |---|---|---|
-| ECO-1 economia comercial | direção e emendas aprovadas (E1-0, #386); E1-1 a E1-3 em rascunho (#387, #388, #389; não mudam o jogo) | juntar as fatias; E1-4 e E1-5 |
+| ECO-1 economia comercial | direção e emendas aprovadas (E1-0, #386); E1-1 a E1-3 juntadas no `main` (#387 a #389; não mudam o jogo) | E1-4 e E1-5, que Arthur testa antes |
 | ECO-2 primeiro ciclo | coleta nova no `main`; comprar, fabricar, vender e aprender funcionam | seção 4 |
 | ECO-3 materiais | só proposta: matriz e piloto (seções 5 e 7) | adiado; depois, o save aceitar bem novo (seção 8) |
 | ECO-4 ferramentas | só proposta: níveis (seção 6) | adiado |
@@ -17,16 +17,16 @@
 
 | Fatia | O quê | Ramo | Muda o jogo? |
 |---|---|---|---|
-| E1-0 | emendas à DEC-149 e DEC-046 e contrato 18.13, autorizados por Arthur em 14/12 | #386 | não |
-| E1-1 | renovação do caixa e reposição do estoque | #387 | não (sem tabelas) |
-| E1-2 | memória de vendas e preço que cai | #388 | não |
-| E1-3 | o tipo da peça na cotação | #389 | não |
+| E1-0 | emendas à DEC-149 e DEC-046 e contrato 18.13, autorizados por Arthur em 14/12 | #386, juntada | não |
+| E1-1 | renovação do caixa e reposição do estoque | #387, juntada | não (sem tabelas) |
+| E1-2 | memória de vendas e preço que cai | #388, juntada | não |
+| E1-3 | o tipo da peça na cotação | #389, juntada | não |
 | E1-4 | espada: 2 metais e valor 100 | #365 | sim |
-| E1-5 | tabelas nos três mercados, teste do ciclo, valores de referência | medida, sem publicar; precisa do seu sim (2.1) | sim |
+| E1-5 | tabelas nos três mercados, 5 verificações ao comportamento novo, contrato | #392, rascunho; vai primeiro à versão de teste de Arthur | sim |
 
-**ECO-1 fecha quando:** as fatias estiverem juntadas; um save antigo carregar e passar a renovar (já testado em E1-1 e E1-2); e a ativação for aprovada com o antes e o depois (2.1). O #368 fica fora, guardado.
+**ECO-1 fecha quando:** as fatias estiverem juntadas; um save antigo carregar e passar a renovar (já testado em E1-1 e E1-2); e Arthur testar a ativação (2.1) e aprovar. O #368 fica fora, guardado.
 
-### 2.1 O que a ativação (E1-5) muda: é o que pede o seu sim
+### 2.1 O que a ativação (E1-5) muda (Arthur testa antes de ir ao `main`)
 
 | Item | Antes | Depois |
 |---|---|---|
@@ -35,7 +35,7 @@
 | Preço pago por peça | fixo | 10% menor a cada compra recente do mesmo tipo, nunca abaixo de 30% do preço; 2 compras esquecidas por dia |
 | Espada (E1-4) | 3 de metal, paga 30 | 2 de metal, paga 50 |
 | Valores de referência (DEC-175) | | nenhum hash muda |
-| Testes que esperam o comportamento antigo (4) | a 2ª espada Comum paga 50; nenhuma moeda nasce | paga 45 (a 3ª, 40); o comércio de fora aparece no livro-razão (1.219 moedas num ensaio de 3 dias com venda, 844 sem) |
+| Verificações que esperam o comportamento antigo (5) | a 2ª espada Comum paga 50; nenhuma moeda nasce, e o medidor exige dinheiro total constante | paga 45 (a 3ª, 40); o comércio de fora aparece no livro-razão (1.219 moedas num ensaio de 3 dias com venda, 844 sem); o medidor aceita o total mudar só nos dias de renovação, e só pelo que foi criado |
 
 Os números são [HIP] e ficam em dois arquivos de dados (`market_renewal.json` e `market_restock.json`), fáceis de ajustar.
 
@@ -154,6 +154,6 @@ Os códigos `ore` e `metal` **não mudam** (só o nome mostrado), então os save
 
 ## 11. Decisões que dependem de Arthur
 
-**Agora (uma só):** ligar o mercado novo e a espada (E1-4 e E1-5) com os valores da seção 2.1. As emendas já foram autorizadas em 14/12 (#386).
+**Agora:** nenhuma. Arthur pediu para testar antes: a ativação (E1-4 e E1-5, valores da seção 2.1) vai primeiro à versão de teste dele e só entra no `main` depois do teste e da aprovação dele. As emendas já foram autorizadas em 14/12 (#386).
 
 **Depois da primeira experiência jogável (registradas, sem pergunta agora):** a ordem dos metais (recomendação: bronze → ferro → aço, pela arte já aceita); o ritmo de aprendizado da forja (Profissional pede hoje cerca de 228 espadas); e materiais e ferramentas como próximo escopo.
