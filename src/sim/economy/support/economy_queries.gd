@@ -125,6 +125,8 @@ static func peek_activity(state: EconomyState, owner_id: int, now: int) -> Activ
 	reply.tier_id = row.tier_id
 	reply.quantity = row.quantity
 	reply.tool_good_id = row.tool_good_id
+	reply.output_good_id = row.output_good_id
+	reply.output_quantity = row.output_quantity
 	return reply
 
 
