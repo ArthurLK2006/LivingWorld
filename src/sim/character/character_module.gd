@@ -35,6 +35,8 @@ const CODE_RECIPE_NOT_TEACHABLE: String = "CHARACTER_RECIPE_NOT_TEACHABLE"
 const CODE_ITEM_IN_USE: String = "CHARACTER_ITEM_IN_USE"
 ## `request_retract_forged_item` só desfaz a instância de MAIOR `item_id` do ator (a que a criação acabou de fazer; os IDs só crescem): qualquer outra é recusada com este código.
 const CODE_ITEM_NOT_NEWEST: String = "CHARACTER_ITEM_NOT_NEWEST"
+## Os dois métodos de uso por RECEITA (18.14, R17) só servem à receita de bem: a receita de item (que faz um item, não um bem) é recusada com este código.
+const CODE_RECIPE_NO_GOOD_OUTPUT: String = "CHARACTER_RECIPE_NO_GOOD_OUTPUT"
 ## `carry_capacity` negativo: o módulo não confere o peso (a ponte o confere antes; E1).
 const NO_CAPACITY: int = -1
 ## Orientação de quem acaba de nascer, em radianos. [HIP]
@@ -261,13 +263,13 @@ func peek_inventory(actor_id: int) -> CharacterInventoryQuery:
 	return CharacterInventoryQuery.new(Result.success(), InventoryRule.views_of(state, _items), InventoryRule.total_weight(state.items), _carry_capacity)
 
 
-## [PROPOSTA, LW-148 T3; docs/modules/character.md, E10] As receitas de fabricação com o que o ator sabe delas, em cópia e na ordem do arquivo: `known` e `known_by` (`milestone`, `instructor` ou `none`), o que a ponte mostra (item, bem, quantidade, duração, estação, marco, instrutor e preço) e a qualidade que a produção teria HOJE (`quality_preview` e o nível dela em `quality_tier_preview`: a mesma conta da criação). Ator inexistente, módulo sem catálogo de itens ou de receitas e sem a habilidade `forging` devolvem falha tratada. Só consulta: nunca cria linha no estado. A conta está em `ForgeCommands`.
+## [PROPOSTA, LW-148 T3; docs/modules/character.md, E10] As receitas de fabricação com o que o ator sabe delas, em cópia e na ordem do arquivo: `known` e `known_by` (`milestone`, `instructor` ou `none`), o que a ponte mostra (item, bem, quantidade, duração, estação, marco, instrutor e preço) e a qualidade que a produção teria HOJE (`quality_preview` e o nível dela em `quality_tier_preview`: a mesma conta da criação). Na receita de BEM (18.14) a vista traz a saída em `output_good_id` e `output_quantity` (`item_def_id` vazio; sem instância, `quality_preview` 0 e `quality_tier_preview` vazio); na de item esses dois ficam vazio e 0. Ator inexistente, módulo sem catálogo de itens ou de receitas e sem a habilidade `forging` devolvem falha tratada. Só consulta: nunca cria linha no estado. A conta está em `ForgeCommands`.
 func peek_recipes(actor_id: int) -> RecipeListQuery:
 	var access: Result = _forge_access("peek_recipes", actor_id)
 	return _forge_commands.recipes(_characters[actor_id], _skill_query("peek_recipes", actor_id, ForgeCommands.SKILL_FORGING)) if access.ok else RecipeListQuery.new(access, [] as Array[RecipeView])
 
 
-## [PROPOSTA, LW-148 T3; E10] O plano que a ponte passa à economia (`item_def_id`, `good_id`, `quantity`, `duration_minutes`, `station_kind` e a `difficulty`), se o ator pode começar a receita: `CHARACTER_RECIPE_UNKNOWN` (receita inexistente), `CHARACTER_RECIPE_LOCKED` (ele ainda não a conhece) ou `CHARACTER_TOO_HEAVY` (a instância nova não cabe entre as instâncias que ele já carrega: só a PARTE do `character` da capacidade, E1; a conferência global, com os bens, é da ponte). Só consulta.
+## [PROPOSTA, LW-148 T3; E10] O plano que a ponte passa à economia (`item_def_id`, `good_id`, `quantity`, `duration_minutes`, `station_kind` e a `difficulty`; na receita de BEM, 18.14, a saída vem em `output_good_id` e `output_quantity` e o `item_def_id` é vazio; na de item esses dois são vazio e 0), se o ator pode começar a receita: `CHARACTER_RECIPE_UNKNOWN` (receita inexistente), `CHARACTER_RECIPE_LOCKED` (ele ainda não a conhece) ou `CHARACTER_TOO_HEAVY` (a instância nova não cabe entre as instâncias que ele já carrega: só a PARTE do `character` da capacidade, E1; a conferência global, com os bens, é da ponte; a receita de bem não cria instância e não a confere). Só consulta.
 func peek_craft_plan(actor_id: int, recipe_id: String) -> CraftPlanQuery:
 	var access: Result = _forge_access("peek_craft_plan", actor_id)
 	return _forge_commands.craft_plan(actor_id, _characters[actor_id], recipe_id, _skill_query("peek_craft_plan", actor_id, ForgeCommands.SKILL_FORGING)) if access.ok else CraftPlanQuery.new(access)
@@ -295,6 +297,18 @@ func request_retract_forged_item(actor_id: int, item_id: int) -> Result:
 func request_record_forging_use(actor_id: int, item_def_id: String) -> Result:
 	var access: Result = _ready_forge_access("request_record_forging_use", actor_id)
 	return _forge_commands.record_use(actor_id, item_def_id, request_use_skill) if access.ok else access
+
+
+## [PROPOSTA, contrato 18.14 (E3-1), R17] PORTA de entrega da receita de BEM (só o adaptador do `app` chama, ANTES de destruir a entrada): só CONFERE, sem escrever (nem estado, nem uso de habilidade, nem evento), tudo o que o `request_record_recipe_use` vai exigir, para ele não poder falhar depois da destruição: módulo pronto (`CHARACTER_NOT_READY`), ator (`CHARACTER_UNKNOWN_ACTOR`), receita existente (`CHARACTER_RECIPE_UNKNOWN`) e de bem (a de item é `CHARACTER_RECIPE_NO_GOOD_OUTPUT`), habilidade `forging` no catálogo, dificuldade da receita e `goods_weight_after` 0 ou mais, e a CAPACIDADE: o peso das instâncias do ator mais `goods_weight_after` (o peso dos bens do dono DEPOIS da conclusão, já com a saída; quem o calcula é a economia) dentro da capacidade (`CHARACTER_TOO_HEAVY`; o limite exato passa, um a mais não; sem capacidade configurada sempre cabe), a mesma conta do item (a receita de bem não cria instância). `CHARACTER_INVALID_VALUE` vem de três lugares: itens ou receitas indisponíveis (o acesso, `_ready_forge_access`), habilidade `forging` ausente do catálogo e dificuldade ou `goods_weight_after` negativos. NÃO confere "conhecida"; o `request_record_recipe_use` não confere peso.
+func peek_can_record_recipe_use(actor_id: int, recipe_id: String, goods_weight_after: int) -> Result:
+	var access: Result = _ready_forge_access("peek_can_record_recipe_use", actor_id)
+	return _forge_commands.can_record_recipe_use(actor_id, _characters[actor_id], recipe_id, goods_weight_after, _skill_query("peek_can_record_recipe_use", actor_id, ForgeCommands.SKILL_FORGING)) if access.ok else access
+
+
+## [PROPOSTA, contrato 18.14 (E3-1), R17] PORTA de entrega da receita de BEM (só o adaptador do `app` chama, DEPOIS de a economia destruir a entrada e criar a saída): registra UM uso de `forging` com a dificuldade da receita, pelo `request_use_skill` (que pode publicar `SkillImproved` e `RecipeLearned`), como o `request_record_forging_use` faz por item. Recusa módulo sem `setup`, ator inexistente, receita inexistente (`CHARACTER_RECIPE_UNKNOWN`) e receita de item (`CHARACTER_RECIPE_NO_GOOD_OUTPUT`); o resto o `peek_can_record_recipe_use` já conferiu. Uma recusa não altera o estado.
+func request_record_recipe_use(actor_id: int, recipe_id: String) -> Result:
+	var access: Result = _ready_forge_access("request_record_recipe_use", actor_id)
+	return _forge_commands.record_recipe_use(actor_id, recipe_id, request_use_skill) if access.ok else access
 
 
 ## [PROPOSTA, LW-148 T3; E10] O INSTRUTOR ensina: grava a receita em `learned_recipes` do ator e publica `RecipeLearned` (`instructor`). Só receita ensinável (com instrutor, senão `CHARACTER_RECIPE_NOT_TEACHABLE`) e ainda não conhecida (por marco ou por instrutor: `CHARACTER_RECIPE_KNOWN`, para a ponte não cobrar duas vezes); receita inexistente é `CHARACTER_RECIPE_UNKNOWN`. A cobrança e a conferência do NPC são da ponte. Uma recusa não altera o estado nem publica.
