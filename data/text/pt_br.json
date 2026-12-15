@@ -127,6 +127,7 @@
 	"ui.gather.stop": "Parar",
 	"ui.gather.stopped": "Coleta cancelada.",
 	"ui.gather.so_far": "{done} de {quantity}",
+	"ui.gather.short": "Você ficou com {done} de {quantity}.",
 	"ui.gather.result": "+{quantity} {good}",
 	"ui.gather.carrying": "Você leva {held} · Peso: {weight} de {capacity}",
 	"craft.started": "Você começa a fabricar.",

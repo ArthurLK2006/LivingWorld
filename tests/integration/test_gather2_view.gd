@@ -7,9 +7,6 @@ const CLASSIC_ENV: String = "LW_GATHER_CLASSIC"
 const SETTLEMENT: String = "test_settlement_a"
 const WOOD_POI: String = "poi_wood_a"
 const WOOD: String = "wood"
-const WOOD_MINUTES: int = 9
-const HALF_MINUTES: int = 5
-const WOOD_YIELD: int = 3
 const BESIDE_M: float = 2.0
 const FAR_M: float = 80.0
 const MAX_FILL: int = 80
@@ -25,6 +22,9 @@ var _interaction: InteractionView
 var _gather: Gather2View
 var _actor_id: int = 0
 var _market_id: int = 0
+## A duração e o rendimento são regra da simulação (o balanceamento muda): lidos logo depois de começar.
+var _duration: int = 0
+var _yield: int = 0
 
 
 func before_all() -> void:
@@ -77,9 +77,9 @@ func test_the_bar_only_exists_while_gathering_and_follows_the_progress() -> void
 	_start_gathering()
 	assert_true(_row().visible)
 	assert_true((_gather.find_child(ActivityIndicator.STOP_NAME, true, false) as Button).visible)
-	_advance(HALF_MINUTES)
+	_advance(1)
 	_gather.refresh()
-	assert_almost_eq((_gather.find_child(ActivityIndicator.BAR_NAME, true, false) as ProgressBar).value, float(HALF_MINUTES) / float(WOOD_MINUTES), 0.001)
+	assert_almost_eq((_gather.find_child(ActivityIndicator.BAR_NAME, true, false) as ProgressBar).value, 1.0 / float(_duration), 0.001)
 	assert_eq(_gather.indicator().gain_count(), 0, "Nada entrou ainda: nada sobe.")
 
 
@@ -97,26 +97,53 @@ func test_the_bar_sits_above_the_resource_on_screen() -> void:
 func test_the_part_done_so_far_shows_beside_the_bar_and_leaves_with_it() -> void:
 	_start_gathering()
 	var count: Label = _gather.find_child(ActivityIndicator.COUNT_NAME, true, false) as Label
-	_advance(HALF_MINUTES)
+	_advance(_half())
 	_gather.refresh()
-	assert_eq([count.visible, count.text], [true, "1 de 3"], "Quanto viria se parasse agora (5 de 9 minutos).")
-	assert_eq(_owned(WOOD), 0, "Durante a coleta nada entra na mochila ainda.")
+	assert_eq([count.visible, count.text], [true, _texts.get_text(Gather2View.KEY_SO_FAR, {"done": 1, "quantity": _yield})], "Na metade do tempo, uma unidade já cumprida.")
+	assert_eq(_floated(), _owned(WOOD), "Só sobe o que de fato entrou na mochila.")
 	_press_stop()
 	assert_false(count.is_visible_in_tree(), "Sem a barra, sem a contagem.")
 
 
 func test_delivery_happens_once_and_only_what_came_in_floats_up() -> void:
 	_start_gathering()
-	_advance(WOOD_MINUTES)
+	_advance(_duration)
 	_gather.refresh()
-	assert_eq(_owned(WOOD), WOOD_YIELD, "A madeira entra na mochila.")
-	assert_eq(_gather.indicator().gain_count(), 1)
-	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": WOOD_YIELD, "good": _texts.get_text("good.wood.name")}))
+	assert_eq(_owned(WOOD), _yield, "A madeira entra na mochila.")
+	assert_eq(_floated(), _yield, "O que sobe soma exatamente o que entrou.")
 	assert_false(_row().visible, "Acabou: a barra some.")
+	assert_false((_gather.find_child(ActivityIndicator.MESSAGE_NAME, true, false) as Label).visible, "Veio tudo: sem aviso.")
+	var floats: int = _gather.indicator().gain_count()
 	_gather.refresh()
-	assert_eq([_owned(WOOD), _gather.indicator().gain_count()], [WOOD_YIELD, 1], "Reler não entrega nem anuncia de novo.")
+	assert_eq([_owned(WOOD), _gather.indicator().gain_count()], [_yield, floats], "Reler não entrega nem anuncia de novo.")
 	_gather.tick(ActivityIndicator.GAIN_SECONDS + 0.1)
 	assert_eq(_gather.indicator().gain_count(), 0, "O +N sobe e some.")
+
+
+func test_minute_by_minute_what_floats_up_is_exactly_what_entered() -> void:
+	_start_gathering()
+	for minute: int in _duration:
+		_advance(1)
+		_gather.refresh()
+		assert_eq(_floated(), _owned(WOOD), "Minuto %d: cada unidade sobe quando entra, uma vez só." % (minute + 1))
+	assert_eq([_floated(), _bridge.peek_gather(_actor_id).active], [_yield, false])
+
+
+func test_when_less_comes_in_than_announced_it_says_how_much_stayed() -> void:
+	_start_gathering()
+	_advance(1)
+	var wood_weight: int = _weight_of_one(WOOD)
+	_fill_pack()
+	for _unit: int in MAX_FILL:
+		if _free_weight() >= wood_weight:
+			break
+		assert_true(_host.economy.request_transfer_goods(_actor_id, _market_id, "ore", 1).ok, "Sobra lugar para uma parte só.")
+	_advance(_duration - 1)
+	_gather.refresh()
+	var kept: int = _owned(WOOD)
+	assert_between(kept, 1, _yield - 1, "Nem tudo coube.")
+	assert_eq(_shown(ActivityIndicator.MESSAGE_NAME), _texts.get_text(Gather2View.KEY_SHORT, {"done": kept, "quantity": _yield}))
+	assert_false(_gather.indicator().is_message_pinned(), "É um aviso curto.")
 
 
 func test_the_stop_button_cancels_in_the_simulation_and_says_so() -> void:
@@ -134,16 +161,16 @@ func test_the_stop_button_cancels_in_the_simulation_and_says_so() -> void:
 
 func test_what_entered_the_backpack_by_the_time_of_stopping_floats_up() -> void:
 	_start_gathering()
-	_advance(HALF_MINUTES)
+	_advance(_half())
 	_press_stop()
-	assert_eq(_owned(WOOD), 1, "Parar entrega a parte cumprida (P55).")
+	assert_eq(_owned(WOOD), 1, "Quem para na metade fica com a unidade já cumprida.")
 	assert_eq(_gather.indicator().gain_count(), 1)
-	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": 1, "good": _texts.get_text("good.wood.name")}))
+	assert_eq(_floated(), 1)
 
 
 func test_walking_away_says_the_gathering_stopped() -> void:
 	_start_gathering()
-	_advance(HALF_MINUTES)
+	_advance(_half())
 	_gather.refresh()
 	_stand_at(_wood_position() + Vector3(-FAR_M, 0.0, 0.0))
 	_advance(1)
@@ -151,18 +178,15 @@ func test_walking_away_says_the_gathering_stopped() -> void:
 	assert_false(_bridge.peek_gather(_actor_id).active)
 	assert_eq(_shown(ActivityIndicator.MESSAGE_NAME), _texts.get_text(GatherView.KEY_CANCELLED))
 	var came: int = _owned(WOOD)
-	assert_between(came, 1, WOOD_YIELD - 1, "Afastar-se entrega a parte cumprida, não tudo.")
+	assert_between(came, 1, _yield - 1, "Afastar-se deixa a parte cumprida, não tudo.")
 	assert_eq(_gather.indicator().gain_count(), 1)
-	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": came, "good": _texts.get_text("good.wood.name")}))
+	assert_eq(_floated(), came)
 
 
 func test_a_refused_delivery_stays_on_screen_while_the_gathering_is_pending() -> void:
 	_start_gathering()
-	for good_id: String in ["ore", "bread"]:
-		for _unit: int in MAX_FILL:
-			if not _host.economy.request_transfer_goods(_market_id, _actor_id, good_id, 1).ok:
-				break
-	_advance(WOOD_MINUTES)
+	_fill_pack()
+	_advance(_duration)
 	_gather.refresh()
 	var refusal: String = _shown(ActivityIndicator.MESSAGE_NAME)
 	assert_eq(_owned(WOOD), 0, "Sem espaço, a madeira não vem.")
@@ -177,14 +201,15 @@ func test_a_refused_delivery_stays_on_screen_while_the_gathering_is_pending() ->
 
 func test_the_stop_button_is_gone_and_sends_nothing_while_the_game_is_paused() -> void:
 	_start_gathering()
-	_advance(HALF_MINUTES)
+	_advance(_half())
 	assert_true(_bridge.request_pause(true).ok)
 	_gather.refresh()
 	var stop: Button = _gather.find_child(ActivityIndicator.STOP_NAME, true, false) as Button
 	assert_false(stop.visible)
+	var held: int = _owned(WOOD)
 	_press_stop()
 	assert_true(_bridge.peek_gather(_actor_id).active, "Pausado, o × não envia nada.")
-	assert_eq(_owned(WOOD), 0)
+	assert_eq(_owned(WOOD), held)
 	assert_true(_bridge.request_pause(false).ok)
 	_gather.refresh()
 	assert_true(stop.visible)
@@ -192,21 +217,18 @@ func test_the_stop_button_is_gone_and_sends_nothing_while_the_game_is_paused() -
 
 func test_a_delivery_made_by_the_key_still_floats_up() -> void:
 	_start_gathering()
-	_advance(WOOD_MINUTES)
+	_advance(_duration)
 	assert_true(_bridge.request_finish_gather(_actor_id).result.ok)
 	_gather.refresh()
 	assert_eq(_gather.indicator().gain_count(), 1)
-	assert_eq(_shown("ActivityGainText"), _texts.get_text("ui.gather.result", {"quantity": WOOD_YIELD, "good": _texts.get_text("good.wood.name")}))
+	assert_eq(_floated(), _yield)
 
 
 func test_a_refusal_found_on_the_first_read_stays_on_screen() -> void:
 	_interaction.gather_requested.disconnect(_gather.refresh)
 	_start_gathering()
-	for good_id: String in ["ore", "bread"]:
-		for _unit: int in MAX_FILL:
-			if not _host.economy.request_transfer_goods(_market_id, _actor_id, good_id, 1).ok:
-				break
-	_advance(WOOD_MINUTES)
+	_fill_pack()
+	_advance(_duration)
 	_gather.refresh()
 	assert_eq(_owned(WOOD), 0, "Sem espaço, a madeira não vem.")
 	assert_true(_gather.indicator().is_message_pinned(), "A recusa aparece e fica.")
@@ -227,11 +249,12 @@ func test_each_unit_that_enters_the_backpack_while_gathering_floats_up() -> void
 
 func test_what_entered_just_before_the_end_still_floats_up_with_the_rest() -> void:
 	_start_gathering()
-	_advance(WOOD_MINUTES)
+	_advance(_duration)
 	# Uma unidade entra entre a última leitura e o pedido do fim (coleta uma a uma): ela também sobe.
 	assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, WOOD, 1).ok)
 	_gather.refresh()
 	assert_eq(_gather.indicator().gain_count(), 2, "A que já tinha entrado e a entrega do fim.")
+	assert_eq(_floated(), _owned(WOOD), "Nada se perde nem se conta duas vezes.")
 
 
 func test_the_scene_mounts_the_indicator_and_the_variable_brings_the_panel_back() -> void:
@@ -283,11 +306,53 @@ func _start_gathering() -> void:
 	assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, "tool", 1).ok)
 	_stand_at(_wood_position() + Vector3(-BESIDE_M, 0.0, 0.0))
 	assert_true(_interaction.interact(), "A tecla perto do bosque inicia a coleta.")
+	var started: BridgePlayerGatheringReplies.GatherViewReply = _bridge.peek_gather(_actor_id)
+	_duration = started.ends_minute - started.started_minute
+	_yield = started.quantity
 
 
 func _advance(minutes: int) -> void:
 	for _minute: int in minutes:
 		_host.runner.step_once()
+
+
+func _fill_pack() -> void:
+	for good_id: String in ["ore", "bread"]:
+		for _unit: int in MAX_FILL:
+			if not _host.economy.request_transfer_goods(_market_id, _actor_id, good_id, 1).ok:
+				break
+
+
+## Quanto ainda cabe, com as peças equipadas na conta.
+func _free_weight() -> int:
+	var player: BridgePlayerEconomyReplies.PlayerEconomyReply = _bridge.peek_player_economy(_actor_id)
+	return player.capacity - player.carried_weight
+
+
+func _weight_of_one(good_id: String) -> int:
+	var before: int = _free_weight()
+	assert_true(_host.economy.request_transfer_goods(_market_id, _actor_id, good_id, 1).ok)
+	var weight: int = before - _free_weight()
+	assert_true(_host.economy.request_transfer_goods(_actor_id, _market_id, good_id, 1).ok)
+	return weight
+
+
+func _half() -> int:
+	return floori(_duration / 2.0)
+
+
+## A soma dos "+N" de madeira que estão na tela (os testes não passam o tempo deles sem dizer).
+func _floated() -> int:
+	var total: int = 0
+	var wood_name: String = _texts.get_text("good.wood.name")
+	for label: Node in _gather.find_children("ActivityGainText", "Label", true, false):
+		var amount: int = 0
+		for candidate: int in range(1, _yield + 2):
+			if (label as Label).text == _texts.get_text("ui.gather.result", {"quantity": candidate, "good": wood_name}):
+				amount = candidate
+		assert_gt(amount, 0, "Um +N que não é de madeira: %s" % (label as Label).text)
+		total += amount
+	return total
 
 
 func _owned(good_id: String) -> int:
