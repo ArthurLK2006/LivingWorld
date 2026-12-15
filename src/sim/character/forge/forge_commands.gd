@@ -37,7 +37,8 @@ func craft_plan(actor_id: int, state: CharacterState, recipe_id: String, tier: S
 		return CraftPlanQuery.new(Result.failure(CharacterModule.CODE_RECIPE_UNKNOWN, "CharacterModule.peek_craft_plan: ator %d, receita '%s' desconhecida; esperada uma de %s." % [actor_id, recipe_id, str(_forge.known_ids())]))
 	if ForgeRule.known_by(recipe, tier.tier, state.learned_recipes) == ForgeRule.KNOWN_BY_NONE:
 		return CraftPlanQuery.new(Result.failure(CharacterModule.CODE_RECIPE_LOCKED, "CharacterModule.peek_craft_plan: ator %d ainda não conhece a receita '%s' (patamar de %s '%s', marco '%s'; instrutor '%s')." % [actor_id, recipe_id, SKILL_FORGING, tier.tier, recipe.milestone_tier, recipe.instructor_occupation_id]))
-	var fits: Result = _fit("peek_craft_plan", actor_id, state, recipe, 0)
+	# A receita de BEM não cria instância: não há o que caber entre as do ator (o peso do bem é da economia).
+	var fits: Result = Result.success() if recipe.produces_good() else _fit("peek_craft_plan", actor_id, state, recipe, 0)
 	return CraftPlanQuery.new(fits, recipe if fits.ok else null)
 
 
@@ -89,17 +90,17 @@ func record_use(actor_id: int, item_def_id: String, use_skill: Callable) -> Resu
 	return used.result
 
 
-## `peek_can_record_recipe_use` (receita de BEM, 18.14, R17): só confere, para o `request_record_recipe_use` não poder falhar depois: a receita existe e é de bem, a habilidade `forging` existe no catálogo (`skill`, a consulta do módulo) e a dificuldade da receita é 0 ou mais. NÃO reconfere se a receita é conhecida (é a conferência do início da sessão). Não escreve nada.
-func can_record_recipe_use(actor_id: int, recipe_id: String, skill: SkillQuery) -> Result:
+## `peek_can_record_recipe_use` (receita de BEM, 18.14, R17): só confere, para o `request_record_recipe_use` não poder falhar depois: a receita existe e é de bem, a habilidade `forging` existe no catálogo (`skill`, a consulta do módulo), a dificuldade da receita e `goods_weight_after` (o peso dos bens do dono DEPOIS da conclusão, já com a saída; quem o calcula é a economia) são 0 ou mais, e o peso das instâncias do ator mais `goods_weight_after` cabe na capacidade (a mesma conta do item; a receita de bem não cria instância). NÃO reconfere se a receita é conhecida (é a conferência do início da sessão). Não escreve nada.
+func can_record_recipe_use(actor_id: int, state: CharacterState, recipe_id: String, goods_weight_after: int, skill: SkillQuery) -> Result:
 	var recipe: ForgeRecipeDef = _forge.recipe_of(recipe_id)
 	var refused: Result = _refusal_unless_good_recipe("peek_can_record_recipe_use", actor_id, recipe_id, recipe)
 	if not refused.ok:
 		return refused
 	if not skill.result.ok:
 		return skill.result
-	if recipe.difficulty < 0:
-		return Result.failure(CharacterModule.CODE_INVALID_VALUE, "CharacterModule.peek_can_record_recipe_use: ator %d, receita '%s', dificuldade %d; esperado 0 ou mais." % [actor_id, recipe_id, recipe.difficulty])
-	return Result.success()
+	if recipe.difficulty < 0 or goods_weight_after < 0:
+		return Result.failure(CharacterModule.CODE_INVALID_VALUE, "CharacterModule.peek_can_record_recipe_use: ator %d, receita '%s', dificuldade %d e peso dos bens %d; esperado 0 ou mais nos dois." % [actor_id, recipe_id, recipe.difficulty, goods_weight_after])
+	return _fit("peek_can_record_recipe_use", actor_id, state, recipe, goods_weight_after)
 
 
 ## `request_record_recipe_use` (receita de BEM): UM uso de `forging` com a dificuldade da receita, pelo `request_use_skill` do módulo (`use_skill`), que publica `SkillImproved` e `RecipeLearned`; o mesmo registro do uso por item. A receita de item e a inexistente são recusadas antes, sem registrar nada.
@@ -150,12 +151,18 @@ func _refusal_unless_good_recipe(caller: String, actor_id: int, recipe_id: Strin
 	return Result.success()
 
 
-## A parte da capacidade que é do `character` (E1): o item da receita cabe entre as instâncias do ator, contando também `goods_weight` (o peso dos bens que a economia mantém; 0 quando a consulta não o conhece). Sem capacidade configurada sempre cabe (a ponte confere). A receita de BEM não cria instância: não há o que caber aqui (o peso do bem novo é da economia). Só lê.
+## A parte da capacidade que é do `character` (E1): o que a receita cria cabe entre as instâncias do ator, contando também `goods_weight` (o peso dos bens que a economia mantém; 0 quando a consulta não o conhece). Sem capacidade configurada sempre cabe (a ponte confere). A receita de item cria a instância do item (o peso da definição); a de BEM não cria instância (peso 0: a saída já está contada em `goods_weight`, e o peso do bem novo é da economia). Só lê.
 func _fit(caller: String, actor_id: int, state: CharacterState, recipe: ForgeRecipeDef, goods_weight: int) -> Result:
-	if _carry_capacity < 0 or recipe.produces_good():
+	if _carry_capacity < 0:
 		return Result.success()
-	var def: ItemDef = _items.def_of(recipe.item_def_id)
+	var new_weight: int = 0
+	var made: String = ""
+	if recipe.produces_good():
+		made = "a receita de bem '%s' não cria instância (a saída '%s' já está contada nos bens)" % [recipe.id, recipe.output_good_id]
+	else:
+		new_weight = _items.def_of(recipe.item_def_id).weight
+		made = "o item '%s' pesa %d" % [recipe.item_def_id, new_weight]
 	var carried: int = InventoryRule.total_weight(state.items) + goods_weight
-	if ItemRule.fits_capacity(carried, def.weight, _carry_capacity):
+	if ItemRule.fits_capacity(carried, new_weight, _carry_capacity):
 		return Result.success()
-	return Result.failure(CharacterModule.CODE_TOO_HEAVY, "CharacterModule.%s: ator %d, o item '%s' pesa %d e ele já carrega %d (instâncias e bens); a capacidade é %d (o limite exato passa, um a mais não)." % [caller, actor_id, recipe.item_def_id, def.weight, carried, _carry_capacity])
+	return Result.failure(CharacterModule.CODE_TOO_HEAVY, "CharacterModule.%s: ator %d, %s e ele já carrega %d (instâncias e bens); a capacidade é %d (o limite exato passa, um a mais não)." % [caller, actor_id, made, carried, _carry_capacity])

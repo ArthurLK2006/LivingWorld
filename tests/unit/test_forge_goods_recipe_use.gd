@@ -11,6 +11,9 @@ const INGOT: String = "forge_ingot"
 const ALLOY: String = "forge_alloy"
 const INGOT_DIFFICULTY: int = 20
 const PROFESSIONAL: int = 25
+## O peso dos bens do dono DEPOIS da conclusão (já com a saída), nos testes de capacidade, e um peso enorme para o módulo sem capacidade configurada.
+const GOODS: int = 5
+const UNLIMITED_GOODS: int = 1000000
 
 var _skills: SkillDefsLoader.LoadResult
 var _items: ItemDefsLoader.LoadResult
@@ -149,11 +152,27 @@ func _skills_without_forging() -> SkillDefsLoader.LoadResult:
 	return loaded
 
 
+## O peso da definição do item nos dados reais.
+func _weight_of(def_id: String) -> int:
+	for def: ItemDef in _items.items:
+		if def.id == def_id:
+			return def.weight
+	assert_true(false, "O item '%s' deveria constar dos dados." % def_id)
+	return 0
+
+
+## As receitas com a de bem de dificuldade NEGATIVA, montadas à mão (o leitor não a deixaria passar): a conferência e o registro têm de recusar.
+func _negative_difficulty_recipes() -> ForgeRecipeLoader.LoadResult:
+	var negative_row: Dictionary = _goods_rows()[0]
+	negative_row["difficulty"] = -1
+	return ForgeRecipeLoader.LoadResult.new(Result.success(), [ForgeRecipeDef.new(negative_row)] as Array[ForgeRecipeDef])
+
+
 ## `peek_can_record_recipe_use` recusa com `code` e NÃO escreve: o estado, o hash do mundo e os eventos ficam iguais.
-func _assert_check_refused(actor_id: int, recipe_id: String, code: String, label: String) -> void:
+func _assert_check_refused(actor_id: int, recipe_id: String, goods_weight: int, code: String, label: String) -> void:
 	var before: Dictionary = _module.serialize()
 	var hash_before: String = _world.state_hash()
-	assert_eq(_module.peek_can_record_recipe_use(actor_id, recipe_id).code, code, label)
+	assert_eq(_module.peek_can_record_recipe_use(actor_id, recipe_id, goods_weight).code, code, label)
 	assert_eq(_module.serialize(), before, label)
 	assert_eq(_world.state_hash(), hash_before, label)
 	assert_eq(_flush(), [] as Array[String], label)
@@ -204,8 +223,8 @@ func test_the_check_accepts_a_goods_recipe_and_does_not_write() -> void:
 	var actor: int = _spawn()
 	var before: Dictionary = _module.serialize()
 	var hash_before: String = _world.state_hash()
-	assert_true(_module.peek_can_record_recipe_use(actor, INGOT).ok, "A receita de bem conhecida passa.")
-	assert_true(_module.peek_can_record_recipe_use(actor, ALLOY).ok, "A porta NÃO reconfere 'conhecida' (é a conferência do início da sessão): a do Profissional passa no nível 0.")
+	assert_true(_module.peek_can_record_recipe_use(actor, INGOT, 0).ok, "A receita de bem conhecida passa.")
+	assert_true(_module.peek_can_record_recipe_use(actor, ALLOY, 0).ok, "A porta NÃO reconfere 'conhecida' (é a conferência do início da sessão): a do Profissional passa no nível 0.")
 	assert_eq(_module.serialize(), before, "Conferir não escreve.")
 	assert_eq(_world.state_hash(), hash_before, "O hash do mundo fica igual.")
 	assert_eq(_level_and_points(actor), [0, 0] as Array[int], "Nenhum uso foi registrado.")
@@ -214,21 +233,52 @@ func test_the_check_accepts_a_goods_recipe_and_does_not_write() -> void:
 
 func test_the_check_refuses_without_writing() -> void:
 	var actor: int = _spawn()
-	_assert_check_refused(999, INGOT, CharacterModule.CODE_UNKNOWN_ACTOR, "ator desconhecido")
-	_assert_check_refused(actor, "forge_nothing", CharacterModule.CODE_RECIPE_UNKNOWN, "receita inexistente")
-	_assert_check_refused(actor, SWORD, CharacterModule.CODE_RECIPE_UNKNOWN, "o id de um item não é id de receita")
-	_assert_check_refused(actor, SWORD_RECIPE, CharacterModule.CODE_RECIPE_NO_GOOD_OUTPUT, "receita de item")
+	_assert_check_refused(999, INGOT, 0, CharacterModule.CODE_UNKNOWN_ACTOR, "ator desconhecido")
+	_assert_check_refused(actor, "forge_nothing", 0, CharacterModule.CODE_RECIPE_UNKNOWN, "receita inexistente")
+	_assert_check_refused(actor, SWORD, 0, CharacterModule.CODE_RECIPE_UNKNOWN, "o id de um item não é id de receita")
+	_assert_check_refused(actor, SWORD_RECIPE, 0, CharacterModule.CODE_RECIPE_NO_GOOD_OUTPUT, "receita de item")
 	_build(CharacterModule.NO_CAPACITY, _skills_without_forging())
 	actor = _spawn()
-	_assert_check_refused(actor, INGOT, CharacterModule.CODE_INVALID_VALUE, "habilidade forging ausente do catálogo")
-	var negative_row: Dictionary = _goods_rows()[0]
-	negative_row["difficulty"] = -1
-	var negative: ForgeRecipeLoader.LoadResult = ForgeRecipeLoader.LoadResult.new(Result.success(), [ForgeRecipeDef.new(negative_row)] as Array[ForgeRecipeDef])
-	_build(CharacterModule.NO_CAPACITY, null, negative)
+	_assert_check_refused(actor, INGOT, 0, CharacterModule.CODE_INVALID_VALUE, "habilidade forging ausente do catálogo")
+	_build(CharacterModule.NO_CAPACITY, null, _negative_difficulty_recipes())
 	actor = _spawn()
-	_assert_check_refused(actor, INGOT, CharacterModule.CODE_INVALID_VALUE, "dificuldade da receita negativa")
+	_assert_check_refused(actor, INGOT, 0, CharacterModule.CODE_INVALID_VALUE, "dificuldade da receita negativa")
 	var unready: CharacterModule = _module_with(CharacterModule.NO_CAPACITY, null, null)
-	assert_eq(unready.peek_can_record_recipe_use(1, INGOT).code, CharacterModule.CODE_NOT_READY, "Módulo sem setup.")
+	assert_eq(unready.peek_can_record_recipe_use(1, INGOT, 0).code, CharacterModule.CODE_NOT_READY, "Módulo sem setup.")
+
+
+func test_the_check_counts_the_instances_and_the_goods_after_the_conclusion_against_the_capacity() -> void:
+	var weight: int = _weight_of(SWORD)
+	_build(weight + GOODS)
+	var actor: int = _spawn()
+	assert_true(_module.peek_can_record_recipe_use(actor, INGOT, weight + GOODS).ok, "Sem instâncias, os bens no limite exato da capacidade passam.")
+	_assert_check_refused(actor, INGOT, weight + GOODS + 1, CharacterModule.CODE_TOO_HEAVY, "sem instâncias, um a mais que a capacidade")
+	assert_true(_module.request_create_forged_item(actor, SWORD).result.ok, "Uma espada na mochila.")
+	_flush()
+	var before: Dictionary = _module.serialize()
+	var hash_before: String = _world.state_hash()
+	assert_true(_module.peek_can_record_recipe_use(actor, INGOT, GOODS).ok, "A espada e os bens no limite exato passam.")
+	assert_true(_module.peek_can_record_recipe_use(actor, INGOT, 0).ok, "Sem bens há folga.")
+	var heavy: Result = _module.peek_can_record_recipe_use(actor, INGOT, GOODS + 1)
+	assert_eq(heavy.code, CharacterModule.CODE_TOO_HEAVY, "Um a mais é recusado, com o mesmo código do item.")
+	assert_string_contains(heavy.message, INGOT, "A mensagem cita a receita.")
+	assert_string_contains(heavy.message, "a capacidade é %d" % (weight + GOODS), "A mensagem cita a capacidade.")
+	assert_eq(_module.serialize(), before, "Conferir não escreve.")
+	assert_eq(_world.state_hash(), hash_before, "O hash do mundo fica igual.")
+	assert_eq(_flush(), [] as Array[String], "Nenhum evento.")
+	_assert_check_refused(actor, INGOT, GOODS + 1, CharacterModule.CODE_TOO_HEAVY, "instâncias na mochila e um a mais")
+	assert_true(_module.request_record_recipe_use(actor, INGOT).ok, "O registro NÃO confere peso: quem confere é o `peek` (a economia o chama antes de destruir a entrada).")
+	assert_eq(_level_and_points(actor), [2, 2] as Array[int], "O uso foi registrado, com a dificuldade da receita.")
+
+
+func test_without_a_configured_capacity_everything_fits_and_a_negative_goods_weight_is_invalid() -> void:
+	var actor: int = _spawn()
+	assert_true(_module.peek_can_record_recipe_use(actor, INGOT, UNLIMITED_GOODS).ok, "Sem capacidade configurada sempre cabe.")
+	_assert_check_refused(actor, INGOT, -1, CharacterModule.CODE_INVALID_VALUE, "peso dos bens negativo, sem capacidade configurada")
+	_build(GOODS)
+	actor = _spawn()
+	_assert_check_refused(actor, INGOT, -1, CharacterModule.CODE_INVALID_VALUE, "peso dos bens negativo, com capacidade")
+	assert_true(_module.peek_can_record_recipe_use(actor, INGOT, GOODS).ok, "Com capacidade, o limite exato passa.")
 
 
 # ---------------------------------------------------------------- registrar o uso por receita
@@ -275,3 +325,37 @@ func test_the_use_by_item_does_not_accept_a_goods_recipe() -> void:
 	assert_eq(_module.request_record_forging_use(actor, INGOT).code, CharacterModule.CODE_RECIPE_UNKNOWN, "O id da receita de bem não é um item: o uso por item segue só para item.")
 	assert_eq(_module.peek_can_create_forged_item(actor, "metal", 0).code, CharacterModule.CODE_RECIPE_UNKNOWN, "A porta de item não vê a receita de bem.")
 	assert_eq(_level_and_points(actor), [0, 0] as Array[int])
+
+
+func test_record_refuses_without_changing_anything_without_forging_or_with_a_negative_difficulty() -> void:
+	_build(CharacterModule.NO_CAPACITY, _skills_without_forging())
+	var actor: int = _spawn()
+	_assert_record_refused(actor, INGOT, CharacterModule.CODE_INVALID_VALUE, "habilidade forging ausente do catálogo")
+	_build(CharacterModule.NO_CAPACITY, null, _negative_difficulty_recipes())
+	actor = _spawn()
+	_assert_record_refused(actor, INGOT, CharacterModule.CODE_INVALID_VALUE, "dificuldade da receita negativa")
+	assert_eq(_level_and_points(actor), [0, 0] as Array[int], "Nenhuma recusa registrou uso.")
+
+
+func test_a_goods_recipe_taught_by_the_instructor_is_known_by_the_instructor_and_survives_the_save() -> void:
+	var actor: int = _spawn()
+	assert_eq(_view(actor, ALLOY).known_by, "none", "No nível 0 a do Profissional ainda é desconhecida.")
+	assert_eq(_module.peek_craft_plan(actor, ALLOY).result.code, CharacterModule.CODE_RECIPE_LOCKED)
+	_flush()
+	var taught: Result = _module.request_learn_recipe(actor, ALLOY)
+	assert_true(taught.ok, taught.message)
+	assert_eq(_flush(), ["RecipeLearned:%d:forge_alloy:instructor" % actor] as Array[String], "O instrutor ensina e publica `RecipeLearned` com a fonte instrutor.")
+	var view: RecipeView = _view(actor, ALLOY)
+	assert_eq([view.known, view.known_by], [true, "instructor"], "Ensinada, a receita de bem é conhecida pelo instrutor.")
+	assert_true(_module.peek_craft_plan(actor, ALLOY).result.ok, "Ensinada, ela abre o plano mesmo no nível 0.")
+	assert_eq(_level_and_points(actor), [0, 0] as Array[int], "Aprender não registra uso de habilidade.")
+	assert_eq(_module.request_learn_recipe(actor, ALLOY).code, CharacterModule.CODE_RECIPE_KNOWN, "O instrutor não ensina de novo.")
+	assert_eq(_module.request_learn_recipe(actor, INGOT).code, CharacterModule.CODE_RECIPE_NOT_TEACHABLE, "A receita de bem sem instrutor não se ensina.")
+	var saved: Dictionary = _module.serialize()
+	assert_eq(_entry(actor).get("learned_recipes"), ["forge_alloy"], "A receita de bem fica em learned_recipes.")
+	_build()
+	var loaded: Result = _module.on_load(saved)
+	assert_true(loaded.ok, loaded.message)
+	assert_eq(_view(actor, ALLOY).known_by, "instructor", "Ida e volta do save: a receita de bem segue aprendida pelo instrutor.")
+	assert_true(_module.peek_craft_plan(actor, ALLOY).result.ok, "E segue abrindo o plano.")
+	assert_eq(_module.serialize(), saved, "O save volta igual.")

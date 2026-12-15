@@ -137,6 +137,9 @@ func test_each_wrong_form_of_output_is_refused_pointing_at_file_item_and_field()
 		{"label": "tipo errado na quantidade de saída", "base": "good", "set": {"output_quantity": "muitos"}, "erase": [], "expect": ["item 'forge_ingot'", "campo 'output_quantity'", "tipo inválido"]},
 		{"label": "id sem o prefixo forge_ na receita de bem", "base": "good", "set": {"id": "ingot"}, "erase": [], "expect": ["item 'ingot'", "campo 'id'", "forge_"]},
 		{"label": "campo desconhecido na receita de bem", "base": "good", "set": {"extra_column": 1}, "erase": [], "expect": ["item 'forge_ingot'", "campo 'extra_column'", "campo desconhecido"]},
+		{"label": "item_def_id presente e vazio junto de output_good_id", "base": "good", "set": {"item_def_id": ""}, "erase": [], "expect": ["item 'forge_ingot'", "campo 'output_good_id'", "os dois", "campo 'item_def_id'", "vazio"]},
+		{"label": "output_good_id presente e vazio junto de item_def_id", "base": "item", "set": {"output_good_id": ""}, "erase": [], "expect": ["item 'forge_test'", "campo 'output_good_id'", "os dois", "vazio"]},
+		{"label": "saída igual à entrada (devolve o mesmo bem que consome)", "base": "good", "set": {"output_good_id": "ore"}, "erase": [], "expect": ["forge_recipes.json", "item 'forge_ingot'", "campo 'output_good_id'", "mesmo bem", "`good_id`"]},
 	]
 	for test_case: Dictionary in cases:
 		var row: Dictionary = _good_row() if test_case["base"] == "good" else _item_row()

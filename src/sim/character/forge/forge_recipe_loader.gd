@@ -84,7 +84,7 @@ static func _check_rows(bundle: DataBundle) -> void:
 		_check_learning(bundle, file_path, item, record)
 
 
-## A saída (18.14, R15): exatamente UMA forma. Receita de item tem `item_def_id` e `quality`; receita de bem tem `output_good_id` e `output_quantity` e NÃO tem `quality`; `output_quantity` só vem com `output_good_id`. A forma é a PRESENÇA da coluna na linha (o esquema já conferiu tipo e faixa das que existem); os dois ao mesmo tempo é uma falha só, sem cascata.
+## A saída (18.14, R15): exatamente UMA forma. Receita de item tem `item_def_id` e `quality`; receita de bem tem `output_good_id` e `output_quantity` e NÃO tem `quality`; `output_quantity` só vem com `output_good_id`, e o bem de saída não pode ser o mesmo da entrada (`good_id`). A forma é a PRESENÇA da coluna na linha, mesmo vazia (o esquema já conferiu tipo e faixa das que existem); os dois ao mesmo tempo é uma falha só, sem cascata.
 static func _check_output(bundle: DataBundle, file_path: String, item: String, record: Dictionary) -> void:
 	var has_item: bool = record.has("item_def_id")
 	var has_good: bool = record.has("output_good_id")
@@ -101,6 +101,15 @@ static func _check_output(bundle: DataBundle, file_path: String, item: String, r
 		bundle.add_issue(file_path, item, "quality", "a receita de bem não tem `quality` (a qualidade é da instância de item); esperado sem a coluna")
 	if not has_good and record.has("output_quantity"):
 		bundle.add_issue(file_path, item, "output_quantity", "`output_quantity` só vale com `output_good_id` (receita de bem); esperado sem a coluna")
+	if has_good and _is_same_text(record, "output_good_id", "good_id"):
+		bundle.add_issue(file_path, item, "output_good_id", "a receita devolve o mesmo bem que consome: `output_good_id` é igual a `good_id` ('%s'); esperado um bem de saída diferente da entrada" % str(record["good_id"]))
+
+
+## As duas colunas são o MESMO texto não vazio (só confere o que o esquema já aceitou como texto).
+static func _is_same_text(record: Dictionary, first: String, second: String) -> bool:
+	if typeof(record.get(first)) != TYPE_STRING or typeof(record.get(second)) != TYPE_STRING:
+		return false
+	return not str(record[first]).is_empty() and str(record[first]) == str(record[second])
 
 
 ## Como a receita é aprendida: o patamar (ou vazio) dentro do conjunto, ao menos um dos dois caminhos (marco ou instrutor) e o preço só com instrutor (maior que 0 quando há).
