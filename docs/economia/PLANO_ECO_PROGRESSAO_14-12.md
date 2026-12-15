@@ -142,12 +142,13 @@ Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em 
 | S1a, S1b | E4-1, ferramenta por tipo e nível: carregadores do bem e do nó; depois a coleta (melhor da mochila, recusa "ferramenta fraca", tempo e rendimento) | M + M | S0 |
 | S2a, S2b | E3-1, receita do jogador com saída em bem (uma entrada): receita e leitura (character); sessão da oficina, porta de entrega e save (economy) | M + M | S1b |
 | S3 | ligação dos dados: pedra e bronze (nós pedem tipo e nível; mercado A vende a pedra; fundir e forjar a picareta de bronze) | M | S1, S2 |
-| S4 | E3-0, save antigo com bem novo | M | S3 |
+| S4a | recusa clara em pt-BR de save antigo quando o mercado ganha bem novo (código próprio, frase fixa na tela, arquivo do slot e jogo em andamento intactos) | P | nada (entra antes da S3) |
+| S4b | E3-0, o save antigo ABRE com o bem novo (precondição de integrar QUALQUER bem novo ao `main`; precisa da aprovação de Arthur) | M | S3 |
 | S5 | ferro: minério e barra, nó novo (PR de `pois.json` só com o ponto novo), picareta de ferro | M | S3 |
 | S6 | aço e machados, só dados | P | S5 |
 | S7 | medição do ciclo inteiro no robô, com a economia nova | M | S6 |
 
-**Saves (política aprovada pelo Maestro em 15/12):** o piloto isolado não espera a E3-0, mas ela é pré-condição de integrar QUALQUER bem novo ao `main`. Até lá: recusa clara em pt-BR de save antigo (texto novo, não a mensagem técnica), nada alterado em silêncio, e a cópia de teste grava em pasta própria (do Maestro). Os códigos `ore` e `metal` **não mudam** (só o nome mostrado). O bem genérico `tool` fica para a manutenção dos locais dos NPCs: só o jogador coleta em nós.
+**Saves (política aprovada pelo Maestro em 15/12):** o piloto isolado não espera a E3-0, mas ela é pré-condição de integrar QUALQUER bem novo ao `main`. Até lá: recusa clara em pt-BR de save antigo (S4a: texto novo, não a mensagem técnica), nada alterado em silêncio, e a cópia de teste grava em pasta própria (do Maestro). Os códigos `ore` e `metal` **não mudam** (só o nome mostrado). O bem genérico `tool` fica para a manutenção dos locais dos NPCs: só o jogador coleta em nós.
 
 ## 9. Equipamento, profissões, propriedades e automação
 
