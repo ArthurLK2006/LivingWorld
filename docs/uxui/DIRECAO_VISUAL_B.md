@@ -34,7 +34,7 @@ Arthur quer ferramentas que progridem como as armaduras: picareta de pedra, mach
 
 ## 5. Como a frente vai fazer
 
-1. Ramo novo `ux-visual-b`, empilhado sobre o #377: o #377 deixa de ser o visual final.
+1. Ramo novo `ux-visual-b`, empilhado sobre o #377 (rascunho: PR #393): o #377 deixa de ser o visual final.
 2. Primeiro o inventário, em duas entregas: aparência e estrutura; depois o arrastar.
 3. Componente comum nasce com o segundo uso (regra do Maestro): nada de kit antecipado. Coleta, oficina e mercado adotam a identidade quando o inventário estiver aceito.
 4. Imagens da Arte entram pelo manifesto de licenças; o que for desenhado em código fica como provisório. A marca "Living World" é recriada em código até a Arte desenhar a definitiva.
@@ -45,3 +45,15 @@ Arthur quer ferramentas que progridem como as armaduras: picareta de pedra, mach
 - A marca "Living World" é a definitiva? Quem desenha a versão final?
 - O que cada aba da barra de cima mostrará quando existir (principalmente "Equipamentos", que hoje já está dentro do Inventário) e se entra "Estatísticas".
 - A lista (livro-razão) continua como alternativa à grade? A imagem só mostra a grade; por ora ela fica como botão pequeno.
+
+## 7. Estado da implementação do inventário (15/12)
+
+Em rascunho no PR #393 (ramo `ux-visual-b`, empilhado sobre o #377). **Sem aceite de Arthur à implementação**; nada disto está no jogo até o Maestro integrar.
+
+- **Identidade B só no inventário.** Classes novas: `Inventory2ThemeB` (tema), `Inventory2Glyphs` (ícones vetoriais desenhados em código), `Inventory2Backdrop` (placa e faixas), `Inventory2Brand` (marca provisória). A Clareira (`Inventory2Theme`) fica intacta para coleta, oficina e mercado, que ainda não migraram.
+- **Tela.** Barra de abas no alto (só "Inventário" abre; as outras aparecem desligadas, com a dica "Em breve"), placa central "Inventário", páginas cor de creme com cantos de cobre, oito cartões de lugar em volta da personagem (nome da peça, "Vazio" ou "Em breve"), atributos com "—", carga com barra e moedas. Mochila com ordenar, busca, filtros (inclui "Missão"), grade e ficha. Sem barra de dicas e sem botões de controle de videogame. O modo Lista (livro-razão) segue como alternador pequeno, vestido com o estilo B.
+- **Janela.** O conteúdo pede 889 x 544 e cabe no mínimo de 900 x 570 (`Inventory2Window.MIN_SIZE`).
+- **Arrastar e soltar.** Peça da mochila até o cartão do lugar que a serve: equipa (havendo outra no lugar, troca). Peça do cartão até qualquer ponto da página da mochila (grade, casas vazias, ficha): guarda. Bem (pão, madeira...) não se arrasta; lugar vazio ou "Em breve" não leva nada; lugar errado e o próprio lugar da peça não aceitam. Nenhuma regra nova: o soltar chama o `equip` e o `unequip` de hoje, então peça quebrada e jogo pausado valem como no botão Equipar. Com a peça no ar, os cartões que a aceitam ganham a beirada verde. No modo Lista não há cartões de lugar, então o arrastar vale na grade.
+- **Conferência sem janela.** Testes unitários `test_inventory2_*` (inclui `test_inventory2_drag`, com o mouse de verdade num `SubViewport`), integrações do inventário e a jornada do jogador. A aparência vista foi conferida pela árvore de controles redesenhada ao lado da imagem, não por foto da janela.
+- **Fica no código sem uso na tela:** `Inventory2Hints` e as chaves `ui.inventory2.hint.*` (a barra de dicas saiu). Apagar é decisão do Maestro com Arthur.
+- **Falta:** foto real da janela (precisa da autorização de Arthur para aquela execução); migrar coleta, oficina e mercado, só depois do aceite do inventário; as decisões da seção 6.
