@@ -37,12 +37,12 @@ Arthur quer ferramentas que progridem como as armaduras: picareta de pedra, mach
 1. Ramo novo `ux-visual-b`, empilhado sobre o #377 (rascunho: PR #393): o #377 deixa de ser o visual final.
 2. Primeiro o inventário, em duas entregas: aparência e estrutura; depois o arrastar.
 3. Componente comum nasce com o segundo uso (regra do Maestro): nada de kit antecipado. Coleta, oficina e mercado adotam a identidade quando o inventário estiver aceito.
-4. Imagens da Arte entram pelo manifesto de licenças; o que for desenhado em código fica como provisório. A marca "Living World" é recriada em código até a Arte desenhar a definitiva.
+4. Imagens da Arte entram pelo manifesto de licenças; o que for desenhado em código fica como provisório. A marca "Living World" é recriada em código até a marca da Arte entrar no jogo (a Arte entregou a marca-base em 15/12, PR #399, ainda sem uso).
 5. Sem janela do Godot: a conferência é a árvore de controles redesenhada ao lado da imagem. Uma foto real da tela só com autorização de Arthur para aquela execução.
 
 ## 6. Em aberto (decisão de Arthur)
 
-- A marca "Living World" é a definitiva? Quem desenha a versão final?
+- Marca: a Arte desenhou a base e Arthur respondeu "Serve como base" (15/12, relato da Arte; PR #399). Falta o nome comercial definitivo (segue provisório) e o aval do Maestro para publicar a marca e para trocar a desenhada em código.
 - O que cada aba da barra de cima mostrará quando existir (principalmente "Equipamentos", que hoje já está dentro do Inventário) e se entra "Estatísticas".
 - A lista (livro-razão) continua como alternativa à grade? A imagem só mostra a grade; por ora ela fica como botão pequeno.
 
@@ -56,4 +56,5 @@ Em rascunho no PR #393 (ramo `ux-visual-b`, empilhado sobre o #377). **Sem aceit
 - **Arrastar e soltar.** Peça da mochila até o cartão do lugar que a serve: equipa (havendo outra no lugar, troca). Peça do cartão até qualquer ponto da página da mochila (grade, casas vazias, ficha): guarda. Bem (pão, madeira...) não se arrasta; lugar vazio ou "Em breve" não leva nada; lugar errado e o próprio lugar da peça não aceitam. Nenhuma regra nova: o soltar chama o `equip` e o `unequip` de hoje, então peça quebrada e jogo pausado valem como no botão Equipar. Com a peça no ar, os cartões que a aceitam ganham a beirada verde. No modo Lista não há cartões de lugar, então o arrastar vale na grade.
 - **Conferência sem janela.** Testes unitários `test_inventory2_*` (inclui `test_inventory2_drag`, com o mouse de verdade num `SubViewport`), integrações do inventário e a jornada do jogador. A aparência vista foi conferida pela árvore de controles redesenhada ao lado da imagem, não por foto da janela.
 - **Fica no código sem uso na tela:** `Inventory2Hints` e as chaves `ui.inventory2.hint.*` (a barra de dicas saiu). Apagar é decisão do Maestro com Arthur.
+- **Imagens da Arte em rascunho (15/12).** Ícones dos dez bens no PR #398 (o inventário já usa `<id>.png` antes do `_provisorio`, então a imagem troca sozinha quando entrar) e a marca-base no PR #399 (sem uso ainda; trocar a marca de `Inventory2Brand` pela imagem é um commit pequeno, só com o aval do Maestro). "Aprovar os dez" e "Serve como base" são relato da Arte, sem registro próprio.
 - **Falta:** foto real da janela (precisa da autorização de Arthur para aquela execução); migrar coleta, oficina e mercado, só depois do aceite do inventário; as decisões da seção 6.
