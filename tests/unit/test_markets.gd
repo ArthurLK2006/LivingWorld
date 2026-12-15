@@ -180,7 +180,7 @@ func test_the_market_state_survives_json_and_invalid_data_is_refused() -> void:
 		{"label": "campo ausente", "mutate": func(data: Dictionary) -> void: data.erase(MarketBook.KEY_MARKETS), "fragment": "campo 'markets' ausente"},
 		{"label": "dono que não é mercado", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS] = {"7": data[MarketBook.KEY_MARKETS]["1"]}, "fragment": "o ID de um dono do tipo 'market'"},
 		{"label": "assentamento desconhecido", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_SETTLEMENT] = "nowhere", "fragment": "assentamento inválido ou repetido"},
-		{"label": "bem a menos", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS].erase("tool"), "fragment": "esperados exatamente os 10 bens"},
+		{"label": "bem a menos", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS].erase("tool"), "fragment": "bens negociados em 'test_settlement_a' (faltam: tool)", "code": EconomyCodes.SAVE_GOODS_CHANGED},
 		{"label": "preço fora da faixa", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS]["bread"][MarketBook.KEY_PRICE] = 31, "fragment": "'price' deve ser um inteiro de 5 a 30"},
 		{"label": "preço com fração", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS]["bread"][MarketBook.KEY_PRICE] = 12.5, "fragment": "'price' deve ser um inteiro"},
 		{"label": "histórico longo demais", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS]["bread"][MarketBook.KEY_HISTORY] = [10, 10, 10, 10, 10, 10, 10, 10], "fragment": "lista de 1 a 7 preços"},
@@ -193,6 +193,6 @@ func test_the_market_state_survives_json_and_invalid_data_is_refused() -> void:
 		mutate.call(data)
 		var result: Result = restored.markets.load_from(data)
 		assert_false(result.ok, "%s: deveria falhar." % test_case["label"])
-		assert_eq(result.code, EconomyCodes.INVALID_SAVE, test_case["label"])
+		assert_eq(result.code, test_case.get("code", EconomyCodes.INVALID_SAVE), test_case["label"])
 		assert_string_contains(result.message, test_case["fragment"], test_case["label"])
 		assert_eq(restored.markets.serialize(), good, "%s: o livro continua como estava." % test_case["label"])
