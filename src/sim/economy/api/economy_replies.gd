@@ -299,8 +299,13 @@ class GoodQuery:
 	var weight: int
 	## A categoria do bem (`goods.json`), só para exibir (protótipo do inventário 2.0).
 	var category: String
+	## A ferramenta por tipo e nível (contrato 18.14, R1 a R3 e R19): `tool_kind` e `tool_level` (vazio e 0 no bem que não é ferramenta com tipo), `work_time_bp` (10000 = 100% do tempo da coleta) e `yield_bonus` (unidades somadas ao rendimento do nó).
+	var tool_kind: String
+	var tool_level: int
+	var work_time_bp: int
+	var yield_bonus: int
 
-	func _init(query_result: Result, queried_good_id: String = "", relieved_need_id: String = "", relief: int = 0, value: int = 0, unit_weight: int = 0, good_category: String = "") -> void:
+	func _init(query_result: Result, queried_good_id: String = "", relieved_need_id: String = "", relief: int = 0, value: int = 0, unit_weight: int = 0, good_category: String = "", kind_of_tool: String = "", level_of_tool: int = 0, time_bp: int = GoodDef.FULL_WORK_TIME_BP, bonus: int = 0) -> void:
 		result = query_result
 		good_id = queried_good_id
 		need_id = relieved_need_id
@@ -308,6 +313,10 @@ class GoodQuery:
 		base_value = value
 		weight = unit_weight
 		category = good_category
+		tool_kind = kind_of_tool
+		tool_level = level_of_tool
+		work_time_bp = time_bp
+		yield_bonus = bonus
 
 
 ## `peek_goods_for_need`: os bens que aliviam a necessidade, por `good_id` crescente (lista vazia se nenhum).
