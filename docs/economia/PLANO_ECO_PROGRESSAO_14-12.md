@@ -8,8 +8,8 @@
 |---|---|---|
 | ECO-1 economia comercial | direção e emendas aprovadas (E1-0, #386); E1-1 a E1-3 juntadas no `main` (#387 a #389; não mudam o jogo) | E1-4 e E1-5, que Arthur testa antes |
 | ECO-2 primeiro ciclo | coleta nova no `main`; comprar, fabricar, vender e aprender funcionam | seção 4 |
-| ECO-3 materiais | piloto autorizado (15/12): bronze, ferro e aço (seções 5 e 7); a pedra é o material das ferramentas | fatias S3 a S7 (seção 8) |
-| ECO-4 ferramentas | picareta e machado por tipo e nível, autorizados (15/12); contrato 18.14 em `CONTRATO_18-14_PROPOSTA_15-12.md` | fatias S0 a S2, inertes; dados na S3 |
+| ECO-3 materiais | piloto autorizado (15/12): bronze, ferro e aço (seções 5 e 7); a pedra é o material das ferramentas | S3a e S3b em construção; ferro, aço e a medição no robô depois (seção 8) |
+| ECO-4 ferramentas | picareta e machado por tipo e nível, autorizados (15/12); contrato 18.14 em `CONTRATO_18-14_PROPOSTA_15-12.md` | código inerte aberto em rascunho: #395, #396, #397, #400, #401 e #403; dados na S3 |
 | ECO-5 equipamentos | espada e duas armaduras; a arte tem a pesada aceita em bronze, ferro e aço | armadura média e peça de cabeça |
 | ECO-6 a 8 | direção registrada (seção 9) | decisões futuras |
 
@@ -139,16 +139,18 @@ Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em 
 | Fatia | O que é | Tamanho | Depende de |
 |---|---|---|---|
 | S0 | texto do contrato 18.14 (proposta; vai a Arthur antes de `docs/modules`) | P | nada |
-| S1a, S1b | E4-1, ferramenta por tipo e nível: carregadores do bem e do nó; depois a coleta (melhor da mochila, recusa "ferramenta fraca", tempo e rendimento) | M + M | S0 |
-| S2a, S2b | E3-1, receita do jogador com saída em bem (uma entrada): receita e leitura (character); sessão da oficina, porta de entrega e save (economy) | M + M | S1b |
-| S3 | ligação dos dados: pedra e bronze (nós pedem tipo e nível; mercado A vende a pedra; fundir e forjar a picareta de bronze) | M | S1, S2 |
-| S4a | recusa clara em pt-BR de save antigo quando o mercado ganha bem novo (código próprio, frase fixa na tela, arquivo do slot e jogo em andamento intactos) | P | nada (entra antes da S3) |
+| S1a, S1b, S1c | E4-1, ferramenta por tipo e nível: carregadores do bem e do nó (#396); a coleta pela melhor da mochila, com a recusa "ferramenta fraca", o tempo e o rendimento (#400); e a exceção da regra de produção, para a ferramenta por nível existir sem receita de NPC (#403, regra R21) | M + M + P | S0 |
+| S2a, S2b | E3-1, receita do jogador com saída em bem (uma entrada): receita e leitura no `character` (#397); sessão da oficina, porta de entrega e save na economia (#401; 88% do tamanho é teste, acima do teto e registrado) | M + M | S1b |
+| S3a, S3b | ligação dos dados: pedra e bronze. S3a: os dois bens, o mercado, o nó de minério que pede picareta, fundir e forjar a picareta de bronze e o teste do ciclo. S3b: a oficina antiga mostra a receita de bem (4 pontos de texto) | M + P | S1, S2, S1c |
+| S4a | recusa clara em pt-BR de save antigo quando o mercado ganha bem novo (código próprio, frase fixa na tela, arquivo do slot e jogo em andamento intactos; #395) | P | nada (entra antes da S3) |
 | S4b | E3-0, o save antigo ABRE com o bem novo (precondição de integrar QUALQUER bem novo ao `main`; precisa da aprovação de Arthur) | M | S3 |
-| S5 | ferro: minério e barra, nó novo (PR de `pois.json` só com o ponto novo), picareta de ferro | M | S3 |
+| S5a, S5b | ferro. S5a: só o ponto do nó, em PR próprio de `pois.json` para o Maestro (#402; tipo `ore_node`, a 88 m do assentamento C). S5b: minério e barra de ferro, o nó novo (pede picareta nível 2) e a picareta de ferro | P + M | S3 |
 | S6 | aço e machados, só dados | P | S5 |
 | S7 | medição do ciclo inteiro no robô, com a economia nova | M | S6 |
 
 **Saves (política aprovada pelo Maestro em 15/12):** o piloto isolado não espera a E3-0, mas ela é pré-condição de integrar QUALQUER bem novo ao `main`. Até lá: recusa clara em pt-BR de save antigo (S4a: texto novo, não a mensagem técnica), nada alterado em silêncio, e a cópia de teste grava em pasta própria (do Maestro). Os códigos `ore` e `metal` **não mudam** (só o nome mostrado). O bem genérico `tool` fica para a manutenção dos locais dos NPCs: só o jogador coleta em nós.
+
+**O que a S3a encontrou ao ligar os dados (15/12):** (1) a regra de dados "todo bem é produzido por exatamente uma receita de NPC" recusava a picareta; virou a regra R21 (zero ou uma receita para o bem com `tool_kind`) e a S1c a implementa; (2) um teste exige uma linha de aparência de caravana (`cargo` em `data/presentation/caravan_routes.json`, cor e forma) para todo bem da economia: cada bem novo ganha a sua, só apresentação, nenhum dado de NPC; (3) três testes de tela exigem uma imagem em `assets/ui/itens/` para todo bem: a Arte tem os ícones das quatro picaretas em rascunho e a UX/UI os integra depois do aceite do padrão por Arthur, então esses três ficam vermelhos de propósito até lá; (4) o estado inicial do jogo muda (dois bens e seis linhas de mercado novos), então cinco testes de hash literal ficam vermelhos de propósito: nenhum valor é regravado sem a autorização específica de Arthur (DEC-175).
 
 ## 9. Equipamento, profissões, propriedades e automação
 
@@ -161,8 +163,8 @@ Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em 
 | Frente | O que o piloto precisa |
 |---|---|
 | Maestro | juntar o #386 e as fatias; registrar ECO-3 e ECO-4 como proposta na fila; atributos de combate por material |
-| Arte | o Maestro pede à Arte 3 amostras de estilo para Arthur escolher; a lista de ícones (8 ferramentas, minério de ferro, barras) só depois da escolha |
-| UX/UI | nenhuma tela até a S3 ter dados; depois, no visual B: nível da ferramenta, requisito do nó e receitas com saída em bem. A oferta de venda já chega da leitura com a queda (E1) |
+| Arte | ids combinados: `pickaxe_stone`, `pickaxe_bronze`, `pickaxe_iron` e `pickaxe_steel` (níveis 1 a 4), depois `axe_*` na mesma linguagem; ícones das picaretas em rascunho, entregues à UX/UI com SHA-256 depois do aceite do padrão por Arthur; `iron_ore`, `iron_bar` e `steel_bar` só quando a S5b e a S6 chegarem |
+| UX/UI | integrar os PNG da Arte (os três testes de imagem de bem esperam por isso); o texto da oficina para receita de bem (S3b, no mínimo, na oficina antiga) e, no visual B, o nível da ferramenta, o requisito do nó e as receitas com saída em bem. A oferta de venda já chega da leitura com a queda (E1) |
 
 ## 11. Decisões que dependem de Arthur
 

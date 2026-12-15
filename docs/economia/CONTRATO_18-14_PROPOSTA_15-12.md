@@ -44,6 +44,10 @@ Estado: proposta da frente Economia (15/12/2026) para a aprovação de Arthur, p
 - R19. A leitura dos nós traz `tool_kind`, `min_tool_level` e `tool_good_id` (os que houver); a dos bens, `tool_kind`, `tool_level`, `work_time_bp` e `yield_bonus`; a das receitas, a saída em bem. A tela (UX/UI) só lê.
 - R20. Texto novo `gather.tool_level_too_low` (o texto final é da UX/UI).
 
+**Produção de NPC e consequências de dados de todo bem novo**
+- R21. O bem com `tool_kind` fica fora da regra "todo bem é produzido por exatamente uma receita de NPC": zero ou uma receita é válido; duas ou mais, dado inválido (arquivo, item e campo). O bem sem `tool_kind` (o `tool` genérico incluso) segue exigindo exatamente uma. Sem R21 a picareta nem carrega, porque o jogador a compra ou a fabrica e nenhum NPC precisa produzi-la.
+- R22. Todo bem novo pede, nos testes de hoje, uma linha de aparência em `cargo` de `data/presentation/caravan_routes.json` (cor e forma, só apresentação; não é dado de NPC) e uma imagem em `assets/ui/itens/` (da Arte, integrada pela UX/UI).
+
 ## 3. O que NÃO muda
 Desgaste e reparo (fora do piloto); o bem `tool` e tudo que o usa nos NPCs (`site_upkeep`, `forge_tool`, mercados e rotas); a regra de dinheiro (só nascem `game_start` e `external_trade`); o contrato 18.13; a perícia de coleta (faixas de `gather_tiers.json`); qualquer código por material ou por ferramenta (tudo é dado).
 
@@ -63,4 +67,4 @@ Nós: `node_wood_a` pede machado nível 1; `node_ore_b`, picareta nível 1; o n�
 2. Quem mostra a recusa de save antigo em pt-BR (R14): a economia dá o código e o texto-chave; a tela é do Maestro.
 3. Receita com mais de uma entrada (madeira na fundição, carvão no aço): fora do piloto; entra depois sem quebrar R15.
 4. Ritmo de aprendizado da forja: decisão de Arthur; a medição isolada (4 para 16) só informa.
-5. Ícones e modelos: lista só depois da escolha de estilo da Arte (via Maestro).
+5. Ícones e modelos: ids combinados com a Arte (`pickaxe_stone`, `pickaxe_bronze`, `pickaxe_iron`, `pickaxe_steel`; depois `axe_*`); os PNG entram pela UX/UI depois do aceite do padrão por Arthur.
