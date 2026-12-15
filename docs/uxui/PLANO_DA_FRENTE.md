@@ -1,4 +1,4 @@
-# Plano da frente de UX/UI: panorama por interface e sequência (atualizado em 14/12/2026)
+# Plano da frente de UX/UI: panorama por interface e sequência (atualizado em 15/12/2026)
 
 Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não registra aceite e não libera tela nenhuma. Os marcos de Arthur (M1 combate, M2 personagem, M3 inventário, M4 economia) seguem valendo. Complementos: `KIT_DE_INTERFACE.md`, `MERCADO_2.md`, `OFICINA_E_COLETA.md`, `PREVIA_3D.md` e `DIAGNOSTICO_DAS_INTERFACES.md`.
 
@@ -17,7 +17,8 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 
 | Interface | Desenho | Código | Revisão | No `main` | Ativo | Aceite | Depende de | Próxima entrega |
 |---|---|---|---|---|---|---|---|---|
-| Identidade Clareira | R3 (11/12) | #377, rascunho | não | não | não | não | avaliação de Arthur | na versão de teste |
+| Identidade Clareira | R3 (11/12), **trocada em 15/12** | #377, rascunho | não | não | não | não | nada: vira etapa | o visual final passa a ser o B |
+| Identidade B | imagem de Arthur (15/12), alvo visual; `DIRECAO_VISUAL_B.md` | `ux-visual-b`, começando | não | não | não | não | marca, abas e lista (seção 6 da direção) | inventário na nova aparência, depois arrastar para equipar |
 | Inventário 2.0 (M3) | Livro (08/12), aparência agora R3 | no `main` no estilo do livro; R3 no #377, ajustado à maquete (14/12) | feita na junção | sim (#364) | sim; `LW_INVENTORY_CLASSIC=1` volta ao painel antigo | não | #377 | jogar com o R3 |
 | Coleta (M4) | barra sobre o recurso, I1 (11/12) | #371, rascunho, com o #376; vale com a regra uma a uma e metade do tempo (#383) | 14/12, achados corrigidos | não | não (tela antiga) | não | avaliação | na versão de teste |
 | Oficina (M4) | quadro B (08/12), aberta (11/12) | #372, rascunho (inclui o #371) | 14/12, achados corrigidos | não | não (tela antiga) | não | #371 antes | na versão de teste |
@@ -35,6 +36,7 @@ Proposta da frente `lw-uxui`. **Não substitui o roadmap do Maestro**, não regi
 
 Antes de tudo (prioridades de 14/12, item 18): fechar a primeira experiência de RPG completa e jogável, **sem ampliar o escopo** e sem novas alternativas visuais; o Mercado 2.0 só começa depois.
 
+0. **Atenção (15/12):** Arthur trocou o alvo visual (`DIRECAO_VISUAL_B.md`). Coleta e oficina continuam como estão (comportamento); a aparência delas segue o inventário B depois que ele existir.
 1. **Consolidar Clareira, inventário, coleta e oficina:** uma única versão de teste (a do Maestro, sem push) com #377, #371 e #372; avaliação de Arthur; correções; junção na ordem **#377, #371, #372** só com a aprovação dele; telas antigas como alternativa (`LW_*_CLASSIC=1`) por um tempo.
 2. **Mercado 2.0** (`MERCADO_2.md`, seção 9).
 3. Prévia 3D, personagem, equipamentos e atributos.

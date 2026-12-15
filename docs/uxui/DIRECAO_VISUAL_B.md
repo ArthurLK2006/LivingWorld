@@ -1,0 +1,47 @@
+# Direção visual B (Arthur, 15/12/2026)
+
+Registro do que Arthur decidiu em 15/12 ao mandar uma imagem de inventário. **Vale como alvo visual, não como aceite da implementação.** Substitui a identidade "Clareira" (R3, 11/12) no que ela decidia. A imagem não está no repositório (público); fica só no computador de Arthur e no meu, em `~/LivingWorld-UX-Referencias/direcao_b_inventario_15-12.webp`.
+
+## 1. O que Arthur decidiu
+
+Ele partiu do inventário que o jogo tem hoje, melhorou numa imagem e disse que é "exatamente isso que eu busco". O que a imagem traz e ele quer:
+
+| Parte | Decisão |
+|---|---|
+| Identidade | a mesma organização e o mesmo acabamento **para todas as telas** do jogo |
+| Barra de cima | Inventário, Equipamentos, Habilidades, Missões, Mapa, Diário (e talvez Estatísticas, ou outra coisa útil); serve para pular entre telas com o mouse ou as setas, além dos atalhos de tecla (ex.: M abre o mapa) |
+| Título central | a placa que diz "Opção B" passa a dizer **Inventário** |
+| Marca | o "Living World" do canto de cima à esquerda **pode ser a marca definitiva** (decide Arthur, com a Arte) |
+| Equipamento | prévia da personagem, casas Cabeça, Ombros, Capa, Tronco, Arma, Mãos, Pernas, Botas |
+| Atributos | Vida, Defesa, Ataque e Movimento ficam; talvez ganhem companhia (na mochila ou na barra de cima) |
+| Mochila | Tudo, Equipamentos, Consumíveis, Recursos, Missão (itens de missão); ordenar, buscar, grade e ficha embaixo |
+| Equipar | **arrastar** a peça da mochila até a casa dela (mãos, pernas...) |
+
+## 2. O que sai da imagem
+
+- "Opção B" (vira Inventário).
+- Tudo que parece controle de videogame: os botões LB e RB, a faixa de baixo com A, X, Y, LT, RT, B e o "A" dentro do botão Equipar. Arthur joga no computador.
+
+## 3. O que não entra (regra "não inventar")
+
+- **Números de Vida, Defesa, Ataque e Movimento**: o jogo ainda não tem combate. As quatro casas aparecem como na imagem, mas com "—" até a simulação fornecer o valor. A imagem mostra números de exemplo.
+- **Telas que não existem** (Habilidades, Missões, Mapa, Diário, Equipamentos, Estatísticas): a barra mostra o nome, apagado e com "em breve". Nenhuma tela é inventada para preencher.
+- Só aparecem itens e bens que o jogo tem.
+
+## 4. Ferramentas com níveis (pedido para a Economia, não é da interface)
+
+Arthur quer ferramentas que progridem como as armaduras: picareta de pedra, machado de pedra e assim por diante, **cada uma um item separado** (não um conjunto "Ferramenta" com tudo junto), comprada ou fabricada, cada nível pedindo minérios novos. Hoje o jogo tem um único bem "Ferramenta". A interface vai mostrar o que os dados disserem; a lista, os níveis e as receitas são da Economia (que está pausada nisso até o aceite da primeira experiência).
+
+## 5. Como a frente vai fazer
+
+1. Ramo novo `ux-visual-b`, empilhado sobre o #377: o #377 deixa de ser o visual final.
+2. Primeiro o inventário, em duas entregas: aparência e estrutura; depois o arrastar.
+3. Componente comum nasce com o segundo uso (regra do Maestro): nada de kit antecipado. Coleta, oficina e mercado adotam a identidade quando o inventário estiver aceito.
+4. Imagens da Arte entram pelo manifesto de licenças; o que for desenhado em código fica como provisório. A marca "Living World" é recriada em código até a Arte desenhar a definitiva.
+5. Sem janela do Godot: a conferência é a árvore de controles redesenhada ao lado da imagem. Uma foto real da tela só com autorização de Arthur para aquela execução.
+
+## 6. Em aberto (decisão de Arthur)
+
+- A marca "Living World" é a definitiva? Quem desenha a versão final?
+- O que cada aba da barra de cima mostrará quando existir (principalmente "Equipamentos", que hoje já está dentro do Inventário) e se entra "Estatísticas".
+- A lista (livro-razão) continua como alternativa à grade? A imagem só mostra a grade; por ora ela fica como botão pequeno.

@@ -2,6 +2,8 @@
 
 Identidade visual compartilhada do Living World. Arthur escolheu a maquete **R3 "Clareira"** e o indicador **I1** em 11/12. Está implementada em rascunho (#377 o tema, #371 a coleta, #372 a oficina). **Vira padrão quando Arthur validar jogando.** Antes dela valia o "Livro do mercador" (08/12): a organização do Inventário 2.0 continua a mesma; o que mudou foi a aparência.
 
+> **15/12/2026: o alvo visual mudou.** Arthur mandou uma imagem de inventário como alvo de todas as telas (`DIRECAO_VISUAL_B.md`). Este kit descreve a Clareira que está no código (#377, #371, #372) até a nova identidade ser implementada (ramo `ux-visual-b`); os valores abaixo serão trocados por ela.
+
 Regra do Maestro: componente comum **nasce com o segundo uso**. Sem motor de interface paralelo, sem classe-base de tela.
 
 ## 1. Três níveis de interface (direção de Arthur, 14/12)
