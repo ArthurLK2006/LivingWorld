@@ -2,7 +2,7 @@
 
 Origem, licença, tamanho e SHA-256 de **todo** arquivo versionado em `assets/ui/`. O teste `tests/unit/test_ui_assets_manifest.gd` falha se um arquivo ficar sem registro, mudar de conteúdo ou sumir. Os `.import` são gerados pelo Godot e não entram na tabela.
 
-Total: **23 arquivos, 3.040.063 bytes** (letras 1.798.333; imagens de itens 775.722; imagens da personagem 418.028; texturas 47.980).
+Total: **27 arquivos, 3.255.618 bytes** (letras 1.798.333; imagens de itens 991.277; imagens da personagem 418.028; texturas 47.980).
 
 ## 1. Letras
 
@@ -51,6 +51,15 @@ As imagens com `_provisorio` no nome são provisórias: valem até a Arte entreg
 | `assets/ui/itens/item_armor_light_provisorio.png` | 61792 | `0025a797c402c030b7b7ceb32bb9994927aa15cdcdb16766ea3a2894ee03201c` | D: `torso_arms.glb`, aparado e recolorido em couro |
 | `assets/ui/personagem/guerreira_com_espada_provisorio.png` | 216576 | `93285f7d9c614f837089c6566b3db1be87d36149564d80bf1a3316e2e8d601a7` | D: as sete peças |
 | `assets/ui/personagem/guerreira_sem_espada_provisorio.png` | 201452 | `cf2db4bddd933f403ddd273ae70f3318e403e96904a3ae5685f02837a5f7b70a` | D: as seis peças do corpo |
+
+**Origem A (Arte), picaretas do piloto, 15/12/2026:** terceira origem, fora de `tools/uxui/render_inventory_art.py`. Os quatro ícones das picaretas (`pickaxe_stone`, `pickaxe_bronze`, `pickaxe_iron`, `pickaxe_steel`, os ids da Economia; 512x512 RGBA, fundo transparente) vêm de `~/LivingWorld-ArtDirection/40_ferramentas_15-12/entrega_uxui/` (pasta local da Arte, fora do repositório). Segundo a lista da Arte, são render próprio dela (gerador Living World, Blender, Cycles CPU, semente 0), no padrão dos dez bens (mesma câmera, luz e contorno), sem download e sem modelo, textura ou fonte de terceiros. Segundo a Arte, Arthur aceitou o padrão das quatro picaretas em 15/12/2026 (relato dela, sem registro próprio ainda). Cópia sem alteração: o SHA-256 de cada uma é o da lista `SHA256_picaretas_15-12.txt` da Arte. Só `pickaxe_stone` e `pickaxe_bronze` entram no primeiro trecho jogável; `pickaxe_iron` e `pickaxe_steel` esperam as fatias de ferro e aço da Economia. Os machados (`axe_*`) ainda não existem.
+
+| Arquivo | Bytes | SHA-256 | Origem |
+|---|---|---|---|
+| `assets/ui/itens/pickaxe_stone.png` | 56328 | `a34d061d6842180db0e2334100aa11e2d6895b00b1354a292f379fefe9c5dde2` | A: ícone da Arte (gerador Living World), bem `pickaxe_stone` (picareta de pedra) |
+| `assets/ui/itens/pickaxe_bronze.png` | 59062 | `cf50d23c0aea981e5863aa850c5d8d6c2826a39bd96d9178a3ae564915153c40` | A: ícone da Arte (gerador Living World), bem `pickaxe_bronze` (picareta de bronze) |
+| `assets/ui/itens/pickaxe_iron.png` | 52186 | `d2defa62002c41ef22559042141d573abbc170d2db71e8da8ad418e3e6a12db6` | A: ícone da Arte (gerador Living World), bem `pickaxe_iron` (picareta de ferro) |
+| `assets/ui/itens/pickaxe_steel.png` | 47979 | `d3c22bfcf3582766ee60504f0d2cb241e39afb70f0e02a73d85a968696b0acca` | A: ícone da Arte (gerador Living World), bem `pickaxe_steel` (picareta de aço) |
 
 SHA-256 das peças de origem (iguais aos do manifesto da Arte):
 
