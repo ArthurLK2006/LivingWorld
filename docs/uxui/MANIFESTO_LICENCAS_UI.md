@@ -2,7 +2,7 @@
 
 Origem, licença, tamanho e SHA-256 de **todo** arquivo versionado em `assets/ui/`. O teste `tests/unit/test_ui_assets_manifest.gd` falha se um arquivo ficar sem registro, mudar de conteúdo ou sumir. Os `.import` são gerados pelo Godot e não entram na tabela.
 
-Total: **30 arquivos, 3.648.182 bytes** (letras 2.082.052; imagens de itens 1.100.122; imagens da personagem 418.028; texturas 47.980).
+Total: **40 arquivos, 4.764.704 bytes** (letras 2.082.052; imagens de itens 2.216.644; imagens da personagem 418.028; texturas 47.980).
 
 ## 1. Letras
 
@@ -37,6 +37,8 @@ Todas geradas **neste projeto**, por `tools/uxui/render_inventory_art.py` (Blend
 
 **Origem A (Arte), 15/12/2026:** as três miniaturas sem sufixo (`item_sword.png`, `item_armor_light.png`, `item_armor_heavy.png`, 512x512) vêm de `~/LivingWorld-ArtDirection/29_miniaturas/png/` (script `gerar.sh`), obra da frente de Arte gerada pela LWAE a partir dos modelos aprovados, sobre o corpo CC0 da Quaternius. Segundo a Arte, Arthur as aprovou em 15/12/2026 (relato dela, sem registro próprio ainda). Cópia sem alteração (mesmo SHA-256 da origem). O jogo usa `<id>.png` antes de `<id>_provisorio.png`; os três provisórios correspondentes continuam aqui: só se apaga arquivo com autorização escrita de Arthur.
 
+**Origem A (Arte), dez bens, 15/12/2026:** as dez miniaturas dos bens (`grain`, `flour`, `bread`, `wood`, `plank`, `ore`, `metal`, `wool`, `fabric`, `tool`; 512x512 RGBA, fundo transparente) vêm da mesma pasta, `~/LivingWorld-ArtDirection/29_miniaturas/png/` (renders de 08/12/2026 do `gerar.sh`, mesma câmera, luz e contorno das três). Segundo o `LEIA-ME.md` da Arte, geometria, paleta e alfabeto da prancha são do projeto, sem nenhum modelo, textura ou fonte de terceiros. Segundo a Arte, Arthur as aprovou em 15/12/2026 ("Aprovar os dez", no chat dela; relato dela, sem registro próprio ainda). Cópia sem alteração: o SHA-256 de cada uma é o da lista `29_miniaturas/amostras_15-12/SHA256_dez_bens_aprovados_15-12.txt` da Arte. A moeda (`moeda.png`) **não** entra: não foi aprovada. Os dez provisórios correspondentes continuam aqui: só se apaga arquivo com autorização escrita de Arthur.
+
 As imagens com `_provisorio` no nome são provisórias: valem até a Arte entregar as miniaturas oficiais e Arthur aprovar. **Nenhuma delas é arte oficial.** As duas texturas (`pergaminho.webp` e `couro.webp`) não levam o sufixo, mas têm o mesmo estatuto: provisórias, sem aceite visual de Arthur; nada no jogo as usa hoje.
 
 | Arquivo | Bytes | SHA-256 | Origem |
@@ -60,6 +62,16 @@ As imagens com `_provisorio` no nome são provisórias: valem até a Arte entreg
 | `assets/ui/itens/item_sword.png` | 42127 | `830c5d92cd9789e5d716fd19c967b87d946e1a717477c9c6208bfe70129a1292` | A: miniatura oficial da Arte (LWAE), `espada_larga.glb` |
 | `assets/ui/itens/item_armor_light.png` | 110878 | `e4e6a44b5fb7098968f9ae7c0704ebf2a4d0803a5800b9ec61be8c0960ddd2aa` | A: miniatura oficial da Arte (LWAE), armadura leve de bronze da mulher |
 | `assets/ui/itens/item_armor_heavy.png` | 171395 | `61bb81494d26faa43ba774e1310e31eac69c7017c8ac2ec5dc9f487881cb1dac` | A: miniatura oficial da Arte (LWAE), armadura pesada |
+| `assets/ui/itens/grain.png` | 143264 | `f1b711ec81c111457ce3ad57e7d10f1ed4df7a7f041d55cd2218ca565ae2d897` | A: miniatura oficial da Arte (LWAE), bem `grain` |
+| `assets/ui/itens/flour.png` | 120465 | `4ec96c9f9065bc5d0ae1d0e7b42f297d236eae6a416659daf60b088af6b76fba` | A: miniatura oficial da Arte (LWAE), bem `flour` |
+| `assets/ui/itens/bread.png` | 126385 | `2fc14eec51db73ef33005ccf52665d76357e9cf909edd27d1903a8876fb5c6f4` | A: miniatura oficial da Arte (LWAE), bem `bread` |
+| `assets/ui/itens/wood.png` | 102722 | `0f0166cab486746157afc6ede25594c281b7ce6a600572bb3efa210f5ebecc71` | A: miniatura oficial da Arte (LWAE), bem `wood` |
+| `assets/ui/itens/plank.png` | 81453 | `ae02d7054604f954620ce5a6c59f27416cf0c9f4e2ef77836d2ab4e4ece15c0f` | A: miniatura oficial da Arte (LWAE), bem `plank` |
+| `assets/ui/itens/ore.png` | 120818 | `c083c9508a9ffad88ef046a8fffb4fb8883d5d21254d232d58182b7cd3619357` | A: miniatura oficial da Arte (LWAE), bem `ore` |
+| `assets/ui/itens/metal.png` | 68569 | `43ab14be2b90ec70d7f378cf1accbce4c09d93f19c4fa8cc89a8afe3b6a8d9d8` | A: miniatura oficial da Arte (LWAE), bem `metal` |
+| `assets/ui/itens/wool.png` | 183270 | `e63940a8b0624806628af357e93d2fb93dd7892dca9b4e1d76f1d1e3a2e45585` | A: miniatura oficial da Arte (LWAE), bem `wool` |
+| `assets/ui/itens/fabric.png` | 110021 | `215b595de968f51bb8442d2bd1b725d06739c0b11a41b42b887b6e298b70797b` | A: miniatura oficial da Arte (LWAE), bem `fabric` |
+| `assets/ui/itens/tool.png` | 59555 | `26d2f85d7efd969a212ee4fc99440b51f4def26dd0fe7c6aa517da1b3292483c` | A: miniatura oficial da Arte (LWAE), bem `tool` (martelo genérico; a Economia vai separar picaretas e machados por nível, então pode ser trocado) |
 | `assets/ui/personagem/guerreira_com_espada_provisorio.png` | 216576 | `93285f7d9c614f837089c6566b3db1be87d36149564d80bf1a3316e2e8d601a7` | D: as sete peças |
 | `assets/ui/personagem/guerreira_sem_espada_provisorio.png` | 201452 | `cf2db4bddd933f403ddd273ae70f3318e403e96904a3ae5685f02837a5f7b70a` | D: as seis peças do corpo |
 
