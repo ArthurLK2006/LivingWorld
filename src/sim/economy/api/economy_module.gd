@@ -335,16 +335,18 @@ func set_forge_delivery_port(port: ForgeDeliveryPort) -> void:
 
 ## A PARTIDA da sessão de produção do jogador (LW-148 T2b; 18.11), feita pelo `Crafting`: guarda a atividade `craft` e devolve o minuto em que ela termina (`ends_minute`). `recipe_id` e `item_def_id` são textos opacos, e `quantity` e `duration_minutes` são os da receita, que a PONTE lê no `character` (a economia só os confere como número). O bem NÃO sai do inventário agora.
 ## Com FALHA DE INTEGRIDADE recusa com `ECON_INTEGRITY_FAULT`, sem mudar nada. Depois confere, nesta ordem: dono aberto e bem forjável (`ECON_UNKNOWN_OWNER`, `ECON_OWNER_CLOSED`, `ECON_NOT_FORGEABLE`), `ECON_BAD_QUANTITY`, `ECON_BAD_DURATION`, `ECON_DATA_INVALID` (texto vazio), `ECON_ACTIVITY_BUSY` (uma atividade por vez, de qualquer tipo) e as falhas de bens; nada muda se falha. Receita conhecida e estação ao alcance são da ponte.
-func request_start_craft(owner_id: int, recipe_id: String, good_id: String, quantity: int, item_def_id: String, duration_minutes: int) -> ActivityReplies.ActivityResult:
+## SAÍDA EM BEM (E3-1; 18.14, R15 e R16): `output_good_id` e `output_quantity` (vazio e 0 = a sessão de item de sempre) guardam na sessão o bem que a conclusão cria no lugar do item; EXATAMENTE UM entre `item_def_id` e `output_good_id` (`ECON_DATA_INVALID`), o bem de saída existente (`ECON_UNKNOWN_GOOD`), quantidade de 1 ou mais (`ECON_BAD_QUANTITY`) e a saída diferente da entrada (`ECON_DATA_INVALID`); as outras conferências e a ordem são as de sempre.
+func request_start_craft(owner_id: int, recipe_id: String, good_id: String, quantity: int, item_def_id: String, duration_minutes: int, output_good_id: String = "", output_quantity: int = 0) -> ActivityReplies.ActivityResult:
 	if not _integrity_fault.is_empty():
 		return ActivityReplies.ActivityResult.new(_blocked("request_start_craft"))
 	if _clock == null:
 		return ActivityReplies.ActivityResult.new(Result.failure(EconomyCodes.DATA_INVALID, "EconomyModule.request_start_craft: módulo sem setup (sem relógio); esperado um módulo registrado no World."))
-	return Crafting.new(_state).start(owner_id, recipe_id, good_id, quantity, item_def_id, duration_minutes, _now())
+	return Crafting.new(_state).start(owner_id, recipe_id, good_id, quantity, item_def_id, duration_minutes, _now(), output_good_id, output_quantity)
 
 
 ## O FIM da sessão de produção (LW-148 T2b; 18.11), feito pelo `Crafting` em UMA chamada de SETE passos (a guarda de entrada vem antes): confere a sessão, a porta e o `can_deliver`; cria o item pela porta (`deliver`); destrói o material (`forged`: o ponto de confirmação) e, se a destruição falhar, DESFAZ a criação (`undo_deliver`, `ECON_FORGE_FAILED`, sessão mantida); registra a proficiência (`record_use`) só depois; encerra a atividade e publica o `GoodsForged` UMA vez. Um segundo pedido é `ECON_NO_ACTIVITY`.
 ## Guarda de entrada: com FALHA DE INTEGRIDADE recusa com `ECON_INTEGRITY_FAULT`, sem mudar nada. A dupla falha (a destruição e o desfazer) e o `deliver` sem resultado utilizável ENCERRAM a sessão, registram a falha de integridade (`peek_integrity_fault`) e devolvem `ECON_INTEGRITY_FAULT`. Outras falhas: `ECON_NO_ACTIVITY`, `ECON_ACTIVITY_NOT_DONE`, `ECON_NO_DELIVERY` e as que a porta e os bens devolvem; nos passos 1 a 4 nada muda e a sessão fica.
+## SAÍDA EM BEM (E3-1; 18.14, R17): a sessão de uma receita de bem NÃO cria instância: confere pela porta (`can_record_recipe_use`, com o peso dos bens depois da conclusão) e a capacidade dos bens (`ECON_CAPACITY_EXCEEDED`; nada muda e a sessão fica), destrói a entrada (`forged`), cria a saída (`produced`; falha aqui é falha de integridade) e registra o uso da perícia (`record_recipe_use`; se falhar a conclusão vale). O `GoodsForged` sai como sempre, com `item_def_id` vazio.
 func request_finish_craft(owner_id: int) -> ActivityReplies.CraftResult:
 	if not _integrity_fault.is_empty():
 		return ActivityReplies.CraftResult.new(_blocked("request_finish_craft"))

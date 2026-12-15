@@ -1,7 +1,7 @@
 class_name ActivityBook
 extends RefCounted
 ## O livro da atividade do jogador (LW-160c1; docs/modules/economy.md, 18.10): NO MÁXIMO UMA por dono do tipo `player`, com `kind` (`gather` e, desde a LW-148 T2b, `craft`; `ACTIVITY_KINDS` é o ÚNICO lugar da lista), `target_id` (o `node_id` da coleta), `started_minute`, `ends_minute`, `tier_id` e `quantity` (já calculada na partida). Vale o RELÓGIO DA SIMULAÇÃO (pausar congela; jogo fechado não avança) e nada se perde nem se duplica: a entrega só acontecerá no comando de terminar (LW-160c2); este livro só GUARDA o estado.
-## Sem preço, dinheiro nem bem. O livro nasce VIRGEM (`is_pristine`) e o `serialize` devolve `{}`: a chave `activities` do save só existe para o livro que NÃO é virgem, e um jogo novo salva e entra no hash exatamente como antes (DEC-175; `save_version` segue 2). O save é um objeto `{"<owner_id>": {kind, target_id, started_minute, ends_minute, tier_id, quantity}}`, com o ID do dono EM TEXTO, por ID crescente, só com textos e inteiros. O `load_from` confere tudo o que o livro sabe sozinho (chaves, campos, tipos, faixas e o tipo de atividade) e é TUDO OU NADA;
+## Sem preço, dinheiro nem bem. O livro nasce VIRGEM (`is_pristine`) e o `serialize` devolve `{}`: a chave `activities` do save só existe para o livro que NÃO é virgem, e um jogo novo salva e entra no hash exatamente como antes (DEC-175; `save_version` segue 2). O save é um objeto `{"<owner_id>": {kind, target_id, started_minute, ends_minute, tier_id, quantity}}` (mais as chaves opcionais da `craft` e da coleta por tipo e nível, abaixo), com o ID do dono EM TEXTO, por ID crescente, só com textos e inteiros. O `load_from` confere tudo o que o livro sabe sozinho (chaves, campos, tipos, faixas e o tipo de atividade) e é TUDO OU NADA;
 ## o `validate` confere o livro contra o cadastro de donos e as definições (o dono existe, está aberto e é do tipo `player`; a coleta aponta um nó de `resource_nodes.json` e um patamar de `gather_tiers.json`). Duração e quantidade NÃO são conferidas contra os dados: um dado mudado entre dois builds não pode invalidar um save.
 
 const KEY_KIND: String = "kind"
@@ -18,6 +18,15 @@ const KEY_GOOD: String = "good_id"
 const KEY_ITEM_DEF: String = "item_def_id"
 const CRAFT_FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_STARTED, KEY_ENDS, KEY_TIER, KEY_QUANTITY, KEY_GOOD, KEY_ITEM_DEF]
 const CRAFT_TEXT_FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_TIER, KEY_GOOD, KEY_ITEM_DEF]
+## A linha `gather` de um nó por TIPO e NÍVEL (contrato 18.14, R11) pode ter, além dos campos da `gather`, `tool_good_id`: a ferramenta que a partida usou, chave NOVA e OPCIONAL gravada SÓ nessa linha. A `gather` sem ferramenta (nó da forma antiga) salva e carrega como antes, byte a byte, e a `craft` NUNCA aceita a chave (cai em "o campo não existe"). Chave presente e vazia, ou que não é texto, é save inválido. O bem da chave NÃO é conferido contra os dados (um build novo pode tê-lo tirado: quem lê é o `Gathering`, que então rende sem ferramenta).
+const KEY_TOOL: String = "tool_good_id"
+const GATHER_TOOL_FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_STARTED, KEY_ENDS, KEY_TIER, KEY_QUANTITY, KEY_TOOL]
+const GATHER_TOOL_TEXT_FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_TIER, KEY_TOOL]
+## A linha `craft` de uma receita com SAÍDA EM BEM (contrato 18.14, R15 e R16) pode ter, além dos campos da `craft`, `output_good_id` (o bem que a conclusão cria) e `output_quantity` (quantas unidades, 1 ou mais): chaves NOVAS e OPCIONAIS, SEMPRE JUNTAS e gravadas SÓ nessa linha. Nela o `item_def_id` fica VAZIO (a receita tem o item OU o bem, nunca os dois e nunca nenhum). A `craft` de item salva e carrega como antes, byte a byte, e a `gather` NUNCA aceita as chaves (caem em "o campo não existe"). Uma sem a outra, o bem vazio, tipo errado e a quantidade menor que 1 são save inválido. O bem da chave NÃO é conferido contra os dados (um build novo pode tê-lo tirado: tolerância, como a ferramenta da coleta).
+const KEY_OUTPUT_GOOD: String = "output_good_id"
+const KEY_OUTPUT_QUANTITY: String = "output_quantity"
+const CRAFT_OUTPUT_FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_STARTED, KEY_ENDS, KEY_TIER, KEY_QUANTITY, KEY_GOOD, KEY_ITEM_DEF, KEY_OUTPUT_GOOD, KEY_OUTPUT_QUANTITY]
+const CRAFT_OUTPUT_TEXT_FIELDS: Array[String] = [KEY_KIND, KEY_TARGET, KEY_TIER, KEY_GOOD, KEY_ITEM_DEF, KEY_OUTPUT_GOOD]
 ## Os tipos de atividade (18.10 e 18.11): `ACTIVITY_KINDS` é o ÚNICO lugar da lista.
 const ACTIVITY_GATHER: String = "gather"
 const ACTIVITY_CRAFT: String = "craft"
@@ -49,8 +58,13 @@ class ActivityRow:
 	## Só da `craft` (vazios na `gather`): o bem a destruir e o item a entregar.
 	var good_id: String
 	var item_def_id: String
+	## Só da `gather` de um nó por tipo e nível (vazio nas outras): a ferramenta que a partida usou; o total e as entregas da coleta se calculam por ela.
+	var tool_good_id: String
+	## Só da `craft` de uma receita com saída em BEM (vazio e 0 nas outras; 18.14, R16): o bem que a conclusão cria e quantas unidades. O `item_def_id` fica vazio nessa linha.
+	var output_good_id: String
+	var output_quantity: int
 
-	func _init(row_kind: String = "", row_target_id: String = "", row_started_minute: int = 0, row_ends_minute: int = 0, row_tier_id: String = "", row_quantity: int = 0, row_good_id: String = "", row_item_def_id: String = "") -> void:
+	func _init(row_kind: String = "", row_target_id: String = "", row_started_minute: int = 0, row_ends_minute: int = 0, row_tier_id: String = "", row_quantity: int = 0, row_good_id: String = "", row_item_def_id: String = "", row_tool_good_id: String = "", row_output_good_id: String = "", row_output_quantity: int = 0) -> void:
 		kind = row_kind
 		target_id = row_target_id
 		started_minute = row_started_minute
@@ -59,6 +73,9 @@ class ActivityRow:
 		quantity = row_quantity
 		good_id = row_good_id
 		item_def_id = row_item_def_id
+		tool_good_id = row_tool_good_id
+		output_good_id = row_output_good_id
+		output_quantity = row_output_quantity
 
 
 ## Virgem: ninguém tem atividade (o jogo novo, e todo jogo em que o jogador nunca coletou).
@@ -85,10 +102,12 @@ func has_activity(owner_id: int) -> bool:
 
 ## Guarda a atividade que acabou de partir; o dono que já tem uma NÃO a troca (falso e nada muda). A conta (duração, quantidade) e a conferência dos dados são do comando da 160c2.
 ## `good_id` e `item_def_id` só valem na `craft` (T2b); a conta e a conferência dos dados são do comando.
-func begin(owner_id: int, kind: String, target_id: String, started_minute: int, ends_minute: int, tier_id: String, quantity: int, good_id: String = "", item_def_id: String = "") -> bool:
+## `tool_good_id` (E4-1; contrato 18.14, R11) só vale na `gather` de um nó por tipo e nível (vazio = sem ferramenta guardada, como sempre foi).
+## `output_good_id` e `output_quantity` (E3-1; 18.14, R15 e R16) só valem na `craft` de uma receita com saída em BEM, SEMPRE juntos (vazio e 0 = a fabricação de item de sempre); a conferência é do comando (`Crafting.start`), e o `validate` do livro confere o que o save guardaria.
+func begin(owner_id: int, kind: String, target_id: String, started_minute: int, ends_minute: int, tier_id: String, quantity: int, good_id: String = "", item_def_id: String = "", tool_good_id: String = "", output_good_id: String = "", output_quantity: int = 0) -> bool:
 	if _rows.has(owner_id):
 		return false
-	_rows[owner_id] = ActivityRow.new(kind, target_id, started_minute, ends_minute, tier_id, quantity, good_id, item_def_id)
+	_rows[owner_id] = ActivityRow.new(kind, target_id, started_minute, ends_minute, tier_id, quantity, good_id, item_def_id, tool_good_id, output_good_id, output_quantity)
 	return true
 
 
@@ -106,6 +125,12 @@ func serialize() -> Dictionary:
 		if row.kind == ACTIVITY_CRAFT:
 			entry[KEY_GOOD] = row.good_id
 			entry[KEY_ITEM_DEF] = row.item_def_id
+		elif row.kind == ACTIVITY_GATHER and not row.tool_good_id.is_empty():
+			entry[KEY_TOOL] = row.tool_good_id
+		# As duas chaves da saída em bem saem JUNTAS e só na linha que as tem (a de item e a de coleta ficam com as chaves de sempre); numa linha de COLETA elas são gravadas de propósito, para o `validate` acusar o que o livro carrega por engano.
+		if not row.output_good_id.is_empty() or row.output_quantity != 0:
+			entry[KEY_OUTPUT_GOOD] = row.output_good_id
+			entry[KEY_OUTPUT_QUANTITY] = row.output_quantity
 		data[str(owner_id)] = entry
 	return data
 
@@ -165,10 +190,21 @@ func _read_row(owner_id: int, raw_row: Variant) -> String:
 	if typeof(raw_row) != TYPE_DICTIONARY:
 		return "esperado um objeto com %s" % ", ".join(FIELDS)
 	var entry: Dictionary = raw_row
-	# O tipo da atividade escolhe os campos EXATOS da linha (a `craft` tem dois a mais); tipo que não é texto ou é desconhecido cai na lista da `gather` e é recusado adiante.
+	# O tipo da atividade escolhe os campos EXATOS da linha (a `craft` tem dois a mais); tipo que não é texto ou é desconhecido cai na lista da `gather` e é recusado adiante. A chave opcional da ferramenta só abre a lista da `gather` com ela; na `craft` a lista é a da `craft` e a chave cai no "campo que não existe". As chaves opcionais da saída em bem (R15) só abrem a lista da `craft` com saída (basta UMA delas para abrir: a falta da outra é recusada adiante); na `gather` elas caem no "campo que não existe".
 	var is_craft: bool = typeof(entry.get(KEY_KIND)) == TYPE_STRING and entry[KEY_KIND] == ACTIVITY_CRAFT
-	var fields: Array[String] = CRAFT_FIELDS if is_craft else FIELDS
-	var text_fields: Array[String] = CRAFT_TEXT_FIELDS if is_craft else TEXT_FIELDS
+	var has_tool: bool = not is_craft and entry.has(KEY_TOOL)
+	var has_output: bool = is_craft and (entry.has(KEY_OUTPUT_GOOD) or entry.has(KEY_OUTPUT_QUANTITY))
+	var fields: Array[String] = FIELDS
+	var text_fields: Array[String] = TEXT_FIELDS
+	if has_output:
+		fields = CRAFT_OUTPUT_FIELDS
+		text_fields = CRAFT_OUTPUT_TEXT_FIELDS
+	elif is_craft:
+		fields = CRAFT_FIELDS
+		text_fields = CRAFT_TEXT_FIELDS
+	elif has_tool:
+		fields = GATHER_TOOL_FIELDS
+		text_fields = GATHER_TOOL_TEXT_FIELDS
 	for key: Variant in entry.keys():
 		if not fields.has(key):
 			return "o campo '%s' não existe" % str(key)
@@ -195,19 +231,30 @@ func _read_row(owner_id: int, raw_row: Variant) -> String:
 		return "'%s' está vazio" % KEY_TIER
 	var good_id: String = entry[KEY_GOOD] if is_craft else ""
 	var item_def_id: String = entry[KEY_ITEM_DEF] if is_craft else ""
+	var tool_good_id: String = entry[KEY_TOOL] if has_tool else ""
+	var output_good_id: String = entry[KEY_OUTPUT_GOOD] if has_output else ""
+	var output_quantity: int = EconomyJson.to_int(entry[KEY_OUTPUT_QUANTITY]) if has_output else 0
+	if has_tool and tool_good_id.is_empty():
+		return "'%s' está vazio" % KEY_TOOL
 	if is_craft and good_id.is_empty():
 		return "'%s' está vazio" % KEY_GOOD
-	if is_craft and item_def_id.is_empty():
+	if is_craft and not has_output and item_def_id.is_empty():
 		return "'%s' está vazio" % KEY_ITEM_DEF
+	if has_output and output_good_id.is_empty():
+		return "'%s' está vazio" % KEY_OUTPUT_GOOD
+	if has_output and not item_def_id.is_empty():
+		return "'%s' é '%s' numa linha com saída em bem; esperado vazio (a receita tem o item OU o bem)" % [KEY_ITEM_DEF, item_def_id]
 	if started_minute < 0:
 		return "'%s' é %d; esperado 0 ou mais" % [KEY_STARTED, started_minute]
 	if ends_minute < started_minute:
 		return "'%s' é %d; esperado %d ('%s') ou mais" % [KEY_ENDS, ends_minute, started_minute, KEY_STARTED]
 	if is_craft and quantity < 1:
 		return "'%s' é %d; esperado 1 ou mais" % [KEY_QUANTITY, quantity]
+	if has_output and output_quantity < 1:
+		return "'%s' é %d; esperado 1 ou mais" % [KEY_OUTPUT_QUANTITY, output_quantity]
 	if not is_craft and (quantity < 1 or quantity > ResourceNodeLoader.MAX_UNITS):
 		return "'%s' é %d; esperado de 1 a %d" % [KEY_QUANTITY, quantity, ResourceNodeLoader.MAX_UNITS]
-	_rows[owner_id] = ActivityRow.new(kind, target_id, started_minute, ends_minute, tier_id, quantity, good_id, item_def_id)
+	_rows[owner_id] = ActivityRow.new(kind, target_id, started_minute, ends_minute, tier_id, quantity, good_id, item_def_id, tool_good_id, output_good_id, output_quantity)
 	return ""
 
 

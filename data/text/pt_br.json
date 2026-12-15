@@ -101,6 +101,7 @@
 	"gather.started": "Você começa a coletar.",
 	"gather.finished": "Coleta concluída.",
 	"gather.tool_missing": "Você precisa de uma ferramenta para coletar aqui.",
+	"gather.tool_level_too_low": "Sua ferramenta é fraca demais para coletar aqui.",
 	"gather.node_empty": "Não há mais nada para coletar aqui por enquanto.",
 	"gather.busy": "Você já está coletando.",
 	"gather.too_heavy": "Você não consegue carregar mais nada.",

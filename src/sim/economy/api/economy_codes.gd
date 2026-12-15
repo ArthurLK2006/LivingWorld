@@ -40,6 +40,8 @@ const UNKNOWN_NODE: String = "ECON_UNKNOWN_NODE"
 const NOT_GATHERER: String = "ECON_NOT_GATHERER"
 const ACTIVITY_BUSY: String = "ECON_ACTIVITY_BUSY"
 const TOOL_MISSING: String = "ECON_TOOL_MISSING"
+## A ferramenta por tipo e nível (contrato 18.14, R8): o dono tem bem do tipo que o nó pede, mas o de MAIOR nível está abaixo do nível mínimo do nó. Fica na mesma etapa de `ECON_TOOL_MISSING` (a 4ª recusa da partida).
+const TOOL_LEVEL_TOO_LOW: String = "ECON_TOOL_LEVEL_TOO_LOW"
 const NODE_EMPTY: String = "ECON_NODE_EMPTY"
 const BAD_TIER: String = "ECON_BAD_TIER"
 const NO_ACTIVITY: String = "ECON_NO_ACTIVITY"
