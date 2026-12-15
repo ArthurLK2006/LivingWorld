@@ -35,6 +35,8 @@ const CODE_RECIPE_NOT_TEACHABLE: String = "CHARACTER_RECIPE_NOT_TEACHABLE"
 const CODE_ITEM_IN_USE: String = "CHARACTER_ITEM_IN_USE"
 ## `request_retract_forged_item` só desfaz a instância de MAIOR `item_id` do ator (a que a criação acabou de fazer; os IDs só crescem): qualquer outra é recusada com este código.
 const CODE_ITEM_NOT_NEWEST: String = "CHARACTER_ITEM_NOT_NEWEST"
+## Os dois métodos de uso por RECEITA (18.14, R17) só servem à receita de bem: a receita de item (que faz um item, não um bem) é recusada com este código.
+const CODE_RECIPE_NO_GOOD_OUTPUT: String = "CHARACTER_RECIPE_NO_GOOD_OUTPUT"
 ## `carry_capacity` negativo: o módulo não confere o peso (a ponte o confere antes; E1).
 const NO_CAPACITY: int = -1
 ## Orientação de quem acaba de nascer, em radianos. [HIP]
@@ -295,6 +297,18 @@ func request_retract_forged_item(actor_id: int, item_id: int) -> Result:
 func request_record_forging_use(actor_id: int, item_def_id: String) -> Result:
 	var access: Result = _ready_forge_access("request_record_forging_use", actor_id)
 	return _forge_commands.record_use(actor_id, item_def_id, request_use_skill) if access.ok else access
+
+
+## [PROPOSTA, contrato 18.14 (E3-1), R17] PORTA de entrega da receita de BEM (só o adaptador do `app` chama, ANTES de destruir a entrada): só CONFERE, sem escrever (nem estado, nem uso de habilidade, nem evento), tudo o que o `request_record_recipe_use` vai exigir, para ele não poder falhar depois da destruição: módulo pronto, ator (`CHARACTER_UNKNOWN_ACTOR`), receita existente (`CHARACTER_RECIPE_UNKNOWN`) e de bem (a de item é `CHARACTER_RECIPE_NO_GOOD_OUTPUT`), habilidade `forging` no catálogo e dificuldade da receita 0 ou mais (`CHARACTER_INVALID_VALUE`). NÃO confere "conhecida" nem o peso (o do bem é da economia).
+func peek_can_record_recipe_use(actor_id: int, recipe_id: String) -> Result:
+	var access: Result = _ready_forge_access("peek_can_record_recipe_use", actor_id)
+	return _forge_commands.can_record_recipe_use(actor_id, recipe_id, _skill_query("peek_can_record_recipe_use", actor_id, ForgeCommands.SKILL_FORGING)) if access.ok else access
+
+
+## [PROPOSTA, contrato 18.14 (E3-1), R17] PORTA de entrega da receita de BEM (só o adaptador do `app` chama, DEPOIS de a economia destruir a entrada e criar a saída): registra UM uso de `forging` com a dificuldade da receita, pelo `request_use_skill` (que pode publicar `SkillImproved` e `RecipeLearned`), como o `request_record_forging_use` faz por item. Recusa módulo sem `setup`, ator inexistente, receita inexistente (`CHARACTER_RECIPE_UNKNOWN`) e receita de item (`CHARACTER_RECIPE_NO_GOOD_OUTPUT`); o resto o `peek_can_record_recipe_use` já conferiu. Uma recusa não altera o estado.
+func request_record_recipe_use(actor_id: int, recipe_id: String) -> Result:
+	var access: Result = _ready_forge_access("request_record_recipe_use", actor_id)
+	return _forge_commands.record_recipe_use(actor_id, recipe_id, request_use_skill) if access.ok else access
 
 
 ## [PROPOSTA, LW-148 T3; E10] O INSTRUTOR ensina: grava a receita em `learned_recipes` do ator e publica `RecipeLearned` (`instructor`). Só receita ensinável (com instrutor, senão `CHARACTER_RECIPE_NOT_TEACHABLE`) e ainda não conhecida (por marco ou por instrutor: `CHARACTER_RECIPE_KNOWN`, para a ponte não cobrar duas vezes); receita inexistente é `CHARACTER_RECIPE_UNKNOWN`. A cobrança e a conferência do NPC são da ponte. Uma recusa não altera o estado nem publica.

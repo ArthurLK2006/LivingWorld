@@ -1,6 +1,6 @@
 class_name ForgeCommands
 extends RefCounted
-## As consultas e os comandos da FABRICAÇÃO do `character` (LW-148 T3; docs/modules/character.md, E10 e a nota de 01/12/2026), tirados do `CharacterModule` para ele caber no teto de linhas (AGENTS 5.2). O módulo continua sendo a API pública: os sete métodos dele delegam para cá, depois de conferir o que é dele (módulo pronto, ator, catálogo de itens, receitas e a habilidade `forging`). Este colaborador SÓ guarda o que não muda depois da montagem (os catálogos e a capacidade); o estado do ator e o que depende do módulo (o barramento, o `_add_item`, o `request_use_skill`) chegam a CADA chamada, porque o `on_load` substitui os personagens e o `setup` troca o contexto. Nada aqui guarda referência ao módulo nem a eles (sem ciclo).
+## As consultas e os comandos da FABRICAÇÃO do `character` (LW-148 T3; docs/modules/character.md, E10 e a nota de 01/12/2026), tirados do `CharacterModule` para ele caber no teto de linhas (AGENTS 5.2). O módulo continua sendo a API pública: os métodos de fabricação dele delegam para cá, depois de conferir o que é dele (módulo pronto, ator, catálogo de itens, receitas e a habilidade `forging`). Este colaborador SÓ guarda o que não muda depois da montagem (os catálogos e a capacidade); o estado do ator e o que depende do módulo (o barramento, o `_add_item`, o `request_use_skill`) chegam a CADA chamada, porque o `on_load` substitui os personagens e o `setup` troca o contexto. Nada aqui guarda referência ao módulo nem a eles (sem ciclo).
 
 ## A habilidade da fabricação: a sexta linha de `skills.json`.
 const SKILL_FORGING: String = "forging"
@@ -89,6 +89,29 @@ func record_use(actor_id: int, item_def_id: String, use_skill: Callable) -> Resu
 	return used.result
 
 
+## `peek_can_record_recipe_use` (receita de BEM, 18.14, R17): só confere, para o `request_record_recipe_use` não poder falhar depois: a receita existe e é de bem, a habilidade `forging` existe no catálogo (`skill`, a consulta do módulo) e a dificuldade da receita é 0 ou mais. NÃO reconfere se a receita é conhecida (é a conferência do início da sessão). Não escreve nada.
+func can_record_recipe_use(actor_id: int, recipe_id: String, skill: SkillQuery) -> Result:
+	var recipe: ForgeRecipeDef = _forge.recipe_of(recipe_id)
+	var refused: Result = _refusal_unless_good_recipe("peek_can_record_recipe_use", actor_id, recipe_id, recipe)
+	if not refused.ok:
+		return refused
+	if not skill.result.ok:
+		return skill.result
+	if recipe.difficulty < 0:
+		return Result.failure(CharacterModule.CODE_INVALID_VALUE, "CharacterModule.peek_can_record_recipe_use: ator %d, receita '%s', dificuldade %d; esperado 0 ou mais." % [actor_id, recipe_id, recipe.difficulty])
+	return Result.success()
+
+
+## `request_record_recipe_use` (receita de BEM): UM uso de `forging` com a dificuldade da receita, pelo `request_use_skill` do módulo (`use_skill`), que publica `SkillImproved` e `RecipeLearned`; o mesmo registro do uso por item. A receita de item e a inexistente são recusadas antes, sem registrar nada.
+func record_recipe_use(actor_id: int, recipe_id: String, use_skill: Callable) -> Result:
+	var recipe: ForgeRecipeDef = _forge.recipe_of(recipe_id)
+	var refused: Result = _refusal_unless_good_recipe("request_record_recipe_use", actor_id, recipe_id, recipe)
+	if not refused.ok:
+		return refused
+	var used: SkillUseResult = use_skill.call(actor_id, SKILL_FORGING, recipe.difficulty)
+	return used.result
+
+
 ## `request_learn_recipe`: o instrutor ensina uma receita ensinável e ainda não conhecida (nem por marco, nem por instrutor); grava em `learned_recipes` e publica `RecipeLearned` (`instructor`). Uma recusa não altera o estado nem publica.
 func learn(events: EventBus, actor_id: int, state: CharacterState, recipe_id: String, skill: SkillQuery) -> Result:
 	var recipe: ForgeRecipeDef = _forge.recipe_of(recipe_id)
@@ -118,9 +141,18 @@ func _no_recipe_for(caller: String, actor_id: int, item_def_id: String) -> Resul
 	return Result.failure(CharacterModule.CODE_RECIPE_UNKNOWN, "CharacterModule.%s: ator %d, o item '%s' não tem receita de fabricação; receitas: %s." % [caller, actor_id, item_def_id, str(_forge.known_ids())])
 
 
-## A parte da capacidade que é do `character` (E1): o item da receita cabe entre as instâncias do ator, contando também `goods_weight` (o peso dos bens que a economia mantém; 0 quando a consulta não o conhece). Sem capacidade configurada sempre cabe (a ponte confere). Só lê.
+## Sucesso se a receita existe e é de BEM; senão a falha tratada: `CHARACTER_RECIPE_UNKNOWN` (não existe) ou `CHARACTER_RECIPE_NO_GOOD_OUTPUT` (é de item: o uso dela se registra pelo item).
+func _refusal_unless_good_recipe(caller: String, actor_id: int, recipe_id: String, recipe: ForgeRecipeDef) -> Result:
+	if recipe == null:
+		return Result.failure(CharacterModule.CODE_RECIPE_UNKNOWN, "CharacterModule.%s: ator %d, receita '%s' desconhecida; esperada uma de %s." % [caller, actor_id, recipe_id, str(_forge.known_ids())])
+	if not recipe.produces_good():
+		return Result.failure(CharacterModule.CODE_RECIPE_NO_GOOD_OUTPUT, "CharacterModule.%s: ator %d, a receita '%s' faz o item '%s', não um bem; esperada uma receita com `output_good_id`." % [caller, actor_id, recipe_id, recipe.item_def_id])
+	return Result.success()
+
+
+## A parte da capacidade que é do `character` (E1): o item da receita cabe entre as instâncias do ator, contando também `goods_weight` (o peso dos bens que a economia mantém; 0 quando a consulta não o conhece). Sem capacidade configurada sempre cabe (a ponte confere). A receita de BEM não cria instância: não há o que caber aqui (o peso do bem novo é da economia). Só lê.
 func _fit(caller: String, actor_id: int, state: CharacterState, recipe: ForgeRecipeDef, goods_weight: int) -> Result:
-	if _carry_capacity < 0:
+	if _carry_capacity < 0 or recipe.produces_good():
 		return Result.success()
 	var def: ItemDef = _items.def_of(recipe.item_def_id)
 	var carried: int = InventoryRule.total_weight(state.items) + goods_weight

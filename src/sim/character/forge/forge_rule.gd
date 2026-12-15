@@ -4,6 +4,8 @@ extends RefCounted
 
 ## `known_by` de quem ainda não conhece a receita (as outras duas formas são os `RecipeLearned.SOURCE_*`).
 const KNOWN_BY_NONE: String = "none"
+## A "qualidade" da receita de bem, que não cria instância: fora da faixa de 1 a 100 (sem faixa).
+const NO_QUALITY: int = 0
 
 
 ## A posição do patamar na ordem Aprendiz < Profissional < Mestre; -1 se o id não é um patamar.
@@ -40,6 +42,8 @@ static func reached_between(recipes: Array[ForgeRecipeDef], tier_before: String,
 	return reached
 
 
-## A qualidade da instância: `quality` da receita mais o bônus do patamar (lido ANTES do uso), com teto em `ItemRule.QUALITY_MAX`. Sem sorteio: o mesmo pedido dá o mesmo resultado.
+## A qualidade da instância: `quality` da receita mais o bônus do patamar (lido ANTES do uso), com teto em `ItemRule.QUALITY_MAX`. Sem sorteio: o mesmo pedido dá o mesmo resultado. A receita de BEM (18.14) não cria instância: sem qualidade (`NO_QUALITY`, que não tem faixa).
 static func quality_of(recipe: ForgeRecipeDef, tier_bonus: int) -> int:
+	if recipe.produces_good():
+		return NO_QUALITY
 	return mini(ItemRule.QUALITY_MAX, recipe.quality + tier_bonus)
