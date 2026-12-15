@@ -23,6 +23,8 @@ const CODE_BLOCKED_INTEGRITY: String = "DEV_SAVE_BLOCKED_INTEGRITY"
 ## Chaves dos avisos na tela (as frases moram em data/text/pt_br.json).
 ## `KEY_BLOCKED_INTEGRITY`: a FRASE FIXA que o jogador vê quando o salvar é recusado por falha de integridade (sem detalhe técnico, que vai só para o log).
 const KEY_BLOCKED_INTEGRITY: String = "ui.save.blocked_integrity"
+## `KEY_SAVE_GOODS_CHANGED`: a FRASE FIXA que o jogador vê quando o save é de uma versão com menos bens negociados do que os dados atuais (`EconomyCodes.SAVE_GOODS_CHANGED`); o detalhe técnico vai só para o log.
+const KEY_SAVE_GOODS_CHANGED: String = "ui.save.goods_changed"
 const KEY_SAVED: String = "ui.dev.quick_saved"
 const KEY_LOADED: String = "ui.dev.quick_loaded"
 const KEY_SAVE_FAILED: String = "ui.dev.quick_save_failed"

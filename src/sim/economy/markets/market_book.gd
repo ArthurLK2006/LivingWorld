@@ -223,7 +223,7 @@ func serialize() -> Dictionary:
 
 
 ## Confere tudo antes de alterar o estado: o dono existe e é do tipo `market`, o assentamento tem mercado nos dados, os bens são exatamente os negociados, e cada preço, estoque de referência, histórico e contagem estão
-## na faixa. Se algo for inválido, o livro fica como estava.
+## na faixa. Se algo for inválido, o livro fica como estava (`ECON_INVALID_SAVE`; só o save com MENOS bens, de uma versão sem os bens novos, tem o código próprio `ECON_SAVE_GOODS_CHANGED`).
 func load_from(data: Dictionary) -> Result:
 	var raw_markets: Variant = data.get(KEY_MARKETS)
 	if typeof(raw_markets) != TYPE_DICTIONARY:
@@ -262,7 +262,7 @@ func _parse_goods(market_id: int, settlement_id: String, raw_goods: Variant, sta
 		return _invalid_save("mercado %d: campo '%s' ausente ou não é um objeto" % [market_id, KEY_GOODS])
 	var goods: Dictionary = raw_goods
 	if goods.size() != traded_goods(settlement_id).size():
-		return _invalid_save("mercado %d: esperados exatamente os %d bens negociados em '%s'" % [market_id, traded_goods(settlement_id).size(), settlement_id])
+		return _goods_count_mismatch(market_id, settlement_id, goods)
 	var parsed: Dictionary = {}
 	for good_key: Variant in goods.keys():
 		var good_id: String = str(good_key)
@@ -289,6 +289,22 @@ func _parse_goods(market_id: int, settlement_id: String, raw_goods: Variant, sta
 		parsed[good_id] = {KEY_PRICE: EconomyJson.to_int(state[KEY_PRICE]), KEY_REF_STOCK: EconomyJson.to_int(state[KEY_REF_STOCK]), KEY_LAST_PUBLISHED: EconomyJson.to_int(state[KEY_LAST_PUBLISHED]), KEY_HISTORY: prices, KEY_DAYS_BELOW: EconomyJson.to_int(state[KEY_DAYS_BELOW]), KEY_DECLARED: state[KEY_DECLARED]}
 	states[market_id] = parsed
 	return Result.success()
+
+
+## O save tem um número de bens diferente do dos dados. MENOS bens, todos negociados ali, é o save de uma versão sem os bens novos: `SAVE_GOODS_CHANGED`, com os que faltam em ordem alfabética (`traded_goods` já vem ordenada). Qualquer outro
+## desencontro (bem a mais, chave desconhecida) continua save inválido. As chaves vêm do JSON, por isso `Variant`.
+func _goods_count_mismatch(market_id: int, settlement_id: String, goods: Dictionary) -> Result:
+	var traded: Array[String] = traded_goods(settlement_id)
+	var all_traded: bool = true
+	for good_key: Variant in goods.keys():
+		all_traded = all_traded and traded.has(str(good_key))
+	if goods.size() < traded.size() and all_traded:
+		var missing: Array[String] = []
+		for good_id: String in traded:
+			if not goods.has(good_id):
+				missing.append(good_id)
+		return Result.failure(EconomyCodes.SAVE_GOODS_CHANGED, "MarketBook.load_from: mercado %d: o save tem %d dos %d bens negociados em '%s' (faltam: %s); é de uma versão sem esses bens." % [market_id, goods.size(), traded.size(), settlement_id, ", ".join(missing)])
+	return _invalid_save("mercado %d: esperados exatamente os %d bens negociados em '%s'" % [market_id, traded.size(), settlement_id])
 
 
 func _invalid_save(detail: String) -> Result:
