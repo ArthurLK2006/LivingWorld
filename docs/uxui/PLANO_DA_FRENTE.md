@@ -59,7 +59,7 @@ Etapas podem andar em paralelo quando não disputam arquivos com o Maestro, a Ar
 | Maestro | U2: peso unitário de cada bem negociado na leitura do mercado | aberto |
 | Maestro | U3: guerreira num catálogo e ligação item → arma e armadura (`PREVIA_3D.md`) | aberto |
 | Maestro | U4: vida atual e máxima do jogador na leitura do combate | aberto |
-| Arte | miniaturas oficiais; peças trocáveis (inclusive armadura pesada e sem armadura); animações de coleta e fabricação; efeito simples de ganho e conclusão | 14/12: pesadas no `main` (#381); miniaturas esperam o aceite de Arthur (o jogo usa sozinho o PNG oficial em `assets/ui/itens/<id do item>.png`) |
+| Arte | miniaturas oficiais; peças trocáveis (inclusive armadura pesada e sem armadura); animações de coleta e fabricação; efeito simples de ganho e conclusão | 15/12: ícones da espada e das armaduras leve e pesada entregues e, segundo a Arte, aprovados por Arthur; estão no #377 (o jogo usa sozinho o PNG oficial `assets/ui/itens/<id>.png`). Sem ícone novo pendente da Arte. Imagem de exemplo da personagem segue provisória |
 | Economia | avisar antes de mudar leituras ou criar bem | 14/12: mercado novo (#387–#389) ainda desligado; o preço de venda já vem calculado. Um aviso de por que ele caiu seria texto novo: decidir com Arthur quando ligar |
 | Arthur | avaliar a versão de teste (mercado respondido em 14/12: só o visual na tela de hoje; coleta uma a uma aprovada) | aguardando |
 
