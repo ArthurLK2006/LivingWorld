@@ -4,6 +4,8 @@ extends GutTest
 
 const MAX_MINUTES: int = 40
 const SOLD_KEY: String = "sale.sold"
+## A 2ª espada Comum seguida no mesmo mercado paga 10% a menos (E1: uma compra recente; 50 vira 45).
+const PAID_SECOND_COMMON: int = 45
 const REPEATS: int = 3
 const SOME_FUNDS: int = 10
 const QUALITY_TIER: String = "common"
@@ -155,14 +157,14 @@ func _check_offers(piece_id: int) -> void:
 
 
 ## VENDA com a conta à mão: devolve o que a venda pagou, depois de conferir o dinheiro, o mercado, a soma de todas as contas, os motivos do `Ledger` e a peça sumida.
-func _sell_and_check(piece_id: int, kit_ids: Array[int]) -> int:
+func _sell_and_check(piece_id: int, kit_ids: Array[int], expected_paid: int = SaleAppGame.PAID_COMMON) -> int:
 	var funds_before: int = _game.funds()
 	var market_before: int = _game.market_funds()
 	var money_before: Array = _money()
 	var reasons_before: Dictionary = _game.money_by_reason()
 	var sold: BridgePlayerSalesReplies.SellItemReply = _game.sell(piece_id)
 	assert_true(sold.result.ok, sold.result.message)
-	assert_eq([sold.item_id, sold.item_value, sold.paid, sold.text_key], [piece_id, SaleAppGame.VALUE_COMMON, SaleAppGame.PAID_COMMON, SOLD_KEY], "Vendeu a peça nova: vale 100 e paga 50 (100 x 5000 / 10000).")
+	assert_eq([sold.item_id, sold.item_value, sold.paid, sold.text_key], [piece_id, SaleAppGame.VALUE_COMMON, expected_paid, SOLD_KEY], "Vendeu a peça nova: vale 100 e paga o que a conta à mão diz (100 x 5000 / 10000 = 50, menos a queda por venda recente).")
 	assert_eq([_game.funds() - funds_before, market_before - _game.market_funds()], [sold.paid, sold.paid], "O jogador ganhou o que o mercado perdeu, até o último centavo.")
 	assert_eq(_money(), money_before, "A SOMA de todas as contas, o criado e o destruído ficaram como estavam.")
 	assert_eq(_changed(reasons_before, _game.money_by_reason()), ["item_sale"] as Array[String], "Só o motivo `item_sale` do Ledger mexeu.")
@@ -235,7 +237,7 @@ func test_a_second_cycle_closes_the_account_with_the_new_metal_price() -> void:
 	assert_eq(second_cost, second_quote.total, "O 2º metal custou o preço NOVO, o da cotação lida antes.")
 	var second_sword: BridgePlayerItemsReplies.PlayerItemEntry = _forge(kit_ids)
 	assert_true(_game.go_market().ok)
-	var second_paid: int = _sell_and_check(second_sword.item_id, kit_ids)
+	var second_paid: int = _sell_and_check(second_sword.item_id, kit_ids, PAID_SECOND_COMMON)
 	assert_eq(_game.funds(), funds_before_second - second_cost + second_paid, "A conta à mão do 2º ciclo fecha com o preço novo do metal.")
 	assert_eq(_game.skill(), _game.expected_skill(2), "DOIS usos de `forging`.")
 	assert_eq(_game.forged_total(), 2 * SaleAppGame.CRAFT_METAL, "O metal destruído é 2 por ciclo.")

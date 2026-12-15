@@ -12,6 +12,7 @@ const UNKNOWN_ID: int = 999999
 const ARMOR_VALUE: int = 70
 const ARMOR_PAID: int = 35
 const SOME_FUNDS: int = 40
+const PAID_AFTER_ONE_SWORD: int = 45
 
 var _terrain: TerrainData
 var _places: Array[Place] = []
@@ -123,7 +124,7 @@ func test_the_player_sells_a_piece_and_the_money_the_piece_and_the_text_key_foll
 	assert_eq(_economy.validate(), [] as Array[String])
 	var common: int = _add(SWORD, SaleAppGame.QUALITY_COMMON)
 	var common_sold: BridgePlayerSalesReplies.SellItemReply = _sell(common)
-	assert_eq([common_sold.result.ok, common_sold.item_value, common_sold.paid], [true, SaleAppGame.VALUE_COMMON, SaleAppGame.PAID_COMMON], "Comum: 100 e 50.")
+	assert_eq([common_sold.result.ok, common_sold.item_value, common_sold.paid], [true, SaleAppGame.VALUE_COMMON, PAID_AFTER_ONE_SWORD], "Comum: vale 100 e paga 45, não 50, porque o mercado acabou de comprar uma espada (10% a menos, E1).")
 	var again: BridgePlayerSalesReplies.SellItemReply = _sell(common)
 	assert_eq([again.result.ok, again.result.code, again.paid, again.item_value], [false, CharacterModule.CODE_ITEM_UNKNOWN, 0, 0], "Vender de novo a peça que já saiu é recusado, sem pagar nada.")
 
