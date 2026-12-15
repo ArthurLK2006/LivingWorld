@@ -2,19 +2,23 @@ extends GutTest
 ## ART-15a: as cinco armaduras pesadas aprovadas por Arthur, mulher e homem, em peças no formato do CharacterAssembler (assets/characters/lwae/armaduras/).
 ## Obra própria gerada pela LWAE (fora do repositório). Nada daqui entra no catálogo público (a roupa sorteada dos NPCs não muda): o teste junta na memória as
 ## linhas de conjuntos.json ao catálogo real. Sem janela. Lança e escudo não foram publicados.
+## ART-15c: a leve de bronze, aprovada em 14/12 (a do homem é peça própria). Sem elmo, ela leva cabelo.
 
 const BASE: String = "res://assets/characters/lwae/armaduras/"
 const CATALOG: String = "res://data/presentation/character_catalog.json"
-const FAMILIES: Array[String] = ["bronze", "ferro", "aco", "osso", "cristal"]
+const LIGHT: String = "bronze_leve"
+const FAMILIES: Array[String] = ["bronze", "ferro", "aco", "osso", "cristal", "bronze_leve"]
 const SEXES: Array[String] = ["mulher", "homem"]
 const PIECES: Array[String] = ["torso_arms", "legs", "boots"]
-const MAN_PIECES: Array[String] = ["head", "eyebrow", "beard"]
+const MAN_PIECES: Array[String] = ["head", "eyebrow", "beard", "hair"]
 const BONES: int = 65
 ## O teto do pedido do jogo para o personagem inteiro (triângulos das peças vistas juntas, sem arma).
 const TRIANGLES_CAP: int = 10000
-## Teto próprio da pasta das armaduras, em bytes (hoje 11,8 MiB). O teto de 20 MiB de test_character_assets conta só os ativos da Quaternius e não muda; este
-## é o orçamento desta entrega, aceito por Arthur em 14/12 (não é o limite da biblioteca artística), e crescer além dele exige nova decisão.
-const MAX_BYTES: int = 12 * 1024 * 1024
+## Teto próprio da pasta das armaduras, em bytes (hoje 13,7 MiB, contando os .import). O teto de 20 MiB de test_character_assets conta só os ativos da
+## Quaternius e não muda. Este é o orçamento das armaduras, aceito por Arthur: 12 MiB em 14/12 para as cinco pesadas e 14 MiB em 15/12 para somar a leve
+## de bronze (resposta "Sim, publicar" à pergunta "Publico a leve de bronze, subindo o teto das armaduras de 12 para 14 MiB?"). Não é o limite da
+## biblioteca artística, e crescer além dele exige nova decisão.
+const MAX_BYTES: int = 14 * 1024 * 1024
 ## Altura do conjunto montado, do chão do montador ao ponto mais alto (topo da crista, dos chifres ou do elmo), em m.
 const HEIGHT_MIN_M: float = 1.70
 const HEIGHT_MAX_M: float = 2.15
@@ -27,7 +31,7 @@ var _catalog: CharacterCatalog
 func before_all() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CATALOG))  # Variant: fronteira com JSON
 	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BASE + "conjuntos.json"))  # Variant: fronteira com JSON
-	for table: String in ["bodies", "outfits", "eyebrows", "beards"]:
+	for table: String in ["bodies", "outfits", "eyebrows", "beards", "hair"]:
 		(data[table] as Array).append_array(rows[table] as Array)
 	var loaded: CharacterCatalog.LoadResult = CharacterCatalog.from_json(JSON.stringify(data), "catálogo real + armaduras")
 	assert_true(loaded.result.ok, loaded.result.message)
@@ -41,6 +45,8 @@ func _built(family: String, sex: String) -> CharacterAssembler:
 	look.eyebrow_id = "armadura_sobrancelhas_" + sex
 	if sex == "homem":
 		look.beard_id = "armadura_barba_homem"
+	if family == LIGHT:
+		look.hair_id = "armadura_cabelo_" + sex
 	var assembler: CharacterAssembler = add_child_autofree(CharacterAssembler.new())
 	assert_true(assembler.build(look, _catalog), "montou " + look.outfit_id)
 	return assembler
@@ -85,13 +91,13 @@ func test_every_armor_piece_is_one_skinned_mesh_with_the_same_65_bones_one_surfa
 		scene.free()
 
 
-func test_the_assembler_builds_the_ten_sets_within_the_triangle_budget_and_on_the_floor() -> void:
+func test_the_assembler_builds_every_set_within_the_triangle_budget_and_on_the_floor() -> void:
 	for family: String in FAMILIES:
 		for sex: String in SEXES:
 			var label: String = family + " " + sex
 			var assembler: CharacterAssembler = _built(family, sex)
 			var meshes: Array[MeshInstance3D] = CharacterSceneLoader.meshes_of(assembler)
-			assert_eq(meshes.size(), 6 if sex == "homem" else 5, label + ": uma malha por peça")
+			assert_eq(meshes.size(), (6 if sex == "homem" else 5) + (1 if family == LIGHT else 0), label + ": uma malha por peça")
 			var triangles: int = 0
 			var high: float = -INF
 			for mesh: MeshInstance3D in meshes:
@@ -114,6 +120,14 @@ func test_swapping_one_armor_for_another_keeps_the_skeleton_and_the_animation() 
 		assert_true(assembler.swap_part(piece, "%sferro_mulher/%s.glb" % [BASE, piece]), "troca " + piece)
 	assert_same(CharacterSceneLoader.skeleton_of(assembler), skeleton, "o esqueleto é o mesmo")
 	assert_eq(assembler.current_clip(), "walk", "a animação segue")
+
+
+## O bronze (o do v0.1) publica os contatos de chão das botas; o montador tem de aceitá-los antes do build.
+func test_the_bronze_boots_publish_ground_contacts_the_assembler_accepts() -> void:
+	for family: String in ["bronze", LIGHT]:
+		for sex: String in SEXES:
+			var assembler: CharacterAssembler = add_child_autofree(CharacterAssembler.new())
+			assert_true(assembler.set_ground_contacts("%s%s_%s/boots.ground.json" % [BASE, family, sex]), family + " " + sex)
 
 
 func test_the_armor_folder_stays_within_its_own_ceiling() -> void:
