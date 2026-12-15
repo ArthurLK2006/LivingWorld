@@ -116,7 +116,7 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 	assert_eq([_slot_of(kit_sword), _slot_of(light)], ["", ""], "Nada equipado.")
 	assert_eq([_skill("gathering"), _skill("forging")], [[0, 0], [0, 0]], "Nenhuma proficiência ainda.")
 	await _open_inventory()
-	assert_eq(_label(_inventory, WEIGHT_NODE), "Peso 10 / 60")
+	assert_eq(_label(_inventory, WEIGHT_NODE), _weight_text(10, 60))
 	await _click(_inventory, CLOSE_NODE)
 	_assert_valid("começo")
 
@@ -257,7 +257,7 @@ func test_the_whole_player_journey_loses_and_duplicates_nothing() -> void:
 	assert_almost_eq(Vector2(_player.global_position.x, _player.global_position.z), Vector2(saved_position.x, saved_position.z), POSITION_TOLERANCE, "O corpo volta ao lugar salvo.")
 	assert_eq([_funds(), _economy().carried_weight, _owned("wood"), _owned("tool"), _owned("metal"), _owned("bread")], [46, 27, 3, 1, 0, 0])
 	await _open_inventory()
-	assert_eq(_label(_inventory, WEIGHT_NODE), "Peso 27 / 60")
+	assert_eq(_label(_inventory, WEIGHT_NODE), _weight_text(27, 60))
 	_assert_backpack(forged, light, [] as Array[int], "depois do F9")
 	await _click(_inventory, CLOSE_NODE)
 	_assert_valid("depois do F9")
@@ -416,7 +416,7 @@ func _check_backpack(step: String, expected: Dictionary) -> void:
 		else:
 			worn[expected[item_id]] = item_id
 	_assert_backpack(worn[WEAPON], worn[ARMOR], loose, step)
-	assert_eq(_label(_inventory, WEIGHT_NODE), "Peso 31 / 60", "Equipar e guardar não mudam o peso.")
+	assert_eq(_label(_inventory, WEIGHT_NODE), _weight_text(31, 60), "Equipar e guardar não mudam o peso.")
 	assert_eq([_economy().carried_weight, _funds()], [31, 16])
 	_assert_valid(step)
 
@@ -497,14 +497,21 @@ func _ground_position() -> Vector2:
 	return Vector2(position.x, position.z)
 
 
-## O que a mochila MOSTRA: a peça de cada cartão (ou "vazio") e um Equipar por peça solta, nem a mais nem a menos.
+## O peso como a tela o escreve (estilo B: "10 de 60", ao lado do título "Carga").
+func _weight_text(weight: int, capacity: int) -> String:
+	return _texts.get_text("ui.inventory2.weight", {"weight": weight, "capacity": capacity})
+
+
+## O que a mochila MOSTRA: a peça de cada cartão (o nome dela; vazio, a linha "vazio") e um Equipar por peça solta, nem a mais nem a menos.
 func _assert_backpack(weapon: int, armor: int, loose: Array[int], step: String) -> void:
 	for pair: Array in [[WEAPON, weapon], [ARMOR, armor]]:
-		var shown: String = (_inventory.find_child(SLOT_NODE % pair[0], true, false) as Button).tooltip_text
+		var plate: Node = _inventory.find_child(SLOT_NODE % pair[0], true, false)
+		var title: Label = plate.find_child("Inv2SlotName_" + str(pair[0]), true, false) as Label
+		var state: Label = plate.find_child("Inv2SlotState_" + str(pair[0]), true, false) as Label
 		if int(pair[1]) == 0:
-			assert_eq(shown, _texts.get_text("ui.inventory2.slot_empty"), "%s: o lugar %s está vazio." % [step, pair[0]])
+			assert_eq([state.visible, state.text], [true, _texts.get_text("ui.inventory2.slot_empty")], "%s: o lugar %s está vazio." % [step, pair[0]])
 		else:
-			assert_true(shown.begins_with(_item_name(int(pair[1]))), "%s: o lugar %s mostra %s: %s." % [step, pair[0], _item_name(int(pair[1])), shown])
+			assert_eq([title.text, state.visible], [_item_name(int(pair[1])), false], "%s: o lugar %s mostra %s." % [step, pair[0], _item_name(int(pair[1]))])
 	var unmarked: Array[int] = []
 	var marked: Array[int] = []
 	for entry: Node in _inventory.find_children("Inv2Entry_item_*", "Button", true, false):

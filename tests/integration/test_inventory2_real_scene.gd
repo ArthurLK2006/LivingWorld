@@ -26,7 +26,7 @@ func test_equip_and_unequip_by_click_change_the_simulation() -> void:
 	await _click("Inv2Action")
 	assert_eq(_slot_of(sword), "weapon", "Equipar pelo V2 muda o character.")
 	assert_not_null(_node("Inv2Entry_item_%d" % sword).find_child("Inv2Equipped", true, false), "Marca de equipado.")
-	assert_eq((_node("Inv2Slot_weapon") as Button).tooltip_text, _texts.get_text("item.item_sword.name"), "O lugar ocupado diz o nome da peça na dica.")
+	assert_eq((_node("Inv2Slot_weapon") as Button).tooltip_text, "%s: %s" % [_texts.get_text("ui.inventory2.slot.weapon"), _texts.get_text("item.item_sword.name")], "O lugar ocupado diz o nome do lugar e o da peça na dica.")
 	var worn_art: Inventory2Icon = _node("Inv2SlotIcon_weapon") as Inventory2Icon
 	assert_eq([worn_art.visible, worn_art.icon_id, worn_art.modulate], [true, SWORD, Color.WHITE], "E mostra a imagem dela.")
 	await _click("Inv2Slot_weapon")
@@ -95,7 +95,6 @@ func test_categories_search_order_mode_and_footer_follow_the_simulation() -> voi
 	var view: BridgePlayerEquipmentReplies.InventoryViewReply = _app.peek_bridge().peek_inventory_view(_actor_id)
 	var funds: int = _app.peek_bridge().peek_player_economy(_actor_id).funds
 	assert_eq((_node("Inv2Weight") as Label).text, _texts.get_text("ui.inventory2.weight", {"weight": view.total_weight, "capacity": view.capacity}))
-	assert_eq((_node("Inv2Capacity") as Label).text, _texts.get_text("ui.inventory2.capacity", {"capacity": view.capacity}))
 	assert_eq((_node("Inv2Coins") as Label).text, _texts.get_text("ui.inventory2.coins", {"coins": funds}))
 
 
@@ -153,14 +152,14 @@ func test_layout_fits_every_resolution_in_the_worst_case() -> void:
 		assert_eq(get_viewport().get_visible_rect().size, virtual)
 		assert_eq(UiProbe.screen_rect(_node("Inv2Window")), Inventory2Window.rect_for(virtual), "A janela tem o retângulo da conta em %s: o conteúdo cabe nele." % size)
 		assert_eq(UiProbe.screen_rect(_node("Inv2Back")), Rect2(Vector2.ZERO, virtual), "O véu cobre a tela inteira em %s." % size)
-		for node_name: String in ["Inv2Close", "Inv2CloseTop", "Inv2Action", "Inv2Coins", "Inv2Coin", "Inv2WeightBar", "Inv2Slot_boots", "Inv2Slot_armor", "Inv2Hints"]:
+		for node_name: String in ["Inv2Close", "Inv2Action", "Inv2Coins", "Inv2Coin", "Inv2WeightBar", "Inv2Slot_boots", "Inv2Slot_armor"]:
 			assert_true(UiProbe.is_fully_in_view(_node(node_name)), "%s inteiro em %s: %s." % [node_name, size, UiProbe.screen_rect(_node(node_name))])
 		var needed: Vector2 = _node("Inv2Window").get_combined_minimum_size()
 		assert_true(needed.x <= Inventory2Window.MIN_SIZE.x and needed.y <= Inventory2Window.MIN_SIZE.y, "O conteúdo cabe no mínimo prometido em %s: precisa de %s, o mínimo é %s." % [size, needed, Inventory2Window.MIN_SIZE])
 		var left: float = UiProbe.screen_rect(_node("Inv2LeftPage")).size.x
 		var right: float = UiProbe.screen_rect(_node("Inv2RightPage")).size.x
 		if size.x >= RATIO_FROM_WIDTH:
-			assert_almost_eq(left / (left + right), 0.5, RATIO_TOLERANCE, "As duas páginas dividem a largura por igual em %s: %s e %s." % [size, left, right])
+			assert_almost_eq(left / (left + right), Inventory2Layout.LEFT_STRETCH / (Inventory2Layout.LEFT_STRETCH + Inventory2Layout.RIGHT_STRETCH), RATIO_TOLERANCE, "As duas páginas dividem a largura pela razão do desenho do estilo B em %s: %s e %s." % [size, left, right])
 		gut.p("MEDIDA %s: grade %s, prévia %s, o conteúdo pede %s (equipamento %s, mochila %s)" % [size, UiProbe.screen_rect(_node("Inv2Scroll")), UiProbe.screen_rect(_node("Inv2Preview")), needed, _node("Inv2LeftPage").get_combined_minimum_size(), _node("Inv2RightPage").get_combined_minimum_size()])
 
 

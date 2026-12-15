@@ -71,6 +71,26 @@ static func page_corners(page: Control) -> void:
 			page.draw_polyline(points, Inventory2Theme.COLOR_ORNAMENT, CORNER_WIDTH_PX, true)
 
 
+## Os cantos de cobre de uma página (estilo B): o cobre passa um pouco da beirada. Ligado ao sinal `draw` da página. São quatro vezes o MESMO glifo pequeno (`corner`), espelhado: uma textura só, qualquer que seja o tamanho da página (rasterizar a página inteira custaria dezenas de MB a cada tamanho novo da janela).
+static func brackets(page: Control) -> void:
+	var box: Vector2 = Inventory2Glyphs.box_of("corner")
+	var texture: Texture2D = Inventory2Glyphs.texture("corner", maxf(box.x, box.y))
+	if texture == null:
+		return
+	var out: float = Inventory2Glyphs.BRACKET_OUT_PX
+	for flip: Vector2 in [Vector2(1.0, 1.0), Vector2(-1.0, 1.0), Vector2(1.0, -1.0), Vector2(-1.0, -1.0)]:
+		var origin: Vector2 = Vector2(-out if flip.x > 0.0 else page.size.x + out, -out if flip.y > 0.0 else page.size.y + out)
+		page.draw_set_transform(origin, 0.0, flip)
+		page.draw_texture_rect(texture, Rect2(Vector2.ZERO, box), false)
+	page.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## O desenho dos cantos de cobre de uma página, para a prévia sem janela redesenhar (ver `Inventory2Icon.preview_svgs`).
+static func brackets_svgs(page: Control) -> Array[Dictionary]:
+	var pad: float = Inventory2Glyphs.BRACKET_PAD_PX
+	return [{"svg": Inventory2Glyphs.backdrop_svg("brackets", page.size), "rect": Rect2(Vector2(-pad, -pad), page.size + Vector2(pad, pad) * 2.0)}]
+
+
 ## A fita pendurada no pé da lombada, com o entalhe embaixo. Ligado ao sinal `draw` da lombada.
 static func ribbon(spine: Control) -> void:
 	var left: float = (spine.size.x - RIBBON_WIDTH_PX) * 0.5
