@@ -10,10 +10,11 @@ Fechar a primeira experiência completa e jogável ([DECISOES_ARTHUR_08-12.md](D
 | 1 combate | Prova 1 testada, corrigida e integrada | cópia `jogar-experiencia`; contrato #207 e pilha #285 a #310 | `lw-maestro` | o teste dele; integrar pede ordem expressa |
 | 2 personagem | guerreira com espada e animações no lugar da cápsula | cópia `jogar-experiencia`, com `-- --guerreira` | `lw-maestro`; `lw-arte` corrige o visual | a avaliação dele |
 | 3 telas | coleta gradual na tela, oficina aberta, visual R3 | #371, #372 e #377 (rascunhos); a regra #376 está no `main` | `lw-uxui` | CI da #372; o aceite dele |
-| 4 economia | coletar, fabricar e vender viável e divertido | prova #375 (rascunho, desligada) | `lw-economia`; `lw-maestro`: decisões | os resultados; nada se adota sem autorização |
+| 4 economia | mercado novo e espada de 2 metais (E1-4 e E1-5, na cópia de teste); **piloto de materiais e ferramentas liberado em 15/12, em ramo isolado** | #392, #365, plano #390; materiais e ferramentas em rascunhos | `lw-economia`; `lw-maestro`: decisões | o teste dele; nada vai ao `main` sem a aprovação dele |
 | 5 versão única | explorar, equipar, lutar, coletar, fabricar, vender, salvar | `.worktrees/jogar-experiencia` (local, sem push) | `lw-maestro` | as telas da UX e a economia |
 
 - O inventário novo (M3) está no `main` desde 10/12.
+- **Mudança de escopo e sequência (Arthur, 15/12/2026, por escrito):** materiais e ferramentas (piloto de pedra, bronze, ferro e aço; picaretas e machados separados; progressão de minérios; processamento e fabricação) começam já, em ramo isolado, com Arte e UX/UI coordenadas pela Economia, sem esperar o aceite da primeira experiência. Integração e ativação da nova economia e da espada no `main` dependem do teste e da aprovação dele ([DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md), item 21; P58).
 
 ## Fila única das quatro frentes (07/12/2026; histórico: valem os marcos acima)
 **Atualização de 08/12, revista em 09/12** (vale sobre as linhas de 07/12 abaixo; decisões em [DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)):
