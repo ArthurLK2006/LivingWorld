@@ -2,7 +2,7 @@
 
 Origem, licença, tamanho e SHA-256 de **todo** arquivo versionado em `assets/ui/`. O teste `tests/unit/test_ui_assets_manifest.gd` falha se um arquivo ficar sem registro, mudar de conteúdo ou sumir. Os `.import` são gerados pelo Godot e não entram na tabela.
 
-Total: **40 arquivos, 4.764.704 bytes** (letras 2.082.052; imagens de itens 2.216.644; imagens da personagem 418.028; texturas 47.980).
+Total: **43 arquivos, 5.125.569 bytes** (letras 2.082.052; imagens de itens 2.216.644; imagens da personagem 418.028; texturas 47.980; marca 360.865).
 
 ## 1. Letras
 
@@ -39,6 +39,8 @@ Todas geradas **neste projeto**, por `tools/uxui/render_inventory_art.py` (Blend
 
 **Origem A (Arte), dez bens, 15/12/2026:** as dez miniaturas dos bens (`grain`, `flour`, `bread`, `wood`, `plank`, `ore`, `metal`, `wool`, `fabric`, `tool`; 512x512 RGBA, fundo transparente) vêm da mesma pasta, `~/LivingWorld-ArtDirection/29_miniaturas/png/` (renders de 08/12/2026 do `gerar.sh`, mesma câmera, luz e contorno das três). Segundo o `LEIA-ME.md` da Arte, geometria, paleta e alfabeto da prancha são do projeto, sem nenhum modelo, textura ou fonte de terceiros. Segundo a Arte, Arthur as aprovou em 15/12/2026 ("Aprovar os dez", no chat dela; relato dela, sem registro próprio ainda). Cópia sem alteração: o SHA-256 de cada uma é o da lista `29_miniaturas/amostras_15-12/SHA256_dez_bens_aprovados_15-12.txt` da Arte. A moeda (`moeda.png`) **não** entra: não foi aprovada. Os dez provisórios correspondentes continuam aqui: só se apaga arquivo com autorização escrita de Arthur.
 
+**Origem A (Arte), marca, 15/12/2026:** as três imagens da marca "Living World" (`marca_living_world.svg`, mestre vetorial 657x328 só com caminhos e degradês, sem fonte embutida; `marca_living_world.png`, 1314x656 RGBA; `marca_living_world_380.png`, 380x189 RGBA, para o HUD de cerca de 190 px em 2x) vêm de `~/LivingWorld-ArtDirection/38_marca_15-12/entrega_uxui/` (scripts `contorno_titulo.py` e `compor_marca.py`, na pasta de cima). Segundo a Arte, o emblema (aldeia sob montanhas, polígonos facetados), o degradê, o contorno e a sombra são desenho original dela, sem terceiros. O título usa os contornos da EB Garamond (SIL OFL 1.1, a mesma letra da seção 1; o texto da licença está em `assets/ui/fontes/OFL-EBGaramond.txt` e não declara nome reservado), no peso normal engrossado por traço e extraídos com Blender: viram desenho, e a letra em si não é redistribuída por estes arquivos. Segundo a Arte, Arthur aprovou como **base** em 15/12/2026 ("Serve como base", no chat dela; relato dela, sem registro próprio ainda); o **nome comercial segue provisório**. Cópia sem alteração (mesmo SHA-256 da lista `SHA256_marca_15-12.txt` da Arte).
+
 As imagens com `_provisorio` no nome são provisórias: valem até a Arte entregar as miniaturas oficiais e Arthur aprovar. **Nenhuma delas é arte oficial.** As duas texturas (`pergaminho.webp` e `couro.webp`) não levam o sufixo, mas têm o mesmo estatuto: provisórias, sem aceite visual de Arthur; nada no jogo as usa hoje.
 
 | Arquivo | Bytes | SHA-256 | Origem |
@@ -72,6 +74,9 @@ As imagens com `_provisorio` no nome são provisórias: valem até a Arte entreg
 | `assets/ui/itens/wool.png` | 183270 | `e63940a8b0624806628af357e93d2fb93dd7892dca9b4e1d76f1d1e3a2e45585` | A: miniatura oficial da Arte (LWAE), bem `wool` |
 | `assets/ui/itens/fabric.png` | 110021 | `215b595de968f51bb8442d2bd1b725d06739c0b11a41b42b887b6e298b70797b` | A: miniatura oficial da Arte (LWAE), bem `fabric` |
 | `assets/ui/itens/tool.png` | 59555 | `26d2f85d7efd969a212ee4fc99440b51f4def26dd0fe7c6aa517da1b3292483c` | A: miniatura oficial da Arte (LWAE), bem `tool` (martelo genérico; a Economia vai separar picaretas e machados por nível, então pode ser trocado) |
+| `assets/ui/marca/marca_living_world.svg` | 83197 | `136184b40d02d6f903c1fbc4f5488fa8da42550945cc05bd20d66fab85dd6f45` | A: marca-base da Arte, mestre vetorial 657x328 (emblema próprio; título com contornos da EB Garamond, OFL 1.1) |
+| `assets/ui/marca/marca_living_world.png` | 216714 | `a46696d79999e3d99d6620f4b63d6f4155cabfc28d41072e002d7bb562cbe6c0` | A: marca-base da Arte, 1314x656 RGBA (mesmo desenho do mestre vetorial) |
+| `assets/ui/marca/marca_living_world_380.png` | 60954 | `ba4cc5f726ffc1b4f90d2997d19b03de7c56800b9d86f7c9c1703b2a6e7f7dea` | A: marca-base da Arte, 380x189 RGBA, para o HUD de cerca de 190 px em 2x |
 | `assets/ui/personagem/guerreira_com_espada_provisorio.png` | 216576 | `93285f7d9c614f837089c6566b3db1be87d36149564d80bf1a3316e2e8d601a7` | D: as sete peças |
 | `assets/ui/personagem/guerreira_sem_espada_provisorio.png` | 201452 | `cf2db4bddd933f403ddd273ae70f3318e403e96904a3ae5685f02837a5f7b70a` | D: as seis peças do corpo |
 
