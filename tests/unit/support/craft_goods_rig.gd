@@ -164,9 +164,9 @@ func give(good_id: String, units: int) -> void:
 		push_error("CraftGoodsRig: %d de '%s' não couberam na mochila do jogador." % [units, good_id])
 
 
-## Parte a sessão da receita de teste (por padrão 2 de minério viram 1 de metal, 12 minutos); o item, a saída e a entrada se trocam para as recusas.
-func start(output_good_id: String = METAL, output_quantity: int = OUTPUT_QUANTITY, quantity: int = QUANTITY, item_def_id: String = "", good_id: String = ORE) -> ActivityReplies.ActivityResult:
-	return module.request_start_craft(player, RECIPE, good_id, quantity, item_def_id, MINUTES, output_good_id, output_quantity)
+## Parte a sessão da receita de teste (por padrão 2 de minério viram 1 de metal, 12 minutos); o item, a saída, a entrada e o id da receita se trocam para as recusas.
+func start(output_good_id: String = METAL, output_quantity: int = OUTPUT_QUANTITY, quantity: int = QUANTITY, item_def_id: String = "", good_id: String = ORE, recipe_id: String = RECIPE) -> ActivityReplies.ActivityResult:
+	return module.request_start_craft(player, recipe_id, good_id, quantity, item_def_id, MINUTES, output_good_id, output_quantity)
 
 
 ## Parte a sessão e anda até o minuto do fim.

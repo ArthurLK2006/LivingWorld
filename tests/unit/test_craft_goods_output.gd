@@ -85,6 +85,7 @@ func test_the_start_needs_exactly_one_of_item_and_good_and_refuses_without_writi
 		["item e bem de saída juntos", _rig.start(METAL, 1, QUANTITY, SWORD), EconomyCodes.DATA_INVALID],
 		["quantidade de saída sem bem de saída nem item", _rig.start("", 3), EconomyCodes.DATA_INVALID],
 		["item com quantidade de saída", _rig.start("", 3, QUANTITY, SWORD), EconomyCodes.DATA_INVALID],
+		["receita sem id, com bem de saída", _rig.start(METAL, 1, QUANTITY, "", ORE, ""), EconomyCodes.DATA_INVALID],
 		["bem de saída desconhecido", _rig.start("unobtainium", 1), EconomyCodes.UNKNOWN_GOOD],
 		["quantidade de saída 0", _rig.start(METAL, 0), EconomyCodes.BAD_QUANTITY],
 		["quantidade de saída negativa", _rig.start(METAL, -2), EconomyCodes.BAD_QUANTITY],
@@ -108,6 +109,7 @@ func test_the_start_needs_exactly_one_of_item_and_good_and_refuses_without_writi
 func test_a_full_bag_refuses_the_finish_and_keeps_the_session_until_there_is_room() -> void:
 	## 10 de minério pesam 60, a capacidade do jogador; 1 de minério (6) vira 3 de metal (15): depois a mochila pesaria 60 - 6 + 15 = 69.
 	_rebuild(10)
+	var forged: Array[SimEvent] = _rig.listen_forged()
 	assert_true(_rig.start(METAL, 3, 1).result.ok, "A partida não confere o espaço: só a conclusão.")
 	_rig.res.runner.run_steps(MINUTES)
 	var before: Dictionary = _rig.module.serialize()
@@ -122,6 +124,8 @@ func test_a_full_bag_refuses_the_finish_and_keeps_the_session_until_there_is_roo
 	assert_eq(_rig.port.calls, [CHECK] as Array[String], "A porta conferiu e o uso nunca foi registrado.")
 	assert_eq(_rig.finish().result.code, EconomyCodes.CAPACITY_EXCEEDED, "Repetir dá a mesma recusa.")
 	_assert_unchanged(before, hash_before, "mochila cheia, de novo")
+	_rig.res.runner.run_steps(1)
+	assert_eq(forged.size(), 0, "As recusas não publicam `GoodsForged`.")
 	## Libera espaço: gasta 3 de minério (18 de peso); a conclusão passa a pesar 42 - 6 + 15 = 51.
 	assert_true(_rig.state().goods.destroy(_rig.player, ORE, 3, GoodsStore.REASON_CONSUMED).ok, "O jogador libera espaço.")
 	var done: ActivityReplies.CraftResult = _rig.finish()
@@ -130,6 +134,8 @@ func test_a_full_bag_refuses_the_finish_and_keeps_the_session_until_there_is_roo
 	assert_eq(_rig.port.weights, [69, 69, 51] as Array[int], "A porta viu o peso de cada tentativa.")
 	assert_eq(_rig.port.calls, [CHECK, CHECK, CHECK, RECORD] as Array[String], "O registro do uso só veio na conclusão que valeu.")
 	assert_true(_rig.conserved(), "Os livros fecham.")
+	_rig.res.runner.run_steps(1)
+	assert_eq(forged.size(), 1, "Só a conclusão que valeu publicou o `GoodsForged`.")
 
 
 func test_the_exact_capacity_still_fits_and_one_unit_more_does_not() -> void:
@@ -153,6 +159,7 @@ func test_the_exact_capacity_still_fits_and_one_unit_more_does_not() -> void:
 
 func test_the_finish_refuses_before_the_time_and_when_the_input_is_gone_and_changes_nothing() -> void:
 	_rebuild(2)
+	var forged: Array[SimEvent] = _rig.listen_forged()
 	assert_true(_rig.start().result.ok)
 	var before: Dictionary = _rig.module.serialize()
 	var hash_before: String = _rig.world_hash()
@@ -167,11 +174,16 @@ func test_the_finish_refuses_before_the_time_and_when_the_input_is_gone_and_chan
 	_assert_unchanged(before, hash_before, "entrada insuficiente")
 	assert_true(_rig.session().active, "A sessão fica.")
 	assert_eq(_rig.port.calls, [] as Array[String], "A porta nem foi consultada: a conferência da entrada vem antes.")
+	_rig.res.runner.run_steps(1)
+	assert_eq(forged.size(), 0, "As recusas não publicam `GoodsForged`.")
 	assert_true(_rig.state().goods.create(_rig.player, ORE, 1, GoodsStore.REASON_GAME_START).ok, "O jogador recupera o minério.")
 	assert_true(_rig.finish().result.ok, "Com a entrada de volta a mesma sessão conclui.")
+	_rig.res.runner.run_steps(1)
+	assert_eq(forged.size(), 1, "Só a conclusão que valeu publicou o `GoodsForged`.")
 
 
 func test_the_refusals_of_the_check_are_passed_on_and_change_nothing() -> void:
+	var forged: Array[SimEvent] = _rig.listen_forged()
 	_rig.start_and_wait()
 	var before: Dictionary = _rig.module.serialize()
 	var hash_before: String = _rig.world_hash()
@@ -189,14 +201,19 @@ func test_the_refusals_of_the_check_are_passed_on_and_change_nothing() -> void:
 	_rig.module.set_forge_delivery_port(null)
 	assert_eq(_rig.finish().result.code, EconomyCodes.NO_DELIVERY, "Sem porta ligada a conclusão recusa.")
 	_assert_unchanged(before, hash_before, "sem porta")
+	_rig.res.runner.run_steps(1)
+	assert_eq(forged.size(), 0, "As recusas não publicam `GoodsForged`.")
 	_rig.module.set_forge_delivery_port(_rig.port)
 	_rig.port.modes.erase(CHECK)
 	assert_true(_rig.finish().result.ok, "Com a porta de volta a mesma sessão conclui.")
+	_rig.res.runner.run_steps(1)
+	assert_eq(forged.size(), 1, "Só a conclusão que valeu publicou o `GoodsForged`.")
 
 
 func test_a_failed_destruction_changes_nothing_and_creates_no_output() -> void:
 	for mode: String in [CraftGoodsRig.MODE_FAIL, CraftGoodsRig.MODE_NULL]:
 		_rebuild(HELD)
+		var forged: Array[SimEvent] = _rig.listen_forged()
 		_rig.start_and_wait()
 		var armed: CraftRig.RefusingStore = _rig.refusing_destroy_store()
 		armed.refuse = mode == CraftGoodsRig.MODE_FAIL
@@ -210,9 +227,13 @@ func test_a_failed_destruction_changes_nothing_and_creates_no_output() -> void:
 		assert_true(_rig.session().active, "%s: a sessão fica." % mode)
 		assert_eq([_rig.held(ORE), _rig.held(METAL)], [HELD, 0], "%s: a saída não foi criada." % mode)
 		assert_eq(_rig.port.calls, [CHECK] as Array[String], "%s: o uso nunca foi registrado." % mode)
+		_rig.res.runner.run_steps(1)
+		assert_eq(forged.size(), 0, "%s: a recusa não publica `GoodsForged`." % mode)
 		armed.refuse = false
 		armed.return_null = false
 		assert_true(_rig.finish().result.ok, "%s: sem a falha a mesma sessão conclui." % mode)
+		_rig.res.runner.run_steps(1)
+		assert_eq(forged.size(), 1, "%s: só a conclusão que valeu publicou o `GoodsForged`." % mode)
 
 
 # ---------------------------------------------------------------- depois da destruição
@@ -239,6 +260,7 @@ func test_a_failed_use_record_keeps_the_conclusion() -> void:
 func test_a_failed_creation_after_the_destruction_is_an_integrity_fault() -> void:
 	for mode: String in [CraftGoodsRig.MODE_FAIL, CraftGoodsRig.MODE_NULL]:
 		_rebuild(HELD)
+		var forged: Array[SimEvent] = _rig.listen_forged()
 		_rig.start_and_wait()
 		var armed: CraftGoodsRig.CreateRefusingStore = _rig.refusing_create_store()
 		armed.refuse = mode == CraftGoodsRig.MODE_FAIL
@@ -252,6 +274,13 @@ func test_a_failed_creation_after_the_destruction_is_an_integrity_fault() -> voi
 		assert_eq(_rig.port.calls, [CHECK] as Array[String], "%s: o uso nunca foi registrado." % mode)
 		assert_false(_rig.module.validate().is_empty(), "%s: o `validate()` acusa a falha de integridade." % mode)
 		assert_eq(_rig.start().result.code, EconomyCodes.INTEGRITY_FAULT, "%s: com a falha, nenhuma partida nova." % mode)
+		assert_eq([_rig.held(ORE), _rig.held(METAL)], [HELD - QUANTITY, 0], "%s: a entrada foi destruída e a saída não nasceu." % mode)
+		assert_eq(_rig.ledger_total("destroyed", ORE, "forged"), QUANTITY, "%s: a entrada consta como destruída com o motivo `forged`." % mode)
+		assert_eq(_rig.ledger_total("created", METAL, "produced"), 0, "%s: nenhuma saída consta como criada." % mode)
+		assert_true(_rig.conserved(), "%s: os livros de dinheiro e de bens fecham." % mode)
+		assert_eq(_rig.finish().result.code, EconomyCodes.INTEGRITY_FAULT, "%s: com a falha, nenhuma conclusão nova." % mode)
+		_rig.res.runner.run_steps(1)
+		assert_eq(forged.size(), 0, "%s: nenhum `GoodsForged`: a conclusão não valeu." % mode)
 
 
 # ---------------------------------------------------------------- cancelar, o item e a porta base
