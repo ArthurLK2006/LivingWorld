@@ -2,7 +2,7 @@ extends Node3D
 ## Script da cena principal: entrega a ponte à TerrainView e à DecorationView, faz o PlayerBody nascer, liga a câmera de terceira
 ## pessoa ao jogador (e o jogador à câmera, que é a referência de direção dele) e informa o foco do terreno: a posição do
 ## PlayerBody; se ele não nascer, a da câmera, que fica onde a cena a pôs (D1 de Arthur: direto, sem passar pela ponte). Carrega os
-## textos de jogo (UiText) e os entrega ao HUD (LW-051) e à InteractionView (LW-050). Cria em código os corpos dos NPCs em S0 (LW-072f), a tela de mercado (LW-106e), a interface da coleta (LW-160e) e as praças dos mercados (ART-2b), e, só com o interruptor `caravans_visible` ligado (nasce DESLIGADO), os corpos das caravanas (LW-099b2b). Sem regra de jogo.
+## textos de jogo (UiText) e os entrega ao HUD (LW-051) e à InteractionView (LW-050). Cria em código os corpos dos NPCs em S0 (LW-072f), a tela de mercado (LW-106e), a interface da coleta (LW-160e), as praças dos mercados (ART-2b), as jazidas dos pontos de coleta e, só com o interruptor `caravans_visible` ligado (nasce DESLIGADO), os corpos das caravanas (LW-099b2b). Sem regra de jogo.
 
 ## Árvores e pedras de blockout (LW-043): dados em data/world, só visuais.
 const DECORATIONS_PATH: String = "res://data/world/decorations.json"
@@ -10,6 +10,7 @@ const DECORATIONS_PATH: String = "res://data/world/decorations.json"
 const GAME_NAME_SETTING: String = "application/config/name"
 const PLACE_VIEW_NAME: String = "PlaceBoxesView"
 const PLAZA_VIEW_NAME: String = "MarketPlazaView"
+const DEPOSIT_VIEW_NAME: String = "DepositView"
 const BODIES_VIEW_NAME: String = "NpcBodiesView"
 const CARAVANS_VIEW_NAME: String = "CaravanBodiesView"
 const BODY_DRIVER_NAME: String = "NpcBodyDriver"
@@ -76,6 +77,7 @@ func _ready() -> void:
 	_terrain_view.chunk_loaded.connect(_place_view.set_chunk_visible.bind(true))
 	_terrain_view.chunk_unloaded.connect(_place_view.set_chunk_visible.bind(false))
 	_setup_market_plazas(bridge)
+	_setup_deposits(bridge)
 	_terrain_view.setup(bridge)
 	var decorations: DecorationReader.ReadResult = DecorationReader.read_file(DECORATIONS_PATH)
 	if decorations.result.ok:
@@ -116,6 +118,23 @@ func _setup_market_plazas(bridge: SimBridge) -> void:
 	var rig: AmbientRig = $AmbientRig
 	rig.state_applied.connect(_set_plaza_lamps.bind(plaza_view))
 	plaza_view.set_lamp_factor(rig.lamp_factor())
+
+
+## As jazidas dos pontos de coleta (modelo 3D da tabela de apresentação `data/presentation/deposit_models.json`): criadas em código antes do terreno e ligadas aos mesmos sinais de chunk, só apresentação; o marcador e a tecla da `InteractionView` não mudam.
+## Tabela inválida ou `setup` que falha (já registrado): a view é descartada e o ponto segue só com o marcador.
+func _setup_deposits(bridge: SimBridge) -> void:
+	var table: DepositTable.LoadResult = DepositTable.from_file()
+	if not table.result.ok:
+		push_error("MainWorldView: %s As jazidas não serão desenhadas." % table.result.message)
+		return
+	var deposit_view: DepositView = DepositView.new()
+	deposit_view.name = DEPOSIT_VIEW_NAME
+	add_child(deposit_view)
+	if not deposit_view.setup(bridge, table):
+		deposit_view.queue_free()
+		return
+	_terrain_view.chunk_loaded.connect(deposit_view.set_chunk_visible.bind(true))
+	_terrain_view.chunk_unloaded.connect(deposit_view.set_chunk_visible.bind(false))
 
 
 ## As luzes dos lampiões e das tochas das praças acompanham a hora (ART-5a): cada estado de luz aplicado pela rig traz o fator delas.
