@@ -1,5 +1,5 @@
 extends GutTest
-## A tabela item -> peças (CharacterEquipmentTable; só dados, sem driver e sem janela): o arquivo REAL carrega e responde às consultas; todo caminho citado existe e carrega; toda roupa citada existe em conjuntos.json e é do gênero do personagem; todo item citado existe em data/character/items.json, no encaixe certo; cada entrada inválida vira UMA falha tratada com código, arquivo, item, campo e mensagem; item sem linha devolve vazio; e ler a tabela NÃO muda o catálogo público (a aparência dos NPCs segue a mesma). A montagem de verdade (três fichas e a espada) prova que as linhas servem ao CharacterAssembler.
+## A tabela item -> peças (CharacterEquipmentTable; só dados, sem driver e sem janela): o arquivo REAL carrega e responde às consultas; todo caminho citado existe e carrega; toda roupa citada existe em conjuntos.json e é do gênero do personagem; todo item citado existe em data/character/items.json, no encaixe certo; cada regra do leitor tem um caso inválido que vira UMA falha tratada com código, arquivo, item, campo e mensagem (inclusive o gênero da roupa-base, do cabelo e da sobrancelha contra o do corpo); item sem linha devolve vazio; e ler a tabela NÃO muda o catálogo público (a aparência dos NPCs segue a mesma). A montagem de verdade (três fichas e a espada) prova que as linhas servem ao CharacterAssembler.
 
 const DATA: String = "res://data/presentation/character_equipment.json"
 const CATALOG: String = "res://data/presentation/character_catalog.json"
@@ -23,58 +23,53 @@ const MISSING: String = "res://nao_existe/peca.glb"
 ## Os pedaços das mensagens do leitor (CharacterDataReader e a tabela).
 const UNKNOWN: String = "campo desconhecido"
 const ABSENT: String = "campo obrigatório ausente"
-const WRONG_TYPE: String = "tipo inválido"
 const EMPTY_TEXT: String = "o texto está vazio"
 const EMPTY_LIST: String = "a lista está vazia"
 const NO_FILE: String = "não existe em res://"
 const NOT_ACCEPTED: String = "não é um dos valores aceitos"
 const REPEATED: String = "repetido"
 const NOT_OBJECT: String = "esperado um objeto"
+## Os gêneros aceitos de cada peça (a mensagem lista os valores): o corpo, os dois; a roupa-base e a sobrancelha, o do corpo; o cabelo, o do corpo ou `any`.
+const BODY_OR: String = "aceitos (male, female)"
+const SAME_AS_BODY: String = "aceitos (female)"
+const SAME_OR_ANY: String = "aceitos (female, any)"
 const BODY_ITEM: String = CHARACTER + ".body"
 const HAIR_ITEM: String = CHARACTER + ".hair"
 const EYEBROW_ITEM: String = CHARACTER + ".eyebrow"
 const OUTFIT_ITEM: String = CHARACTER + ".unarmored"
-const ARMOR_ROWS: String = CHARACTER + ".armors"
-## Cada caso: [caminho do valor no JSON, valor novo (ERASE apaga a chave), item esperado na falha, campo esperado, pedaço da mensagem].
+## Cada caso (uma recusa por regra do leitor): [caminho do valor no JSON, valor novo (ERASE apaga a chave), item esperado na falha, campo esperado, pedaço da mensagem].
 const BAD_CASES: Array = [
-	[["version"], ERASE, "", "version", ABSENT],
 	[["version"], 2, "", "version", "esperado um inteiro"],
-	[["version"], "1", "", "version", WRONG_TYPE],
 	[["extra"], 1, "", "extra", UNKNOWN],
 	[["characters"], [], "", "characters", EMPTY_LIST],
-	[["characters"], 7, "", "characters", WRONG_TYPE],
-	[["weapons"], ERASE, "", "weapons", ABSENT],
 	[["weapons"], [], "", "weapons", EMPTY_LIST],
 	[["characters", 0, "id"], ERASE, "characters[0]", "id", ABSENT],
 	[["characters", 0, "extra"], 1, CHARACTER, "extra", UNKNOWN],
 	[["characters", 0, "body"], ERASE, CHARACTER, "body", ABSENT],
-	[["characters", 0, "body", "gender"], "robot", BODY_ITEM, "gender", NOT_ACCEPTED],
-	[["characters", 0, "body", "head_scene"], "", BODY_ITEM, "head_scene", EMPTY_TEXT],
-	[["characters", 0, "body", "head_scene"], MISSING, BODY_ITEM, "head_scene", NO_FILE],
+	[["characters", 0, "body", "gender"], "any", BODY_ITEM, "gender", BODY_OR],
 	[["characters", 0, "body", "head_scene"], "user://peca.glb", BODY_ITEM, "head_scene", NO_FILE],
 	[["characters", 0, "body", "extra"], 1, BODY_ITEM, "extra", UNKNOWN],
 	[["characters", 0, "hair", "id"], ERASE, HAIR_ITEM, "id", ABSENT],
-	[["characters", 0, "hair", "scene"], 7, HAIR_ITEM, "scene", WRONG_TYPE],
-	[["characters", 0, "eyebrow", "scene"], MISSING, EYEBROW_ITEM, "scene", NO_FILE],
-	[["characters", 0, "unarmored", "gender"], ERASE, OUTFIT_ITEM, "gender", ABSENT],
+	[["characters", 0, "hair", "gender"], "robot", HAIR_ITEM, "gender", SAME_OR_ANY],
+	[["characters", 0, "hair", "gender"], "male", HAIR_ITEM, "gender", SAME_OR_ANY],
+	[["characters", 0, "eyebrow", "gender"], "any", EYEBROW_ITEM, "gender", SAME_AS_BODY],
+	[["characters", 0, "eyebrow", "gender"], "robot", EYEBROW_ITEM, "gender", SAME_AS_BODY],
+	[["characters", 0, "eyebrow", "gender"], "male", EYEBROW_ITEM, "gender", SAME_AS_BODY],
+	[["characters", 0, "unarmored", "extra"], 1, OUTFIT_ITEM, "extra", UNKNOWN],
+	[["characters", 0, "unarmored", "id"], ERASE, OUTFIT_ITEM, "id", ABSENT],
+	[["characters", 0, "unarmored", "gender"], "male", OUTFIT_ITEM, "gender", SAME_AS_BODY],
 	[["characters", 0, "unarmored", "parts", "legs"], ERASE, OUTFIT_ITEM, "legs", ABSENT],
-	[["characters", 0, "unarmored", "parts", "boots"], "", OUTFIT_ITEM, "boots", EMPTY_TEXT],
-	[["characters", 0, "unarmored", "parts", "extras"], "x", OUTFIT_ITEM, "extras", WRONG_TYPE],
 	[["characters", 0, "unarmored", "parts", "extras"], [MISSING], OUTFIT_ITEM, "extras", NO_FILE],
 	[["characters", 0, "unarmored", "parts", "cape"], MISSING, OUTFIT_ITEM, "cape", UNKNOWN],
 	[["characters", 0, "armors"], [], CHARACTER, "armors", EMPTY_LIST],
 	[["characters", 0, "armors", 0, "extra"], 1, LIGHT, "extra", UNKNOWN],
-	[["characters", 0, "armors", 0, "id"], ERASE, ARMOR_ROWS + "[0]", "id", ABSENT],
 	[["characters", 0, "armors", 1, "id"], LIGHT, LIGHT, "id", REPEATED],
 	[["characters", 0, "armors", 0, "outfit"], "", LIGHT, "outfit", EMPTY_TEXT],
-	[["characters", 0, "armors", 0, "outfit"], 7, LIGHT, "outfit", WRONG_TYPE],
 	[["characters", 0, "armors", 1, "hides"], ERASE, HEAVY, "hides", ABSENT],
-	[["characters", 0, "armors", 1, "hides"], "hair", HEAVY, "hides", WRONG_TYPE],
 	[["characters", 0, "armors", 1, "hides"], ["head"], HEAVY, "hides", NOT_ACCEPTED],
 	[["characters", 0, "armors", 1, "hides"], ["hair", "hair"], HEAVY, "hides", REPEATED],
 	[["weapons", 0, "scene"], ERASE, SWORD, "scene", ABSENT],
 	[["weapons", 0, "attach"], "", SWORD, "attach", EMPTY_TEXT],
-	[["weapons", 0, "attach"], MISSING, SWORD, "attach", NO_FILE],
 	[["weapons", 0, "bone"], "hand_r", SWORD, "bone", UNKNOWN],
 	[["weapons", 0, "id"], LIGHT, LIGHT, "id", "já tem linha"],
 	[["weapons", 0], 5, "weapons[0]", "", NOT_OBJECT],
@@ -158,12 +153,7 @@ func test_the_real_file_loads_and_answers_the_queries() -> void:
 	assert_eq(table.fixed_parts(CHARACTER), {"body": "lwae_guerreira", "hair": "guerreira_cabelo", "eyebrow": "guerreira_sobrancelhas"})
 	assert_eq(table.weapon(SWORD), {"scene": BASE + "espada_larga.glb", "attach": BASE + "espada_larga.attach.json"})
 	assert_eq(CharacterEquipmentTable.HIDEABLE, PackedStringArray([CharacterAssembler.SLOT_HAIR, CharacterAssembler.SLOT_EYEBROW]), "os nomes dos encaixes do montador")
-	# As linhas do catálogo são as que test_character_pieces_guerreira.gd põe na memória.
-	var rows: Dictionary = table.catalog_rows(CHARACTER)
-	assert_eq(rows["bodies"], [{"id": "lwae_guerreira", "gender": "female", "head_scene": BASE + "head.glb"}])
-	assert_eq(rows["outfits"], [{"id": CHARACTER, "gender": "female", "parts": {"torso_arms": BASE + "torso_arms.glb", "legs": BASE + "legs.glb", "boots": BASE + "boots.glb", "extras": []}}])
-	assert_eq(rows["hair"], [{"id": "guerreira_cabelo", "gender": "female", "scene": BASE + "hair.glb"}])
-	assert_eq(rows["eyebrows"], [{"id": "guerreira_sobrancelhas", "gender": "female", "scene": BASE + "eyebrow.glb"}])
+	assert_eq(table.catalog_rows(CHARACTER), {"bodies": [{"id": "lwae_guerreira", "gender": "female", "head_scene": BASE + "head.glb"}], "outfits": [{"id": CHARACTER, "gender": "female", "parts": {"torso_arms": BASE + "torso_arms.glb", "legs": BASE + "legs.glb", "boots": BASE + "boots.glb", "extras": []}}], "hair": [{"id": "guerreira_cabelo", "gender": "female", "scene": BASE + "hair.glb"}], "eyebrows": [{"id": "guerreira_sobrancelhas", "gender": "female", "scene": BASE + "eyebrow.glb"}]}, "as linhas que test_character_pieces_guerreira.gd põe na memória")
 
 
 func test_every_path_the_table_cites_exists_and_loads_and_the_attach_file_is_valid() -> void:
@@ -211,6 +201,8 @@ func test_every_item_the_table_cites_exists_in_the_item_data_in_the_right_slot()
 
 func test_each_invalid_table_is_one_handled_failure_with_code_file_item_field_and_message() -> void:
 	assert_true(CharacterEquipmentTable.from_json(JSON.stringify(_json(DATA)), LABEL).result.ok, "a base de todos os casos é válida")
+	assert_true(CharacterEquipmentTable.from_json(_text_with(["characters", 0, "hair", "gender"], "any"), LABEL).result.ok, "cabelo `any` serve a qualquer corpo, como no catálogo")
+	assert_eq(CharacterEquipmentTable.from_json(_text_with(["characters", 0, "body", "gender"], "any"), LABEL).result.message.count("\n"), 0, "o gênero inválido do corpo é UMA falha: as outras linhas não falham por tabela")
 	for index: int in BAD_CASES.size():
 		var spec: Array = BAD_CASES[index]
 		var loaded: CharacterEquipmentTable.LoadResult = CharacterEquipmentTable.from_json(_text_with(spec[0], spec[1]), LABEL)

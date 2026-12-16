@@ -1,6 +1,6 @@
 class_name CharacterEquipmentTable
 extends RefCounted
-## A tabela ITEM -> PEÇAS dos personagens fixos (só apresentação e só dados: o driver que a usa vem depois), lida de data/presentation/character_equipment.json e VALIDADA ao carregar, no molde de `WeaponAttach` (leitor estrito, AGENTS 12.6). Versão 1, FECHADA (campo desconhecido é erro em qualquer nível). Raiz: `version` (inteiro, 1), `characters` e `weapons` (listas não vazias). Cada personagem fixo (hoje só a guerreira): `id`; `body`, `hair`, `eyebrow` e `unarmored` (a roupa SEM armadura), que são LINHAS DO CATÁLOGO na forma de character_catalog.json, para quem monta juntá-las a um catálogo EM MEMÓRIA (`catalog_rows`; o catálogo público e a roupa sorteada dos NPCs não mudam); e `armors` (lista não vazia: `id` = o id do item em data/character/items.json, `outfit` = o id da roupa em assets/characters/lwae/armaduras/conjuntos.json e `hides` = os encaixes do montador que a armadura cobre, hoje o cabelo sob o elmo da pesada, que test_character_armor_sets.gd monta sem cabelo). Cada arma (`weapons`): `id` = o id do item, `scene` = a cena e `attach` = o arquivo de encaixe `<arma>.attach.json` (lido por `WeaponAttach`). Todo caminho é `res://` e existe. Item sem linha: as consultas devolvem vazio e QUEM CHAMA avisa (este código nunca escreve no log). Falha tratada, nunca erro: todo problema vira UMA falha com arquivo, item e campo e a tabela devolvida fica VAZIA (nunca pela metade). Não há aqui, de propósito: ferramentas, contato de chão por conjunto (hoje todos usam a mesma bota) nem estado: lida a tabela, ela só responde, e toda consulta devolve cópia.
+## A tabela ITEM -> PEÇAS dos personagens fixos (só apresentação e só dados: o driver que a usa vem depois), lida de data/presentation/character_equipment.json e VALIDADA ao carregar, no molde de `WeaponAttach` (leitor estrito, AGENTS 12.6). Versão 1, FECHADA (campo desconhecido é erro em qualquer nível). Raiz: `version` (inteiro, 1), `characters` e `weapons` (listas não vazias). Cada personagem fixo (hoje só a guerreira): `id`; `body`, `hair`, `eyebrow` e `unarmored` (a roupa SEM armadura), que são LINHAS DO CATÁLOGO na forma de character_catalog.json, para quem monta juntá-las a um catálogo EM MEMÓRIA (`catalog_rows`; o catálogo público e a roupa sorteada dos NPCs não mudam), com o `gender` da roupa-base e o da sobrancelha iguais ao do corpo (`male` ou `female`) e o do cabelo igual ao do corpo ou `any`, como o catálogo exige; e `armors` (lista não vazia: `id` = o id do item em data/character/items.json, `outfit` = o id da roupa em assets/characters/lwae/armaduras/conjuntos.json e `hides` = os encaixes do montador que a armadura cobre, hoje o cabelo sob o elmo da pesada, que test_character_armor_sets.gd monta sem cabelo). Cada arma (`weapons`): `id` = o id do item, `scene` = a cena e `attach` = o arquivo de encaixe `<arma>.attach.json`. De `scene` e `attach` este leitor só confere o prefixo `res://` e a EXISTÊNCIA do arquivo: o conteúdo do encaixe é validado pelo `WeaponAttach` (quem prende a arma) e, aqui, pelo teste do arquivo real, que lê o encaixe da espada. Todo caminho da tabela é `res://` e existe. Item sem linha: as consultas devolvem vazio e QUEM CHAMA avisa (este código nunca escreve no log). Falha tratada, nunca erro: todo problema vira UMA falha com arquivo, item e campo e a tabela devolvida fica VAZIA (nunca pela metade). Não há aqui, de propósito: ferramentas, contato de chão por conjunto (hoje todos usam a mesma bota) nem estado: lida a tabela, ela só responde, e toda consulta devolve cópia.
 
 const DEFAULT_PATH: String = "res://data/presentation/character_equipment.json"
 const DEFAULT_LABEL: String = "tabela de equipamento"
@@ -172,13 +172,18 @@ static func _close(reader: CharacterDataReader, entry: Dictionary, allowed: Pack
 			reader.fail(item, field, "campo desconhecido")
 
 
-## As quatro linhas do catálogo do personagem, cada uma numa lista de uma linha só (a forma que se junta ao catálogo).
+## As quatro linhas do catálogo do personagem, cada uma numa lista de uma linha só (a forma que se junta ao catálogo). O gênero da roupa-base e o da sobrancelha têm de ser o do corpo (`male` ou `female`, como o catálogo aceita nas duas tabelas) e o do cabelo é o do corpo ou `any` (o que o catálogo aceita no cabelo): senão o catálogo em memória recusa a linha ou o montador não a acha. Com o gênero do corpo inválido (já registrado), as outras linhas valem contra os dois gêneros, sem repetir o erro.
 static func _read_rows(reader: CharacterDataReader, character: Dictionary, owner_id: String) -> Dictionary:
+	var body: Dictionary = _read_piece(reader, character, FIELD_BODY, FIELD_HEAD_SCENE, CharacterCatalog.BODY_GENDERS, owner_id)
+	var served: String = str(body.get(FIELD_GENDER, ""))
+	var fits: PackedStringArray = PackedStringArray([served]) if CharacterCatalog.BODY_GENDERS.has(served) else CharacterCatalog.BODY_GENDERS
+	var hair_fits: PackedStringArray = fits.duplicate()
+	hair_fits.append(CharacterCatalog.ANY_GENDER)
 	return {
-		CATALOG_BODIES: [_read_piece(reader, character, FIELD_BODY, FIELD_HEAD_SCENE, CharacterCatalog.BODY_GENDERS, owner_id)],
-		CATALOG_OUTFITS: [_read_outfit(reader, character, owner_id)],
-		CATALOG_HAIR: [_read_piece(reader, character, FIELD_HAIR, FIELD_SCENE, CharacterCatalog.HAIR_GENDERS, owner_id)],
-		CATALOG_EYEBROWS: [_read_piece(reader, character, FIELD_EYEBROW, FIELD_SCENE, CharacterCatalog.HAIR_GENDERS, owner_id)],
+		CATALOG_BODIES: [body],
+		CATALOG_OUTFITS: [_read_outfit(reader, character, owner_id, fits)],
+		CATALOG_HAIR: [_read_piece(reader, character, FIELD_HAIR, FIELD_SCENE, hair_fits, owner_id)],
+		CATALOG_EYEBROWS: [_read_piece(reader, character, FIELD_EYEBROW, FIELD_SCENE, fits, owner_id)],
 	}
 
 
@@ -193,13 +198,13 @@ static func _read_piece(reader: CharacterDataReader, character: Dictionary, fiel
 	return row.duplicate(true)
 
 
-## A roupa do estado sem armadura: `id`, `gender` e `parts` (as três peças e a lista `extras`, como as roupas do catálogo).
-static func _read_outfit(reader: CharacterDataReader, character: Dictionary, owner_id: String) -> Dictionary:
+## A roupa do estado sem armadura: `id`, `gender` (um dos `genders`, os que servem ao corpo) e `parts` (as três peças e a lista `extras`, como as roupas do catálogo).
+static func _read_outfit(reader: CharacterDataReader, character: Dictionary, owner_id: String, genders: PackedStringArray) -> Dictionary:
 	var item: String = "%s.%s" % [owner_id, FIELD_UNARMORED]
 	var row: Dictionary = reader.object(character, FIELD_UNARMORED, owner_id)
 	_close(reader, row, OUTFIT_FIELDS, item)
 	reader.text(row, FIELD_ID, item)
-	reader.choice(row, FIELD_GENDER, item, CharacterCatalog.BODY_GENDERS)
+	reader.choice(row, FIELD_GENDER, item, genders)
 	var parts: Dictionary = reader.object(row, FIELD_PARTS, item)
 	var allowed: PackedStringArray = CharacterCatalog.OUTFIT_PARTS.duplicate()
 	allowed.append(FIELD_EXTRAS)
