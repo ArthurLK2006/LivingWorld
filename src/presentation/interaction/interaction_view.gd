@@ -64,6 +64,8 @@ var _prompt_label: Label
 var _result_label: Label
 var _points: Array[BridgeReplies.PointReply] = []
 var _markers: Dictionary[String, MeshInstance3D] = {}
+## Os pontos que ganharam um modelo próprio no mundo (a jazida): a coluna do marcador deles nunca fica visível. Fica FORA do `_clear` de propósito: a cena registra os ids antes ou depois do `setup` e o conjunto só é lido no `refresh`.
+var _replaced_ids: Array[String] = []
 var _nearest_id: String = ""
 ## Os corpos dos NPCs (LW-083e), opcional: sem eles a tecla só alcança pontos de interesse, como antes. `_target` é o alvo do último `refresh`.
 var _bodies: NpcBodiesView
@@ -128,6 +130,13 @@ func marker_of(point_id: String) -> MeshInstance3D:
 	return _markers.get(point_id) as MeshInstance3D
 
 
+## Registra que o ponto já tem um modelo próprio no mundo (a jazida, pela `DepositView`): a coluna dele nunca fica visível, mesmo com chão. O marcador continua existindo (a contagem e o `marker_of` não mudam) e o alvo, a tecla, a coleta e o texto
+## não mudam. Vale antes ou depois do `setup` (o conjunto só é lido no `refresh`); id que não é de nenhum ponto não faz nada.
+func set_marker_replaced(point_id: String) -> void:
+	if not _replaced_ids.has(point_id):
+		_replaced_ids.append(point_id)
+
+
 ## Id do ponto mais próximo dentro do alcance, ou "" se não há nenhum (valor do último `refresh`).
 func nearest_point_id() -> String:
 	return _nearest_id
@@ -150,7 +159,7 @@ func refresh() -> void:
 		_prompt_label.text = _texts.get_text(prompt_key, {"key": _interact_key_label()})
 	for point_id: String in _markers:
 		var marker: MeshInstance3D = _markers[point_id]
-		marker.visible = _terrain.has_collision_at(marker.global_position)
+		marker.visible = not _replaced_ids.has(point_id) and _terrain.has_collision_at(marker.global_position)
 
 
 ## Passa o tempo do texto do resultado (depois de RESULT_TEXT_SECONDS ele some) e o da próxima pergunta pelo mercado ao alcance (MARKET_QUERY_INTERVAL_S).

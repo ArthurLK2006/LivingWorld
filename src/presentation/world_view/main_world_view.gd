@@ -120,8 +120,8 @@ func _setup_market_plazas(bridge: SimBridge) -> void:
 	plaza_view.set_lamp_factor(rig.lamp_factor())
 
 
-## As jazidas dos pontos de coleta (modelo 3D da tabela de apresentação `data/presentation/deposit_models.json`): criadas em código antes do terreno e ligadas aos mesmos sinais de chunk, só apresentação; o marcador e a tecla da `InteractionView` não mudam.
-## Tabela inválida ou `setup` que falha (já registrado): a view é descartada e o ponto segue só com o marcador.
+## As jazidas dos pontos de coleta (modelo 3D da tabela de apresentação `data/presentation/deposit_models.json`): criadas em código antes do terreno e ligadas aos mesmos sinais de chunk, só apresentação; a tecla e o alvo da `InteractionView` não mudam.
+## Cada ponto que realmente ganhou modelo tem a coluna do marcador sempre escondida (`set_marker_replaced`, lido no `refresh`: a ordem das views não importa). Tabela inválida ou `setup` que falha (já registrado): a view é descartada e o ponto segue só com o marcador.
 func _setup_deposits(bridge: SimBridge) -> void:
 	var table: DepositTable.LoadResult = DepositTable.from_file()
 	if not table.result.ok:
@@ -135,6 +135,9 @@ func _setup_deposits(bridge: SimBridge) -> void:
 		return
 	_terrain_view.chunk_loaded.connect(deposit_view.set_chunk_visible.bind(true))
 	_terrain_view.chunk_unloaded.connect(deposit_view.set_chunk_visible.bind(false))
+	for deposit: DepositTable.Deposit in table.deposits:
+		if deposit_view.node_of(deposit.poi_id) != null:
+			_interaction_view.set_marker_replaced(deposit.poi_id)
 
 
 ## As luzes dos lampiões e das tochas das praças acompanham a hora (ART-5a): cada estado de luz aplicado pela rig traz o fator delas.

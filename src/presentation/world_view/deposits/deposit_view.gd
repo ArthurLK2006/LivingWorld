@@ -1,7 +1,7 @@
 class_name DepositView
 extends Node3D
 ## Jazidas no mundo: o modelo 3D de cada ponto de coleta da tabela `DepositTable`, uma cópia da cena do modelo por linha, de pé no ponto e filha desta view (que fica na origem do mundo).
-## A posição horizontal e a altura do terreno são as do ponto da ponte, as mesmas do marcador da `InteractionView`, que continua como era: este modelo só desenha, sem colisão, sem texto,
+## A posição horizontal e a altura do terreno são as do ponto da ponte, as mesmas do marcador da `InteractionView`, cuja coluna a cena esconde onde o modelo existe (`set_marker_replaced`): este modelo só desenha, sem colisão, sem texto,
 ## sem mexer na coleta nem na tecla, e nada é salvo. Cada modelo nasce ESCONDIDO e só fica visível enquanto o terreno do seu chunk existe (`set_chunk_visible`, ligado a `chunk_loaded` e
 ## `chunk_unloaded` pela cena, como as decorações): sem isso ele flutuaria no vazio onde o terreno foi descartado. A cor vem do vértice (o `.glb.import` liga a pós-importação da LWAE).
 
