@@ -180,6 +180,28 @@ O robô joga o ciclo do piloto com os dados do #417: compra a picareta de pedra,
 
 **Opções (a decisão é de Arthur; nada mudou no jogo):** (a) manter 4 ou 8: o Profissional pede 228 ou 133 espadas, mais do que os mercados compram; o ferro e o aço só se alcançariam por outro caminho, como pagar o instrutor (as receitas já trazem o preço, 300 a 600 moedas), que existe na regra do `character` mas não está ligado à tela do jogador (a oficina só mostra "Travada: patamar profissional"); (b) 10 a 12: 85 a 77 espadas, Profissional por volta do dia 10 ou 11, depois de uma semana e meia de jogo; (c) 16: 55 espadas, tudo no dia 6. **Sugestão da Economia:** usar 16 só na cópia de demonstração, para o ciclo inteiro caber numa sessão de teste; decidir o valor definitivo (entre 10 e 16) quando houver conteúdo depois do aço; 4 e 8 não servem ao piloto como está.
 
+### 7.3 Escolhas da Economia sobre as pendências e a regra "uma receita por peça" (16/12)
+
+Em 16/12 Arthur respondeu, na caixa da frente de Economia, que a Economia pode resolver as pendências do jeito que achar melhor (relato da `lw-economia`; o Maestro confirma direto com ele antes de registrar). Abaixo, o que a Economia escolheu. O que exige autorização específica dele (valores de referência, painel antigo, teste alterado, ritmo no `main` e qualquer mudança de save) só acontece na integração, com o aval do Maestro; nada disso entrou no `main`.
+
+| Pergunta | Escolha da Economia | O que acontece, e quando |
+|---|---|---|
+| P59, receitas conhecidas no começo | lista fixa e curta: espada, fundir bronze, picareta de bronze e machado de bronze, cada uma com a sua receita | já é assim nos dados (o Aprendiz tem estas 4 e o teste `test_forge_goods_recipe_data` fixa a lista); o caminho por instrutor não serve hoje: a regra existe no `character`, mas nenhuma tela a chama |
+| P60, valores de referência e save antigo | regravar os cinco valores uma só vez, no estado final, com o antes e o depois; save antigo só recusado, com mensagem clara, sem migração | na integração, com o Maestro (DEC-175); a recusa é o que a DEC-127 e o AGENTS 4.15 já mandam; os dois testes "save gravado pelo `main` carrega" têm a gravação refeita com o estado final no mesmo momento |
+| P62, painel antigo da mochila | aposentar depois do teste dele do inventário novo (opção B); até lá o teste fica vermelho de propósito | a UX/UI executa depois do teste; a Economia não mexe em `src/presentation` |
+| P63, capacidade 60 | mudar o apoio do teste e manter a capacidade | em rascunho no #417 (tabela antes, depois e motivo no corpo do PR), marcado "Aguarda aprovação de Arthur (teste alterado)" |
+| Ritmo da forja | 16 só na demonstração; para o jogo definitivo, medir 90 dias com 16 antes de propor | o ramo local da demonstração (uma linha de dados) está pronto; a medição de 90 dias é local e só roda fora do horário de teste dele |
+
+**Regra: uma receita por peça.** Cada ferramenta é um bem só dela, com a sua receita: picareta, machado, enxada e as que vierem, cada uma separada das outras, nunca "uma ferramenta" nem um conjunto delas (pedido de Arthur, 16/12). A mesma regra vale para as armaduras (uma receita por parte) e para as armas (uma receita por tipo). Nas ferramentas já é assim nos dados: o tipo vem em `tool_kind`, o nível em `tool_level`, e o nó pede tipo e nível mínimo; uma ferramenta nova é uma linha de bem, uma de receita e um recurso que a peça, sem código novo. Partes de armadura e tipos de arma pedem encaixes e definições de combate novos, que são decisão de design do `character` e de Arthur; sem a lista dele a Economia não inventa encaixes nem ids.
+
+| Peça | Bem ou item | Receita | Situação |
+|---|---|---|---|
+| Picareta (pedra, bronze, ferro, aço) | `pickaxe_stone`, `pickaxe_bronze`, `pickaxe_iron`, `pickaxe_steel` | a de pedra se compra; as outras três têm receita própria | feito (#417) |
+| Machado (pedra, bronze, ferro, aço) | `axe_stone`, `axe_bronze`, `axe_iron`, `axe_steel` | o de pedra se compra; os outros três têm receita própria | feito (#417) |
+| Enxada | ainda sem id | ainda sem receita | só em dados, quando existir um recurso que a peça (lavoura) |
+| Partes da armadura | a lista de Arthur está pendente | uma por parte | aguarda a lista |
+| Armas por tipo | a lista de Arthur está pendente (hoje só `item_sword`) | uma por tipo | aguarda a lista |
+
 ## 8. O que precisa de código (e os saves)
 
 Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em rascunho e INERTE até os dados ligarem; o contrato está em `CONTRATO_18-14_PROPOSTA_15-12.md`). Tamanho: P até 150 linhas, M até ~450, contando testes.
@@ -211,13 +233,15 @@ Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em 
 
 | Frente | O que o piloto precisa |
 |---|---|
-| Maestro | juntar o #386 e as fatias em ordem (pilha do #396 ao #417); registrar ECO-3 e ECO-4 como proposta na fila; atributos de combate por material; levar a Arthur, depois do teste dele, o texto do 18.14 e as perguntas P59, P60, P62 e P63 (seção 11) |
+| Maestro | juntar o #386 e as fatias em ordem (pilha do #396 ao #417); registrar ECO-3 e ECO-4 como proposta na fila; atributos de combate por material; levar a Arthur, depois do teste dele, o texto do 18.14, as perguntas P59, P60, P62 e P63 (seção 11) e a pergunta nova da regra "uma receita por peça" (quais partes de armadura e quais tipos de arma, seção 7.3) |
 | Arte | ids combinados e sem mudança: `pickaxe_*` e `axe_*` (pedra, bronze, ferro e aço, níveis 1 a 4); os ícones das picaretas e dos machados estão versionados (#404) e entregues à UX/UI com SHA-256; os ícones de `ore`, `metal`, `iron_ore`, `iron_bar` e `steel_bar` e as três jazidas foram aceitos por Arthur em 16/12, com os PNG já entregues à UX/UI e os GLB ao Maestro; a pedra da jazida segue só cenário (não é minerável) |
 | UX/UI | integrar os PNG da Arte (os três testes de imagem de bem esperam por isso); o texto da oficina para receita de bem (S3b, na oficina antiga) e, no visual B, o nível da ferramenta, o requisito do nó e as receitas com saída em bem; **a oficina nova (visual B) tem de caber 12 receitas a 1152x648 sem cortar o "Fabricar"** (a UX/UI prova com 21 receitas sintéticas, ramo `ux-oficina-b`); a recusa de coleta não diz qual ferramenta falta; o bem genérico `tool` (Ferramenta) continua à venda e não coleta nada para o jogador, então o nome pede um rótulo. A oferta de venda já chega da leitura com a queda (E1) |
 
 ## 11. Decisões que dependem de Arthur
 
 **Agora (o Maestro leva a Arthur depois do teste dele):** a ativação (E1-4 e E1-5, valores da seção 2.1) vai primeiro à versão de teste dele e só entra no `main` depois do teste e da aprovação dele; as emendas já foram autorizadas em 14/12 (#386). Além do texto do contrato 18.14 (com a regra R21 ampliada e os primeiros minutos, seção 1.1), o piloto abriu quatro perguntas, cujo texto está em `docs/operacao/PENDENCIAS.md` (do Maestro): **P59**, as receitas que o jogador já conhece no começo (a lista do Aprendiz vai de 3 para 4 com o machado de bronze); **P60**, regravar os cinco valores de hash no estado final do piloto e abrir o save antigo (E3-0/S4b), só na integração e só com a autorização específica dele (DEC-175); **P62**, se o painel clássico do inventário ainda precisa existir; **P63**, a mochila de 60 de capacidade não comporta uma unidade de cada um dos 21 bens (67 de peso): o suporte do teste muda já e a capacidade só depois da medição do robô, que mostrou pico de 59 de 60 e um único bloqueio por mochila cheia em 30 dias (seção 7.2).
+
+**Depois da resposta de Arthur de 16/12 (relato da `lw-economia`):** as escolhas da Economia para P59, P60, P62, P63 e o ritmo estão na seção 7.3. No registro do Maestro, P59, P60, P62 e o ritmo seguem abertos até a confirmação direta dele; a pergunta nova (partes de armadura e tipos de arma) é de design do `character` e vem depois do piloto de ferramentas e da primeira experiência jogável.
 
 **Decididas por Arthur em 15/12:** a ordem dos metais (bronze → ferro → aço); materiais e ferramentas começam já, em ramo isolado; as ferramentas são itens separados por tipo e nível (picareta e machado de pedra, bronze, ferro e aço); a pedra se compra no mercado inicial; sem desgaste nem reparo agora.
 
