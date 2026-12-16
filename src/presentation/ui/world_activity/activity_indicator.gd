@@ -20,22 +20,30 @@ const EDGE_PX: float = 80.0
 ## Onde o indicador fica (fração da tela) sem câmera ou com o ponto atrás dela.
 const FALLBACK_AT: Vector2 = Vector2(0.5, 0.62)
 const OUTLINE_PX: int = 6
-## As cores do visual B: os valores de `Inventory2ThemeB` (PR #393). Quando as duas telas estiverem no `main`, as duas listas viram uma só (decisão do Maestro).
-const COLOR_PLATE: Color = Color("153e40eb")
-const COLOR_PLATE_EDGE: Color = Color("2f7068")
-const COLOR_PLATE_TEXT: Color = Color("f4ead2")
+## O filete de 1 px da cápsula, do aviso, do trilho e do ×; o aro de 2 px da medalha.
+const RIM_PX: int = 1
+const MEDAL_RING_PX: int = 2
+## A sombra curta embaixo: a cápsula, o aviso e a medalha se destacam do mundo sem pesar.
+const SHADOW_PX: int = 3
+const SHADOW_OFFSET: Vector2 = Vector2(0.0, 2.0)
+## As cores do visual B, com os nomes e os valores de `Inventory2ThemeB` (PR #393). Quando as duas telas estiverem no `main`, as duas listas viram uma só (decisão do Maestro).
+## O verde-azulado da barra de cima (`COLOR_NAV`) a 92 % de opacidade: a cápsula e o aviso deixam o mundo passar de leve.
+const COLOR_NAV_CAPSULE: Color = Color("153e40eb")
+const COLOR_NAV_EDGE: Color = Color("2f7068")
+const COLOR_NAV_TEXT: Color = Color("f4ead2")
+const COLOR_GOLD: Color = Color("f6c767")
+const COLOR_GOLD_EDGE: Color = Color("c98b2c")
+const COLOR_COPPER: Color = Color("c47a3c")
+const COLOR_COPPER_LIGHT: Color = Color("eaa868")
+const COLOR_COPPER_DARK: Color = Color("6e3d1c")
+const COLOR_BANNER_TEXT: Color = Color("fff8e6")
+const COLOR_PAGE: Color = Color("fdf0dc")
+const COLOR_FRAME_EDGE: Color = Color("0d2a2c")
+## Só deste indicador, da prancha da opção 1: o trilho escuro da barra com o filete preto dele, a letra do "+N" e a sombra.
 const COLOR_TRACK: Color = Color("0b2426")
 const COLOR_TRACK_EDGE: Color = Color(0.0, 0.0, 0.0, 0.4)
-const COLOR_FILL: Color = Color("f6c767")
-const COLOR_FILL_EDGE: Color = Color("c98b2c")
-## O cobre: o × e o filete do aviso e da medalha. Sob o mouse, o × passa ao cobre claro.
-const COLOR_COPPER: Color = Color("c47a3c")
-const COLOR_COPPER_DARK: Color = Color("6e3d1c")
-const COLOR_STOP_HOVER: Color = Color("eaa868")
-const COLOR_STOP_MARK: Color = Color("fff8e6")
-const COLOR_MEDAL: Color = Color("fdf0dc")
 const COLOR_GAIN_TEXT: Color = Color("fff0cc")
-const COLOR_GAIN_OUTLINE: Color = Color("0d2a2c")
+const COLOR_SHADOW: Color = Color(0.0, 0.0, 0.0, 0.45)
 ## Raio grande o bastante para cápsula, aviso, × e medalha virarem arredondados por inteiro.
 const CAPSULE_RADIUS_PX: int = 64
 ## O respiro da cápsula: nas pontas e, com o × (círculo concêntrico com a ponta), mais justo à direita.
@@ -72,7 +80,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row = Inventory2Nodes.add(self, PanelContainer.new(), ROW_NAME) as PanelContainer
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_plate = _lift(_box(COLOR_PLATE, COLOR_PLATE_EDGE))
+	_plate = _lift(_box(COLOR_NAV_CAPSULE, COLOR_NAV_EDGE))
 	_plate.content_margin_left = PLATE_PAD_X_PX
 	_plate.content_margin_right = PLATE_PAD_STOP_PX
 	_plate.content_margin_top = PLATE_PAD_Y_PX
@@ -89,11 +97,11 @@ func _init() -> void:
 	_bar.custom_minimum_size = BAR_SIZE
 	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_bar.add_theme_stylebox_override(&"background", _box(COLOR_TRACK, COLOR_TRACK_EDGE))
-	_bar.add_theme_stylebox_override(&"fill", _box(COLOR_FILL, COLOR_FILL_EDGE))
+	_bar.add_theme_stylebox_override(&"fill", _box(COLOR_GOLD, COLOR_GOLD_EDGE))
 	_count = Inventory2Nodes.label(cells, COUNT_NAME, Inventory2Theme.SMALL)
 	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_count.add_theme_color_override(&"font_color", COLOR_PLATE_TEXT)
+	_count.add_theme_color_override(&"font_color", COLOR_NAV_TEXT)
 	_count.visible = false
 	_stop = Inventory2Nodes.add(cells, Button.new(), STOP_NAME) as Button
 	_stop.text = STOP_MARK
@@ -101,15 +109,15 @@ func _init() -> void:
 	_stop.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_stop.custom_minimum_size = Vector2(STOP_SIZE_PX, STOP_SIZE_PX)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]:
-		var round_box: StyleBoxFlat = _box(COLOR_STOP_HOVER if state == &"hover" else COLOR_COPPER, COLOR_COPPER_DARK)
+		var round_box: StyleBoxFlat = _box(COLOR_COPPER_LIGHT if state == &"hover" else COLOR_COPPER, COLOR_COPPER_DARK)
 		_stop.add_theme_stylebox_override(state, round_box)
 	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		_stop.add_theme_color_override(color_name, COLOR_STOP_MARK)
+		_stop.add_theme_color_override(color_name, COLOR_BANNER_TEXT)
 	_stop.pressed.connect(func() -> void: stop_pressed.emit())
 	_message = Inventory2Nodes.label(self, MESSAGE_NAME, Inventory2Theme.SMALL)
 	_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_message.add_theme_color_override(&"font_color", COLOR_PLATE_TEXT)
-	var pill: StyleBoxFlat = _lift(_box(COLOR_PLATE, COLOR_COPPER))
+	_message.add_theme_color_override(&"font_color", COLOR_NAV_TEXT)
+	var pill: StyleBoxFlat = _lift(_box(COLOR_NAV_CAPSULE, COLOR_COPPER))
 	pill.content_margin_left = Inventory2Theme.MARGIN_PX + Inventory2Theme.TIGHT_PX
 	pill.content_margin_right = Inventory2Theme.MARGIN_PX + Inventory2Theme.TIGHT_PX
 	pill.content_margin_top = Inventory2Theme.TIGHT_PX
@@ -135,7 +143,10 @@ func anchor(point: Vector3) -> void:
 func show_progress(fraction: float, can_stop: bool = true) -> void:
 	_bar.value = fraction
 	_stop.visible = can_stop
-	_plate.content_margin_right = PLATE_PAD_STOP_PX if can_stop else PLATE_PAD_X_PX
+	var right_pad: float = PLATE_PAD_STOP_PX if can_stop else PLATE_PAD_X_PX
+	# Trocar a margem avisa o contêiner: só quando ela de fato muda.
+	if not is_equal_approx(_plate.content_margin_right, right_pad):
+		_plate.content_margin_right = right_pad
 	_row.visible = true
 	_place()
 
@@ -242,7 +253,7 @@ func _place() -> void:
 ## Letra creme com contorno verde-escuro: lê-se sobre qualquer fundo do mundo.
 static func _outline(label: Label) -> void:
 	label.add_theme_color_override(&"font_color", COLOR_GAIN_TEXT)
-	label.add_theme_color_override(&"font_outline_color", COLOR_GAIN_OUTLINE)
+	label.add_theme_color_override(&"font_outline_color", COLOR_FRAME_EDGE)
 	label.add_theme_constant_override(&"outline_size", OUTLINE_PX)
 
 
@@ -251,22 +262,22 @@ static func _box(fill: Color, edge: Color) -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = fill
 	box.border_color = edge
-	box.set_border_width_all(1)
+	box.set_border_width_all(RIM_PX)
 	box.set_corner_radius_all(CAPSULE_RADIUS_PX)
 	return box
 
 
 ## Uma sombra curta embaixo: a cápsula e o aviso se destacam do mundo sem pesar.
 static func _lift(box: StyleBoxFlat) -> StyleBoxFlat:
-	box.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
-	box.shadow_size = 3
-	box.shadow_offset = Vector2(0.0, 2.0)
+	box.shadow_color = COLOR_SHADOW
+	box.shadow_size = SHADOW_PX
+	box.shadow_offset = SHADOW_OFFSET
 	return box
 
 
 ## A medalha do "+N": creme, com aro de cobre de 2 px.
 static func _medal_box() -> StyleBoxFlat:
-	var box: StyleBoxFlat = _lift(_box(COLOR_MEDAL, COLOR_COPPER))
-	box.set_border_width_all(2)
+	var box: StyleBoxFlat = _lift(_box(COLOR_PAGE, COLOR_COPPER))
+	box.set_border_width_all(MEDAL_RING_PX)
 	box.set_content_margin_all(float(MEDAL_MARGIN_PX))
 	return box
