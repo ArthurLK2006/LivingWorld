@@ -1,4 +1,4 @@
-# Economia e progressão: ECO-1 a ECO-8 (atualizado em 15/12)
+# Economia e progressão: ECO-1 a ECO-8 (atualizado em 16/12)
 
 **Aprovado por Arthur em 14/12:** a coleta unidade a unidade (#383, já no `main`), a direção do #375 e o #365 como base da espada. **Autorizado por Arthur em 15/12 (por escrito, no chat da Economia e no do Maestro):** materiais e ferramentas começam já, em ramo isolado, sem esperar o aceite da primeira experiência jogável; mercado novo e espada nova seguem em rascunho até o teste e o "sim" dele; nada vai ao `main` antes da validação. **O restante é proposta.** Números de materiais e ferramentas são **[HIP]**. Os nomes ECO-1 a ECO-8 não mudam o roadmap oficial.
 
@@ -134,7 +134,7 @@ Proposta: **bronze → ferro → aço**, porque as três têm armadura pesada ac
 
 ### 7.1 O que se usa para fazer cada coisa (mapa do piloto, 16/12)
 
-Tudo se fabrica na oficina e cada receita tem UMA entrada e UMA saída (receita com várias entradas, como o carvão do aço, fica para depois: contrato 18.14, ponto 3). Bronze, ferro, aço e machados já estão em dados nos ramos do piloto (#409, #412, #413 e #417); os valores valem como hipótese [HIP] até a medição no robô (S7) e o balanço aprovado por Arthur.
+Tudo se fabrica na oficina e cada receita tem UMA entrada e UMA saída (receita com várias entradas, como o carvão do aço, fica para depois: contrato 18.14, ponto 3). Bronze, ferro, aço e machados já estão em dados nos ramos do piloto (#409, #412, #413 e #417); os valores valem como hipótese [HIP] até o balanço aprovado por Arthur (a medição no robô, S7, está na seção 7.2).
 
 **Como o jogador consegue cada ferramenta** (a picareta e o machado de um mesmo nível têm a mesma receita e o mesmo ganho)
 
@@ -157,6 +157,29 @@ Tudo se fabrica na oficina e cada receita tem UMA entrada e UMA saída (receita 
 
 Contas: a picareta de bronze custa 6 `ore`; a de ferro, 6 `iron_ore`; a de aço, 12 `iron_ore` (6 `iron_bar`, 4 `steel_bar`, das quais 3 vão para a picareta e 1 sobra). `iron_ore`, `iron_bar` e `steel_bar` não têm produtor entre os NPCs (marca `player_sourced`, R21 ampliada): quem os produz é o jogador, e os mercados os compram e vendem. O bronze segue sem barra própria (`ore` e `metal` fazem esse papel no piloto) e o cobre e o estanho ficam para a cadeia completa; o desenho de longo prazo do aço (ferro mais carvão da madeira, no forno) está na matriz da seção 5.
 
+### 7.2 Resultado da medição no robô (S7, 16/12)
+
+O robô joga o ciclo do piloto com os dados do #417: compra a picareta de pedra, coleta minério, vende, funde bronze, fabrica a picareta de bronze, coleta o primeiro minério de ferro e persegue a picareta de aço. Rodadas de 30 dias (e uma de 60 no ganho 4): sementes 1 a 3 nos ganhos 4, 8 e 16, sementes 1 e 2 nos ganhos 10 e 12. Em todas, nenhum problema de mundo ou de medição e nenhuma moeda ou peça sem explicação. O robô não usa madeira nem machados, então os machados não mudam o resultado (a S6 deu o mesmo, conferido).
+
+| Ganho da forja por uso | Profissional (perícia 25) | Barra e picareta de aço | Perícia no dia 30 | Renda em 30 dias | Receitas diferentes feitas | Esperando / andando |
+|---|---|---|---|---|---|---|
+| 4 (hoje) | não chega (22; igual aos 60 dias) | não chega | 22 | cerca de 3,2 mil | 3 | 55% / 36 a 37% |
+| 8 | não chega (para em 24) | não chega | 24 | cerca de 3,2 mil | 3 | 55% / 36 a 37% |
+| 10 | dia 11 | dia 12 | 31 a 32 | cerca de 8,1 mil | 6 | 0% / 82% |
+| 12 | dia 10 | dia 10 | 33 | cerca de 8,5 mil | 6 | 0% / 82% |
+| 16 | dia 6 | dia 6 | 34 a 35 | 9,3 a 9,5 mil | 6 | 0% / 82% |
+
+**O que a tabela mostra**
+
+- **Com 4 e com 8 o ferro e o aço ficam fora de alcance.** O robô coleta o primeiro minério de ferro no dia 6 em todas as rodadas, mas não chega à perícia 25, nem em 60 dias: a venda de espadas para em 96 (o mesmo número aos 30 e aos 60 dias; com 10 a 16 passa de 198), o dinheiro fica em cerca de 30 moedas e o robô passa 55% do tempo esperando. A espada vende por cerca de 28 em média no ganho 4 e por 36 a 38 nos ganhos 12 e 16 (a qualidade da peça depende da perícia). O corte está entre 8 e 10: o 8 para a um nível do Profissional.
+- **De 10 a 16 muda o dia, não o desfecho.** Tudo o que o Profissional abre (fundir ferro, fundir aço, picareta de aço) acontece no mesmo dia ou no dia seguinte, porque o robô já tem o minério à espera. A picareta de aço não abre nó novo, e o ferro e o aço não têm consumo entre os NPCs: os mercados compram só até o teto (o minério de ferro vendeu 21 unidades, perto do teto de cerca de 22; a barra de aço, 1). A renda depois do Profissional continua sendo da espada (198 a 208 espadas em 30 dias).
+- **É o risco que Arthur apontou:** com 16 o nível chega rápido e o que ele destrava hoje acaba na picareta de aço. O que faz o nível valer a pena é o conteúdo depois dele (receitas em dificuldades intermediárias, as outras armaduras e os outros materiais da seção 5), que ainda não existe em dados.
+- **Coleta e tempo:** nos ganhos 10 a 16 o robô passa 82% do tempo andando (mercados e minério ficam longe) e 1% coletando; a coleta é de 14 a 18% da renda (o minério vende a cerca de 2 a 5 cada) e o resto vem da espada. O reinvestimento (compra de metal) é praticamente igual à renda em todas as rodadas, então não distingue os ganhos.
+- **Peso:** na cadeia do aço (ganhos 10 a 16) a mochila chega a 59 de 60 e o robô foi barrado uma única vez por mochila cheia em 30 dias: aperta, mas não trava o ciclo (insumo da P63).
+- **O que a medição não diz:** o robô não é o jogador (não fabrica machados, não explora, não escolhe por gosto); mede se o ciclo se sustenta, não se é divertido.
+
+**Opções (a decisão é de Arthur; nada mudou no jogo):** (a) manter 4 ou 8: o ferro e o aço só se alcançam com outra fonte de renda ou de prática antes do Profissional (por exemplo, uma receita de dificuldade intermediária); (b) 10 a 12: Profissional por volta do dia 10 ou 11, depois de uma semana e meia de jogo; (c) 16: tudo no dia 6. **Sugestão da Economia:** usar 16 só na cópia de demonstração, para o ciclo inteiro caber numa sessão de teste; decidir o valor definitivo (entre 10 e 16) quando houver conteúdo depois do aço; 4 e 8 não servem ao piloto como está.
+
 ## 8. O que precisa de código (e os saves)
 
 Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em rascunho e INERTE até os dados ligarem; o contrato está em `CONTRATO_18-14_PROPOSTA_15-12.md`). Tamanho: P até 150 linhas, M até ~450, contando testes.
@@ -172,7 +195,7 @@ Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em 
 | S4b | E3-0, o save antigo ABRE com o bem novo (precondição de integrar QUALQUER bem novo ao `main`; precisa da aprovação de Arthur) | M | S3 |
 | S5a, S5b | ferro. S5a: só o ponto do nó, em PR próprio de `pois.json` para o Maestro (#402; tipo `ore_node`, a 88 m do assentamento C). S5b: minério e barra de ferro (bens `player_sourced`, S1d), o nó novo (pede picareta nível 2), a picareta de ferro, as receitas de fundir e forjar e o teste de ponta a ponta (#412) | P + M | S3, S1d |
 | S6, S6b | só dados. S6: o aço, com a barra de aço (`player_sourced`), a picareta de aço (nível 4) e as receitas de fundir (3 barras de ferro em 2) e forjar (3 barras de aço), sem nó novo (#413). S6b (#417): os quatro machados (pedra, bronze, ferro e aço) e o nó da madeira por tipo e nível: a madeira passa a pedir machado de nível 1 e o `tool` genérico fica só para os NPCs (o que o jogador tem no começo e como obtém a primeira ferramenta está na seção 1.1 do contrato 18.14); abre a P63 (capacidade 60) e o requisito de a oficina nova caber 12 receitas | P | S5 |
-| S7 | medição do ciclo inteiro no robô, com a economia nova | M | S6 |
+| S7 | medição do ciclo inteiro no robô, com a economia nova: feita em 16/12 sobre o #417, resultados na seção 7.2 (o robô de medição fica fora do repositório) | M | S6b |
 
 **Saves (política aprovada pelo Maestro em 15/12):** o piloto isolado não espera a E3-0, mas ela é pré-condição de integrar QUALQUER bem novo ao `main`. Até lá: recusa clara em pt-BR de save antigo (S4a: texto novo, não a mensagem técnica), nada alterado em silêncio, e a cópia de teste grava em pasta própria (do Maestro). Os códigos `ore` e `metal` **não mudam** (só o nome mostrado). O bem genérico `tool` fica para a manutenção dos locais dos NPCs: só o jogador coleta em nós.
 
@@ -188,14 +211,14 @@ Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em 
 
 | Frente | O que o piloto precisa |
 |---|---|
-| Maestro | juntar o #386 e as fatias; registrar ECO-3 e ECO-4 como proposta na fila; atributos de combate por material |
-| Arte | ids combinados: `pickaxe_stone`, `pickaxe_bronze`, `pickaxe_iron` e `pickaxe_steel` (níveis 1 a 4), depois `axe_*` na mesma linguagem; ícones das picaretas em rascunho, entregues à UX/UI com SHA-256 depois do aceite do padrão por Arthur; `iron_ore`, `iron_bar` e `steel_bar` só quando a S5b e a S6 chegarem |
-| UX/UI | integrar os PNG da Arte (os três testes de imagem de bem esperam por isso); o texto da oficina para receita de bem (S3b, no mínimo, na oficina antiga) e, no visual B, o nível da ferramenta, o requisito do nó e as receitas com saída em bem. A oferta de venda já chega da leitura com a queda (E1) |
+| Maestro | juntar o #386 e as fatias em ordem (pilha do #396 ao #417); registrar ECO-3 e ECO-4 como proposta na fila; atributos de combate por material; levar a Arthur, depois do teste dele, o texto do 18.14 e as perguntas P59, P60, P62 e P63 (seção 11) |
+| Arte | ids combinados e sem mudança: `pickaxe_*` e `axe_*` (pedra, bronze, ferro e aço, níveis 1 a 4); os ícones das picaretas e dos machados estão versionados (#404) e entregues à UX/UI com SHA-256; os PNG de `iron_ore`, `iron_bar` e `steel_bar` chegam à UX/UI depois do aceite de Arthur |
+| UX/UI | integrar os PNG da Arte (os três testes de imagem de bem esperam por isso); o texto da oficina para receita de bem (S3b, na oficina antiga) e, no visual B, o nível da ferramenta, o requisito do nó e as receitas com saída em bem; **a oficina nova (visual B) tem de caber 12 receitas a 1152x648 sem cortar o "Fabricar"** (a UX/UI prova com 21 receitas sintéticas, ramo `ux-oficina-b`); a recusa de coleta não diz qual ferramenta falta; o bem genérico `tool` (Ferramenta) continua à venda e não coleta nada para o jogador, então o nome pede um rótulo. A oferta de venda já chega da leitura com a queda (E1) |
 
 ## 11. Decisões que dependem de Arthur
 
-**Agora:** nenhuma. Arthur pediu para testar antes: a ativação (E1-4 e E1-5, valores da seção 2.1) vai primeiro à versão de teste dele e só entra no `main` depois do teste e da aprovação dele. As emendas já foram autorizadas em 14/12 (#386).
+**Agora (o Maestro leva a Arthur depois do teste dele):** a ativação (E1-4 e E1-5, valores da seção 2.1) vai primeiro à versão de teste dele e só entra no `main` depois do teste e da aprovação dele; as emendas já foram autorizadas em 14/12 (#386). Além do texto do contrato 18.14 (com a regra R21 ampliada e os primeiros minutos, seção 1.1), o piloto abriu quatro perguntas, cujo texto está em `docs/operacao/PENDENCIAS.md` (do Maestro): **P59**, as receitas que o jogador já conhece no começo (a lista do Aprendiz vai de 3 para 4 com o machado de bronze); **P60**, regravar os cinco valores de hash no estado final do piloto e abrir o save antigo (E3-0/S4b), só na integração e só com a autorização específica dele (DEC-175); **P62**, se o painel clássico do inventário ainda precisa existir; **P63**, a mochila de 60 de capacidade não comporta uma unidade de cada um dos 21 bens (67 de peso): o suporte do teste muda já e a capacidade só depois da medição do robô, que mostrou pico de 59 de 60 e um único bloqueio por mochila cheia em 30 dias (seção 7.2).
 
 **Decididas por Arthur em 15/12:** a ordem dos metais (bronze → ferro → aço); materiais e ferramentas começam já, em ramo isolado; as ferramentas são itens separados por tipo e nível (picareta e machado de pedra, bronze, ferro e aço); a pedra se compra no mercado inicial; sem desgaste nem reparo agora.
 
-**Em aberto (só dele): o ritmo de aprendizado da forja.** Teste isolado de 15/12 (modelo analítico da perícia, que reproduz os 228 de hoje; nada mudou no jogo): com ganho por uso 4, o Profissional pede 228 espadas (456 de metal); com 8, 133; com 16, 55 (110 de metal, cerca de 20 minutos de oficina a 1x). O trecho Profissional → Mestre quase não muda (de 1.656 para 1.304 armaduras leves; a pesada cai de 124 para 31), porque o ganho mínimo domina acima do nível 45. Leitura: 16 acelera o começo, mas o meio só deixa de ser repetição com receitas novas em dificuldades intermediárias, que é o que a fundição e as ferramentas trazem. A comparação de renda, tempo ativo, coleta e reinvestimento fica com a medição no robô (S7), porque depende dos dados novos.
+**Em aberto (só dele): o ritmo de aprendizado da forja.** Teste isolado de 15/12 (modelo analítico da perícia, que reproduz os 228 de hoje; nada mudou no jogo): com ganho por uso 4, o Profissional pede 228 espadas (456 de metal); com 8, 133; com 16, 55 (110 de metal, cerca de 20 minutos de oficina a 1x). O trecho Profissional → Mestre quase não muda (de 1.656 para 1.304 armaduras leves; a pesada cai de 124 para 31), porque o ganho mínimo domina acima do nível 45. Leitura: 16 acelera o começo, mas o meio só deixa de ser repetição com receitas novas em dificuldades intermediárias, que é o que a fundição e as ferramentas trazem. **Medição no robô (S7, 16/12, seção 7.2):** com 4 e com 8 o ferro e o aço ficam fora de alcance (o robô para na perícia 22 e 24, com cerca de 30 moedas e 55% do tempo esperando, e não muda nos 60 dias); com 10, 12 e 16 o Profissional chega nos dias 11, 10 e 6 e a renda em 30 dias vai de 8,1 a 9,5 mil; em todos o que o nível destrava acaba na picareta de aço. Leitura: o piso é o 10, e entre 10 e 16 o que muda é o dia, não o desfecho; o valor definitivo depende de haver conteúdo depois do aço. Sugestão: 16 só na cópia de demonstração (autorizado por Arthur para teste isolado), valor definitivo depois da próxima leva de conteúdo. A decisão é dele.
