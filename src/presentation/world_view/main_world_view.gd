@@ -2,7 +2,7 @@ extends Node3D
 ## Script da cena principal: entrega a ponte à TerrainView e à DecorationView, faz o PlayerBody nascer, liga a câmera de terceira
 ## pessoa ao jogador (e o jogador à câmera, que é a referência de direção dele) e informa o foco do terreno: a posição do
 ## PlayerBody; se ele não nascer, a da câmera, que fica onde a cena a pôs (D1 de Arthur: direto, sem passar pela ponte). Carrega os
-## textos de jogo (UiText) e os entrega ao HUD (LW-051) e à InteractionView (LW-050). Cria em código os corpos dos NPCs em S0 (LW-072f), a tela de mercado (LW-106e), a interface da coleta (LW-160e) e as praças dos mercados (ART-2b), e, só com o interruptor `caravans_visible` ligado (nasce DESLIGADO), os corpos das caravanas (LW-099b2b). Sem regra de jogo.
+## textos de jogo (UiText) e os entrega ao HUD (LW-051) e à InteractionView (LW-050). Cria em código os corpos dos NPCs em S0 (LW-072f), a tela de mercado (LW-106e), a interface da coleta (LW-160e), a seta da coleta no HUD e as praças dos mercados (ART-2b), e, só com o interruptor `caravans_visible` ligado (nasce DESLIGADO), os corpos das caravanas (LW-099b2b). Sem regra de jogo.
 
 ## Árvores e pedras de blockout (LW-043): dados em data/world, só visuais.
 const DECORATIONS_PATH: String = "res://data/world/decorations.json"
@@ -17,6 +17,7 @@ const MARKET_VIEW_NAME: String = "MarketView"
 const GATHER_VIEW_NAME: String = "GatherView"
 const WORKSHOP_VIEW_NAME: String = "WorkshopView"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
+const GATHER_POINTER_NAME: String = "GatherPointerView"
 ## A mochila do jogo é o Livro do mercador (`Inventory2View`); só com esta variável de ambiente em "1" volta o painel anterior (`InventoryView`).
 const INVENTORY_CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
 
@@ -48,6 +49,8 @@ var _gather_view: GatherView
 var _workshop_view: WorkshopView
 ## A interface da mochila e do equipamento (LW-148b, parte 2), criada em código como a da oficina: só existe se o jogador nasceu; a tecla `inventory_toggle` a abre e fecha (ela mesma lê a tecla, sem passar pela `InteractionView`).
 var _inventory_view: InventoryView
+## A seta da coleta no HUD (achar a coleta), criada em código como as views: só existe se o jogador nasceu; some enquanto uma tela cheia (mercado, oficina, mochila) está aberta.
+var _gather_pointer: GatherPointerView
 ## O painel de depuração de NPC (LW-082g): só existe em build de desenvolvimento (nulo fora dele).
 var _npc_inspector: NpcInspectorPanel
 ## O painel de depuração da economia (LW-108d): só existe em build de desenvolvimento (nulo fora dele).
@@ -89,6 +92,7 @@ func _ready() -> void:
 		_setup_gather_view(bridge)
 		_setup_workshop_view(bridge)
 		_setup_inventory_view(bridge)
+		_setup_gather_pointer(bridge)
 	_setup_npc_bodies(bridge)
 	_interaction_view.set_npc_bodies(_bodies_view)
 	_setup_caravans(bridge)
@@ -140,6 +144,8 @@ func _setup_market_view(bridge: SimBridge) -> void:
 
 func _open_market(market_id: int) -> void:
 	_interaction_view.set_blocked(true)
+	if _gather_pointer != null:
+		_gather_pointer.set_blocked(true)
 	if _inventory_view != null:
 		_inventory_view.set_blocked(true)
 	_market_view.open(market_id)
@@ -195,6 +201,25 @@ func _setup_inventory_view(bridge: SimBridge) -> void:
 	if _workshop_view != null:
 		_workshop_view.opened.connect(_inventory_view.set_blocked.bind(true))
 		_workshop_view.closed.connect(_inventory_view.set_blocked.bind(false))
+
+
+## A seta da coleta no HUD (achar a coleta): uma linha por tipo de coleta, com a seta para o ponto mais perto e a distância; ela some enquanto o mercado, a oficina ou a mochila estão abertos (o mercado a bloqueia em `_open_market`). `setup` que falha: a seta é descartada e a cena segue sem ela.
+func _setup_gather_pointer(bridge: SimBridge) -> void:
+	_gather_pointer = GatherPointerView.new()
+	_gather_pointer.name = GATHER_POINTER_NAME
+	$HUD.add_child(_gather_pointer)
+	if not _gather_pointer.setup(bridge, _texts, _player, _camera):
+		_gather_pointer.queue_free()
+		_gather_pointer = null
+		return
+	if _market_view != null:
+		_market_view.closed.connect(_gather_pointer.set_blocked.bind(false))
+	if _workshop_view != null:
+		_workshop_view.opened.connect(_gather_pointer.set_blocked.bind(true))
+		_workshop_view.closed.connect(_gather_pointer.set_blocked.bind(false))
+	if _inventory_view != null:
+		_inventory_view.opened.connect(_gather_pointer.set_blocked.bind(true))
+		_inventory_view.closed.connect(_gather_pointer.set_blocked.bind(false))
 
 
 ## Os corpos dos NPCs (LW-072f). A `NpcBodiesView` liga o interruptor de corpos da simulação ao ser ligada à ponte e o motorista é ligado logo em seguida, neste
