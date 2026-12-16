@@ -132,6 +132,31 @@ Proposta: **bronze → ferro → aço**, porque as três têm armadura pesada ac
 | 9 equipamento superior | — | peças de ferro (dados e atributos de combate) |
 | 10 repetir | — | aço = ferro + carvão; picareta de ferro |
 
+### 7.1 O que se usa para fazer cada coisa (mapa do piloto, 16/12)
+
+Tudo se fabrica na oficina e cada receita tem UMA entrada e UMA saída (receita com várias entradas, como o carvão do aço, fica para depois: contrato 18.14, ponto 3). Bronze e ferro já estão em dados nos ramos do piloto (#409 e #412); o aço e os machados são os valores previstos para as próximas fatias e valem como hipótese [HIP] até a medição no robô (S7) e o balanço aprovado por Arthur.
+
+**Como o jogador consegue cada ferramenta** (a picareta e o machado de um mesmo nível têm a mesma receita e o mesmo ganho)
+
+| Nível | Compra no mercado | Fabricação na oficina | Quem fabrica | Ganho (tempo / rendimento) | O que abre |
+|---|---|---|---|---|---|
+| 1 pedra | sim (cerca de 28 moedas) | não, só compra por enquanto | n/a | 100% / +0 | madeira e minério de hoje |
+| 2 bronze | sim | 3 `metal`, 20 min | Aprendiz | 80% / +0 | o nó de minério de ferro |
+| 3 ferro | sim | 3 `iron_bar`, 30 min | Profissional (forja 25) ou instrutor por 400 | 80% / +1 | reservado para um recurso raro |
+| 4 aço [HIP] | sim | 3 `steel_bar`, 40 min | Profissional ou instrutor por 600 | 65% / +1 | obsidiana, mithril e cristal (depois do piloto) |
+
+**Do minério à barra**
+
+| Bem | De onde vem | Serve para |
+|---|---|---|
+| `ore` (minério) | nó `node_ore_b`, picareta de nível 1 | fundir bronze |
+| `metal` (barra de bronze) | 6 `ore` viram 3 `metal`, 15 min, Aprendiz | picareta e machado de bronze, espada (2), armadura leve (4), pesada (8) |
+| `iron_ore` | nó `node_iron_c`, junto do assentamento C, picareta de nível 2 | fundir ferro |
+| `iron_bar` | 6 `iron_ore` viram 3 `iron_bar`, 20 min, Profissional ou instrutor por 300 | picareta e machado de ferro; fundir aço |
+| `steel_bar` [HIP] | 3 `iron_bar` viram 2 `steel_bar`, 30 min, Profissional ou instrutor por 500 | picareta e machado de aço |
+
+Contas: a picareta de bronze custa 6 `ore`; a de ferro, 6 `iron_ore`; a de aço, 12 `iron_ore` (6 `iron_bar`, 4 `steel_bar`, das quais 3 vão para a picareta e 1 sobra). `iron_ore`, `iron_bar` e `steel_bar` não têm produtor entre os NPCs (marca `player_sourced`, R21 ampliada): quem os produz é o jogador, e os mercados os compram e vendem. O bronze segue sem barra própria (`ore` e `metal` fazem esse papel no piloto) e o cobre e o estanho ficam para a cadeia completa; o desenho de longo prazo do aço (ferro mais carvão da madeira, no forno) está na matriz da seção 5.
+
 ## 8. O que precisa de código (e os saves)
 
 Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em rascunho e INERTE até os dados ligarem; o contrato está em `CONTRATO_18-14_PROPOSTA_15-12.md`). Tamanho: P até 150 linhas, M até ~450, contando testes.
