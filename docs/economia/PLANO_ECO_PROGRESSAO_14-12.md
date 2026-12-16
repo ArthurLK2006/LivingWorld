@@ -212,7 +212,7 @@ Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em 
 | Frente | O que o piloto precisa |
 |---|---|
 | Maestro | juntar o #386 e as fatias em ordem (pilha do #396 ao #417); registrar ECO-3 e ECO-4 como proposta na fila; atributos de combate por material; levar a Arthur, depois do teste dele, o texto do 18.14 e as perguntas P59, P60, P62 e P63 (seção 11) |
-| Arte | ids combinados e sem mudança: `pickaxe_*` e `axe_*` (pedra, bronze, ferro e aço, níveis 1 a 4); os ícones das picaretas e dos machados estão versionados (#404) e entregues à UX/UI com SHA-256; os PNG de `iron_ore`, `iron_bar` e `steel_bar` chegam à UX/UI depois do aceite de Arthur |
+| Arte | ids combinados e sem mudança: `pickaxe_*` e `axe_*` (pedra, bronze, ferro e aço, níveis 1 a 4); os ícones das picaretas e dos machados estão versionados (#404) e entregues à UX/UI com SHA-256; os ícones de `ore`, `metal`, `iron_ore`, `iron_bar` e `steel_bar` e as três jazidas foram aceitos por Arthur em 16/12, com os PNG já entregues à UX/UI e os GLB ao Maestro; a pedra da jazida segue só cenário (não é minerável) |
 | UX/UI | integrar os PNG da Arte (os três testes de imagem de bem esperam por isso); o texto da oficina para receita de bem (S3b, na oficina antiga) e, no visual B, o nível da ferramenta, o requisito do nó e as receitas com saída em bem; **a oficina nova (visual B) tem de caber 12 receitas a 1152x648 sem cortar o "Fabricar"** (a UX/UI prova com 21 receitas sintéticas, ramo `ux-oficina-b`); a recusa de coleta não diz qual ferramenta falta; o bem genérico `tool` (Ferramenta) continua à venda e não coleta nada para o jogador, então o nome pede um rótulo. A oferta de venda já chega da leitura com a queda (E1) |
 
 ## 11. Decisões que dependem de Arthur
