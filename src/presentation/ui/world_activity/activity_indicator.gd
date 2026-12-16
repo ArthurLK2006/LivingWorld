@@ -1,6 +1,6 @@
 class_name ActivityIndicator
 extends Control
-## O indicador discreto de uma atividade no mundo (coleta, fabricação), preso a um ponto dele: a barra com o × de parar, um aviso curto e os "+N" que sobem e somem. Só desenha o que lhe mandam e não lê a simulação. O tempo anda por `tick` (a tela dona chama).
+## O indicador discreto de uma atividade no mundo (coleta, fabricação), preso a um ponto dele: a barra com o × de parar numa cápsula, um aviso curto e os "+N" que sobem e somem. Só desenha o que lhe mandam e não lê a simulação. O tempo anda por `tick` (a tela dona chama). O comportamento é o do I1 de 11/12; a pintura é a opção 1 que Arthur escolheu em 15/12/2026 para o visual B (cápsula verde-azulada, trilho escuro, dourado e cobre).
 
 signal stop_pressed
 
@@ -12,31 +12,53 @@ const GAP_PX: float = 6.0
 const MESSAGE_SECONDS: float = 3.5
 const GAIN_SECONDS: float = 1.8
 const GAIN_RISE_PX: float = 46.0
-const GAIN_ICON_PX: float = 32.0
+## O ícone do "+N"; a medalha creme que o cerca soma `MEDAL_MARGIN_PX` de cada lado.
+const GAIN_ICON_PX: float = 26.0
+const MEDAL_MARGIN_PX: int = 4
 ## A folga até a beirada da tela quando o ponto está fora do quadro.
 const EDGE_PX: float = 80.0
 ## Onde o indicador fica (fração da tela) sem câmera ou com o ponto atrás dela.
 const FALLBACK_AT: Vector2 = Vector2(0.5, 0.62)
 const OUTLINE_PX: int = 6
-const COLOR_TRACK: Color = Color(0.08, 0.086, 0.07, 0.68)
-const COLOR_RING: Color = Color(1.0, 1.0, 1.0, 0.4)
-const COLOR_FILL: Color = Color("ffd37a")
-## O × sob o mouse: o coral do botão principal.
-const COLOR_STOP_HOVER: Color = Color("d9694a")
-## Raio grande o bastante para barra, aviso e × virarem cápsulas.
+## As cores do visual B: os valores de `Inventory2ThemeB` (PR #393). Quando as duas telas estiverem no `main`, as duas listas viram uma só (decisão do Maestro).
+const COLOR_PLATE: Color = Color("153e40eb")
+const COLOR_PLATE_EDGE: Color = Color("2f7068")
+const COLOR_PLATE_TEXT: Color = Color("f4ead2")
+const COLOR_TRACK: Color = Color("0b2426")
+const COLOR_TRACK_EDGE: Color = Color(0.0, 0.0, 0.0, 0.4)
+const COLOR_FILL: Color = Color("f6c767")
+const COLOR_FILL_EDGE: Color = Color("c98b2c")
+## O cobre: o × e o filete do aviso e da medalha. Sob o mouse, o × passa ao cobre claro.
+const COLOR_COPPER: Color = Color("c47a3c")
+const COLOR_COPPER_DARK: Color = Color("6e3d1c")
+const COLOR_STOP_HOVER: Color = Color("eaa868")
+const COLOR_STOP_MARK: Color = Color("fff8e6")
+const COLOR_MEDAL: Color = Color("fdf0dc")
+const COLOR_GAIN_TEXT: Color = Color("fff0cc")
+const COLOR_GAIN_OUTLINE: Color = Color("0d2a2c")
+## Raio grande o bastante para cápsula, aviso, × e medalha virarem arredondados por inteiro.
 const CAPSULE_RADIUS_PX: int = 64
+## O respiro da cápsula: nas pontas e, com o × (círculo concêntrico com a ponta), mais justo à direita.
+const PLATE_PAD_X_PX: float = 8.0
+const PLATE_PAD_Y_PX: float = 2.0
+const PLATE_PAD_STOP_PX: float = 2.0
 const ROW_NAME: String = "ActivityRow"
+const CELLS_NAME: String = "ActivityCells"
 const BAR_NAME: String = "ActivityBar"
 const STOP_NAME: String = "ActivityStop"
 const COUNT_NAME: String = "ActivityCount"
 const MESSAGE_NAME: String = "ActivityMessage"
 const GAIN_NAME: String = "ActivityGain"
+const MEDAL_NAME: String = "ActivityGainMedal"
+const GAIN_ICON_NAME: String = "ActivityGainIcon"
+const GAIN_TEXT_NAME: String = "ActivityGainText"
 const STOP_MARK: String = "×"
 
 var _camera: Camera3D
 var _point: Vector3 = Vector3.ZERO
 var _has_point: bool = false
-var _row: HBoxContainer
+var _row: PanelContainer
+var _plate: StyleBoxFlat
 var _bar: ProgressBar
 var _count: Label
 var _stop: Button
@@ -48,40 +70,46 @@ var _gain_ages_s: Array[float] = []
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_row = Inventory2Nodes.add(self, HBoxContainer.new(), ROW_NAME) as HBoxContainer
+	_row = Inventory2Nodes.add(self, PanelContainer.new(), ROW_NAME) as PanelContainer
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_row.add_theme_constant_override(&"separation", int(GAP_PX))
-	_bar = Inventory2Nodes.add(_row, ProgressBar.new(), BAR_NAME) as ProgressBar
+	_plate = _lift(_box(COLOR_PLATE, COLOR_PLATE_EDGE))
+	_plate.content_margin_left = PLATE_PAD_X_PX
+	_plate.content_margin_right = PLATE_PAD_STOP_PX
+	_plate.content_margin_top = PLATE_PAD_Y_PX
+	_plate.content_margin_bottom = PLATE_PAD_Y_PX
+	_row.add_theme_stylebox_override(&"panel", _plate)
+	var cells: HBoxContainer = Inventory2Nodes.add(_row, HBoxContainer.new(), CELLS_NAME) as HBoxContainer
+	cells.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cells.add_theme_constant_override(&"separation", int(GAP_PX))
+	_bar = Inventory2Nodes.add(cells, ProgressBar.new(), BAR_NAME) as ProgressBar
 	_bar.max_value = 1.0
 	_bar.step = 0.001
 	_bar.show_percentage = false
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.custom_minimum_size = BAR_SIZE
 	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var track: StyleBoxFlat = _pill_box(COLOR_TRACK)
-	track.border_color = COLOR_RING
-	track.set_border_width_all(1)
-	_bar.add_theme_stylebox_override(&"background", track)
-	_bar.add_theme_stylebox_override(&"fill", _pill_box(COLOR_FILL))
-	_count = Inventory2Nodes.label(_row, COUNT_NAME, Inventory2Theme.SMALL)
+	_bar.add_theme_stylebox_override(&"background", _box(COLOR_TRACK, COLOR_TRACK_EDGE))
+	_bar.add_theme_stylebox_override(&"fill", _box(COLOR_FILL, COLOR_FILL_EDGE))
+	_count = Inventory2Nodes.label(cells, COUNT_NAME, Inventory2Theme.SMALL)
 	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_outline(_count)
+	_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_count.add_theme_color_override(&"font_color", COLOR_PLATE_TEXT)
 	_count.visible = false
-	_stop = Inventory2Nodes.add(_row, Button.new(), STOP_NAME) as Button
+	_stop = Inventory2Nodes.add(cells, Button.new(), STOP_NAME) as Button
 	_stop.text = STOP_MARK
 	_stop.focus_mode = Control.FOCUS_NONE
 	_stop.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_stop.custom_minimum_size = Vector2(STOP_SIZE_PX, STOP_SIZE_PX)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]:
-		var round_box: StyleBoxFlat = _pill_box(COLOR_STOP_HOVER if state == &"hover" else COLOR_TRACK)
+		var round_box: StyleBoxFlat = _box(COLOR_STOP_HOVER if state == &"hover" else COLOR_COPPER, COLOR_COPPER_DARK)
 		_stop.add_theme_stylebox_override(state, round_box)
-	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color"]:
-		_stop.add_theme_color_override(color_name, Color.WHITE)
+	for color_name: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		_stop.add_theme_color_override(color_name, COLOR_STOP_MARK)
 	_stop.pressed.connect(func() -> void: stop_pressed.emit())
 	_message = Inventory2Nodes.label(self, MESSAGE_NAME, Inventory2Theme.SMALL)
 	_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_message.add_theme_color_override(&"font_color", Color.WHITE)
-	var pill: StyleBoxFlat = _pill_box(COLOR_TRACK)
+	_message.add_theme_color_override(&"font_color", COLOR_PLATE_TEXT)
+	var pill: StyleBoxFlat = _lift(_box(COLOR_PLATE, COLOR_COPPER))
 	pill.content_margin_left = Inventory2Theme.MARGIN_PX + Inventory2Theme.TIGHT_PX
 	pill.content_margin_right = Inventory2Theme.MARGIN_PX + Inventory2Theme.TIGHT_PX
 	pill.content_margin_top = Inventory2Theme.TIGHT_PX
@@ -103,10 +131,11 @@ func anchor(point: Vector3) -> void:
 	_place()
 
 
-## A barra (0 a 1), com o × só quando dá para parar por ele.
+## A barra (0 a 1), com o × só quando dá para parar por ele. Sem o ×, a cápsula ganha o respiro das pontas também à direita.
 func show_progress(fraction: float, can_stop: bool = true) -> void:
 	_bar.value = fraction
 	_stop.visible = can_stop
+	_plate.content_margin_right = PLATE_PAD_STOP_PX if can_stop else PLATE_PAD_X_PX
 	_row.visible = true
 	_place()
 
@@ -137,14 +166,19 @@ func hide_message() -> void:
 	_message_left_s = 0.0
 
 
-## Um "+N" que sobe do ponto e some: o que o jogador acabou de receber.
+## Um "+N" que sobe do ponto e some: o que o jogador acabou de receber. O ícone do bem vai numa medalha creme com aro de cobre.
 func gain(text: String, icon_id: String) -> void:
 	var line: HBoxContainer = Inventory2Nodes.add(self, HBoxContainer.new(), GAIN_NAME) as HBoxContainer
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not icon_id.is_empty():
-		Inventory2Nodes.icon(line, "ActivityGainIcon", icon_id, GAIN_ICON_PX).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var label: Label = Inventory2Nodes.label(line, "ActivityGainText", Inventory2Theme.VALUE)
+		var medal: PanelContainer = Inventory2Nodes.add(line, PanelContainer.new(), MEDAL_NAME) as PanelContainer
+		medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		medal.add_theme_stylebox_override(&"panel", _medal_box())
+		Inventory2Nodes.icon(medal, GAIN_ICON_NAME, icon_id, GAIN_ICON_PX).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label: Label = Inventory2Nodes.label(line, GAIN_TEXT_NAME, Inventory2Theme.VALUE)
 	label.text = text
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override(&"font_size", Inventory2Theme.FONT_HEADING)
 	_outline(label)
 	line.reset_size()
@@ -205,15 +239,34 @@ func _place() -> void:
 		line.modulate.a = clampf((1.0 - age) * 2.5, 0.0, 1.0)
 
 
-## Letra branca com contorno escuro: lê-se sobre qualquer fundo do mundo.
+## Letra creme com contorno verde-escuro: lê-se sobre qualquer fundo do mundo.
 static func _outline(label: Label) -> void:
-	label.add_theme_color_override(&"font_color", Color.WHITE)
-	label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.05, 0.04, 0.9))
+	label.add_theme_color_override(&"font_color", COLOR_GAIN_TEXT)
+	label.add_theme_color_override(&"font_outline_color", COLOR_GAIN_OUTLINE)
 	label.add_theme_constant_override(&"outline_size", OUTLINE_PX)
 
 
-static func _pill_box(fill: Color) -> StyleBoxFlat:
+## Uma cápsula com filete de 1 px.
+static func _box(fill: Color, edge: Color) -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = fill
+	box.border_color = edge
+	box.set_border_width_all(1)
 	box.set_corner_radius_all(CAPSULE_RADIUS_PX)
+	return box
+
+
+## Uma sombra curta embaixo: a cápsula e o aviso se destacam do mundo sem pesar.
+static func _lift(box: StyleBoxFlat) -> StyleBoxFlat:
+	box.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+	box.shadow_size = 3
+	box.shadow_offset = Vector2(0.0, 2.0)
+	return box
+
+
+## A medalha do "+N": creme, com aro de cobre de 2 px.
+static func _medal_box() -> StyleBoxFlat:
+	var box: StyleBoxFlat = _lift(_box(COLOR_MEDAL, COLOR_COPPER))
+	box.set_border_width_all(2)
+	box.set_content_margin_all(float(MEDAL_MARGIN_PX))
 	return box
