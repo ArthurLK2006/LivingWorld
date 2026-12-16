@@ -134,7 +134,7 @@ Proposta: **bronze → ferro → aço**, porque as três têm armadura pesada ac
 
 ### 7.1 O que se usa para fazer cada coisa (mapa do piloto, 16/12)
 
-Tudo se fabrica na oficina e cada receita tem UMA entrada e UMA saída (receita com várias entradas, como o carvão do aço, fica para depois: contrato 18.14, ponto 3). Bronze e ferro já estão em dados nos ramos do piloto (#409 e #412); o aço e os machados são os valores previstos para as próximas fatias e valem como hipótese [HIP] até a medição no robô (S7) e o balanço aprovado por Arthur.
+Tudo se fabrica na oficina e cada receita tem UMA entrada e UMA saída (receita com várias entradas, como o carvão do aço, fica para depois: contrato 18.14, ponto 3). Bronze, ferro, aço e machados já estão em dados nos ramos do piloto (#409, #412, #413 e #417); os valores valem como hipótese [HIP] até a medição no robô (S7) e o balanço aprovado por Arthur.
 
 **Como o jogador consegue cada ferramenta** (a picareta e o machado de um mesmo nível têm a mesma receita e o mesmo ganho)
 
@@ -171,7 +171,7 @@ Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em 
 | S4a | recusa clara em pt-BR de save antigo quando o mercado ganha bem novo (código próprio, frase fixa na tela, arquivo do slot e jogo em andamento intactos; #395) | P | nada (entra antes da S3) |
 | S4b | E3-0, o save antigo ABRE com o bem novo (precondição de integrar QUALQUER bem novo ao `main`; precisa da aprovação de Arthur) | M | S3 |
 | S5a, S5b | ferro. S5a: só o ponto do nó, em PR próprio de `pois.json` para o Maestro (#402; tipo `ore_node`, a 88 m do assentamento C). S5b: minério e barra de ferro (bens `player_sourced`, S1d), o nó novo (pede picareta nível 2), a picareta de ferro, as receitas de fundir e forjar e o teste de ponta a ponta (#412) | P + M | S3, S1d |
-| S6, S6b | só dados. S6: o aço, com a barra de aço (`player_sourced`), a picareta de aço (nível 4) e as receitas de fundir (3 barras de ferro em 2) e forjar (3 barras de aço), sem nó novo (#413). S6b: os quatro machados (pedra, bronze, ferro e aço) e o nó da madeira por tipo e nível | P | S5 |
+| S6, S6b | só dados. S6: o aço, com a barra de aço (`player_sourced`), a picareta de aço (nível 4) e as receitas de fundir (3 barras de ferro em 2) e forjar (3 barras de aço), sem nó novo (#413). S6b (#417): os quatro machados (pedra, bronze, ferro e aço) e o nó da madeira por tipo e nível: a madeira passa a pedir machado de nível 1 e o `tool` genérico fica só para os NPCs (o que o jogador tem no começo e como obtém a primeira ferramenta está na seção 1.1 do contrato 18.14); abre a P63 (capacidade 60) e o requisito de a oficina nova caber 12 receitas | P | S5 |
 | S7 | medição do ciclo inteiro no robô, com a economia nova | M | S6 |
 
 **Saves (política aprovada pelo Maestro em 15/12):** o piloto isolado não espera a E3-0, mas ela é pré-condição de integrar QUALQUER bem novo ao `main`. Até lá: recusa clara em pt-BR de save antigo (S4a: texto novo, não a mensagem técnica), nada alterado em silêncio, e a cópia de teste grava em pasta própria (do Maestro). Os códigos `ore` e `metal` **não mudam** (só o nome mostrado). O bem genérico `tool` fica para a manutenção dos locais dos NPCs: só o jogador coleta em nós.

@@ -10,6 +10,16 @@ Estado: proposta da frente Economia (15/12/2026) para a aprovação de Arthur, p
 4. O bem genérico `tool` continua só para a manutenção dos locais de produção dos NPCs. A economia antiga não muda: só o jogador coleta em nós.
 5. A oficina ganha receitas que transformam UM bem em OUTRO bem (fundir minério em metal; forjar uma picareta), na mesma sessão da forja de hoje, e elas também ensinam a perícia de forja.
 
+### 1.1 Os primeiros minutos do jogador (o que muda, em palavras simples)
+
+- **O que o jogador tem ao começar:** 100 moedas e, na mochila, a espada e a armadura leve do kit (10 de peso, de 60). Nenhuma ferramenta.
+- **Hoje, no `main`:** a madeira e o minério pedem a mesma `Ferramenta` (28 moedas no mercado do povoado A); uma compra abre os dois.
+- **No piloto:** cada recurso pede a sua ferramenta. A madeira (perto do povoado A) pede um machado de nível 1; o minério (no povoado B), uma picareta de nível 1; o minério de ferro (no povoado C), uma picareta de nível 2. Sem a ferramenta certa o jogo recusa a coleta.
+- **A primeira ferramenta de cada tipo:** compra-se no mercado do povoado A, logo no começo: machado de pedra por 26 moedas e picareta de pedra por 28 (preço-base 24 e 26, mais a margem de 2 do mercado). As duas custam 54 das 100 moedas. A pedra não se coleta nem se fabrica no piloto (preferência de Arthur): só se compra, e a fabricação inicial pode vir depois.
+- **A primeira de bronze:** compra-se pronta (preço-base 64 a picareta e 58 o machado, mais a margem; o estoque é pequeno) ou se faz na oficina: 6 de minério viram 3 de metal (fundição) e 3 de metal viram uma picareta ou um machado. As receitas do bronze já vêm conhecidas desde o começo (a lista inicial do jogador passa de 3 para 4 receitas com o machado: P59, decisão de Arthur).
+- **O que custa a mais no começo:** uma ferramenta a mais do que hoje (26 moedas).
+- **O que pode confundir (para a UX e os textos):** a `Ferramenta` genérica continua à venda (os NPCs a usam na manutenção) e já não coleta nada para o jogador; e o texto da recusa ("Você precisa de uma ferramenta para coletar aqui") não diz qual ferramenta falta. Sugestão: dizer "um machado" ou "uma picareta" e rotular a genérica como ferramenta de oficina.
+
 ## 2. Regras (cada uma vira teste)
 
 **Bem-ferramenta** (`goods.json`, colunas novas OPCIONAIS)
