@@ -39,8 +39,8 @@ func _module_with_test_data() -> ResourceRig:
 
 
 ## S3a (ligação pedra e bronze): as duas picaretas reais ([tool_kind, tool_level, work_time_bp, yield_bonus]) e o requisito dos dois nós reais ([tool_kind, min_tool_level, tool_good_id]): a madeira segue na forma antiga, o minério pede picareta nível 1.
-const LEVELED_GOODS: Dictionary = {"pickaxe_stone": ["pickaxe", 1, 10000, 0], "pickaxe_bronze": ["pickaxe", 2, 8000, 0]}
-const REAL_NODES: Dictionary = {"node_wood_a": ["", 0, "tool"], "node_ore_b": ["pickaxe", 1, ""]}
+const LEVELED_GOODS: Dictionary = {"pickaxe_stone": ["pickaxe", 1, 10000, 0], "pickaxe_bronze": ["pickaxe", 2, 8000, 0], "pickaxe_iron": ["pickaxe", 3, 8000, 1]}
+const REAL_NODES: Dictionary = {"node_wood_a": ["", 0, "tool"], "node_ore_b": ["pickaxe", 1, ""], "node_iron_c": ["pickaxe", 2, ""]}
 
 
 ## Os campos do requisito de cada nó da lista, por `node_id`: [tool_kind, min_tool_level, tool_good_id].
@@ -110,6 +110,7 @@ func test_the_new_form_shows_in_the_node_good_and_bridge_reads() -> void:
 		ToolRig.NODE_QUICK: [ToolRig.KIND, 1, ""],
 		ResourceRig.WOOD: ["", 0, "tool"],
 		ResourceRig.ORE: ["pickaxe", 1, ""],
+		"node_iron_c": ["pickaxe", 2, ""],
 	}
 	var node: ResourceNodeReplies.ResourceNodeQuery = rig.module.peek_resource_node(ToolRig.NODE_2)
 	assert_true(node.result.ok, node.result.message)

@@ -1,5 +1,7 @@
 [
 	{"id": "restock_a_metal", "settlement_id": "test_settlement_a", "good_id": "metal", "floor": 10},
 	{"id": "restock_a_pickaxe_stone", "settlement_id": "test_settlement_a", "good_id": "pickaxe_stone", "floor": 6},
-	{"id": "restock_c_pickaxe_bronze", "settlement_id": "test_settlement_c", "good_id": "pickaxe_bronze", "floor": 3}
+	{"id": "restock_c_pickaxe_bronze", "settlement_id": "test_settlement_c", "good_id": "pickaxe_bronze", "floor": 3},
+	{"id": "restock_c_pickaxe_iron", "settlement_id": "test_settlement_c", "good_id": "pickaxe_iron", "floor": 1},
+	{"id": "restock_c_iron_bar", "settlement_id": "test_settlement_c", "good_id": "iron_bar", "floor": 3}
 ]

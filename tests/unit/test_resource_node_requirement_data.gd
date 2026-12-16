@@ -82,11 +82,11 @@ func _requirement_of(node: ResourceNodeDef) -> Array:
 func test_the_real_file_loads_the_wood_in_the_old_form_and_the_ore_in_kind_and_level_and_the_old_form_still_loads() -> void:
 	var loaded: ResourceNodeLoader.LoadResult = ResourceNodeLoader.load_dir(DATA_DIR, _real_goods())
 	assert_true(loaded.result.ok, loaded.result.message)
-	assert_eq(loaded.nodes.size(), 2, "Os mesmos dois nós de partida.")
-	assert_eq([loaded.nodes[0].id, loaded.nodes[1].id], ["node_wood_a", "node_ore_b"])
-	var real_requirements: Dictionary = {"node_wood_a": ["tool", "", 0], "node_ore_b": ["", "pickaxe", 1]}
+	assert_eq(loaded.nodes.size(), 3, "Os dois nós de partida e o do minério de ferro (S5b).")
+	assert_eq([loaded.nodes[0].id, loaded.nodes[1].id, loaded.nodes[2].id], ["node_wood_a", "node_ore_b", "node_iron_c"])
+	var real_requirements: Dictionary = {"node_wood_a": ["tool", "", 0], "node_ore_b": ["", "pickaxe", 1], "node_iron_c": ["", "pickaxe", 2]}
 	for node: ResourceNodeDef in loaded.nodes:
-		assert_eq(_requirement_of(node), real_requirements[node.id], "%s: o requisito é o do dado (a madeira na forma antiga, o minério em tipo e nível 1)." % node.id)
+		assert_eq(_requirement_of(node), real_requirements[node.id], "%s: o requisito é o do dado (a madeira na forma antiga, o minério em tipo e nível 1, o minério de ferro em tipo e nível 2)." % node.id)
 	var old_form: ResourceNodeLoader.LoadResult = _load([_old_record()])
 	assert_true(old_form.result.ok, old_form.result.message)
 	assert_eq(_values_of(old_form.nodes[0]), _old_record().values(), "A forma antiga em memória: as dez colunas de sempre.")
@@ -159,8 +159,8 @@ func test_r6_the_generic_tool_good_has_no_kind_so_a_node_that_asks_for_kind_and_
 	_expect_failure_with("R6: só os bens reais, que ainda não têm machado", [axe], _real_goods(), [NODES_FILE, "item 'node_test'", "campo 'tool_kind'", "'axe'", "nenhum bem"])
 	var too_high: Dictionary = _kind_record()
 	too_high["tool_kind"] = "pickaxe"
-	too_high["min_tool_level"] = 3
-	_expect_failure_with("R6: só os bens reais, nível acima da picareta de bronze", [too_high], _real_goods(), [NODES_FILE, "item 'node_test'", "campo 'min_tool_level'", "passa do maior nível"])
+	too_high["min_tool_level"] = 4
+	_expect_failure_with("R6: só os bens reais, nível acima da picareta de ferro", [too_high], _real_goods(), [NODES_FILE, "item 'node_test'", "campo 'min_tool_level'", "passa do maior nível"])
 	var no_goods: Array[GoodDef] = []
 	_expect_failure_with("R6: lista de bens vazia", [_kind_record()], no_goods, [NODES_FILE, "campo 'tool_kind'", "nenhum bem"])
 

@@ -35,6 +35,8 @@ const START_ROWS: Array = [
 const GOOD_ROWS: Array = [
 	["forge_smelt_bronze", "ore", 6, "metal", 3, "workshop", 15, 5, "apprentice", "", 0],
 	["forge_pickaxe_bronze", "metal", 3, "pickaxe_bronze", 1, "workshop", 20, 15, "apprentice", "", 0],
+	["forge_smelt_iron", "iron_ore", 6, "iron_bar", 3, "workshop", 20, 35, "professional", "artisan", 300],
+	["forge_pickaxe_iron", "iron_bar", 3, "pickaxe_iron", 1, "workshop", 30, 50, "professional", "artisan", 400],
 ]
 ## A regra (6): as receitas do Aprendiz (as conhecidas no nível 0), em ordem alfabética. A lista é EXATA: uma a mais ou uma a menos quebra a regra.
 const APPRENTICE_RECIPES: Array[String] = ["forge_pickaxe_bronze", "forge_smelt_bronze", "forge_sword"]
@@ -275,7 +277,7 @@ func test_the_real_file_loads_the_item_recipes_and_the_good_recipes_with_their_v
 		else:
 			values.append(_values_of(recipe))
 	assert_eq(values, START_ROWS, "Partida: espada, armadura leve e armadura pesada, na ordem do arquivo (qualidade base 30, instrutor 400 e 1.200).")
-	assert_eq(good_values, GOOD_ROWS, "Piloto (S3a): fundir o minério em barra e fabricar a picareta de bronze, na ordem do arquivo (sem item nem qualidade; sem instrutor).")
+	assert_eq(good_values, GOOD_ROWS, "Piloto (S3a e S5b): fundir o minério em barra e fabricar a picareta, de bronze (Aprendiz, sem instrutor) e de ferro (Profissional, instrutor artesão por 300 e 400), na ordem do arquivo (sem item nem qualidade).")
 	var again: ForgeRecipeLoader.LoadResult = ForgeRecipeLoader.load_dir()
 	assert_eq(again.recipes.size(), loaded.recipes.size(), "Carregar duas vezes (a segunda pela pasta padrão) dá o mesmo.")
 

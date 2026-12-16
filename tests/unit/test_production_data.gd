@@ -57,13 +57,19 @@ func test_the_real_data_has_ten_recipes_one_producer_per_good_except_the_leveled
 			spent += recipe.inputs[good_id] * values[good_id]
 		assert_gt(made, spent, "%s: os produtos valem mais que os insumos e o salário do lote." % recipe_id)
 	var leveled: Array[String] = []
+	var sourced: Array[String] = []
 	for good: GoodDef in goods.goods:
 		if good.is_leveled_tool():
 			leveled.append(good.id)
-	assert_eq(leveled, ["pickaxe_stone", "pickaxe_bronze"] as Array[String], "As ferramentas por tipo e nível do piloto (S1c, R21): as duas picaretas.")
+		if good.player_sourced:
+			sourced.append(good.id)
+	assert_eq(leveled, ["pickaxe_stone", "pickaxe_bronze", "pickaxe_iron"] as Array[String], "As ferramentas por tipo e nível do piloto (S1c, R21): as três picaretas.")
+	assert_eq(sourced, ["iron_ore", "iron_bar"] as Array[String], "Os bens só do jogador (S1d, R21 ampliada): o minério e a barra de ferro.")
 	for good_id: String in values:
 		if leveled.has(good_id):
 			assert_eq(producers.get(good_id, 0), 0, "%s: ferramenta por nível: nenhum NPC a produz (o jogador a compra ou forja)." % good_id)
+		elif sourced.has(good_id):
+			assert_eq(producers.get(good_id, 0), 0, "%s: bem só do jogador (`player_sourced`): nenhum NPC o produz (o jogador o coleta ou funde)." % good_id)
 		else:
 			assert_eq(producers.get(good_id, 0), 1, "%s: produzido por exatamente uma receita." % good_id)
 	assert_eq(loaded.recipes["smelt_metal"].inputs, {"ore": 4, "wood": 2} as Dictionary[String, int], "O metal leva minério e madeira (combustível).")

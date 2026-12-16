@@ -7,7 +7,7 @@ extends GutTest
 const SETTLEMENTS: Array[String] = ["test_settlement_a", "test_settlement_b", "test_settlement_c"]
 const MARKET_COUNT: int = 3
 const SITE_COUNT: int = 14
-const GOOD_COUNT: int = 12
+const GOOD_COUNT: int = 15
 ## 1 passo = 1 minuto de jogo: mais de 24 horas, para passar por pelo menos um fim de dia (o preço anda e a produção roda).
 const ONE_DAY_AND_MORE_STEPS: int = 1500
 const NO_SUCH_SETTLEMENT: String = "no_such_settlement"
@@ -95,7 +95,7 @@ func test_the_overview_is_a_faithful_copy_of_the_money_goods_and_ledger_queries(
 	assert_gt(reply.ledger.size(), 0, "Os saldos iniciais já têm motivo no livro-razão.")
 
 
-func test_the_markets_are_the_three_settlement_markets_in_ascending_order_with_twelve_goods_each() -> void:
+func test_the_markets_are_the_three_settlement_markets_in_ascending_order_with_fifteen_goods_each() -> void:
 	var reply: BridgeEconomyReplies.EconomyMarketsReply = _bridge.peek_economy_markets()
 	assert_true(reply.result.ok, reply.result.message)
 	var market_ids: Array[int] = []
@@ -103,7 +103,7 @@ func test_the_markets_are_the_three_settlement_markets_in_ascending_order_with_t
 	for entry: BridgeEconomyReplies.EconomyMarketEntry in reply.markets:
 		market_ids.append(entry.market_id)
 		settlements.append(entry.settlement_id)
-		assert_eq(entry.rows.size(), GOOD_COUNT, "%s negocia os 12 bens." % entry.settlement_id)
+		assert_eq(entry.rows.size(), GOOD_COUNT, "%s negocia os 15 bens." % entry.settlement_id)
 		var good_ids: Array[String] = []
 		for row: BridgeEconomyReplies.EconomyMarketRow in entry.rows:
 			good_ids.append(row.good_id)

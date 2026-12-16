@@ -227,7 +227,7 @@ func test_the_recipes_come_with_the_knowledge_the_hint_the_stock_and_the_quality
 	var listed: BridgePlayerCraftingReplies.RecipesReply = _bridge.peek_recipes(_actor_id)
 	assert_true(listed.result.ok, listed.result.message)
 	var oracle: RecipeListQuery = _host.character.peek_recipes(_actor_id)
-	assert_eq(listed.recipes.size(), 5, "Espada, armadura leve, armadura pesada e as duas receitas de bem do bronze (fundir e picareta), na ordem do arquivo.")
+	assert_eq(listed.recipes.size(), 7, "Espada, armadura leve, armadura pesada, as duas receitas de bem do bronze (fundir e picareta) e as duas do ferro (fundir e picareta), na ordem do arquivo.")
 	for index: int in listed.recipes.size():
 		var entry: BridgePlayerCraftingReplies.RecipeEntry = listed.recipes[index]
 		var view: RecipeView = oracle.recipes[index]
@@ -246,6 +246,10 @@ func test_the_recipes_come_with_the_knowledge_the_hint_the_stock_and_the_quality
 	var pickaxe: BridgePlayerCraftingReplies.RecipeEntry = listed.recipes[4]
 	assert_eq([smelt.recipe_id, smelt.item_def_id, smelt.good_id, smelt.quantity, smelt.output_good_id, smelt.output_quantity, smelt.duration_minutes, smelt.station_kind, smelt.known, smelt.known_by], ["forge_smelt_bronze", "", "ore", 6, "metal", 3, 15, "workshop", true, "milestone"], "A fundição é receita de BEM: 6 de minério por 3 de metal, conhecida desde o nível 0 (marco do Aprendiz).")
 	assert_eq([pickaxe.recipe_id, pickaxe.item_def_id, pickaxe.good_id, pickaxe.quantity, pickaxe.output_good_id, pickaxe.output_quantity, pickaxe.duration_minutes, pickaxe.station_kind, pickaxe.known, pickaxe.known_by], ["forge_pickaxe_bronze", "", "metal", 3, "pickaxe_bronze", 1, 20, "workshop", true, "milestone"], "A picareta é receita de BEM: 3 de metal por 1 picareta de bronze, conhecida desde o nível 0.")
+	var smelt_iron: BridgePlayerCraftingReplies.RecipeEntry = listed.recipes[5]
+	var pickaxe_iron: BridgePlayerCraftingReplies.RecipeEntry = listed.recipes[6]
+	assert_eq([smelt_iron.recipe_id, smelt_iron.item_def_id, smelt_iron.good_id, smelt_iron.quantity, smelt_iron.output_good_id, smelt_iron.output_quantity, smelt_iron.duration_minutes, smelt_iron.station_kind, smelt_iron.known, smelt_iron.known_by, smelt_iron.locked_hint.milestone_tier, smelt_iron.locked_hint.instructor_occupation_id, smelt_iron.locked_hint.instructor_price], ["forge_smelt_iron", "", "iron_ore", 6, "iron_bar", 3, 20, "workshop", false, "none", "professional", "artisan", 300], "A fundição do ferro é receita de BEM travada no nível 0: 6 de minério de ferro por 3 de barra; marco Profissional ou instrutor por 300.")
+	assert_eq([pickaxe_iron.recipe_id, pickaxe_iron.item_def_id, pickaxe_iron.good_id, pickaxe_iron.quantity, pickaxe_iron.output_good_id, pickaxe_iron.output_quantity, pickaxe_iron.duration_minutes, pickaxe_iron.station_kind, pickaxe_iron.known, pickaxe_iron.known_by, pickaxe_iron.locked_hint.milestone_tier, pickaxe_iron.locked_hint.instructor_occupation_id, pickaxe_iron.locked_hint.instructor_price], ["forge_pickaxe_iron", "", "iron_bar", 3, "pickaxe_iron", 1, 30, "workshop", false, "none", "professional", "artisan", 400], "A picareta de ferro é receita de BEM travada no nível 0: 3 de barra por 1 picareta de ferro; marco Profissional ou instrutor por 400.")
 
 
 func test_the_held_amount_is_read_now_and_never_remembered() -> void:

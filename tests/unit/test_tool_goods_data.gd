@@ -5,10 +5,10 @@ extends GutTest
 const DATA_DIR: String = "res://data/economy"
 const GOODS_FILE: String = "goods.json"
 const GOOD_IDS: Array[String] = ["grain", "flour", "bread", "wood", "plank", "ore", "metal", "tool", "wool", "fabric"]
-## S3a (ligação pedra e bronze): o arquivo real ganhou as duas picaretas do piloto (depois do `tool`); `GOOD_IDS` segue sendo os 10 de antes, base dos casos em memória.
-const REAL_GOOD_IDS: Array[String] = ["grain", "flour", "bread", "wood", "plank", "ore", "metal", "tool", "pickaxe_stone", "pickaxe_bronze", "wool", "fabric"]
+## S3a (ligação pedra e bronze): o arquivo real ganhou as duas picaretas do piloto (depois do `tool`) e, no S5b, a picareta, o minério e a barra de ferro (depois da picareta de bronze); `GOOD_IDS` segue sendo os 10 de antes, base dos casos em memória.
+const REAL_GOOD_IDS: Array[String] = ["grain", "flour", "bread", "wood", "plank", "ore", "metal", "tool", "pickaxe_stone", "pickaxe_bronze", "pickaxe_iron", "iron_ore", "iron_bar", "wool", "fabric"]
 ## As colunas novas das duas picaretas reais: [tool_kind, tool_level, work_time_bp, yield_bonus].
-const LEVELED_REAL: Dictionary = {"pickaxe_stone": ["pickaxe", 1, 10000, 0], "pickaxe_bronze": ["pickaxe", 2, 8000, 0]}
+const LEVELED_REAL: Dictionary = {"pickaxe_stone": ["pickaxe", 1, 10000, 0], "pickaxe_bronze": ["pickaxe", 2, 8000, 0], "pickaxe_iron": ["pickaxe", 3, 8000, 1]}
 const BASE_TOOL: String = "pickaxe_lv1"
 ## Uma ferramenta como o arquivo a entrega: números decimais do JSON, que o validador converte em inteiros.
 const JSON_TOOL: String = '[{"id": "json_a", "name_key": "good.json_a.name", "category": "tool", "base_value": 12, "weight": 2, "perishability_days": 0, "tool_kind": "pickaxe", "tool_level": 3, "work_time_bp": 6500, "yield_bonus": 1}]'
@@ -20,10 +20,10 @@ func _tables() -> Dictionary[String, Array]:
 	var copy: Dictionary[String, Array] = {}
 	for table_id: String in bundle.tables:
 		copy[table_id] = bundle.tables[table_id].duplicate(true)
-	## Os casos em memória montam as SUAS ferramentas por tipo e nível, e o par (tipo, nível) é de um bem só (R4): a base é a de antes, sem as duas picaretas reais (que têm o teste delas em `test_the_real_data_...`).
+	## Os casos em memória montam as SUAS ferramentas por tipo e nível, e o par (tipo, nível) é de um bem só (R4): a base é a dos 10 bens de antes (`GOOD_IDS`), sem as picaretas reais (que têm o teste delas em `test_the_real_data_...`) e sem o minério e a barra de ferro do S5b.
 	var base_goods: Array = []
 	for record: Dictionary in copy["goods"]:
-		if not record.has("tool_kind"):
+		if GOOD_IDS.has(str(record["id"])):
 			base_goods.append(record)
 	copy["goods"] = base_goods
 	return copy
@@ -72,16 +72,16 @@ func _good(goods: Array[GoodDef], good_id: String) -> GoodDef:
 	return null
 
 
-func test_the_real_data_loads_the_old_goods_at_the_defaults_and_the_two_pickaxes_with_their_levels() -> void:
+func test_the_real_data_loads_the_old_goods_at_the_defaults_and_the_three_pickaxes_with_their_levels() -> void:
 	var loaded: GoodsLoader.LoadResult = GoodsLoader.load_dir(DATA_DIR)
 	assert_true(loaded.result.ok, loaded.result.message)
 	var good_ids: Array[String] = []
 	for good: GoodDef in loaded.goods:
 		good_ids.append(good.id)
 		var expected: Array = LEVELED_REAL.get(good.id, ["", 0, 10000, 0])
-		assert_eq([good.tool_kind, good.tool_level, good.work_time_bp, good.yield_bonus], expected, "%s: as colunas novas são as do dado (padrões, menos nas duas picaretas)." % good.id)
-		assert_eq(good.is_leveled_tool(), LEVELED_REAL.has(good.id), "%s: só as duas picaretas do piloto têm tipo e nível." % good.id)
-	assert_eq(good_ids, REAL_GOOD_IDS, "Os 12 bens (os 10 de antes e as duas picaretas), na ordem do arquivo.")
+		assert_eq([good.tool_kind, good.tool_level, good.work_time_bp, good.yield_bonus], expected, "%s: as colunas novas são as do dado (padrões, menos nas três picaretas)." % good.id)
+		assert_eq(good.is_leveled_tool(), LEVELED_REAL.has(good.id), "%s: só as três picaretas do piloto têm tipo e nível." % good.id)
+	assert_eq(good_ids, REAL_GOOD_IDS, "Os 15 bens (os 10 de antes, as duas picaretas do S3a e a picareta, o minério e a barra de ferro do S5b), na ordem do arquivo.")
 	assert_eq(_good(loaded.goods, "tool").category, GoodDef.CATEGORY_TOOL, "O `tool` genérico segue ferramenta, só que sem tipo.")
 	assert_eq(loaded.kinds.size(), 8, "Os 8 tipos de dono não mudam.")
 

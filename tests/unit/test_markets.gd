@@ -55,7 +55,7 @@ func test_a_registered_market_starts_with_the_price_of_the_stock_and_answers_the
 	var markets: MarketBook = rig.markets
 	assert_eq([markets.market_of(SETTLEMENT_A), markets.market_of("test_settlement_b"), markets.settlement_of(MARKET)], [MARKET, IdGenerator.NO_ID, SETTLEMENT_A])
 	assert_eq(markets.settlement_ids(), ["test_settlement_a", "test_settlement_b", "test_settlement_c"] as Array[String], "Três povoados com mercado (o C é da LW-097).")
-	assert_eq(markets.traded_goods(SETTLEMENT_A).size(), 12)
+	assert_eq(markets.traded_goods(SETTLEMENT_A).size(), 15)
 	assert_true(markets.has_market(MARKET) and markets.is_traded(MARKET, "bread") and not markets.is_traded(MARKET, "gold") and not markets.has_market(99))
 	assert_eq([markets.price_of(MARKET, "bread"), markets.ref_stock_of(MARKET, "bread"), markets.target_of(MARKET, "bread"), markets.buy_cap_of(MARKET, "bread")], [BREAD_BASE, BREAD_TARGET, BREAD_TARGET, 120], "Estoque igual ao alvo: fator 1, preço igual ao valor-base.")
 	assert_eq([markets.ask_of(MARKET, "bread"), markets.bid_of(MARKET, "bread")], [11, 9], "Spread de 10%: a margem é ceil(10 × 1000 ÷ 20000) = 1 de cada lado.")
@@ -152,7 +152,7 @@ func test_goods_with_target_zero_are_not_traded_and_the_same_days_give_the_same_
 	book.open_owner(MARKET, MarketBook.KIND_MARKET)
 	var markets: MarketBook = MarketBook.new(book, GoodsStore.new(book, goods.goods, goods.kinds), goods.goods, targets, loaded.params)
 	assert_false(markets.traded_goods(SETTLEMENT_A).has("ore"), "Alvo 0 = bem não negociado nesse mercado.")
-	assert_eq(markets.traded_goods(SETTLEMENT_A).size(), 11)
+	assert_eq(markets.traded_goods(SETTLEMENT_A).size(), 14)
 	var first: Rig = _rig()
 	var second: Rig = _rig()
 	for rig: Rig in [first, second]:
