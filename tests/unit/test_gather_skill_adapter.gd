@@ -129,7 +129,12 @@ func _mount_full_game() -> FullGame:
 	assert_true(spawned.result.ok, spawned.result.message)
 	game.player = spawned.actor_id
 	assert_true(game.economy.request_open_owner(game.player, ResourceRig.KIND_PLAYER).ok, "a conta do jogador na economia tem o MESMO id do ator")
-	var tool_good: String = ResourceNodeBook.definition_in(game.definitions, NODE).tool_good_id
+	# O nó da madeira pede machado nível 1 (`tool_kind` e `min_tool_level`, S6b), não um bem exato: o bem é o desse tipo e desse nível.
+	var node: ResourceNodeDef = ResourceNodeBook.definition_in(game.definitions, NODE)
+	var tool_good: String = node.tool_good_id
+	for good: GoodDef in game.definitions.goods:
+		if tool_good.is_empty() and good.tool_kind == node.tool_kind and good.tool_level == node.min_tool_level:
+			tool_good = good.id
 	var market_id: int = game.economy.peek_market_of(SETTLEMENT_A).market_id
 	assert_true(game.economy.request_transfer_goods(market_id, game.player, tool_good, 1).ok, "a ferramenta vai para a mochila")
 	return game

@@ -11,7 +11,9 @@ const ORE_NODE: String = "node_ore_b"
 const WOOD: String = "wood"
 const ORE: String = "ore"
 const BREAD: String = "bread"
-const TOOL: String = "tool"
+## A ferramenta que o nó de madeira pede (S6b: machado nível 1; o bem genérico `tool` já não coleta madeira).
+const TOOL: String = "axe_stone"
+const PICKAXE_STONE: String = "pickaxe_stone"
 const NPC_ID: int = 424242
 const WOOD_MINUTES: int = 10
 const BESIDE_M: float = 2.0
@@ -175,7 +177,7 @@ func test_the_key_talks_to_an_npc_closer_than_the_wood_instead_of_starting_the_g
 
 
 func test_the_key_beside_the_ore_starts_the_ore_gathering() -> void:
-	assert_true(_give(TOOL, 1).ok, "A ferramenta vai do mercado para a mochila.")
+	assert_true(_give(PICKAXE_STONE, 1).ok, "A picareta de pedra (o nó do minério pede picareta nível 1) vai do mercado para a mochila.")
 	_stand_beside(ORE_POI)
 	assert_eq(_prompt.text, "[E] Coletar", "A jazida tem o aviso de coleta.")
 	assert_true(_interaction.interact(), "A tecla junto da jazida, com a ferramenta, inicia a coleta.")

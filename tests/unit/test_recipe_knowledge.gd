@@ -7,6 +7,19 @@ const FORGING: String = "forging"
 const SWORD: String = "forge_sword"
 const LIGHT: String = "forge_armor_light"
 const HEAVY: String = "forge_armor_heavy"
+## S3a (ligação pedra e bronze): as duas receitas de BEM do Aprendiz, depois das três de item no arquivo.
+const SMELT: String = "forge_smelt_bronze"
+const PICKAXE: String = "forge_pickaxe_bronze"
+## S5b (ligação do ferro): as duas receitas de BEM do ferro, depois das do bronze no arquivo; o marco delas é o Profissional (instrutor artesão por 300 e 400).
+const SMELT_IRON: String = "forge_smelt_iron"
+const PICKAXE_IRON: String = "forge_pickaxe_iron"
+## S6 (ligação do aço): as duas receitas de BEM do aço, depois das do ferro no arquivo; o marco delas também é o Profissional (instrutor artesão por 500 e 600).
+const SMELT_STEEL: String = "forge_smelt_steel"
+const PICKAXE_STEEL: String = "forge_pickaxe_steel"
+## S6b (os machados): as três receitas de BEM dos machados, depois das do aço no arquivo; a de bronze é do Aprendiz, como a picareta de bronze (P59: o jogador nasce conhecendo 4 receitas), e as de ferro e de aço do Profissional (instrutor artesão por 400 e 600).
+const AXE_BRONZE: String = "forge_axe_bronze"
+const AXE_IRON: String = "forge_axe_iron"
+const AXE_STEEL: String = "forge_axe_steel"
 ## Os níveis dos patamares de `skills.json` (conferidos no primeiro teste).
 const PROFESSIONAL: int = 25
 const MASTER: int = 60
@@ -135,7 +148,7 @@ func test_the_tier_levels_of_these_tests_come_from_the_data() -> void:
 	assert_eq(levels, [PROFESSIONAL, MASTER] as Array[int], "Os limites 24/25 e 59/60 vêm de skills.json: Profissional no 25 e Mestre no 60.")
 
 
-func test_level_zero_knows_only_the_sword() -> void:
+func test_level_zero_knows_only_the_apprentice_recipes() -> void:
 	var actor: int = _spawn()
 	var untouched: Dictionary = _module.serialize()
 	var listed: RecipeListQuery = _module.peek_recipes(actor)
@@ -143,16 +156,43 @@ func test_level_zero_knows_only_the_sword() -> void:
 	var ids: Array[String] = []
 	for view: RecipeView in listed.recipes:
 		ids.append(view.recipe_id)
-	assert_eq(ids, [SWORD, LIGHT, HEAVY] as Array[String], "Na ordem do arquivo.")
-	assert_eq(_known_ids(actor), [SWORD] as Array[String], "No nível 0 só a espada.")
+	assert_eq(ids, [SWORD, LIGHT, HEAVY, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL, AXE_BRONZE, AXE_IRON, AXE_STEEL] as Array[String], "Na ordem do arquivo: as três de item e as nove de bem (bronze, ferro e aço, e os três machados).")
+	assert_eq(_known_ids(actor), [SWORD, SMELT, PICKAXE, AXE_BRONZE] as Array[String], "No nível 0 a lista EXATA do Aprendiz: a espada, as duas do bronze e o machado de bronze (P59: 4 receitas; as armaduras e as de ferro e aço seguem travadas).")
 	var sword: RecipeView = _view(actor, SWORD)
-	assert_eq([sword.item_def_id, sword.good_id, sword.quantity, sword.duration_minutes, sword.station_kind], ["item_sword", "metal", 3, 18, "workshop"])
+	assert_eq([sword.item_def_id, sword.good_id, sword.quantity, sword.duration_minutes, sword.station_kind], ["item_sword", "metal", 2, 18, "workshop"])
 	assert_eq([sword.known, sword.known_by, sword.milestone_tier, sword.instructor_occupation_id, sword.instructor_price], [true, "milestone", "apprentice", "", 0])
 	assert_eq([sword.quality_preview, sword.quality_tier_preview], [30, "common"])
 	var light: RecipeView = _view(actor, LIGHT)
 	assert_eq([light.known, light.known_by, light.milestone_tier, light.instructor_occupation_id, light.instructor_price], [false, "none", "professional", "artisan", 400])
 	var heavy: RecipeView = _view(actor, HEAVY)
 	assert_eq([heavy.known, heavy.known_by, heavy.milestone_tier, heavy.instructor_occupation_id, heavy.instructor_price], [false, "none", "master", "artisan", 1200])
+	var smelt: RecipeView = _view(actor, SMELT)
+	assert_eq([smelt.item_def_id, smelt.good_id, smelt.quantity, smelt.output_good_id, smelt.output_quantity, smelt.duration_minutes, smelt.station_kind], ["", "ore", 6, "metal", 3, 15, "workshop"], "A fundição é receita de bem: 6 de minério por 3 de metal.")
+	assert_eq([smelt.known, smelt.known_by, smelt.milestone_tier, smelt.instructor_occupation_id, smelt.instructor_price], [true, "milestone", "apprentice", "", 0])
+	var pickaxe: RecipeView = _view(actor, PICKAXE)
+	assert_eq([pickaxe.item_def_id, pickaxe.good_id, pickaxe.quantity, pickaxe.output_good_id, pickaxe.output_quantity, pickaxe.duration_minutes, pickaxe.station_kind], ["", "metal", 3, "pickaxe_bronze", 1, 20, "workshop"], "A picareta é receita de bem: 3 de metal por 1 picareta de bronze.")
+	assert_eq([pickaxe.known, pickaxe.known_by, pickaxe.milestone_tier, pickaxe.instructor_occupation_id, pickaxe.instructor_price], [true, "milestone", "apprentice", "", 0])
+	var smelt_iron: RecipeView = _view(actor, SMELT_IRON)
+	assert_eq([smelt_iron.item_def_id, smelt_iron.good_id, smelt_iron.quantity, smelt_iron.output_good_id, smelt_iron.output_quantity, smelt_iron.duration_minutes, smelt_iron.station_kind], ["", "iron_ore", 6, "iron_bar", 3, 20, "workshop"], "A fundição do ferro é receita de bem: 6 de minério de ferro por 3 de barra.")
+	assert_eq([smelt_iron.known, smelt_iron.known_by, smelt_iron.milestone_tier, smelt_iron.instructor_occupation_id, smelt_iron.instructor_price], [false, "none", "professional", "artisan", 300], "Travada no nível 0: marco Profissional ou instrutor por 300.")
+	var pickaxe_iron: RecipeView = _view(actor, PICKAXE_IRON)
+	assert_eq([pickaxe_iron.item_def_id, pickaxe_iron.good_id, pickaxe_iron.quantity, pickaxe_iron.output_good_id, pickaxe_iron.output_quantity, pickaxe_iron.duration_minutes, pickaxe_iron.station_kind], ["", "iron_bar", 3, "pickaxe_iron", 1, 30, "workshop"], "A picareta de ferro é receita de bem: 3 de barra de ferro por 1 picareta.")
+	assert_eq([pickaxe_iron.known, pickaxe_iron.known_by, pickaxe_iron.milestone_tier, pickaxe_iron.instructor_occupation_id, pickaxe_iron.instructor_price], [false, "none", "professional", "artisan", 400], "Travada no nível 0: marco Profissional ou instrutor por 400.")
+	var smelt_steel: RecipeView = _view(actor, SMELT_STEEL)
+	assert_eq([smelt_steel.item_def_id, smelt_steel.good_id, smelt_steel.quantity, smelt_steel.output_good_id, smelt_steel.output_quantity, smelt_steel.duration_minutes, smelt_steel.station_kind], ["", "iron_bar", 3, "steel_bar", 2, 30, "workshop"], "A fundição do aço é receita de bem: 3 de barra de ferro por 2 de barra de aço.")
+	assert_eq([smelt_steel.known, smelt_steel.known_by, smelt_steel.milestone_tier, smelt_steel.instructor_occupation_id, smelt_steel.instructor_price], [false, "none", "professional", "artisan", 500], "Travada no nível 0: marco Profissional ou instrutor por 500.")
+	var pickaxe_steel: RecipeView = _view(actor, PICKAXE_STEEL)
+	assert_eq([pickaxe_steel.item_def_id, pickaxe_steel.good_id, pickaxe_steel.quantity, pickaxe_steel.output_good_id, pickaxe_steel.output_quantity, pickaxe_steel.duration_minutes, pickaxe_steel.station_kind], ["", "steel_bar", 3, "pickaxe_steel", 1, 40, "workshop"], "A picareta de aço é receita de bem: 3 de barra de aço por 1 picareta.")
+	assert_eq([pickaxe_steel.known, pickaxe_steel.known_by, pickaxe_steel.milestone_tier, pickaxe_steel.instructor_occupation_id, pickaxe_steel.instructor_price], [false, "none", "professional", "artisan", 600], "Travada no nível 0: marco Profissional ou instrutor por 600.")
+	var axe_bronze: RecipeView = _view(actor, AXE_BRONZE)
+	assert_eq([axe_bronze.item_def_id, axe_bronze.good_id, axe_bronze.quantity, axe_bronze.output_good_id, axe_bronze.output_quantity, axe_bronze.duration_minutes, axe_bronze.station_kind], ["", "metal", 3, "axe_bronze", 1, 20, "workshop"], "O machado de bronze é receita de bem: 3 de metal por 1 machado.")
+	assert_eq([axe_bronze.known, axe_bronze.known_by, axe_bronze.milestone_tier, axe_bronze.instructor_occupation_id, axe_bronze.instructor_price], [true, "milestone", "apprentice", "", 0], "Conhecida no nível 0, pelo marco Aprendiz (P59), como a picareta de bronze.")
+	var axe_iron: RecipeView = _view(actor, AXE_IRON)
+	assert_eq([axe_iron.item_def_id, axe_iron.good_id, axe_iron.quantity, axe_iron.output_good_id, axe_iron.output_quantity, axe_iron.duration_minutes, axe_iron.station_kind], ["", "iron_bar", 3, "axe_iron", 1, 30, "workshop"], "O machado de ferro é receita de bem: 3 de barra de ferro por 1 machado.")
+	assert_eq([axe_iron.known, axe_iron.known_by, axe_iron.milestone_tier, axe_iron.instructor_occupation_id, axe_iron.instructor_price], [false, "none", "professional", "artisan", 400], "Travada no nível 0: marco Profissional ou instrutor por 400.")
+	var axe_steel: RecipeView = _view(actor, AXE_STEEL)
+	assert_eq([axe_steel.item_def_id, axe_steel.good_id, axe_steel.quantity, axe_steel.output_good_id, axe_steel.output_quantity, axe_steel.duration_minutes, axe_steel.station_kind], ["", "steel_bar", 3, "axe_steel", 1, 40, "workshop"], "O machado de aço é receita de bem: 3 de barra de aço por 1 machado.")
+	assert_eq([axe_steel.known, axe_steel.known_by, axe_steel.milestone_tier, axe_steel.instructor_occupation_id, axe_steel.instructor_price], [false, "none", "professional", "artisan", 600], "Travada no nível 0: marco Profissional ou instrutor por 600.")
 	assert_eq(_module.serialize(), untouched, "Consultar não deixa rastro.")
 	assert_eq(_module.peek_recipes(999).result.code, CharacterModule.CODE_UNKNOWN_ACTOR)
 
@@ -160,8 +200,8 @@ func test_level_zero_knows_only_the_sword() -> void:
 func test_the_milestone_opens_at_the_exact_levels() -> void:
 	var actor: int = _spawn()
 	var rows: Array[Dictionary] = [
-		{"level": PROFESSIONAL - 1, "known": [SWORD]}, {"level": PROFESSIONAL, "known": [SWORD, LIGHT]},
-		{"level": MASTER - 1, "known": [SWORD, LIGHT]}, {"level": MASTER, "known": [SWORD, LIGHT, HEAVY]},
+		{"level": PROFESSIONAL - 1, "known": [SWORD, SMELT, PICKAXE, AXE_BRONZE]}, {"level": PROFESSIONAL, "known": [SWORD, LIGHT, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL, AXE_BRONZE, AXE_IRON, AXE_STEEL]},
+		{"level": MASTER - 1, "known": [SWORD, LIGHT, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL, AXE_BRONZE, AXE_IRON, AXE_STEEL]}, {"level": MASTER, "known": [SWORD, LIGHT, HEAVY, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL, AXE_BRONZE, AXE_IRON, AXE_STEEL]},
 	]
 	for row: Dictionary in rows:
 		_set_forging(actor, row["level"])
@@ -174,7 +214,7 @@ func test_the_craft_plan_follows_what_is_known() -> void:
 	var actor: int = _spawn()
 	var plan: CraftPlanQuery = _module.peek_craft_plan(actor, SWORD)
 	assert_true(plan.result.ok, plan.result.message)
-	assert_eq([plan.item_def_id, plan.good_id, plan.quantity, plan.duration_minutes, plan.station_kind, plan.difficulty], ["item_sword", "metal", 3, 18, "workshop", 20])
+	assert_eq([plan.item_def_id, plan.good_id, plan.quantity, plan.duration_minutes, plan.station_kind, plan.difficulty], ["item_sword", "metal", 2, 18, "workshop", 20])
 	var locked: CraftPlanQuery = _module.peek_craft_plan(actor, LIGHT)
 	assert_eq(locked.result.code, CharacterModule.CODE_RECIPE_LOCKED)
 	assert_eq([locked.item_def_id, locked.quantity], ["", 0], "Sem plano os campos ficam vazios.")
@@ -231,7 +271,7 @@ func test_the_learned_recipes_survive_a_save_in_ascending_order() -> void:
 	_build()
 	var loaded: Result = _module.on_load(saved)
 	assert_true(loaded.ok, loaded.message)
-	assert_eq(_known_ids(actor), [SWORD, LIGHT, HEAVY] as Array[String])
+	assert_eq(_known_ids(actor), [SWORD, LIGHT, HEAVY, SMELT, PICKAXE, AXE_BRONZE] as Array[String])
 	assert_eq([_view(actor, LIGHT).known_by, _view(actor, HEAVY).known_by], ["instructor", "instructor"])
 	assert_eq(_module.serialize(), saved, "Ida e volta sem perda.")
 	assert_eq(_module.validate(), [] as Array[String])
@@ -241,11 +281,11 @@ func test_another_actor_does_not_know_what_one_learned() -> void:
 	var first: int = _spawn()
 	var second: int = _spawn()
 	assert_true(_module.request_learn_recipe(first, LIGHT).ok)
-	assert_eq(_known_ids(first), [SWORD, LIGHT] as Array[String])
-	assert_eq(_known_ids(second), [SWORD] as Array[String])
+	assert_eq(_known_ids(first), [SWORD, LIGHT, SMELT, PICKAXE, AXE_BRONZE] as Array[String])
+	assert_eq(_known_ids(second), [SWORD, SMELT, PICKAXE, AXE_BRONZE] as Array[String])
 	assert_eq(_module.peek_craft_plan(second, LIGHT).result.code, CharacterModule.CODE_RECIPE_LOCKED)
 	_set_forging(first, MASTER)
-	assert_eq(_known_ids(second), [SWORD] as Array[String], "O nível de um não abre receita do outro.")
+	assert_eq(_known_ids(second), [SWORD, SMELT, PICKAXE, AXE_BRONZE] as Array[String], "O nível de um não abre receita do outro.")
 
 
 func test_a_bad_learned_list_is_refused_with_the_state_kept() -> void:
@@ -286,9 +326,9 @@ func test_reached_between_opens_only_the_new_milestones() -> void:
 		for recipe: ForgeRecipeDef in ForgeRule.reached_between(_recipes.recipes, tier_before, tier_after):
 			found.append(recipe.id)
 		return found
-	assert_eq(ids.call("apprentice", "professional"), [LIGHT] as Array[String])
+	assert_eq(ids.call("apprentice", "professional"), [LIGHT, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL, AXE_IRON, AXE_STEEL] as Array[String], "O Profissional abre a armadura leve, as duas receitas do ferro (S5b), as duas do aço (S6) e os machados de ferro e de aço (S6b).")
 	assert_eq(ids.call("professional", "master"), [HEAVY] as Array[String])
-	assert_eq(ids.call("apprentice", "master"), [LIGHT, HEAVY] as Array[String], "Subir dois patamares abre as duas; a espada (Aprendiz) nunca.")
+	assert_eq(ids.call("apprentice", "master"), [LIGHT, HEAVY, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL, AXE_IRON, AXE_STEEL] as Array[String], "Subir dois patamares abre a leve, a pesada, as duas do ferro, as duas do aço e os machados de ferro e de aço; a espada, as do bronze e o machado de bronze (Aprendiz) nunca.")
 	assert_eq(ids.call("professional", "professional"), [] as Array[String])
 	assert_eq(ids.call("apprentice", "apprentice"), [] as Array[String])
 

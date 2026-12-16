@@ -7,7 +7,7 @@ extends GutTest
 const SETTLEMENTS: Array[String] = ["test_settlement_a", "test_settlement_b", "test_settlement_c"]
 const SETTLEMENT_NAMES: Array[String] = ["Povoado A", "Povoado B", "Povoado C"]
 const SITE_COUNT: int = 14
-const GOOD_COUNT: int = 10
+const GOOD_COUNT: int = 21
 const WARMUP_STEPS: int = 120
 const ONE_DAY_AND_MORE_STEPS: int = 1500
 var _green_tag: String = "[color=#%s]" % EconomyInspectorPanel.COLOR_OK.to_html(false)
@@ -121,7 +121,7 @@ func test_each_settlement_shows_its_market_with_the_price_and_stock_of_every_goo
 			var expected: String = "estoque %d de %d · preço %d (comprar %d, vender %d)" % [row["stock"], row["target_stock"], row["price"], row["ask"], row["bid"]]
 			assert_string_contains(text, expected, "%s, %s: os números da tela são os da economia." % [settlement_id, row["good_id"]])
 			rows_checked += 1
-	assert_eq(rows_checked, SETTLEMENTS.size() * GOOD_COUNT, "Os 30 bens dos 3 mercados conferidos.")
+	assert_eq(rows_checked, SETTLEMENTS.size() * GOOD_COUNT, "Os 63 bens dos 3 mercados conferidos.")
 	assert_string_contains(text, "Grão: estoque", "Os nomes dos bens saem em português, não em id.")
 
 

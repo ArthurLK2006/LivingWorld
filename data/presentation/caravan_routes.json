@@ -22,6 +22,17 @@
 		{"good_id": "metal", "color": "#9FB0C2", "shape": "barrel"},
 		{"good_id": "tool", "color": "#A04A40", "shape": "box"},
 		{"good_id": "wool", "color": "#A59C88", "shape": "sack"},
-		{"good_id": "fabric", "color": "#7E5A8C", "shape": "bundle"}
+		{"good_id": "fabric", "color": "#7E5A8C", "shape": "bundle"},
+		{"good_id": "pickaxe_stone", "color": "#808C98", "shape": "bundle"},
+		{"good_id": "pickaxe_bronze", "color": "#90722E", "shape": "bundle"},
+		{"good_id": "pickaxe_iron", "color": "#C5CCD6", "shape": "bundle"},
+		{"good_id": "iron_ore", "color": "#453634", "shape": "box"},
+		{"good_id": "iron_bar", "color": "#5E747A", "shape": "barrel"},
+		{"good_id": "pickaxe_steel", "color": "#6A98C8", "shape": "bundle"},
+		{"good_id": "steel_bar", "color": "#243552", "shape": "barrel"},
+		{"good_id": "axe_stone", "color": "#786854", "shape": "bundle"},
+		{"good_id": "axe_bronze", "color": "#D8704C", "shape": "bundle"},
+		{"good_id": "axe_iron", "color": "#848470", "shape": "bundle"},
+		{"good_id": "axe_steel", "color": "#5884A0", "shape": "bundle"}
 	]
 }

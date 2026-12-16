@@ -10,6 +10,7 @@ const FALLBACK_KEY: String = "gather.failed"
 ## A chave de cada recusa que tem texto próprio, pelo código de quem recusou (a economia, o `world` ou a ponte). Os outros códigos (`ECON_NO_ACTIVITY`, `ECON_BAD_TIER`, `ECON_NOT_GATHERER`, os do `character`) usam `FALLBACK_KEY`.
 const FAILURE_KEYS: Dictionary[String, String] = {
 	EconomyCodes.TOOL_MISSING: "gather.tool_missing",
+	EconomyCodes.TOOL_LEVEL_TOO_LOW: "gather.tool_level_too_low",
 	EconomyCodes.NODE_EMPTY: "gather.node_empty",
 	EconomyCodes.ACTIVITY_BUSY: "gather.busy",
 	EconomyCodes.CAPACITY_EXCEEDED: "gather.too_heavy",
@@ -90,7 +91,8 @@ class GatherViewReply:
 		quantity = units
 
 
-## Uma linha de `peek_gather_nodes`: o nó, o ponto dele, o bem, o estoque PROJETADO para agora, o estoque cheio e se o nó já foi aberto (falso antes do primeiro uso: mostra o estoque cheio).
+## Uma linha de `peek_gather_nodes`: o nó, o ponto dele, o bem, o estoque PROJETADO para agora, o estoque cheio e se o nó já foi aberto (falso antes do primeiro uso: mostra o estoque cheio), e o requisito de ferramenta do nó (contrato 18.14, R19; só leitura): `tool_good_id` (a forma antiga: o bem exato)
+## OU `tool_kind` e `min_tool_level` (o tipo e o nível mínimo); o que o nó não usa fica vazio ou 0.
 class GatherNodeEntry:
 	extends RefCounted
 
@@ -100,14 +102,20 @@ class GatherNodeEntry:
 	var stock: int
 	var max_stock: int
 	var opened: bool
+	var tool_kind: String
+	var min_tool_level: int
+	var tool_good_id: String
 
-	func _init(id_of_node: String, id_of_poi: String, id_of_good: String, units_in_stock: int, stock_limit: int, was_opened: bool) -> void:
+	func _init(id_of_node: String, id_of_poi: String, id_of_good: String, units_in_stock: int, stock_limit: int, was_opened: bool, kind_of_tool: String = "", level_of_tool: int = 0, id_of_tool_good: String = "") -> void:
 		node_id = id_of_node
 		poi_id = id_of_poi
 		good_id = id_of_good
 		stock = units_in_stock
 		max_stock = stock_limit
 		opened = was_opened
+		tool_kind = kind_of_tool
+		min_tool_level = level_of_tool
+		tool_good_id = id_of_tool_good
 
 
 ## `peek_gather_nodes`: todos os nós de recurso, SÓ LEITURA, em cópias e por `node_id` crescente (o repasse de `peek_resource_nodes`). `nodes` só vale se `result.ok`.

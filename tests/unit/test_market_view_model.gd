@@ -15,7 +15,7 @@ const BREAD_BOUGHT: int = 2
 const WOOD_BOUGHT: int = 3
 const UNKNOWN_ID: int = 999999
 const MARKET_COUNT: int = 3
-const GOOD_COUNT: int = 10
+const GOOD_COUNT: int = 21
 ## A escassez é declarada depois de alguns dias sem estoque (`shortage_days`, dos dados [HIP]): o teste espera dia a dia até este teto em vez de fixar o número.
 const MAX_DAYS_TO_SHORTAGE: int = 30
 
@@ -126,7 +126,7 @@ func test_a_new_model_is_empty_and_invalid() -> void:
 	_assert_empty()
 
 
-func test_each_market_is_a_faithful_copy_of_the_bridge_with_ten_rows_in_ascending_order() -> void:
+func test_each_market_is_a_faithful_copy_of_the_bridge_with_twenty_one_rows_in_ascending_order() -> void:
 	_buy(BREAD, BREAD_BOUGHT)
 	_buy(WOOD, WOOD_BOUGHT)
 	var entries: Array[BridgeEconomyReplies.EconomyMarketEntry] = _bridge.peek_economy_markets().markets

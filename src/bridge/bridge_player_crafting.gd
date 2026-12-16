@@ -29,7 +29,7 @@ static func recipes(character: CharacterModule, economy: EconomyModule, actor_id
 
 
 ## PARTE a fabricação da receita `recipe_id`, na ORDEM do contrato: (1) o ator é um personagem do `character` (senão, o código dele); (2) o plano, em `peek_craft_plan` (a receita existe e o ator a CONHECE: `CHARACTER_RECIPE_UNKNOWN` e `CHARACTER_RECIPE_LOCKED` voltam como vieram; a ponte não decide); (3) a oficina: o ponto
-## mais perto do tipo da estação do plano, perguntado ao `world` com a posição GUARDADA (a recusa `INTERACTION_TOO_FAR` volta SEM tradução e ANTES de qualquer erro da economia: longe vence falta de material); (4) `EconomyModule.request_start_craft` com os números do plano. Toda recusa não muda nada.
+## mais perto do tipo da estação do plano, perguntado ao `world` com a posição GUARDADA (a recusa `INTERACTION_TOO_FAR` volta SEM tradução e ANTES de qualquer erro da economia: longe vence falta de material); (4) `EconomyModule.request_start_craft` com os números do plano, inclusive a saída em bem da receita de bem (`output_good_id` e `output_quantity`, vazios e 0 na de item; 18.14). Toda recusa não muda nada.
 static func start(character: CharacterModule, economy: EconomyModule, interaction: InteractionService, actor_id: int, recipe_id: String) -> BridgePlayerCraftingReplies.StartCraftReply:
 	var known: CharacterQuery = character.peek_character(actor_id)
 	if not known.result.ok:
@@ -40,8 +40,8 @@ static func start(character: CharacterModule, economy: EconomyModule, interactio
 	var reach: Result = _station_in_reach(interaction, known.position, plan.station_kind)
 	if not reach.ok:
 		return BridgePlayerCraftingReplies.StartCraftReply.new(reach, recipe_id)
-	var started: ActivityReplies.ActivityResult = economy.request_start_craft(actor_id, recipe_id, plan.good_id, plan.quantity, plan.item_def_id, plan.duration_minutes)
-	return BridgePlayerCraftingReplies.StartCraftReply.new(started.result, recipe_id, started.ends_minute)
+	var started: ActivityReplies.ActivityResult = economy.request_start_craft(actor_id, recipe_id, plan.good_id, plan.quantity, plan.item_def_id, plan.duration_minutes, plan.output_good_id, plan.output_quantity)
+	return BridgePlayerCraftingReplies.StartCraftReply.new(started.result, recipe_id, started.ends_minute, plan.output_good_id, plan.output_quantity)
 
 
 ## TERMINA a fabricação do ator. (1) O ator é um personagem do `character`. (2) COM sessão `craft`: a estação da receita dela dá o ponto, e o alcance é conferido como no `start` (a recusa do `world` volta sem tradução e a sessão CONTINUA: nada é concluído longe da oficina, e isso vale ANTES da economia; se a estação
@@ -56,7 +56,7 @@ static func finish(character: CharacterModule, economy: EconomyModule, interacti
 		if not reach.ok:
 			return BridgePlayerCraftingReplies.FinishCraftReply.new(reach)
 	var done: ActivityReplies.CraftResult = economy.request_finish_craft(actor_id)
-	return BridgePlayerCraftingReplies.FinishCraftReply.new(done.result, done.recipe_id, done.item_def_id, done.good_id, done.quantity)
+	return BridgePlayerCraftingReplies.FinishCraftReply.new(done.result, done.recipe_id, done.item_def_id, done.good_id, done.quantity, done.output_good_id, done.output_quantity)
 
 
 ## CANCELA a SESSÃO de fabricação do ator sem mover bem nenhum: o ator é um personagem do `character` (senão, o código dele) e UMA leitura da atividade (`peek_activity`; a falha dela volta como veio). Só com sessão `craft` chama `EconomyModule.request_cancel_activity` (idempotente). A economia tem UM cancelar para a coleta e a fabricação, então a ponte
@@ -102,7 +102,7 @@ static func view(character: CharacterModule, economy: EconomyModule, actor_id: i
 	var recipe: RecipeView = _recipe_of(listed.recipes, activity.target_id)
 	var item_def_id: String = "" if recipe == null else recipe.item_def_id
 	var good_id: String = "" if recipe == null else recipe.good_id
-	return BridgePlayerCraftingReplies.CraftViewReply.new(Result.success(), true, activity.target_id, item_def_id, good_id, activity.quantity, activity.started_minute, activity.ends_minute, activity.remaining_minutes)
+	return BridgePlayerCraftingReplies.CraftViewReply.new(Result.success(), true, activity.target_id, item_def_id, good_id, activity.quantity, activity.started_minute, activity.ends_minute, activity.remaining_minutes, activity.output_good_id, activity.output_quantity)
 
 
 ## A habilidade de forja (`forging`) do ator, SÓ LEITURA e em cópia (LW-148 T6): o que `peek_skill` do `character` dá (nível, pontos e o id do patamar), sem conta nova de jogo. Ator desconhecido ou habilidade ausente: a falha do `character`.

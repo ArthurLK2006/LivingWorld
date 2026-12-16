@@ -30,7 +30,8 @@ func _init(items: ItemCatalog, recipes_loaded: ForgeRecipeLoader.LoadResult = nu
 	_recipes.assign(recipes_loaded.recipes)
 	for recipe: ForgeRecipeDef in _recipes:
 		_by_id[recipe.id] = recipe
-		_by_item[recipe.item_def_id] = recipe
+		if not recipe.produces_good():
+			_by_item[recipe.item_def_id] = recipe
 	for tier: ForgeTierDef in tiers_loaded.tiers:
 		_bonus_by_tier[tier.id] = tier.quality_bonus
 	problem = ""
@@ -69,12 +70,14 @@ func known_ids() -> Array[String]:
 	return ids
 
 
-## O que as cargas não veem (vazio = coerente): há patamares quando há receita, o item de cada receita consta do catálogo de itens (se ele está disponível) e nenhum item tem duas receitas.
+## O que as cargas não veem (vazio = coerente): há patamares quando há receita, o item de cada receita DE ITEM consta do catálogo de itens (se ele está disponível) e nenhum item tem duas receitas. A receita de BEM (18.14, R15) não cruza com itens: não tem item, e várias podem fazer o mesmo bem.
 static func _mismatch(recipe_defs: Array[ForgeRecipeDef], tiers: Array[ForgeTierDef], items: ItemCatalog) -> String:
 	if tiers.is_empty() and not recipe_defs.is_empty():
 		return "há receitas de fabricação mas nenhum patamar de qualidade (forge_tiers.json ausente?)"
 	var maker_of: Dictionary[String, String] = {}
 	for recipe: ForgeRecipeDef in recipe_defs:
+		if recipe.produces_good():
+			continue
 		if items.problem.is_empty() and items.def_of(recipe.item_def_id) == null:
 			return "receita '%s': o item '%s' não consta do catálogo de itens; esperado um de %s" % [recipe.id, recipe.item_def_id, str(items.known_ids())]
 		if maker_of.has(recipe.item_def_id):

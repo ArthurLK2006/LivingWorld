@@ -6,6 +6,8 @@ const START: int = 1000
 const LATER: int = 1400
 const WOOD: String = ResourceRig.WOOD
 const ORE: String = ResourceRig.ORE
+## S5b: o terceiro nó dos dados reais (o minério de ferro), que vem antes do minério na ordem crescente de `node_id`.
+const IRON: String = "node_iron_c"
 const KEY: String = EconomyPersistence.KEY_RESOURCE_NODES
 
 var _rigs: Array[ResourceRig] = []
@@ -214,13 +216,13 @@ func test_the_peeks_project_without_writing_and_come_in_copies_in_order() -> voi
 	var order: Array[String] = []
 	for row: ResourceNodeReplies.ResourceNodeQuery in all.rows:
 		order.append(row.node_id)
-	assert_eq(order, [ORE, WOOD], "por node_id crescente")
+	assert_eq(order, [IRON, ORE, WOOD], "por node_id crescente")
 	wood.stock = 999
-	all.rows[0].stock = 999
+	all.rows[1].stock = 999
 	all.rows.clear()
 	assert_eq(rig.module.peek_resource_node(WOOD).stock, 22, "mexer na resposta não mexe no estado")
 	assert_eq(rig.module.peek_resource_node(ORE).stock, 21)
-	assert_eq(rig.module.peek_resource_nodes().rows.size(), 2)
+	assert_eq(rig.module.peek_resource_nodes().rows.size(), 3)
 	assert_eq(_bytes(rig.module), saved)
 	var unknown: ResourceNodeReplies.ResourceNodeQuery = rig.module.peek_resource_node("node_nope")
 	assert_false(unknown.result.ok)
@@ -232,8 +234,9 @@ func test_unopened_nodes_show_full_stock_and_a_bare_module_refuses_unknown_nodes
 	assert_true(source.open(WOOD, START).ok)
 	var rig: ResourceRig = _track(ResourceRig.with_module(LATER, _block(source)))
 	var rows: Array[ResourceNodeReplies.ResourceNodeQuery] = rig.module.peek_resource_nodes().rows
-	assert_eq([rows[0].node_id, rows[0].opened, rows[0].stock, rows[0].max_stock, rows[0].next_regrow_minute], [ORE, false, 30, 30, RegrowthRule.NONE], "o minério ainda não abriu: cheio e sem próxima")
-	assert_eq([rows[1].node_id, rows[1].opened, rows[1].stock, rows[1].next_regrow_minute], [WOOD, true, 40, RegrowthRule.NONE], "a madeira abriu e segue cheia")
+	assert_eq([rows[0].node_id, rows[0].opened, rows[0].stock, rows[0].max_stock, rows[0].next_regrow_minute], [IRON, false, 30, 30, RegrowthRule.NONE], "o minério de ferro ainda não abriu: cheio e sem próxima")
+	assert_eq([rows[1].node_id, rows[1].opened, rows[1].stock, rows[1].max_stock, rows[1].next_regrow_minute], [ORE, false, 30, 30, RegrowthRule.NONE], "o minério ainda não abriu: cheio e sem próxima")
+	assert_eq([rows[2].node_id, rows[2].opened, rows[2].stock, rows[2].next_regrow_minute], [WOOD, true, 40, RegrowthRule.NONE], "a madeira abriu e segue cheia")
 	var bare: EconomyModule = EconomyModule.new()
 	var refused: ResourceNodeReplies.ResourceNodeQuery = bare.peek_resource_node(WOOD)
 	assert_false(refused.result.ok)

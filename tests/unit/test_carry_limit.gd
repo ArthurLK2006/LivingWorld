@@ -6,7 +6,8 @@ const WORLD_DIR: String = "res://data/world"
 const SETTLEMENT: String = "test_settlement_a"
 const WOOD: String = "wood"
 const BREAD: String = "bread"
-const TOOL: String = "tool"
+## A ferramenta que o nó de madeira pede (S6b: machado nível 1; o bem genérico `tool` já não coleta madeira).
+const TOOL: String = "axe_stone"
 const WOOD_POI: String = "poi_wood_a"
 const BUY: String = BridgePlayerEconomyReplies.SIDE_BUY
 const BESIDE_M: float = 2.0

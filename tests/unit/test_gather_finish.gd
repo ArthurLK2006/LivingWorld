@@ -127,7 +127,7 @@ func test_when_nothing_fits_the_finish_fails_keeps_the_activity_and_delivers_aft
 	assert_true(rig.module.peek_activity(player).active, "a atividade ficou")
 	rig.runner.run_steps(1)
 	assert_eq(seen.size(), 0, "falha não publica")
-	assert_true(rig.move(player, rig.market_id(), rig.tool_good(), 8).ok, "o jogador libera espaço")
+	assert_true(rig.move(player, rig.market_id(), ResourceRig.BALLAST, 8).ok, "o jogador libera espaço (devolve 8 do lastro de peso 2)")
 	var done: ActivityReplies.GatherResult = rig.module.request_finish_gather(player)
 	assert_true(done.result.ok, done.result.message)
 	assert_eq(done.quantity, WOOD_YIELD)
@@ -153,7 +153,7 @@ func test_an_emptied_node_at_the_end_closes_the_activity_with_zero_and_no_event(
 
 func test_a_closed_owner_at_the_end_fails_without_writing() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	assert_true(rig.start(WOOD, START).result.ok)
 	assert_true(rig.state.book.close_owner(rig.player()).ok)
 	var bytes: String = rig.bytes()
@@ -174,7 +174,7 @@ func test_an_activity_on_a_node_that_never_opened_is_a_data_problem_and_changes_
 
 func test_the_regrowth_is_counted_once() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	assert_true(rig.start(WOOD, START).result.ok)
 	var max_stock: int = rig.stock_of(WOOD)
 	assert_true(rig.take(WOOD, 10, START).ok, "o nó fica com 10 a menos")
@@ -196,7 +196,7 @@ func test_the_regrowth_is_counted_once() -> void:
 
 func test_a_drained_node_that_regrows_before_a_late_finish_delivers_what_grew() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	assert_true(rig.start(WOOD, START).result.ok)
 	assert_true(rig.take(WOOD, rig.stock_of(WOOD), START).ok, "o nó esvaziou")
 	var done: ActivityReplies.GatherResult = rig.finish(START + WOOD_MINUTES + REGROW_MINUTES)

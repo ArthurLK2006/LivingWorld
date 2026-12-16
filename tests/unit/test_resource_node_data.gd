@@ -84,12 +84,19 @@ func _store() -> GoodsStore:
 	return GoodsStore.new(book, loaded.goods, loaded.kinds)
 
 
-func test_the_real_file_loads_the_two_nodes_with_the_values_of_the_data_doc() -> void:
+func test_the_real_file_loads_the_three_nodes_with_the_values_of_the_data_doc() -> void:
 	var loaded: ResourceNodeLoader.LoadResult = ResourceNodeLoader.load_dir(DATA_DIR, _goods())
 	assert_true(loaded.result.ok, loaded.result.message)
-	assert_eq(loaded.nodes.size(), 2, "Dois nós de partida.")
-	assert_eq(_values_of(loaded.nodes[0]), ["node_wood_a", "wood", "poi_wood_a", 40, 2, 60, 3, 5, 5, "tool"])
-	assert_eq(_values_of(loaded.nodes[1]), ["node_ore_b", "ore", "poi_ore_b", 30, 1, 60, 2, 7, 10, "tool"])
+	assert_eq(loaded.nodes.size(), 3, "Os dois nós de partida e o do minério de ferro (S5b).")
+	## S6b (18.14, seção 4): a madeira também pede tipo e nível, machado nível 1, no lugar do bem `tool` exato; a coluna `tool_good_id` saiu da linha (o `tool` genérico segue só nas manutenções dos locais dos NPCs).
+	assert_eq(_values_of(loaded.nodes[0]), ["node_wood_a", "wood", "poi_wood_a", 40, 2, 60, 3, 5, 5, ""])
+	assert_eq([loaded.nodes[0].tool_kind, loaded.nodes[0].min_tool_level], ["axe", 1], "O nó da madeira pede machado de nível 1.")
+	## S3a (18.14, seção 4): o minério pede picareta nível 1 (tipo e nível mínimo) no lugar do bem `tool` exato; a coluna `tool_good_id` saiu da linha.
+	assert_eq(_values_of(loaded.nodes[1]), ["node_ore_b", "ore", "poi_ore_b", 30, 1, 60, 2, 7, 10, ""])
+	assert_eq([loaded.nodes[1].tool_kind, loaded.nodes[1].min_tool_level], ["pickaxe", 1], "O nó do minério pede picareta de nível 1.")
+	## S5b (18.14, seção 4): o nó do minério de ferro, junto do ponto `poi_iron_c`, pede picareta de nível 2 (a de bronze).
+	assert_eq(_values_of(loaded.nodes[2]), ["node_iron_c", "iron_ore", "poi_iron_c", 30, 1, 60, 2, 8, 20, ""])
+	assert_eq([loaded.nodes[2].tool_kind, loaded.nodes[2].min_tool_level], ["pickaxe", 2], "O nó do minério de ferro pede picareta de nível 2.")
 	assert_eq(_values_of(ResourceNodeLoader.load_dir(DATA_DIR, _goods()).nodes[0]), _values_of(loaded.nodes[0]), "Carregar duas vezes dá o mesmo.")
 
 
@@ -192,7 +199,7 @@ func test_the_nodes_cite_real_points_of_the_right_kind_inside_the_map() -> void:
 	var points: Dictionary[String, PointOfInterest] = {}
 	for point: PointOfInterest in points_loaded.points:
 		points[point.id] = point
-	var expected_kinds: Dictionary[String, String] = {"node_wood_a": "wood_node", "node_ore_b": "ore_node"}
+	var expected_kinds: Dictionary[String, String] = {"node_wood_a": "wood_node", "node_ore_b": "ore_node", "node_iron_c": "ore_node"}
 	var nodes: Array[ResourceNodeDef] = ResourceNodeLoader.load_dir(DATA_DIR, _goods()).nodes
 	assert_eq(nodes.size(), expected_kinds.size())
 	for node: ResourceNodeDef in nodes:
@@ -245,7 +252,7 @@ func test_the_economy_setup_hands_over_the_nodes_and_the_tiers_and_refuses_an_in
 	var node_ids: Array[String] = []
 	for node: ResourceNodeDef in setup.definitions.resource_nodes:
 		node_ids.append(node.id)
-	assert_eq(node_ids, ["node_wood_a", "node_ore_b"], "Os dois nós chegam nas definições, na ordem do arquivo.")
+	assert_eq(node_ids, ["node_wood_a", "node_ore_b", "node_iron_c"], "Os três nós (os dois de partida e o do minério de ferro, S5b) chegam nas definições, na ordem do arquivo.")
 	var tier_values: Array = []
 	for tier: GatherTierDef in setup.definitions.gather_tiers:
 		tier_values.append([tier.id, tier.yield_bp])

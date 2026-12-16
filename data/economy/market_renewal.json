@@ -1,0 +1,5 @@
+[
+	{"id": "renewal_a", "settlement_id": "test_settlement_a", "cash_cap": 3000, "period_days": 2, "item_drop_bp": 1000, "item_floor_bp": 3000, "item_recovery_per_day": 2},
+	{"id": "renewal_b", "settlement_id": "test_settlement_b", "cash_cap": 3000, "period_days": 2, "item_drop_bp": 1000, "item_floor_bp": 3000, "item_recovery_per_day": 2},
+	{"id": "renewal_c", "settlement_id": "test_settlement_c", "cash_cap": 3000, "period_days": 2, "item_drop_bp": 1000, "item_floor_bp": 3000, "item_recovery_per_day": 2}
+]

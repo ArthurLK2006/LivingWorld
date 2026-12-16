@@ -22,6 +22,8 @@ const NOT_CONSUMABLE: String = "ECON_NOT_CONSUMABLE"
 ## Comando de depuração chamado fora do build de desenvolvimento (mesmo padrão do `NPC_DEV_ONLY`).
 const DEV_ONLY: String = "ECON_DEV_ONLY"
 const INVALID_SAVE: String = "ECON_INVALID_SAVE"
+## Save de uma versão com menos bens negociados do que os dados atuais (os dados ganharam bens depois dele): recusado sem alterar nada, nem o jogo em andamento nem o arquivo. O `app` mostra uma frase fixa ao jogador (`ui.save.goods_changed`).
+const SAVE_GOODS_CHANGED: String = "ECON_SAVE_GOODS_CHANGED"
 ## Contrato (LW-096): objetivo impossível (local ou destino que não existe, quantidade ou minutos fora da faixa, prazo que já passou, tipo que o comando não posta), contrato que não existe e contrato que não está aberto.
 const CONTRACT_IMPOSSIBLE: String = "ECON_CONTRACT_IMPOSSIBLE"
 const UNKNOWN_CONTRACT: String = "ECON_UNKNOWN_CONTRACT"
@@ -38,6 +40,8 @@ const UNKNOWN_NODE: String = "ECON_UNKNOWN_NODE"
 const NOT_GATHERER: String = "ECON_NOT_GATHERER"
 const ACTIVITY_BUSY: String = "ECON_ACTIVITY_BUSY"
 const TOOL_MISSING: String = "ECON_TOOL_MISSING"
+## A ferramenta por tipo e nível (contrato 18.14, R8): o dono tem bem do tipo que o nó pede, mas o de MAIOR nível está abaixo do nível mínimo do nó. Fica na mesma etapa de `ECON_TOOL_MISSING` (a 4ª recusa da partida).
+const TOOL_LEVEL_TOO_LOW: String = "ECON_TOOL_LEVEL_TOO_LOW"
 const NODE_EMPTY: String = "ECON_NODE_EMPTY"
 const BAD_TIER: String = "ECON_BAD_TIER"
 const NO_ACTIVITY: String = "ECON_NO_ACTIVITY"

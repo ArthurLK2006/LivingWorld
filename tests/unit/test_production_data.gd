@@ -34,7 +34,7 @@ func _expect_failure(label: String, tables: Dictionary[String, Array], fragments
 		assert_string_contains(loaded.result.message, fragment, "%s: a mensagem deveria citar '%s'." % [label, fragment])
 
 
-func test_the_real_data_has_ten_recipes_one_producer_per_good_and_the_margin_rule() -> void:
+func test_the_real_data_has_ten_recipes_one_producer_per_good_except_the_leveled_tools_and_the_margin_rule() -> void:
 	var loaded: ProductionLoader.LoadResult = ProductionLoader.load_dir(DATA_DIR)
 	assert_true(loaded.result.ok, loaded.result.message)
 	var goods: GoodsLoader.LoadResult = GoodsLoader.load_dir(DATA_DIR)
@@ -56,8 +56,22 @@ func test_the_real_data_has_ten_recipes_one_producer_per_good_and_the_margin_rul
 		for good_id: String in recipe.inputs:
 			spent += recipe.inputs[good_id] * values[good_id]
 		assert_gt(made, spent, "%s: os produtos valem mais que os insumos e o salário do lote." % recipe_id)
+	var leveled: Array[String] = []
+	var sourced: Array[String] = []
+	for good: GoodDef in goods.goods:
+		if good.is_leveled_tool():
+			leveled.append(good.id)
+		if good.player_sourced:
+			sourced.append(good.id)
+	assert_eq(leveled, ["pickaxe_stone", "pickaxe_bronze", "pickaxe_iron", "pickaxe_steel", "axe_stone", "axe_bronze", "axe_iron", "axe_steel"] as Array[String], "As ferramentas por tipo e nível do piloto (S1c, R21): as quatro picaretas e os quatro machados (S6b).")
+	assert_eq(sourced, ["iron_ore", "iron_bar", "steel_bar"] as Array[String], "Os bens só do jogador (S1d, R21 ampliada): o minério e a barra de ferro e a barra de aço (S6).")
 	for good_id: String in values:
-		assert_eq(producers.get(good_id, 0), 1, "%s: produzido por exatamente uma receita." % good_id)
+		if leveled.has(good_id):
+			assert_eq(producers.get(good_id, 0), 0, "%s: ferramenta por nível: nenhum NPC a produz (o jogador a compra ou forja)." % good_id)
+		elif sourced.has(good_id):
+			assert_eq(producers.get(good_id, 0), 0, "%s: bem só do jogador (`player_sourced`): nenhum NPC o produz (o jogador o coleta ou funde)." % good_id)
+		else:
+			assert_eq(producers.get(good_id, 0), 1, "%s: produzido por exatamente uma receita." % good_id)
 	assert_eq(loaded.recipes["smelt_metal"].inputs, {"ore": 4, "wood": 2} as Dictionary[String, int], "O metal leva minério e madeira (combustível).")
 	assert_eq(loaded.recipes["bake_bread"].outputs, {"bread": 6} as Dictionary[String, int])
 	assert_eq([loaded.sites.size()], [14], "Os 14 locais de produção dos povoados (LW-097): 5 no A, 6 no B e 3 no C.")
