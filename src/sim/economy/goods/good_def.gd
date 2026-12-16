@@ -26,6 +26,8 @@ var need_id: String
 var need_relief: int
 ## Bem de casa (DEC-248; opcional, `household_use`): o morador o compra e gasta sem aliviar necessidade (a lenha). Nunca junto de `need_id`.
 var household_use: bool = false
+## Bem obtido só pelo jogador (coleta ou fabricação) e pela reposição do mercado, sem cadeia de NPC (contrato 18.14, R21; opcional, `player_sourced`): nenhuma receita de produção de NPC o produz, e o `ProductionLoader` recusa a que o produza. Padrão falso: o bem comum segue exigindo exatamente uma receita.
+var player_sourced: bool = false
 ## Ferramenta com tipo e nível (contrato 18.14, R1; opcional, `tool_kind` e `tool_level` JUNTOS, só na categoria `tool`): o nó de recurso pede um tipo e um nível mínimo. Vazio e 0 = bem sem tipo (o `tool` genérico). Cada par (tipo, nível) pertence a um bem só (R4).
 var tool_kind: String = ""
 var tool_level: int = 0
