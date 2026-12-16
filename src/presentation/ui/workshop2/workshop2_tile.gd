@@ -13,7 +13,6 @@ const BADGE_EDGE_PX: float = 5.0
 const LACKS_ALPHA: float = 0.62
 const LOCKED_ALPHA: float = 0.4
 
-var recipe_id: String = ""
 var _art: Inventory2Icon
 var _caption: Label
 var _badge: Inventory2Icon
@@ -53,7 +52,6 @@ func _init() -> void:
 
 ## Escreve a receita na casa: imagem, nome, esmaecimento e marca do estado.
 func show_recipe(data: Workshop2RecipeData) -> void:
-	recipe_id = data.recipe_id
 	_art.icon_id = data.image_id
 	_caption.text = data.title
 	match data.state:

@@ -115,6 +115,34 @@ func test_focusing_or_clicking_another_tile_chooses_it_and_the_detail_follows() 
 	await _settle()
 	assert_eq(_workshop.selected_id(), other.recipe_id, "O clique também escolhe.")
 	assert_true(tile.button_pressed, "E a casa continua apertada depois do clique.")
+	var make: Button = _workshop.detail().make_button()
+	assert_eq(get_viewport().gui_get_focus_owner(), tile if make.disabled else make, "O clique leva o foco ao Fabricar, se ele liga; senão a casa fica com ele.")
+	_workshop.refresh()
+	assert_eq([_workshop.selected_id(), tile.button_pressed, _workshop.tile_of(SWORD_RECIPE).button_pressed], [other.recipe_id, true, false], "Atualizar a leitura não desfaz a escolha.")
+	assert_eq(get_viewport().gui_get_focus_owner(), tile if make.disabled else make, "Nem tira o foco de onde estava.")
+
+
+func test_choosing_an_unknown_recipe_changes_nothing() -> void:
+	_workshop.activate()
+	await _settle()
+	_workshop.select_recipe("receita_que_nao_existe")
+	assert_eq(_workshop.selected_id(), SWORD_RECIPE)
+	assert_true(_workshop.tile_of(SWORD_RECIPE).button_pressed)
+
+
+func test_opening_the_board_again_chooses_again_the_recipe_that_can_be_made() -> void:
+	_workshop.activate()
+	await _settle()
+	_workshop.select_recipe(_other_recipe().recipe_id)
+	_workshop.close()
+	_workshop.open()
+	assert_eq(_workshop.selected_id(), SWORD_RECIPE, "A escolha de uma visita não vale na seguinte: abre na que dá para fazer.")
+	assert_eq(_workshop.detail().make_button().name, StringName(WorkshopLayout.MAKE_PREFIX + SWORD_RECIPE))
+	assert_eq(get_viewport().gui_get_focus_owner(), _workshop.detail().make_button(), "E o foco vai ao Fabricar dela.")
+	_workshop.open()
+	_workshop.select_recipe(_other_recipe().recipe_id)
+	_workshop.open()
+	assert_eq(_workshop.selected_id(), _other_recipe().recipe_id, "Pedir para abrir um quadro que já está aberto não mexe na escolha.")
 
 
 func test_make_keeps_the_board_open_and_the_strip_tracks_the_craft() -> void:
@@ -127,7 +155,7 @@ func test_make_keeps_the_board_open_and_the_strip_tracks_the_craft() -> void:
 	assert_true(strip.cancel_button.visible and not strip.cancel_button.disabled)
 	assert_false(strip.finish_button.visible, "Sem estar pronta, não há Concluir.")
 	assert_eq(strip.note.text, _texts.get_text("ui.craft.cancel_note"), "Cancelar não gasta o material, e a tela diz.")
-	assert_ne(get_viewport().gui_get_focus_owner(), strip.cancel_button, "Um Enter a mais não cancela.")
+	assert_eq(get_viewport().gui_get_focus_owner(), _node(WorkshopLayout.CLOSE_NAME), "Um Enter a mais não cancela: o foco vai para o ✕.")
 	assert_true(_workshop.detail().make_button().disabled, "A forja está ocupada: o botão apaga.")
 	assert_eq(_text("Wk2Reason"), _texts.get_text("ui.craft.progress", {"item": _texts.get_text("item.item_sword.name"), "percent": 0}), "E o motivo é o de hoje.")
 	var half: int = floori(_recipe.duration_minutes / 2.0)
@@ -143,6 +171,31 @@ func test_the_strip_stays_in_view_whatever_recipe_is_chosen() -> void:
 	var other: WorkshopViewModel.RecipeRow = _other_recipe()
 	_workshop.select_recipe(other.recipe_id)
 	assert_true(_workshop.strip().is_visible_in_tree() and UiProbe.is_fully_in_view(_workshop.strip().cancel_button), "O andamento não depende da receita escolhida.")
+
+
+func test_with_the_clock_paused_the_buttons_go_dark_and_nothing_is_sent() -> void:
+	_workshop.activate()
+	await _settle()
+	assert_true(_bridge.request_pause(true).ok)
+	_workshop.refresh()
+	assert_true(_workshop.detail().make_button().disabled, "Pausado, o Fabricar apaga.")
+	_workshop.start_craft(SWORD_RECIPE)
+	assert_false(_bridge.peek_craft(_actor_id).active, "E nada é enviado.")
+	assert_true(_bridge.request_pause(false).ok)
+	_workshop.refresh()
+	assert_false(_workshop.detail().make_button().disabled, "Andando, vale de novo.")
+	_workshop.start_craft(SWORD_RECIPE)
+	assert_true(_bridge.peek_craft(_actor_id).active, "E parte.")
+	assert_true(_bridge.request_pause(true).ok)
+	_workshop.refresh()
+	assert_true(_workshop.strip().cancel_button.disabled, "Pausado, o Cancelar apaga.")
+	_workshop.cancel_craft()
+	assert_true(_bridge.peek_craft(_actor_id).active, "E cancelar não é enviado.")
+	_advance(_recipe.duration_minutes)
+	_workshop.refresh()
+	assert_true(_workshop.strip().finish_button.disabled, "Pronta e pausado, o Concluir apaga.")
+	_workshop.finish_craft()
+	assert_true(_bridge.peek_craft(_actor_id).active, "E a conclusão não é enviada.")
 
 
 func test_cancel_in_the_strip_keeps_the_material_and_says_it_was_the_player() -> void:
@@ -188,11 +241,11 @@ func test_closed_board_leaves_only_a_small_bar_over_the_forge() -> void:
 	_workshop.close()
 	var row: Control = _node(ActivityIndicator.ROW_NAME)
 	assert_true(row.visible)
-	assert_false(_node(WorkshopLayout.STATUS_NAME).is_visible_in_tree(), "O andamento não fica sobre o mundo: só a barra pequena.")
+	assert_false(_workshop.is_open() or _node("WorkshopBack").visible, "Fechado, nada do quadro fica sobre o mundo: só a barra pequena.")
 	_advance(_recipe.duration_minutes)
 	_workshop.refresh()
 	assert_true(_workshop.indicator().is_message_pinned())
-	assert_eq((_node(ActivityIndicator.MESSAGE_NAME) as Label).text, _texts.get_text("ui.craft.ready_away", {"item": _texts.get_text("item.item_sword.name"), "interact_key": "E"}))
+	assert_eq((_node(ActivityIndicator.MESSAGE_NAME) as Label).text, _texts.get_text("ui.craft.ready_away", {"item": _texts.get_text("item.item_sword.name"), "interact_key": _interact_key()}))
 	assert_false(_node(ActivityIndicator.STOP_NAME).visible, "Pronta, não há × para jogar fora a peça.")
 	_workshop.open()
 	assert_false(row.is_visible_in_tree() and row.visible, "Aberto o quadro, o indicador sai.")
@@ -325,6 +378,12 @@ func _stand_at(position: Vector3) -> void:
 func _advance(minutes: int) -> void:
 	for _minute: int in minutes:
 		_host.runner.step_once()
+
+
+## A tecla de interagir como o jogo a escreve nas frases (a primeira palavra do evento do mapa de entrada).
+func _interact_key() -> String:
+	var events: Array[InputEvent] = InputMap.action_get_events(InputActions.INTERACT)
+	return events[0].as_text().get_slice(" ", 0) if not events.is_empty() else "?"
 
 
 func _model() -> WorkshopViewModel:

@@ -9,8 +9,6 @@ const KEY_CANCELLED_BY_PLAYER: String = "ui.craft.cancelled_by_player"
 const KEY_READY: String = Workshop2Presenter.KEY_READY
 const KEY_READY_AWAY: String = "ui.craft.ready_away"
 const KEY_FINISH: String = "ui.craft.finish"
-const KEY_CARD_HINTS: String = "ui.craft.card_hints"
-const KEY_READY_HINTS: String = "ui.craft.ready_hints"
 const KEY_RECIPES: String = "ui.craft.recipes"
 const KEY_BRAND: String = "ui.inventory2.brand"
 const INDICATOR_NAME: String = "Workshop2Indicator"
@@ -82,8 +80,11 @@ func indicator() -> ActivityIndicator:
 	return _indicator
 
 
+## Abrir o quadro escolhe de novo a receita (a que está em andamento, senão a primeira que dá para fazer): o que o jogador escolheu numa visita não vale na seguinte, quando o material já é outro.
 func open() -> void:
 	var was_open: bool = is_open()
+	if not was_open:
+		_selected = ""
 	super()
 	if is_open() and not was_open:
 		_board().show_veil(true)
@@ -173,28 +174,29 @@ func _show() -> void:
 	super()
 	var is_active: bool = _model.is_active()
 	var is_done: bool = is_active and _model.is_done()
+	_board().skill_chip.visible = _layout.skill.visible
 	# A faixa do andamento é só da fabricação em curso (a base a mostraria também por um aviso, que aqui vai no pé).
 	_layout.status.visible = is_active
 	if is_active:
 		if is_done:
-			_layout.progress.text = _left_text()
+			_layout.progress.text = _texts.get_text(KEY_READY, {"item": _item_name(_model.item_def_id())})
 		_board().strip.show_actions(is_done, not _is_paused, "" if is_done else _texts.get_text(KEY_CANCEL_NOTE))
-	if is_open():
-		var keys: Dictionary = {"cancel_key": _key_of(ACTION_CANCEL), "interact_key": _key_of(InputActions.INTERACT)}
-		_layout.hints.text = _texts.get_text(KEY_READY_HINTS if is_done else KEY_CARD_HINTS, keys)
-		return
-	_show_indicator(is_active, is_done)
+	if not is_open():
+		_show_indicator(is_active, is_done)
 
 
 func _show_unavailable() -> void:
 	super()
+	# A base esconde só os rótulos e deixa a faixa por causa de um aviso; sem leitura não há o que acompanhar.
+	_layout.status.visible = false
+	_board().skill_chip.visible = false
 	_indicator.hide_progress()
 	_board().detail.clear()
 	_board().detail_title.text = ""
 	_shown_detail = ""
 
 
-## Uma casa por receita, criada uma vez e reescrita no lugar só quando muda (o foco sobrevive); depois o detalhe da escolhida. Sem escolha válida, vale a primeira receita que dá para fazer ou, não havendo, a primeira.
+## Uma casa por receita, criada uma vez e reescrita no lugar só quando muda (o foco sobrevive); depois o detalhe da escolhida. Sem escolha válida (a primeira vez, ou depois de abrir o quadro de novo), vale a regra de `Workshop2Presenter.first_choice`.
 func _show_recipes() -> void:
 	var recipes: Array[Workshop2RecipeData] = Workshop2Presenter.recipes(_model, _texts, _is_paused)
 	for data: Workshop2RecipeData in recipes:
@@ -209,7 +211,7 @@ func _show_recipes() -> void:
 			_shown[data.recipe_id] = digest
 			tile.show_recipe(data)
 	if not _tiles.has(_selected):
-		_selected = _first_choice(recipes)
+		_selected = Workshop2Presenter.first_choice(recipes)
 	select_recipe(_selected)
 
 
@@ -224,13 +226,6 @@ func _show_detail() -> void:
 	_shown_detail = digest
 	_board().detail_title.text = data.title
 	_board().detail.show_recipe(data, WorkshopLayout.MAKE_PREFIX + data.recipe_id)
-
-
-func _first_choice(recipes: Array[Workshop2RecipeData]) -> String:
-	for data: Workshop2RecipeData in recipes:
-		if data.state == Workshop2RecipeData.State.READY:
-			return data.recipe_id
-	return recipes[0].recipe_id if not recipes.is_empty() else ""
 
 
 ## Clicar numa casa (ou Enter nela) escolhe a receita e leva o foco ao botão Fabricar, se ele liga: o segundo Enter fabrica.
@@ -283,13 +278,6 @@ func _anchor_forge() -> void:
 			if forge.distance_squared_to(_player.global_position) < nearest.distance_squared_to(_player.global_position):
 				nearest = forge
 	_indicator.anchor(nearest)
-
-
-func _left_text() -> String:
-	if _model.is_done():
-		return _texts.get_text(KEY_READY, {"item": _item_name(_model.item_def_id())})
-	var key: String = KEY_REMAINING_ONE if _model.remaining_minutes() == 1 else KEY_REMAINING
-	return _texts.get_text(key, {"minutes": _model.remaining_minutes()})
 
 
 func _board() -> Workshop2Layout:

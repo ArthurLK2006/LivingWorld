@@ -6,6 +6,12 @@ const PANEL: Vector2i = Vector2i(440, 300)
 const MANY: int = 12
 
 
+func test_a_new_detail_has_the_button_off_until_a_recipe_is_shown() -> void:
+	var detail: Workshop2Detail = _detail()
+	assert_true(detail.make_button().disabled, "sem receita escolhida não há o que fabricar")
+	assert_eq(detail.make_button().text, "", "e o botão não carrega texto de ninguém")
+
+
 func test_the_detail_writes_the_picture_what_it_makes_the_material_and_the_facts() -> void:
 	var detail: Workshop2Detail = _detail()
 	detail.show_recipe(_data(), MAKE_NAME)

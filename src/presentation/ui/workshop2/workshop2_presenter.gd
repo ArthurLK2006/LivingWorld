@@ -52,6 +52,17 @@ static func recipe(row: WorkshopViewModel.RecipeRow, model: WorkshopViewModel, t
 	return data
 
 
+## A receita com que o quadro abre: a que está sendo feita (o detalhe mostra o andamento), senão a primeira que dá para fazer, senão a primeira; vazio se não há receita.
+static func first_choice(options: Array[Workshop2RecipeData]) -> String:
+	for data: Workshop2RecipeData in options:
+		if data.is_current:
+			return data.recipe_id
+	for data: Workshop2RecipeData in options:
+		if data.state == Workshop2RecipeData.State.READY:
+			return data.recipe_id
+	return options[0].recipe_id if not options.is_empty() else ""
+
+
 ## A ordem importa: travada primeiro (não adianta falar do material de uma receita que o jogador não conhece), depois ocupada (sessão andando ou pronta, com a frase de progresso de hoje), pausada, falta de material e, por fim, pronta.
 static func _decide_state(data: Workshop2RecipeData, row: WorkshopViewModel.RecipeRow, model: WorkshopViewModel, texts: UiText, is_paused: bool) -> void:
 	if not row.is_known:

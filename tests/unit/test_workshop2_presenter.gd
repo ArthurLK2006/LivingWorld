@@ -158,6 +158,45 @@ func test_the_digest_changes_with_anything_shown_and_only_then() -> void:
 	assert_ne(baseline.digest(), _recipes([_entry(SWORD, SWORD_ITEM, NEEDED, 2, true)])[0].digest(), "mudou o estado")
 
 
+func test_the_digest_covers_every_text_the_screen_writes() -> void:
+	var entries: Array[BridgePlayerCraftingReplies.RecipeEntry] = [_entry(SWORD, SWORD_ITEM, NEEDED, 6, true)]
+	var baseline: String = _recipes(entries)[0].digest()
+	for field: String in ["recipe_id", "image_id", "title", "produces", "make_text", "reason"]:
+		var data: Workshop2RecipeData = _recipes(entries)[0]
+		data.set(field, str(data.get(field)) + "x")
+		assert_ne(data.digest(), baseline, "mudar %s tem de mudar a assinatura" % field)
+	for field: String in ["is_done", "is_current"]:
+		var data: Workshop2RecipeData = _recipes(entries)[0]
+		data.set(field, not bool(data.get(field)))
+		assert_ne(data.digest(), baseline, "mudar %s tem de mudar a assinatura" % field)
+	for change: String in ["caption", "value", "icon_id", "lacking", "fact_caption", "fact_value"]:
+		var data: Workshop2RecipeData = _recipes(entries)[0]
+		match change:
+			"caption":
+				data.inputs[0].caption += "x"
+			"value":
+				data.inputs[0].value += "x"
+			"icon_id":
+				data.inputs[0].icon_id += "x"
+			"lacking":
+				data.inputs[0].is_lacking = not data.inputs[0].is_lacking
+			"fact_caption":
+				data.facts[0].caption += "x"
+			"fact_value":
+				data.facts[1].value += "x"
+		assert_ne(data.digest(), baseline, "mudar %s tem de mudar a assinatura" % change)
+
+
+func test_the_board_opens_on_the_recipe_in_progress_then_the_first_that_can_be_made_then_the_first() -> void:
+	var busy: Array[Workshop2RecipeData] = Workshop2Presenter.recipes(_model([_entry(ARMOR, ARMOR_ITEM, 4, 9, true), _entry(SWORD, SWORD_ITEM, NEEDED, 6, true)], _session(10)), _texts, false)
+	assert_eq(Workshop2Presenter.first_choice(busy), SWORD, "andando, é a da sessão, mesmo que não seja a primeira da lista")
+	var lacking_first: Array[Workshop2RecipeData] = _recipes([_entry(ARMOR, ARMOR_ITEM, 4, 1, true), _entry(SWORD, SWORD_ITEM, NEEDED, 6, true)])
+	assert_eq(Workshop2Presenter.first_choice(lacking_first), SWORD, "a primeira que dá para fazer, mesmo que não seja a primeira da lista")
+	var none: Array[Workshop2RecipeData] = _recipes([_entry(ARMOR, ARMOR_ITEM, 4, 1, true), _entry(SWORD, SWORD_ITEM, NEEDED, 0, true)])
+	assert_eq(Workshop2Presenter.first_choice(none), ARMOR, "nenhuma dá: a primeira")
+	assert_eq(Workshop2Presenter.first_choice([] as Array[Workshop2RecipeData]), "", "sem receitas, nenhuma")
+
+
 func _entry(recipe_id: String, item_id: String, quantity: int, held: int, known: bool, tier: String = "apprentice", instructor_price: int = 0) -> BridgePlayerCraftingReplies.RecipeEntry:
 	var record: Dictionary = {"id": recipe_id, "item_def_id": item_id, "good_id": METAL, "quantity": quantity, "quality": 30, "station_kind": "workshop", "duration_minutes": 20, "difficulty": 20, "milestone_tier": tier, "instructor_occupation_id": "artisan" if instructor_price > 0 else "", "instructor_price": instructor_price}
 	var how_known: String = RecipeLearned.SOURCE_MILESTONE if known else ForgeRule.KNOWN_BY_NONE

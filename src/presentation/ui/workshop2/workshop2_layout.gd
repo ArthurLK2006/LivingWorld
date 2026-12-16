@@ -19,6 +19,8 @@ const DETAIL_NAME: String = "WorkshopDetail"
 const SCROLL_NAME: String = "WorkshopListScroll"
 
 var chrome: Inventory2Chrome
+## A cápsula da habilidade (a figura e o rótulo `skill`): a base esconde só o rótulo, e a tela esconde a cápsula junto.
+var skill_chip: Control
 var recipes_title: Label
 var detail_title: Label
 ## As casas das receitas, uma ao lado da outra, quebrando a linha pela largura da página.
@@ -39,6 +41,7 @@ func build(parent: Control) -> void:
 	title.name = TITLE_NAME
 	close_button = chrome.close_button
 	skill = chrome.add_chip(SKILL_NAME, SKILL_GLYPH)
+	skill_chip = chrome.capsule_line.get_node(SKILL_NAME + "Margin") as Control
 	_build_list(chrome.add_page("WorkshopListPage", LIST_STRETCH))
 	_build_detail(chrome.add_page("WorkshopDetailPage", DETAIL_STRETCH))
 	_build_strip(chrome.column)
@@ -52,7 +55,6 @@ func build(parent: Control) -> void:
 ## A casa da receita no fim da grade.
 func add_tile(recipe_id: String) -> Workshop2Tile:
 	var tile: Workshop2Tile = Inventory2Nodes.add(tiles, Workshop2Tile.new(), TILE_PREFIX + recipe_id) as Workshop2Tile
-	tile.recipe_id = recipe_id
 	return tile
 
 

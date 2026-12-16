@@ -42,6 +42,7 @@ func _init() -> void:
 	_make = Inventory2Nodes.add(self, Button.new(), "Wk2Make") as Button
 	_make.theme_type_variation = Inventory2Theme.PRIMARY
 	_make.custom_minimum_size = Vector2(0.0, MAKE_HEIGHT_PX)
+	_make.disabled = true
 	_make.pressed.connect(func() -> void: make_pressed.emit())
 
 

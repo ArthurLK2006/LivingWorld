@@ -1,5 +1,5 @@
 extends GutTest
-## A oficina B montada (`Workshop2Layout`) com MUITAS receitas, como o piloto da Economia vai pedir (hoje 9; 12 com os machados): a janela inteira na tela a 1152 x 648 e a 900 x 570, o botão Fabricar sempre à vista, a lista rolando por dentro da página e a faixa do andamento de pé sem empurrar nada para fora. Dados montados à mão; a ponte é do teste da cena.
+## A oficina B montada (`Workshop2Layout`) com MUITAS receitas, como o piloto da Economia vai pedir (9 receitas, 12 com os machados; hoje são 3): a janela inteira na tela a 1152 x 648 e a 900 x 570, o botão Fabricar sempre à vista, a lista rolando por dentro da página e a faixa do andamento de pé sem empurrar nada para fora. Dados montados à mão; a ponte é do teste da cena.
 
 const SIZES: Array[Vector2i] = [Vector2i(1152, 648), Vector2i(900, 570)]
 const FEW: int = 3
@@ -8,8 +8,13 @@ const MANY: int = 30
 const INPUTS: int = 5
 const SAMPLE: String = "Texto de prova"
 
+var _texts: UiText
 var _root: Control
 var _layout: Workshop2Layout
+
+
+func before_all() -> void:
+	_texts = UiText.from_file(UiText.DEFAULT_PATH).texts
 
 
 func test_the_window_keeps_the_rectangle_of_the_b_style_and_the_veil_covers_the_screen() -> void:
@@ -62,19 +67,29 @@ func test_the_tiles_wrap_by_the_page_width_so_the_narrow_window_gets_fewer_per_r
 	assert_gte(per_row[1], 2, "E a estreita ainda leva pelo menos duas.")
 
 
+## O pior caso da faixa, com as frases de verdade e o item de nome mais comprido: andando (nota de cancelar, tempo que falta, Cancelar) e pronta (Concluir).
 func test_the_strip_stands_between_the_pages_and_the_foot_without_pushing_anything_out() -> void:
+	var item: String = _texts.get_text("item.item_armor_heavy.name")
 	for size: Vector2i in SIZES:
-		await _board(size, PILOT)
-		_layout.strip.visible = true
-		_layout.progress.text = SAMPLE
-		_layout.remaining.text = SAMPLE
-		_layout.strip.name_buttons("Cancelar", "Concluir")
-		_layout.strip.show_actions(true, true, "")
-		await _settle()
-		var controls: Array[Control] = UiProbe.visible_controls(_root)
-		assert_eq([UiProbe.outside_window(controls).size(), UiProbe.cut_texts(controls).size(), UiProbe.overlaps(controls).size()], [0, 0, 0], "%s: com a faixa cheia, ainda cabe." % size)
-		assert_true(UiProbe.screen_rect(_layout.strip).position.y >= UiProbe.screen_rect(_layout.detail).end.y - 0.5, "%s: a faixa fica abaixo das páginas." % size)
-		assert_true(UiProbe.is_fully_in_view(_layout.detail.make_button()), "%s: e o botão Fabricar continua à vista." % size)
+		for is_done: bool in [false, true]:
+			await _board(size, PILOT)
+			_layout.strip.visible = true
+			_layout.strip.name_buttons(_texts.get_text("ui.craft.cancel"), _texts.get_text("ui.craft.finish"))
+			_layout.remaining.visible = not is_done
+			_layout.remaining.text = _texts.get_text("ui.craft.remaining", {"minutes": 99})
+			if is_done:
+				_layout.progress.text = _texts.get_text("ui.craft.ready", {"item": item})
+				_layout.strip.show_actions(true, true, "")
+			else:
+				_layout.progress.text = _texts.get_text("ui.craft.progress", {"item": item, "percent": 100})
+				_layout.strip.show_actions(false, true, _texts.get_text("ui.craft.cancel_note"))
+			await _settle()
+			var where: String = "%s, %s" % [size, "pronta" if is_done else "andando"]
+			var controls: Array[Control] = UiProbe.visible_controls(_root)
+			for found: Array in [UiProbe.outside_window(controls), UiProbe.cut_texts(controls), UiProbe.overlaps(controls)]:
+				assert_eq(found.size(), 0, "%s: com a faixa cheia, ainda cabe: %s" % [where, "; ".join(found)])
+			assert_true(UiProbe.screen_rect(_layout.strip).position.y >= UiProbe.screen_rect(_layout.detail).end.y - 0.5, "%s: a faixa fica abaixo das páginas." % where)
+			assert_true(UiProbe.is_fully_in_view(_layout.detail.make_button()), "%s: e o botão Fabricar continua à vista." % where)
 
 
 ## A oficina montada num `SubViewport` do tamanho pedido, com `count` receitas: a primeira escolhida, com o detalhe cheio (uma receita com vários materiais).
