@@ -303,7 +303,7 @@ func test_record_publishes_the_improvement_and_the_recipes_it_opens() -> void:
 	_set_forging(actor, PROFESSIONAL - 1, 57)
 	_flush()
 	assert_true(_module.request_record_recipe_use(actor, INGOT).ok)
-	assert_eq(_flush(), ["SkillImproved:forging:24>25", "RecipeLearned:%d:forge_armor_light:milestone" % actor, "RecipeLearned:%d:forge_smelt_iron:milestone" % actor, "RecipeLearned:%d:forge_pickaxe_iron:milestone" % actor, "RecipeLearned:%d:forge_alloy:milestone" % actor] as Array[String], "O uso sobe o nível e abre, pelo marco, as receitas do Profissional: a de item, as reais de bem (ferro, na ordem do arquivo) e a de bem de teste.")
+	assert_eq(_flush(), ["SkillImproved:forging:24>25", "RecipeLearned:%d:forge_armor_light:milestone" % actor, "RecipeLearned:%d:forge_smelt_iron:milestone" % actor, "RecipeLearned:%d:forge_pickaxe_iron:milestone" % actor, "RecipeLearned:%d:forge_smelt_steel:milestone" % actor, "RecipeLearned:%d:forge_pickaxe_steel:milestone" % actor, "RecipeLearned:%d:forge_alloy:milestone" % actor] as Array[String], "O uso sobe o nível e abre, pelo marco, as receitas do Profissional: a de item, as reais de bem (ferro e aço, na ordem do arquivo) e a de bem de teste.")
 	assert_false(_entry(actor).has("learned_recipes"), "O marco é derivado do nível: nada é gravado em learned_recipes.")
 	assert_true(_view(actor, ALLOY).known, "A receita de bem do Profissional vale pelo patamar.")
 
