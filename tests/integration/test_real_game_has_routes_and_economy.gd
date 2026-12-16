@@ -31,7 +31,7 @@ func test_the_default_game_has_the_three_routes_in_the_world_and_the_economy_wit
 	for settlement_id: String in ["test_settlement_a", "test_settlement_b", "test_settlement_c"]:
 		var market: EconomyReplies.MarketQuery = economy.peek_market_of(settlement_id)
 		assert_true(market.result.ok, "%s tem mercado: %s" % [settlement_id, market.result.message])
-		assert_eq(market.rows.size(), 10, "%s negocia os 10 bens." % settlement_id)
+		assert_eq(market.rows.size(), 15, "%s negocia os 15 bens." % settlement_id)
 	assert_eq(economy.debug_summary()["production_sites"], 14, "Os 14 locais de produção dos dados reais (5 no A, 6 no B e 3 no C).")
 	assert_eq(economy.validate(), [] as Array[String])
 	assert_eq(_host.runner.world.validate(), [] as Array[String])

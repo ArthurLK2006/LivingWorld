@@ -172,7 +172,8 @@ func test_the_yield_follows_the_tier_by_hand_with_the_real_data() -> void:
 	# Madeira rende 3: 3 x 10000 / 10000 = 3; 3 x 15000 / 10000 = 4 (4,5); 3 x 20000 / 10000 = 6. Minério rende 2: 2; 3; 4 (com os dados antigos, 12500 e 15000, o Profissional rendia o mesmo que o Aprendiz).
 	for expected: Array in [[WOOD, "apprentice", 3], [WOOD, "professional", 4], [WOOD, "master", 6], [ORE, "apprentice", 2], [ORE, "professional", 3], [ORE, "master", 4]]:
 		var rig: ResourceRig = ResourceRig.build()
-		rig.equip("tool", 1)
+		# O minério pede picareta de nível 1 (ligação pedra e bronze, S3a): a de pedra; a madeira segue com o `tool` genérico.
+		rig.equip("pickaxe_stone" if str(expected[0]) == ORE else "tool", 1)
 		var started: ActivityReplies.ActivityResult = rig.start(str(expected[0]), START, str(expected[1]))
 		assert_true(started.result.ok, started.result.message)
 		assert_eq(rig.state.activities.row_of(rig.player()).quantity, int(expected[2]), "%s no patamar %s" % [str(expected[0]), str(expected[1])])

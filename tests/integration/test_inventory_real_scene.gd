@@ -15,7 +15,7 @@ const HEAVY: String = "item_armor_heavy"
 const WEAPON: String = "weapon"
 const ARMOR: String = "armor"
 const QUALITY: int = 60
-const GOODS_COUNT: int = 10
+const GOODS_COUNT: int = 15
 ## A capacidade de peso do jogador (`data/economy/owner_kinds.json`) e o peso da espada (`data/character/items.json`).
 const CAPACITY: int = 60
 const SWORD_WEIGHT: int = 4
@@ -238,7 +238,7 @@ func _slot_of(item_id: int) -> String:
 	return "?"
 
 
-## Uma unidade de cada um dos 10 bens, tirada do primeiro mercado que a tenha (`request_transfer_goods`, como o `CraftGame`).
+## Uma unidade de cada um dos 15 bens, tirada do primeiro mercado que a tenha (`request_transfer_goods`, como o `CraftGame`).
 func _give_every_good() -> void:
 	var goods: Array = JSON.parse_string(FileAccess.get_file_as_string(GOODS_PATH))
 	assert_eq(goods.size(), GOODS_COUNT, "Os bens do jogo.")

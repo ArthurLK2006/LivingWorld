@@ -2,6 +2,8 @@ extends GutTest
 ## LW-148 T1 (docs/fase-5/dados.md, `forge_recipes.json` e as regras de validação (1) a (10); docs/modules/economy.md, 18.11): os dados das receitas de fabricação do jogador (`data/character/forge_recipes.json`), o `ForgeRecipeLoader` e o ponto `poi_workshop_a`. Os valores da partida estão ESCRITOS À MÃO a partir do `dados.md` ([HIP]).
 ## As regras (1), (3) a (10) são CALCULADAS dos arquivos reais (`forge_recipes`, `forge_tiers`, `quality_tiers`, `items`, `goods`, `owner_kinds`, `pois` e `skills`), sem número mágico, por `_violations`, que roda também sobre linhas montadas em memória: receita, bônus de patamar e estação novos só por JSON passam, e cada regra pega a sua violação. Ficam de fora a regra (2) (`forgeable_goods.json`, T2) e a metade da (5) que olha
 ## `knowledge_types.json` (LW-160a). A posição da oficina é conferida pelas distâncias lidas dos arquivos. Dado inválido falha apontando arquivo, item e campo, com tabelas em memória; só o arquivo presente e inválido usa pasta temporária.
+## S3a (contrato 18.14, R15; ligação pedra e bronze): a receita de BEM (`output_good_id` e `output_quantity`) não tem item nem qualidade; por isso as regras (1) um item por receita, (7) faixa de qualidade e (9) peso do item valem SÓ para receita de item, e a receita de bem tem as suas conferências (`_good_recipe_problems`: bens de entrada e de saída em `goods.json`, entrada em `forgeable_goods.json` para o jogador; a estação (5) e a dificuldade (8) seguem valendo para todas).
+## A regra (6) deixou de ser "exatamente UMA receita do Aprendiz" (decisão do Maestro, 15/12, só neste ramo isolado): é a LISTA EXATA `APPRENTICE_RECIPES`; entrar ou sair uma receita do Aprendiz por engano falha.
 
 const DATA_DIR: String = "res://data/character"
 const ECONOMY_DIR: String = "res://data/economy"
@@ -25,10 +27,19 @@ const STRING_COLUMNS: Array[String] = ["item_def_id", "good_id", "station_kind",
 const INT_COLUMNS: Array[String] = ["quantity", "quality", "duration_minutes", "difficulty", "instructor_price"]
 ## A partida do `dados.md`, na ordem do arquivo: id, item, bem, quantidade, qualidade, estação, duração, dificuldade, marco, instrutor e preço do instrutor.
 const START_ROWS: Array = [
-	["forge_sword", "item_sword", "metal", 3, 30, "workshop", 18, 20, "apprentice", "", 0],
+	["forge_sword", "item_sword", "metal", 2, 30, "workshop", 18, 20, "apprentice", "", 0],
 	["forge_armor_light", "item_armor_light", "metal", 4, 30, "workshop", 26, 45, "professional", "artisan", 400],
 	["forge_armor_heavy", "item_armor_heavy", "metal", 8, 30, "workshop", 38, 70, "master", "artisan", 1200],
 ]
+## As receitas de BEM do piloto (S3a; valores [HIP] do contrato 18.14, seção 4), na ordem do arquivo: id, bem de entrada, quantidade, bem de saída, quantidade de saída, estação, duração, dificuldade, marco, instrutor e preço do instrutor.
+const GOOD_ROWS: Array = [
+	["forge_smelt_bronze", "ore", 6, "metal", 3, "workshop", 15, 5, "apprentice", "", 0],
+	["forge_pickaxe_bronze", "metal", 3, "pickaxe_bronze", 1, "workshop", 20, 15, "apprentice", "", 0],
+	["forge_smelt_iron", "iron_ore", 6, "iron_bar", 3, "workshop", 20, 35, "professional", "artisan", 300],
+	["forge_pickaxe_iron", "iron_bar", 3, "pickaxe_iron", 1, "workshop", 30, 50, "professional", "artisan", 400],
+]
+## A regra (6): as receitas do Aprendiz (as conhecidas no nível 0), em ordem alfabética. A lista é EXATA: uma a mais ou uma a menos quebra a regra.
+const APPRENTICE_RECIPES: Array[String] = ["forge_pickaxe_bronze", "forge_smelt_bronze", "forge_sword"]
 
 
 ## O que as regras cruzam com as receitas: bônus por patamar, faixas de qualidade, pesos dos itens e dos bens, saldo inicial do jogador, tipos de ponto de interesse e nível máximo da habilidade.
@@ -42,6 +53,7 @@ class RulesContext:
 	var player_balance: int = 0
 	var poi_kinds: Array[String] = []
 	var skill_max_level: int = 0
+	var player_forgeable: Array[String] = []
 
 
 var _recipes: Array[ForgeRecipeDef] = []
@@ -84,6 +96,9 @@ func _real_context() -> RulesContext:
 	for kind: OwnerKindDef in economy.kinds:
 		if kind.id == PLAYER_OWNER_KIND:
 			context.player_balance = kind.initial_balance
+	for forgeable: Dictionary in _json_rows(ECONOMY_DIR.path_join("forgeable_goods.json")):
+		if str(forgeable["owner_kind_id"]) == PLAYER_OWNER_KIND:
+			context.player_forgeable.append(str(forgeable["good_id"]))
 	for point: Dictionary in _json_rows(WORLD_DIR.path_join("pois.json")):
 		var point_kind: String = str(point["kind"])
 		if not context.poi_kinds.has(point_kind):
@@ -156,6 +171,23 @@ func _values_of(recipe: ForgeRecipeDef) -> Array:
 	return [recipe.id, recipe.item_def_id, recipe.good_id, recipe.quantity, recipe.quality, recipe.station_kind, recipe.duration_minutes, recipe.difficulty, recipe.milestone_tier, recipe.instructor_occupation_id, recipe.instructor_price]
 
 
+## As colunas de uma receita de BEM (sem item nem qualidade), na ordem de `GOOD_ROWS`.
+func _good_values_of(recipe: ForgeRecipeDef) -> Array:
+	return [recipe.id, recipe.good_id, recipe.quantity, recipe.output_good_id, recipe.output_quantity, recipe.station_kind, recipe.duration_minutes, recipe.difficulty, recipe.milestone_tier, recipe.instructor_occupation_id, recipe.instructor_price]
+
+
+## As conferências próprias da receita de BEM (a de item não passa por aqui): o bem de entrada e o de saída existem em `goods.json` e a entrada consta de `forgeable_goods.json` para o jogador (senão a sessão nunca poderia destruí-la). Devolve os problemas (vazio = nenhum). A estação (5) e a dificuldade (8) são conferidas por `_violations`, para todas as receitas.
+func _good_recipe_problems(recipe: ForgeRecipeDef, context: RulesContext) -> Array[String]:
+	var problems: Array[String] = []
+	if not context.good_weights.has(recipe.good_id):
+		problems.append("%s: o bem de entrada '%s' não existe em goods.json" % [recipe.id, recipe.good_id])
+	if not context.good_weights.has(recipe.output_good_id):
+		problems.append("%s: o bem de saída '%s' não existe em goods.json" % [recipe.id, recipe.output_good_id])
+	if not context.player_forgeable.has(recipe.good_id):
+		problems.append("%s: o bem de entrada '%s' não está em forgeable_goods.json para o jogador" % [recipe.id, recipe.good_id])
+	return problems
+
+
 func _sorted_rules(violations: Dictionary[int, Array]) -> Array:
 	var rules: Array = violations.keys()
 	rules.sort()
@@ -178,9 +210,11 @@ func _violations(recipes: Array[ForgeRecipeDef], context: RulesContext) -> Dicti
 	var seen_items: Dictionary[String, bool] = {}
 	var apprentice_ids: Array[String] = []
 	for recipe: ForgeRecipeDef in recipes:
-		if seen_items.has(recipe.item_def_id):
+		var is_item_recipe: bool = not recipe.produces_good()  # a receita de bem não tem item nem qualidade: (1), (7) e (9) só valem para a de item
+		if is_item_recipe and seen_items.has(recipe.item_def_id):
 			_flag(found, 1, recipe.id)  # (1) uma receita por item
-		seen_items[recipe.item_def_id] = true
+		if is_item_recipe:
+			seen_items[recipe.item_def_id] = true
 		var has_instructor: bool = not recipe.instructor_occupation_id.is_empty()
 		if recipe.milestone_tier.is_empty() and not has_instructor:
 			_flag(found, 3, recipe.id)  # (3) marco ou instrutor
@@ -191,18 +225,23 @@ func _violations(recipes: Array[ForgeRecipeDef], context: RulesContext) -> Dicti
 			_flag(found, 5, recipe.id)  # (5, primeira metade) a estação é um `kind` de pois.json
 		if recipe.milestone_tier == SkillRule.TIER_APPRENTICE:
 			apprentice_ids.append(recipe.id)
-		if not _every_tier_changes_the_band(recipe, context):
+		if is_item_recipe and not _every_tier_changes_the_band(recipe, context):
 			_flag(found, 7, recipe.id)  # (7) cada patamar muda a faixa de qualidade
 		if recipe.duration_minutes < 1 or recipe.difficulty < 0 or recipe.difficulty > context.skill_max_level:
 			_flag(found, 8, recipe.id)  # (8) duração de 1 ou mais; dificuldade de 0 ao nível máximo
-		if not _weight_is_covered(recipe, context):
+		if is_item_recipe and not _weight_is_covered(recipe, context):
 			_flag(found, 9, recipe.id)  # (9) o peso da instância cabe no peso do bem destruído
 		if has_instructor and recipe.instructor_price <= context.player_balance:
 			_flag(found, 10, recipe.id)  # (10) o instrutor custa mais que o saldo inicial do jogador
-	if apprentice_ids.size() != 1:  # (6) exatamente uma receita do Aprendiz
-		var offenders: Array = apprentice_ids.duplicate()
-		if offenders.is_empty():
-			offenders.append("(nenhuma)")
+	apprentice_ids.sort()
+	if apprentice_ids != APPRENTICE_RECIPES:  # (6) a LISTA EXATA das receitas do Aprendiz
+		var offenders: Array = []
+		for entered: String in apprentice_ids:
+			if not APPRENTICE_RECIPES.has(entered):
+				offenders.append(entered)  # entrou uma por engano
+		for left: String in APPRENTICE_RECIPES:
+			if not apprentice_ids.has(left):
+				offenders.append(left)  # saiu uma por engano
 		found[6] = offenders
 	return found
 
@@ -227,13 +266,18 @@ func _weight_is_covered(recipe: ForgeRecipeDef, context: RulesContext) -> bool:
 
 # ---------------------------------------------------------------- dados reais
 
-func test_the_real_file_loads_the_three_recipes_with_the_values_of_the_data_doc() -> void:
+func test_the_real_file_loads_the_item_recipes_and_the_good_recipes_with_their_values() -> void:
 	var loaded: ForgeRecipeLoader.LoadResult = ForgeRecipeLoader.load_dir(DATA_DIR)
 	assert_true(loaded.result.ok, loaded.result.message)
 	var values: Array = []
+	var good_values: Array = []
 	for recipe: ForgeRecipeDef in loaded.recipes:
-		values.append(_values_of(recipe))
+		if recipe.produces_good():
+			good_values.append(_good_values_of(recipe))
+		else:
+			values.append(_values_of(recipe))
 	assert_eq(values, START_ROWS, "Partida: espada, armadura leve e armadura pesada, na ordem do arquivo (qualidade base 30, instrutor 400 e 1.200).")
+	assert_eq(good_values, GOOD_ROWS, "Piloto (S3a e S5b): fundir o minério em barra e fabricar a picareta, de bronze (Aprendiz, sem instrutor) e de ferro (Profissional, instrutor artesão por 300 e 400), na ordem do arquivo (sem item nem qualidade).")
 	var again: ForgeRecipeLoader.LoadResult = ForgeRecipeLoader.load_dir()
 	assert_eq(again.recipes.size(), loaded.recipes.size(), "Carregar duas vezes (a segunda pela pasta padrão) dá o mesmo.")
 
@@ -245,18 +289,22 @@ func test_the_real_data_follows_every_rule_of_the_data_doc() -> void:
 	assert_gt(_context.skill_max_level, 0, "A habilidade `forging` existe em skills.json.")
 	assert_gt(_context.player_balance, 0, "O saldo inicial do jogador foi lido de owner_kinds.json.")
 	for recipe: ForgeRecipeDef in _recipes:
-		assert_true(_context.item_weights.has(recipe.item_def_id), "%s: o item '%s' existe em items.json (a regra 9 não pode passar no vazio)." % [recipe.id, recipe.item_def_id])
+		if recipe.produces_good():
+			assert_eq(_good_recipe_problems(recipe, _context), [] as Array[String], "%s: a receita de bem confere com goods.json e forgeable_goods.json." % recipe.id)
+		else:
+			assert_true(_context.item_weights.has(recipe.item_def_id), "%s: o item '%s' existe em items.json (a regra 9 não pode passar no vazio)." % [recipe.id, recipe.item_def_id])
 		assert_true(_context.good_weights.has(recipe.good_id), "%s: o bem '%s' existe em goods.json." % [recipe.id, recipe.good_id])
 	_assert_no_violation(_violations(_recipes, _context), "Nenhuma regra (1), (3) a (10) quebrada nos arquivos reais")
 
 
-func test_the_real_stations_and_the_apprentice_recipe_come_from_the_files() -> void:
+func test_the_real_stations_and_the_apprentice_recipes_come_from_the_files() -> void:
 	var apprentice_recipes: Array[String] = []
 	for recipe: ForgeRecipeDef in _recipes:
 		assert_true(_context.poi_kinds.has(recipe.station_kind), "%s: a estação '%s' é um `kind` de pois.json." % [recipe.id, recipe.station_kind])
 		if recipe.milestone_tier == SkillRule.TIER_APPRENTICE:
 			apprentice_recipes.append(recipe.id)
-	assert_eq(apprentice_recipes, ["forge_sword"], "Exatamente uma receita do Aprendiz: a conhecida no nível 0.")
+	apprentice_recipes.sort()
+	assert_eq(apprentice_recipes, APPRENTICE_RECIPES, "A lista EXATA das receitas do Aprendiz: as conhecidas no nível 0 (a espada e as duas do bronze).")
 	for recipe: ForgeRecipeDef in _recipes:
 		if not recipe.instructor_occupation_id.is_empty():
 			assert_gt(recipe.instructor_price, _context.player_balance, "%s: o instrutor custa mais que o saldo inicial do jogador." % recipe.id)
@@ -272,8 +320,8 @@ func test_each_rule_catches_its_own_violation() -> void:
 		{"label": "(4) instrutor sem preço", "row": 1, "set": {"instructor_price": 0}, "rules": [4, 10]},
 		{"label": "(4) marco que não é patamar", "row": 2, "set": {"milestone_tier": "legend"}, "rules": [4]},
 		{"label": "(5) estação que não é `kind` de pois.json", "row": 0, "set": {"station_kind": "ghost_station"}, "rules": [5]},
-		{"label": "(6) dois marcos do Aprendiz", "row": 1, "set": {"milestone_tier": "apprentice"}, "rules": [6]},
-		{"label": "(6) nenhum marco do Aprendiz", "row": 0, "set": {"milestone_tier": "professional"}, "rules": [6]},
+		{"label": "(6) uma receita do Aprendiz a mais que a lista", "row": 1, "set": {"milestone_tier": "apprentice"}, "rules": [6]},
+		{"label": "(6) uma receita do Aprendiz a menos que a lista", "row": 0, "set": {"milestone_tier": "professional"}, "rules": [6]},
 		{"label": "(7) o teto 100 apaga a diferença entre patamares", "row": 0, "set": {"quality": 90}, "rules": [7]},
 		{"label": "(8) duração zero", "row": 0, "set": {"duration_minutes": 0}, "rules": [8]},
 		{"label": "(8) dificuldade negativa", "row": 0, "set": {"difficulty": -1}, "rules": [8]},
@@ -290,6 +338,22 @@ func test_each_rule_catches_its_own_violation() -> void:
 		for rule: int in test_case["rules"]:
 			if rule != 6 and violations.has(rule):
 				assert_true(violations[rule].has(rows[index]["id"]), "%s: aponta a receita '%s'." % [test_case["label"], rows[index]["id"]])
+
+
+func test_the_good_recipe_checks_catch_their_own_violation() -> void:
+	var cases: Array[Dictionary] = [
+		{"label": "bem de entrada que não existe", "id": "forge_smelt_bronze", "set": {"good_id": "ghost_good"}, "expect": ["o bem de entrada 'ghost_good' não existe em goods.json", "não está em forgeable_goods.json para o jogador"]},
+		{"label": "bem de saída que não existe", "id": "forge_smelt_bronze", "set": {"output_good_id": "ghost_good"}, "expect": ["o bem de saída 'ghost_good' não existe em goods.json"]},
+		{"label": "entrada que o jogador não forja", "id": "forge_pickaxe_bronze", "set": {"good_id": "wood"}, "expect": ["o bem de entrada 'wood' não está em forgeable_goods.json para o jogador"]},
+	]
+	for test_case: Dictionary in cases:
+		var rows: Array[Dictionary] = _real_rows()
+		var row: Dictionary = _row_with_id(rows, test_case["id"])
+		assert_false(row.is_empty(), "%s: a receita '%s' existe no arquivo real." % [test_case["label"], test_case["id"]])
+		row.merge(test_case["set"], true)
+		var text: String = "\n".join(_good_recipe_problems(ForgeRecipeDef.new(row), _context))
+		for fragment: String in test_case["expect"]:
+			assert_string_contains(text, fragment, "%s: o problema deveria citar '%s'." % [test_case["label"], fragment])
 
 
 func test_rule_7_follows_the_tier_bonus_and_the_quality_bands_of_the_files() -> void:
@@ -310,7 +374,7 @@ func test_a_new_recipe_a_new_tier_bonus_and_a_new_station_need_only_data() -> vo
 	rows.append({"id": "forge_dagger", "item_def_id": "item_dagger", "good_id": "metal", "quantity": 2, "quality": 20, "station_kind": "smithy", "duration_minutes": 15, "difficulty": 10, "milestone_tier": "", "instructor_occupation_id": "artisan", "instructor_price": 150})
 	var loaded: ForgeRecipeLoader.LoadResult = _load(rows)
 	assert_true(loaded.result.ok, loaded.result.message)
-	assert_eq(loaded.recipes.size(), START_ROWS.size() + 1, "A quarta receita entra só por dado.")
+	assert_eq(loaded.recipes.size(), START_ROWS.size() + GOOD_ROWS.size() + 1, "Uma receita a mais (além das de item e de bem do arquivo) entra só por dado.")
 	var tier_tables: Dictionary[String, Array] = {}
 	var tier_rows: Array[Dictionary] = [
 		{"id": SkillRule.TIER_APPRENTICE, "quality_bonus": 0},

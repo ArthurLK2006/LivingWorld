@@ -13,16 +13,16 @@ const ARMOR: String = "item_armor_light"
 const MARKET: int = 777
 const NO_SUCH_ITEM: int = 999999
 const NO_SUCH_ACTOR: int = 888888
-## Os números dos dados reais: a espada vale 60 de base; Comum (30) 100%, Bem-feito (50) 200% e Excelente (80) 250%; a armadura leve vale 70.
+## Os números dos dados reais: a espada vale 100 de base; Comum (30) 100%, Bem-feito (50) 200% e Excelente (80) 250%; a armadura leve vale 70.
 const QUALITY_COMMON: int = 30
 const QUALITY_WELL_MADE: int = 50
 const QUALITY_EXCELLENT: int = 80
-const VALUE_COMMON: int = 60
-const VALUE_WELL_MADE: int = 120
-const VALUE_EXCELLENT: int = 150
+const VALUE_COMMON: int = 100
+const VALUE_WELL_MADE: int = 200
+const VALUE_EXCELLENT: int = 250
 const VALUE_ARMOR: int = 70
-const PAID_COMMON: int = 30
-const PAID_WELL_MADE: int = 60
+const PAID_COMMON: int = 50
+const PAID_WELL_MADE: int = 100
 const SETUP_SUBJECT: String = "parâmetros da recompra"
 
 var _runners: Array[SimulationRunner] = []
@@ -360,7 +360,7 @@ func test_register_creates_the_adapter_after_character_and_economy_ties_the_port
 	var market: int = modules.economy.peek_market_of(CraftGame.SETTLEMENT).market_id
 	var quote: SaleReplies.SaleQuote = modules.economy.peek_sale_quote(market, spawned.actor_id, sword)
 	assert_true(quote.result.ok, "a porta está LIGADA pelo register: a economia cota pela porta (sem ela seria ECON_NO_SALE_PORT): %s" % quote.result.message)
-	assert_eq([quote.item_value, quote.paid], [VALUE_WELL_MADE, PAID_WELL_MADE], "Bem-feito: o valor do `character` (120) e metade dele (60) no mercado")
+	assert_eq([quote.item_value, quote.paid], [VALUE_WELL_MADE, PAID_WELL_MADE], "Bem-feito: o valor do `character` (200) e metade dele (100) no mercado")
 	var no_terrain: SimulationRunner = SimulationRunner.new(CraftGame.SEED, CraftGame.START_MINUTE)
 	_runners.append(no_terrain)
 	var failed: GameModules = GameModules.register(no_terrain, null)
@@ -394,7 +394,7 @@ func test_each_register_ties_a_port_again_the_way_the_real_load_rebuilds_the_mod
 		var market: int = modules.economy.peek_market_of(CraftGame.SETTLEMENT).market_id
 		var sold: SaleReplies.SellResult = modules.economy.request_sell_item(market, spawned.actor_id, sword)
 		assert_true(sold.result.ok, "cada mundo vende pela PRÓPRIA porta: %s" % sold.result.message)
-		assert_eq([sold.item_value, sold.paid], [VALUE_COMMON, PAID_COMMON], "Comum: 60 e 30")
+		assert_eq([sold.item_value, sold.paid], [VALUE_COMMON, PAID_COMMON], "Comum: 100 e 50")
 		assert_false(_item_ids(modules.character, spawned.actor_id).has(sword), "a peça saiu do `character` do mundo dela (o kit inicial fica)")
 
 

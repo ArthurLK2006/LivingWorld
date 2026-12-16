@@ -92,7 +92,7 @@ func test_the_real_file_loads_the_starting_row_of_the_data_doc() -> void:
 	assert_false(_kinds.is_empty(), "Os tipos de dono reais carregaram.")
 	var loaded: ForgeableGoodLoader.LoadResult = ForgeableGoodLoader.load_dir(DATA_DIR, _goods, _kinds)
 	assert_true(loaded.result.ok, loaded.result.message)
-	assert_eq(_triples(loaded.entries), [["forge_metal__player", "metal", "player"]], "Partida: só o metal, só para o jogador.")
+	assert_eq(_triples(loaded.entries), [["forge_metal__player", "metal", "player"], ["forge_ore__player", "ore", "player"], ["forge_iron_ore__player", "iron_ore", "player"], ["forge_iron_bar__player", "iron_bar", "player"]], "Partida: o metal e o minério (a fundição do bronze) e o minério e a barra de ferro (S5b), só para o jogador.")
 	assert_eq(_triples(ForgeableGoodLoader.load_dir(DATA_DIR, _goods, _kinds).entries), _triples(loaded.entries), "Carregar duas vezes dá o mesmo.")
 
 

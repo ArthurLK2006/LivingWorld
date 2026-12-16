@@ -57,6 +57,9 @@ class RecipeEntry:
 	var locked_hint: RecipeHint
 	var quality_preview: int
 	var quality_tier_preview: String
+	## A saída em BEM da receita (18.14, R15 e R19), copiada da `RecipeView`: vazios e 0 na receita de item (que tem `item_def_id`); na receita de bem o `item_def_id` é vazio.
+	var output_good_id: String
+	var output_quantity: int
 
 	func _init(recipe: RecipeView, units_held: int) -> void:
 		recipe_id = recipe.recipe_id
@@ -71,6 +74,8 @@ class RecipeEntry:
 		locked_hint = RecipeHint.new(recipe.milestone_tier, recipe.instructor_occupation_id, recipe.instructor_price)
 		quality_preview = recipe.quality_preview
 		quality_tier_preview = recipe.quality_tier_preview
+		output_good_id = recipe.output_good_id
+		output_quantity = recipe.output_quantity
 
 
 ## `peek_recipes`: as receitas do ator, SÓ LEITURA e em cópias, na ordem do arquivo do `character` (sem `text_key`: é consulta, não comando). `recipes` só vale se `result.ok`; ator desconhecido ou leitura que falhou (do `character` ou da economia): a falha como veio, nunca um número velho.
@@ -99,8 +104,11 @@ class CraftViewReply:
 	var started_minute: int
 	var ends_minute: int
 	var remaining_minutes: int
+	## A saída em BEM da sessão (18.14, R16), a que `peek_activity` guardou na partida: vazios e 0 na sessão de item.
+	var output_good_id: String
+	var output_quantity: int
 
-	func _init(reply_result: Result, is_active: bool = false, id_of_recipe: String = "", id_of_item: String = "", id_of_good: String = "", units: int = 0, minute_started: int = 0, minute_ending: int = 0, minutes_left: int = 0) -> void:
+	func _init(reply_result: Result, is_active: bool = false, id_of_recipe: String = "", id_of_item: String = "", id_of_good: String = "", units: int = 0, minute_started: int = 0, minute_ending: int = 0, minutes_left: int = 0, id_of_output_good: String = "", output_units: int = 0) -> void:
 		result = reply_result
 		active = is_active
 		recipe_id = id_of_recipe
@@ -110,6 +118,8 @@ class CraftViewReply:
 		started_minute = minute_started
 		ends_minute = minute_ending
 		remaining_minutes = minutes_left
+		output_good_id = id_of_output_good
+		output_quantity = output_units
 
 
 ## `peek_craft_skill`: a habilidade de forja (`forging`) do ator, SÓ LEITURA e em cópia (LW-148 T6): o nível, os pontos e o id do patamar (`apprentice`, `professional` ou `master`). Os três só valem se `result.ok`; ator desconhecido ou habilidade ausente: a falha do `character`, nos valores iniciais.
@@ -136,11 +146,16 @@ class StartCraftReply:
 	var recipe_id: String
 	var ends_minute: int
 	var text_key: String
+	## A saída em BEM da receita (18.14, R16), do plano do `character`: vazios e 0 na receita de item; só valem se `result.ok`.
+	var output_good_id: String
+	var output_quantity: int
 
-	func _init(reply_result: Result, id_of_recipe: String = "", end_minute: int = 0) -> void:
+	func _init(reply_result: Result, id_of_recipe: String = "", end_minute: int = 0, id_of_output_good: String = "", output_units: int = 0) -> void:
 		result = reply_result
 		recipe_id = id_of_recipe
 		ends_minute = end_minute
+		output_good_id = id_of_output_good
+		output_quantity = output_units
 		text_key = BridgePlayerCraftingReplies.KEY_STARTED if reply_result.ok else BridgePlayerCraftingReplies.failure_key(reply_result.code)
 
 
@@ -155,11 +170,16 @@ class FinishCraftReply:
 	var good_id: String
 	var quantity: int
 	var text_key: String
+	## A saída em BEM que a conclusão criou (18.14, R17), com o motivo `produced`: vazios e 0 na receita de item; na de bem o `item_def_id` é vazio. Só valem se `result.ok`.
+	var output_good_id: String
+	var output_quantity: int
 
-	func _init(reply_result: Result, crafted_recipe_id: String = "", crafted_item_def_id: String = "", used_good_id: String = "", used_quantity: int = 0) -> void:
+	func _init(reply_result: Result, crafted_recipe_id: String = "", crafted_item_def_id: String = "", used_good_id: String = "", used_quantity: int = 0, made_good_id: String = "", made_quantity: int = 0) -> void:
 		result = reply_result
 		recipe_id = crafted_recipe_id
 		item_def_id = crafted_item_def_id
 		good_id = used_good_id
 		quantity = used_quantity
+		output_good_id = made_good_id
+		output_quantity = made_quantity
 		text_key = BridgePlayerCraftingReplies.KEY_FINISHED if reply_result.ok else BridgePlayerCraftingReplies.failure_key(reply_result.code)
