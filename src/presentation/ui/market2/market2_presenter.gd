@@ -15,6 +15,8 @@ const KEY_PRICE_RISES: String = "ui.market.price_rises"
 const KEY_PRICE_DROPS: String = "ui.market.price_drops"
 const KEY_BUY: String = "ui.market.buy"
 const KEY_SELL: String = "ui.market.sell"
+const KEY_TITLE_OF: String = "ui.market.title_of"
+const KEY_SETTLEMENT_NAME: String = "settlement.%s.name"
 ## Comprando ou vendendo mais de uma unidade, a nota de preço só aparece de 2 em diante.
 const NOTE_FROM_QUANTITY: int = 2
 
@@ -46,6 +48,14 @@ class Order:
 	var warning: String = ""
 	var action_text: String = ""
 	var can_act: bool = false
+
+
+## O título da tela: "Mercado · <povoado>" quando o texto do nome do povoado existe; senão, só "Mercado".
+static func title(settlement_id: String, texts: UiText) -> String:
+	var key: String = KEY_SETTLEMENT_NAME % settlement_id
+	if texts.has_key(key):
+		return texts.get_text(KEY_TITLE_OF, {"settlement": texts.get_text(key)})
+	return texts.get_text(MarketView.KEY_TITLE)
 
 
 ## A linha da página "O mercado vende": o preço da unidade e o estoque (com "em falta" escrito quando falta).

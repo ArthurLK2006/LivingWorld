@@ -1,6 +1,6 @@
 extends GutTest
 ## A tela de mercado no estilo B (`Market2View`, src/presentation/ui/market2/market2_view.gd), sem janela, com o jogo REAL (`res://data`), a ponte real e os textos de verdade, como em `test_market_view.gd` (a tela de hoje, que segue valendo com `LW_MARKET_CLASSIC=1`): o jogador junto ao mercado `a_market_01`, com a conta aberta.
-## Confere que as duas listas mostram o mesmo que as consultas da ponte e nenhum texto de chave que falta; que escolher a linha (foco, clique ou Enter) muda o pedido; que comprar e vender enviam UM pedido com o bem, a quantidade e o lado certos e mostram o texto da resposta; que cada aviso (sem dinheiro, sem o bem) aparece escrito ANTES de apertar
+## Confere que as duas listas mostram o mesmo que as consultas da ponte e nenhum texto de chave que falta; que escolher a linha (clique ou Enter) muda o pedido e só passar o foco por ela não; que comprar e vender enviam UM pedido com o bem, a quantidade e o lado certos e mostram o texto da resposta; que cada aviso (sem dinheiro, sem o bem) aparece escrito ANTES de apertar
 ## e apaga o botão; que "Máx." acha a maior quantidade sem aviso; que o relógio parado, a tela fechada e a falta de conta não enviam nada; que as abas trocam as páginas; e que abrir, atualizar e fechar não mudam o `state_hash`.
 
 const WORLD_DIR: String = "res://data/world"
@@ -55,6 +55,18 @@ class ShortageBridge:
 			for row: BridgeEconomyReplies.EconomyMarketRow in entry.rows:
 				row.is_in_shortage = true
 		return reply
+
+
+## Ponte que, depois de `is_broken = true`, perde a leitura do jogador (como se a conta sumisse com a tela aberta).
+class FlakyBridge:
+	extends SimBridge
+
+	var is_broken: bool = false
+
+	func peek_player_economy(actor_id: int) -> BridgePlayerEconomyReplies.PlayerEconomyReply:
+		if is_broken:
+			return BridgePlayerEconomyReplies.PlayerEconomyReply.new(Result.failure("TEST_NO_ACCOUNT", "sem conta"))
+		return super(actor_id)
 
 
 func before_all() -> void:
@@ -237,18 +249,21 @@ func test_open_shows_what_the_bridge_says_and_no_text_of_a_missing_key() -> void
 	assert_eq([board.sells_heads[1].text, board.carry_heads[2].text, _bar().max_button().text], [_text("ui.market.column_pay"), _text("ui.market.column_receive"), _text("ui.market.max")])
 
 
-func test_choosing_a_row_by_focus_click_or_enter_changes_the_order_and_enter_goes_to_the_quantity() -> void:
+func test_choosing_a_row_by_click_or_enter_changes_the_order_and_only_passing_the_focus_does_not() -> void:
 	_give(BREAD, 3)
 	_view.open(_market_id)
+	var carry_row: Market2Row = _view.row_of(SELL, BREAD)
 	assert_eq(get_viewport().gui_get_focus_owner(), _view.row_of(BUY, BREAD), "A linha escolhida tem o foco.")
 	_view.row_of(BUY, WOOD).grab_focus()
-	assert_eq([_view.selected_good_id(), _view.selected_side(), _bar().title_text()], [WOOD, BUY, _text("good.wood.name")], "Focar uma linha a escolhe e a barra de pedido troca de bem.")
+	carry_row.grab_focus()
+	assert_eq([_view.selected_good_id(), _view.selected_side(), _bar().action_button().text], [BREAD, BUY, _text("ui.market.buy")], "Só passar o foco pelas linhas (Tab, setas), inclusive pela lista da direita, NÃO muda o pedido.")
+	_view.row_of(BUY, WOOD).pressed.emit()
+	assert_eq([_view.selected_good_id(), _view.selected_side(), _bar().title_text()], [WOOD, BUY, _text("good.wood.name")], "Clicar ou apertar Enter numa linha a escolhe e a barra de pedido troca de bem.")
 	assert_true(_view.row_of(BUY, WOOD).button_pressed and not _view.row_of(BUY, BREAD).button_pressed, "Só a linha escolhida fica apertada.")
-	var carry_row: Market2Row = _view.row_of(SELL, BREAD)
+	assert_eq(get_viewport().gui_get_focus_owner(), _bar().quantity_box().get_line_edit(), "E leva o foco à quantidade.")
 	carry_row.pressed.emit()
 	assert_eq([_view.selected_good_id(), _view.selected_side(), _bar().action_button().text], [BREAD, SELL, _text("ui.market.sell")], "Escolher uma linha da direita passa o pedido a vender.")
 	assert_false(_view.row_of(BUY, WOOD).button_pressed, "E solta a de antes, mesmo do outro lado.")
-	assert_eq(get_viewport().gui_get_focus_owner(), _bar().quantity_box().get_line_edit(), "Enter ou clique numa linha leva o foco à quantidade.")
 	var board: Market2Layout = _view.layout()
 	var first_buy: Market2Row = _view.row_of(BUY, BREAD)
 	assert_eq(board.sale_tab.get_node(board.sale_tab.focus_next), first_buy, "Tab: a lista da esquerda tem uma parada só, a primeira linha (a escolhida agora está na direita).")
@@ -272,7 +287,7 @@ func test_buying_sends_one_request_and_shows_the_answer_the_money_and_what_the_p
 	assert_eq(_view.row_of(SELL, BREAD).first_text(), "2", "Os 2 pães aparecem na lista da direita.")
 
 
-func test_selling_from_the_right_list_sends_a_sell_request_and_the_row_leaves_when_nothing_is_left() -> void:
+func test_selling_from_the_right_list_sends_a_sell_request_and_selling_it_all_keeps_a_sale_order_turned_off() -> void:
 	_give(BREAD, 3)
 	_view.open(_market_id)
 	_set_quantity(BREAD, SELL, 2)
@@ -286,7 +301,24 @@ func test_selling_from_the_right_list_sends_a_sell_request_and_the_row_leaves_wh
 	_press_action()
 	assert_eq(_visible_carry_ids(), [] as Array[String], "Vendeu tudo: a linha da direita some e a frase de que não leva nada aparece.")
 	assert_true(_view.layout().nothing.visible)
-	assert_eq([_view.selected_good_id(), _view.selected_side()], [BREAD, BUY], "A escolha cai no mesmo bem do lado de comprar.")
+	assert_eq([_view.selected_good_id(), _view.selected_side()], [BREAD, SELL], "O pedido continua sendo de VENDER esse pão: o botão não vira Comprar debaixo do dedo.")
+	assert_eq([_bar().action_button().text, _bar().action_button().disabled, _bar().info_text()], [_text("ui.market.sell"), true, _text("economy.trade.no_goods")], "Apagado, com o aviso de que ele não leva mais.")
+	assert_false(_view.row_of(BUY, BREAD).button_pressed, "Nenhuma linha fica apertada.")
+	var sent: int = _bridge.calls.size()
+	_view.refresh()
+	assert_eq([_view.selected_side(), _bar().action_button().disabled, _bridge.calls.size()], [SELL, true, sent], "A atualização de cada segundo não troca o lado, e nada é enviado.")
+	_view.row_of(BUY, BREAD).pressed.emit()
+	assert_eq([_view.selected_side(), _bar().action_button().text, _bar().action_button().disabled], [BUY, _text("ui.market.buy"), false], "Comprar o pão só começa quando o jogador escolhe a linha da esquerda.")
+
+
+func test_each_visit_starts_on_the_buy_side_of_the_last_good() -> void:
+	_give(BREAD, 3)
+	_view.open(_market_id)
+	_set_quantity(BREAD, SELL, 2)
+	assert_eq(_view.selected_side(), SELL, "Controle: a escolha estava na lista da direita.")
+	_view.close()
+	_view.open(_market_id)
+	assert_eq([_view.selected_good_id(), _view.selected_side(), _bar().action_button().text, _bar().quantity()], [BREAD, BUY, _text("ui.market.buy"), MarketLayout.QUANTITY_DEFAULT], "Ao abrir de novo o pedido recomeça pelo lado de comprar, com a quantidade em 1.")
 
 
 func test_each_warning_is_written_before_pressing_and_turns_the_button_off() -> void:
@@ -326,6 +358,9 @@ func test_max_finds_the_largest_quantity_without_a_warning() -> void:
 	assert_between(expected, 1, Market2Model.MAX_SEARCH, "Pré-condição: há uma quantidade máxima dentro do limite.")
 	_bar().max_button().pressed.emit()
 	assert_eq([_bar().quantity(), _bar().info_text(), _bar().action_button().disabled], [expected, "", false], "O Máx. põe a maior quantidade que sai sem aviso.")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(_bar().quantity_box().get_line_edit().text, str(expected), "O campo MOSTRA o número que a barra usa, não só guarda o valor.")
 	if expected < Market2Model.MAX_SEARCH:
 		_bar().quantity_box().value = expected + 1
 		assert_ne(_bar().info_text(), "", "Uma a mais já traz o aviso.")
@@ -407,6 +442,25 @@ func test_without_a_game_or_an_account_the_screen_says_unavailable_and_sends_not
 	idle_host.free()
 
 
+func test_a_reading_that_fails_after_a_good_one_leaves_no_row_no_empty_phrase_and_no_tab_path_to_a_freed_row() -> void:
+	var flaky: FlakyBridge = FlakyBridge.new(_host, _terrain, _places)
+	_view = _make_view(flaky, _actor_id)
+	_give(BREAD, 1)
+	_view.open(_market_id)
+	var board: Market2Layout = _view.layout()
+	assert_ne(board.sale_tab.focus_next, NodePath(), "Controle: com a leitura boa o Tab está ligado às linhas.")
+	flaky.is_broken = true
+	_view.refresh()
+	assert_eq(_result_text(), _text("ui.market.unavailable"))
+	assert_eq([board.sells_list.get_child_count(), board.carry_list.get_child_count(), board.nothing.visible], [0, 0, false], "Sem linhas, e a frase de que não leva nada não fica ao lado do aviso de indisponível.")
+	for control: Control in [board.sale_tab, board.market_tab, board.close_button, board.order.max_button(), board.order.action_button(), board.order.quantity_box().get_line_edit()]:
+		assert_eq([control.focus_next, control.focus_previous], [NodePath(), NodePath()], "%s não aponta para uma linha que deixou de existir." % control.name)
+	flaky.is_broken = false
+	_view.refresh()
+	assert_eq(board.sells_list.get_child_count(), GOOD_COUNT, "Voltando a leitura, as linhas voltam.")
+	assert_ne(board.sale_tab.focus_next, NodePath(), "E o Tab é ligado de novo.")
+
+
 func test_opening_refreshing_and_closing_never_change_the_state_hash_only_trading_does() -> void:
 	var hash_before: String = _host.runner.world.state_hash()
 	var time_before: BridgeReplies.TimeSnapshot = _bridge.peek_time()
@@ -423,6 +477,7 @@ func test_opening_refreshing_and_closing_never_change_the_state_hash_only_tradin
 
 func test_it_refreshes_by_itself_every_second_and_keeps_the_choice_and_the_focus() -> void:
 	_view.open(_market_id)
+	_view.choose(_view.row_of(BUY, WOOD))
 	_view.row_of(BUY, WOOD).grab_focus()
 	var bread_before: String = _view.row_of(BUY, BREAD).second_text()
 	assert_true(_economy.request_trade(_actor_id, _market_id, BREAD, 1, BUY).result.ok, "Uma mudança de fora (outro comprador).")

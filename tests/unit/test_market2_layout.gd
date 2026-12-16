@@ -101,11 +101,19 @@ func test_the_tab_order_goes_tabs_left_list_right_list_quantity_max_action_close
 	assert_eq(action.get_node(action.focus_next), _layout.close_button, "Depois do botão do pedido, o fechar.")
 	assert_eq(_layout.close_button.get_node(_layout.close_button.focus_next), _layout.market_tab, "E do fechar, de volta às abas.")
 	assert_eq(_layout.market_tab.get_node(_layout.market_tab.focus_previous), _layout.close_button, "Shift+Tab da primeira aba vai ao fechar.")
+	var max_button: Button = _layout.order.max_button()
+	assert_eq(edit.get_node(edit.focus_next), max_button, "Depois da quantidade, o Máx.")
+	assert_eq(max_button.get_node(max_button.focus_previous), edit, "E Shift+Tab do Máx. volta à quantidade.")
+	assert_eq(max_button.get_node(max_button.focus_next), action, "Depois do Máx., o botão do pedido.")
+	assert_eq(action.get_node(action.focus_previous), max_button, "E Shift+Tab do botão volta ao Máx.")
+	action.disabled = false
+	assert_eq([sells.find_next_valid_focus(), carry.find_next_valid_focus(), edit.find_next_valid_focus(), max_button.find_next_valid_focus(), action.find_next_valid_focus(), _layout.close_button.find_next_valid_focus()], [carry, edit, max_button, action, _layout.close_button, _layout.market_tab], "O Godot de fato anda a cadeia: esquerda, direita, quantidade, Máx., botão, fechar, abas.")
+	assert_eq([carry.find_prev_valid_focus(), edit.find_prev_valid_focus(), max_button.find_prev_valid_focus(), action.find_prev_valid_focus()], [sells, carry, edit, max_button], "E de volta.")
 	_layout.wire_tab_order(sells, null)
 	assert_eq((sells as Control).get_node(sells.focus_next), edit, "Sem nada para vender, a esquerda leva direto à quantidade.")
 	assert_eq(edit.get_node(edit.focus_previous), sells, "E a quantidade volta à esquerda.")
 	_layout.clear_tab_order()
-	for control: Control in [_layout.sale_tab, _layout.close_button, _layout.market_tab, action, edit, sells, carry]:
+	for control: Control in [_layout.sale_tab, _layout.close_button, _layout.market_tab, max_button, action, edit, sells, carry]:
 		assert_eq([control.focus_next, control.focus_previous], [NodePath(), NodePath()], "%s volta à ordem natural." % control.name)
 
 

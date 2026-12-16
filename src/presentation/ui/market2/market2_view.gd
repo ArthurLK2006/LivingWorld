@@ -3,7 +3,7 @@ extends MarketView
 ## A tela de mercado do jogador no estilo B (UI-B4; desenho em docs/uxui/MERCADO_B.md): a moldura comum do visual B com as abas "Mercado", "Contratos" e "Vender equipamento", e, na aba do mercado, duas páginas ("O mercado vende" e "Você leva") com uma linha por bem e a barra de pedido embaixo.
 ## Mesmo contrato da `MarketView` (`setup`, `open`, `close`, `refresh`, `buy`, `sell`, o sinal `closed`, as regras de abrir e fechar, o Esc e o interagir que fecham, o relógio parado), de quem herda o que não muda: o congelamento do mundo, a atualização a cada segundo, as páginas de contratos e de venda de hoje (penduradas na caixa `legacy`)
 ## e o envio dos pedidos delas. É a ÚNICA que envia pedidos (`request_trade` aqui). NÃO tem regra de jogo: o modelo (`Market2Model`) lê a ponte e cota a ordem, o apresentador (`Market2Presenter`) escreve as frases e a recusa final é sempre a da resposta de `request_trade`.
-## Escolher um bem é focar ou clicar na linha dele (a página da esquerda compra; a da direita vende); Enter ou clique leva o foco à quantidade. `LW_MARKET_CLASSIC=1` volta à tela de hoje.
+## Escolher um bem é clicar na linha dele ou apertar Enter nela (a página da esquerda compra; a da direita vende), e isso leva o foco à quantidade; só passar o foco pelas linhas (Tab, setas) NÃO muda o pedido, porque o Tab atravessa as duas listas a caminho da quantidade. `LW_MARKET_CLASSIC=1` volta à tela de hoje.
 
 const KEY_PAGE_SELLS: String = "ui.market.page_sells"
 const KEY_PAGE_CARRY: String = "ui.market.page_carry"
@@ -17,8 +17,6 @@ const KEY_CASH: String = "ui.market.merchant_cash"
 const KEY_MAX: String = "ui.market.max"
 const KEY_ORDER_TOTAL: String = "ui.market.order_total"
 const KEY_ORDER_FUNDS: String = "ui.market.order_funds"
-const KEY_TITLE_OF: String = "ui.market.title_of"
-const KEY_SETTLEMENT_NAME: String = "settlement.%s.name"
 ## O relógio parado, lido a cada atualização (a barra de pedido o usa para apagar o botão).
 var _is_paused: bool = false
 ## O pedido em montagem: o bem escolhido e o lado (comprar, na página da esquerda; vender, na da direita).
@@ -66,6 +64,7 @@ func open(market_id: int) -> void:
 		_good_id = ""
 	_market_id = market_id
 	if not visible:
+		_side = Market2Model.SIDE_BUY
 		for node: Node in _frozen:
 			if is_instance_valid(node):
 				_previous_modes[node] = node.process_mode
@@ -93,12 +92,14 @@ func refresh() -> void:
 		board.funds.text = str(_book.funds())
 		board.weight.text = _texts.get_text(KEY_WEIGHT, {"weight": _book.weight(), "capacity": _book.capacity()})
 		board.cash.text = _texts.get_text(KEY_CASH, {"cash": _book.cash()})
-		board.title.text = _title_text()
+		board.title.text = Market2Presenter.title(_book.settlement_id(), _texts)
 		_show_lines()
 	else:
 		board.funds.text = ""
 		board.weight.text = ""
 		board.cash.text = ""
+		board.nothing.visible = false
+		board.clear_tab_order()
 		_clear_lists()
 		_good_id = ""
 		_layout.result.text = _texts.get_text(KEY_UNAVAILABLE)
@@ -193,16 +194,27 @@ func _show_lines() -> void:
 	_wire_tab_order()
 
 
-## A escolha sobrevive à atualização; se a linha sumiu (o jogador vendeu tudo), vale o mesmo bem do lado de comprar e, sem ele, o primeiro bem do mercado.
+## A escolha sobrevive à atualização. Se a linha de VENDER sumiu (o jogador vendeu tudo), o pedido continua sendo o de vender esse bem, com o botão apagado e o aviso de que ele não leva mais, até o jogador escolher outra linha: o botão não vira "Comprar" debaixo do dedo (um duplo clique recompraria, mais caro). Sem escolha, ou com o bem fora do mercado, vale o primeiro bem do mercado, do lado de comprar.
 func _keep_choice() -> void:
 	var current: Market2Row = row_of(_side, _good_id)
-	if current == null or not current.visible:
-		current = row_of(Market2Model.SIDE_BUY, _good_id)
+	if current != null and current.visible:
+		choose(current)
+		return
+	if _side == Market2Model.SIDE_SELL and row_of(Market2Model.SIDE_BUY, _good_id) != null:
+		_unmark_rows()
+		return
+	current = row_of(Market2Model.SIDE_BUY, _good_id)
 	if current == null:
 		var first: Array[Market2Model.Line] = _book.lines()
 		current = row_of(Market2Model.SIDE_BUY, first[0].good_id) if not first.is_empty() else null
 	if current != null:
 		choose(current)
+
+
+## Nenhuma linha apertada (o pedido é de um bem que o jogador não leva mais).
+func _unmark_rows() -> void:
+	for other: Market2Row in _rows.values():
+		other.set_pressed_no_signal(false)
 
 
 func _row_for(side: String, good_id: String) -> Market2Row:
@@ -211,7 +223,6 @@ func _row_for(side: String, good_id: String) -> Market2Row:
 		return found
 	found = _board().add_row(side, good_id)
 	_rows[_key(side, good_id)] = found
-	found.focus_entered.connect(choose.bind(found))
 	found.pressed.connect(_on_row_pressed.bind(found))
 	return found
 
@@ -265,14 +276,6 @@ func _clear_lists() -> void:
 	for row: Market2Row in _rows.values():
 		row.free()
 	_rows.clear()
-
-
-## O título leva o nome do povoado quando o texto dele existe.
-func _title_text() -> String:
-	var key: String = KEY_SETTLEMENT_NAME % _book.settlement_id()
-	if _texts.has_key(key):
-		return _texts.get_text(KEY_TITLE_OF, {"settlement": _texts.get_text(key)})
-	return _texts.get_text(KEY_TITLE)
 
 
 func _write_fixed_texts(board: Market2Layout) -> void:

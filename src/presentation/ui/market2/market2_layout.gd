@@ -76,7 +76,7 @@ func add_row(side: String, good_id: String) -> Market2Row:
 	return made
 
 
-## A ordem do Tab da página do mercado (MERCADO_2, seção 6): as abas, a lista da esquerda, a da direita, a quantidade, "Máx.", o botão do pedido e o fechar. Cada lista é UMA parada (a linha dada); as setas andam entre as linhas. `carry_stop` nulo = a lista da direita está vazia.
+## A ordem do Tab da página do mercado (MERCADO_2, seção 6): as abas, a lista da esquerda, a da direita, a quantidade, "Máx.", o botão do pedido e o fechar. Cada lista é UMA parada (a linha dada); as setas andam entre as linhas; a quantidade, o "Máx." e o botão do pedido ficam ligados por caminho, sem depender da ordem natural do SpinBox. `carry_stop` nulo = a lista da direita está vazia.
 func wire_tab_order(sells_stop: Control, carry_stop: Control) -> void:
 	var quantity_edit: LineEdit = order.quantity_box().get_line_edit()
 	var after_sells: Control = carry_stop if carry_stop != null else quantity_edit
@@ -89,6 +89,10 @@ func wire_tab_order(sells_stop: Control, carry_stop: Control) -> void:
 		_next(row as Control, quantity_edit)
 		_previous(row as Control, sells_stop)
 	_previous(quantity_edit, before_quantity)
+	_next(quantity_edit, order.max_button())
+	_previous(order.max_button(), quantity_edit)
+	_next(order.max_button(), order.action_button())
+	_previous(order.action_button(), order.max_button())
 	_next(order.action_button(), close_button)
 	_previous(close_button, order.action_button())
 	_next(close_button, market_tab)
@@ -97,7 +101,7 @@ func wire_tab_order(sells_stop: Control, carry_stop: Control) -> void:
 
 ## Desfaz a ordem do Tab da página do mercado (as outras abas seguem a ordem natural dos nós).
 func clear_tab_order() -> void:
-	var controls: Array[Control] = [sale_tab, close_button, market_tab, order.action_button(), order.quantity_box().get_line_edit()]
+	var controls: Array[Control] = [sale_tab, close_button, market_tab, order.max_button(), order.action_button(), order.quantity_box().get_line_edit()]
 	for list: VBoxContainer in [sells_list, carry_list]:
 		for row: Node in list.get_children():
 			controls.append(row as Control)
