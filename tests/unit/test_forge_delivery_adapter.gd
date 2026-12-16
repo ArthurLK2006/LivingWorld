@@ -384,7 +384,7 @@ func test_the_setups_read_the_forge_files_into_the_game_definitions() -> void:
 	var forgeable: Array[String] = []
 	for entry: ForgeableGoodDef in economy_setup.definitions.forgeable_goods:
 		forgeable.append("%s/%s" % [entry.owner_kind_id, entry.good_id])
-	assert_eq(forgeable, ["player/metal"] as Array[String], "forgeable_goods.json: o metal do jogador entrou nas definições")
+	assert_eq(forgeable, ["player/metal", "player/ore"] as Array[String], "forgeable_goods.json: o metal e o minério do jogador (a fundição do piloto) entraram nas definições")
 
 
 func test_a_forge_data_error_makes_the_setup_fail_and_the_game_does_not_start() -> void:

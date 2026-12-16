@@ -74,7 +74,7 @@ func test_categories_search_order_mode_and_footer_follow_the_simulation() -> voi
 	assert_eq(_listed(), ["good_grain", "good_bread"] as Array[String], "Consumíveis: a categoria food, por nome (Grão, Pão).")
 	assert_false((_node("Inv2Action") as Button).visible, "Bem não tem Equipar.")
 	await _click("Inv2Category_2")
-	assert_eq(_listed().size(), 8)
+	assert_eq(_listed().size(), 10)
 	var search: LineEdit = _node("Inv2Search") as LineEdit
 	search.text_changed.emit("MINERIO")
 	await _settle()

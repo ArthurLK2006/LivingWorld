@@ -89,7 +89,10 @@ func test_the_real_file_loads_the_two_nodes_with_the_values_of_the_data_doc() ->
 	assert_true(loaded.result.ok, loaded.result.message)
 	assert_eq(loaded.nodes.size(), 2, "Dois nós de partida.")
 	assert_eq(_values_of(loaded.nodes[0]), ["node_wood_a", "wood", "poi_wood_a", 40, 2, 60, 3, 5, 5, "tool"])
-	assert_eq(_values_of(loaded.nodes[1]), ["node_ore_b", "ore", "poi_ore_b", 30, 1, 60, 2, 7, 10, "tool"])
+	assert_eq([loaded.nodes[0].tool_kind, loaded.nodes[0].min_tool_level], ["", 0], "O nó da madeira segue pedindo o bem `tool` exato, sem tipo e nível (os machados são uma fatia futura).")
+	## S3a (18.14, seção 4): o minério pede picareta nível 1 (tipo e nível mínimo) no lugar do bem `tool` exato; a coluna `tool_good_id` saiu da linha.
+	assert_eq(_values_of(loaded.nodes[1]), ["node_ore_b", "ore", "poi_ore_b", 30, 1, 60, 2, 7, 10, ""])
+	assert_eq([loaded.nodes[1].tool_kind, loaded.nodes[1].min_tool_level], ["pickaxe", 1], "O nó do minério pede picareta de nível 1.")
 	assert_eq(_values_of(ResourceNodeLoader.load_dir(DATA_DIR, _goods()).nodes[0]), _values_of(loaded.nodes[0]), "Carregar duas vezes dá o mesmo.")
 
 

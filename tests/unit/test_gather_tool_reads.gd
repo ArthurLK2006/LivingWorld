@@ -38,6 +38,11 @@ func _module_with_test_data() -> ResourceRig:
 	return rig
 
 
+## S3a (ligação pedra e bronze): as duas picaretas reais ([tool_kind, tool_level, work_time_bp, yield_bonus]) e o requisito dos dois nós reais ([tool_kind, min_tool_level, tool_good_id]): a madeira segue na forma antiga, o minério pede picareta nível 1.
+const LEVELED_GOODS: Dictionary = {"pickaxe_stone": ["pickaxe", 1, 10000, 0], "pickaxe_bronze": ["pickaxe", 2, 8000, 0]}
+const REAL_NODES: Dictionary = {"node_wood_a": ["", 0, "tool"], "node_ore_b": ["pickaxe", 1, ""]}
+
+
 ## Os campos do requisito de cada nó da lista, por `node_id`: [tool_kind, min_tool_level, tool_good_id].
 func _requirements_of(rows: Array[ResourceNodeReplies.ResourceNodeQuery]) -> Dictionary:
 	var found: Dictionary = {}
@@ -53,19 +58,19 @@ func _entries_requirements(entries: Array[BridgePlayerGatheringReplies.GatherNod
 	return found
 
 
-func test_with_the_real_data_every_new_read_field_stays_at_its_default() -> void:
+func test_with_the_real_data_only_the_two_pickaxes_carry_the_new_read_fields_and_the_rest_stays_at_the_default() -> void:
 	var rig: ResourceRig = _track(ResourceRig.with_module(START))
 	for good: GoodDef in rig.definitions.goods:
 		var read: EconomyReplies.GoodQuery = rig.module.peek_good(good.id)
 		assert_true(read.result.ok, read.result.message)
-		assert_eq([read.tool_kind, read.tool_level, read.work_time_bp, read.yield_bonus], ["", 0, GoodDef.FULL_WORK_TIME_BP, 0], "o bem '%s' não é ferramenta por tipo e nível" % good.id)
+		assert_eq([read.tool_kind, read.tool_level, read.work_time_bp, read.yield_bonus], LEVELED_GOODS.get(good.id, ["", 0, GoodDef.FULL_WORK_TIME_BP, 0]), "o bem '%s' só tem tipo e nível se o dado disser (as duas picaretas)" % good.id)
 	var listed: ResourceNodeReplies.ResourceNodesQuery = rig.module.peek_resource_nodes()
 	assert_true(listed.result.ok)
 	assert_eq(listed.rows.size(), rig.definitions.resource_nodes.size(), "todos os nós")
 	for row: ResourceNodeReplies.ResourceNodeQuery in listed.rows:
 		var node: ResourceNodeDef = ResourceNodeBook.definition_in(rig.definitions, row.node_id)
-		assert_false(node.tool_good_id.is_empty(), "hoje todo nó pede um bem exato")
-		assert_eq([row.tool_kind, row.min_tool_level, row.tool_good_id], ["", 0, node.tool_good_id], "o nó '%s' na forma antiga" % row.node_id)
+		assert_eq(not node.tool_good_id.is_empty(), row.tool_kind.is_empty(), "o nó pede OU o bem exato OU tipo e nível (R5), nunca nenhum")
+		assert_eq([row.tool_kind, row.min_tool_level, row.tool_good_id], REAL_NODES[row.node_id], "o nó '%s' pede o que o dado manda" % row.node_id)
 		assert_eq(rig.module.peek_resource_node(row.node_id).tool_good_id, node.tool_good_id, "a consulta de um nó diz o mesmo")
 	var player: int = rig.gather_start()
 	var activity: ActivityReplies.ActivityQuery = rig.module.peek_activity(player)
@@ -80,8 +85,7 @@ func test_with_the_real_data_the_bridge_nodes_stay_at_the_defaults() -> void:
 	assert_true(listed.result.ok, listed.result.message)
 	assert_eq(listed.nodes.size(), rig.definitions.resource_nodes.size())
 	for entry: BridgePlayerGatheringReplies.GatherNodeEntry in listed.nodes:
-		var node: ResourceNodeDef = ResourceNodeBook.definition_in(rig.definitions, entry.node_id)
-		assert_eq([entry.tool_kind, entry.min_tool_level, entry.tool_good_id], ["", 0, node.tool_good_id], "a linha do nó '%s'" % entry.node_id)
+		assert_eq([entry.tool_kind, entry.min_tool_level, entry.tool_good_id], REAL_NODES[entry.node_id], "a linha do nó '%s'" % entry.node_id)
 
 
 func test_the_real_bridge_entry_point_lists_the_requirement_of_the_real_nodes() -> void:
@@ -93,7 +97,7 @@ func test_the_real_bridge_entry_point_lists_the_requirement_of_the_real_nodes() 
 	assert_true(listed.result.ok, listed.result.message)
 	assert_false(listed.nodes.is_empty(), "os nós reais")
 	for entry: BridgePlayerGatheringReplies.GatherNodeEntry in listed.nodes:
-		assert_eq([entry.tool_kind, entry.min_tool_level, entry.tool_good_id], ["", 0, "tool"], "o nó real '%s' pede o bem exato `tool`" % entry.node_id)
+		assert_eq([entry.tool_kind, entry.min_tool_level, entry.tool_good_id], REAL_NODES[entry.node_id], "o nó real '%s' pede o que o dado manda (a madeira o bem `tool`, o minério picareta nível 1)" % entry.node_id)
 
 
 func test_the_new_form_shows_in_the_node_good_and_bridge_reads() -> void:
@@ -105,7 +109,7 @@ func test_the_new_form_shows_in_the_node_good_and_bridge_reads() -> void:
 		ToolRig.NODE_SMALL: [ToolRig.KIND, 1, ""],
 		ToolRig.NODE_QUICK: [ToolRig.KIND, 1, ""],
 		ResourceRig.WOOD: ["", 0, "tool"],
-		ResourceRig.ORE: ["", 0, "tool"],
+		ResourceRig.ORE: ["pickaxe", 1, ""],
 	}
 	var node: ResourceNodeReplies.ResourceNodeQuery = rig.module.peek_resource_node(ToolRig.NODE_2)
 	assert_true(node.result.ok, node.result.message)

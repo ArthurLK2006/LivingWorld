@@ -8,8 +8,10 @@ const INVALID_CODE: String = "CHARACTER_DATA_INVALID"
 const ITEM_COLUMNS: Array[String] = ["id", "item_def_id", "good_id", "quantity", "quality", "station_kind", "duration_minutes", "difficulty", "milestone_tier", "instructor_occupation_id", "instructor_price"]
 const GOOD_COLUMNS: Array[String] = ["id", "good_id", "quantity", "output_good_id", "output_quantity", "station_kind", "duration_minutes", "difficulty", "milestone_tier", "instructor_occupation_id", "instructor_price"]
 ## O que o arquivo real tem hoje, escrito à mão a partir do JSON (as três receitas de item, na ordem do arquivo).
+## S3a (ligação pedra e bronze): as duas receitas de BEM que o arquivo real ganhou (fundição e picareta de bronze), na ordem do arquivo, depois das três de item.
+const REAL_GOOD_IDS: Array[String] = ["forge_smelt_bronze", "forge_pickaxe_bronze"]
 const REAL_RECORDS: Array = [
-	{"id": "forge_sword", "item_def_id": "item_sword", "good_id": "metal", "quantity": 3, "quality": 30, "station_kind": "workshop", "duration_minutes": 18, "difficulty": 20, "milestone_tier": "apprentice", "instructor_occupation_id": "", "instructor_price": 0},
+	{"id": "forge_sword", "item_def_id": "item_sword", "good_id": "metal", "quantity": 2, "quality": 30, "station_kind": "workshop", "duration_minutes": 18, "difficulty": 20, "milestone_tier": "apprentice", "instructor_occupation_id": "", "instructor_price": 0},
 	{"id": "forge_armor_light", "item_def_id": "item_armor_light", "good_id": "metal", "quantity": 4, "quality": 30, "station_kind": "workshop", "duration_minutes": 26, "difficulty": 45, "milestone_tier": "professional", "instructor_occupation_id": "artisan", "instructor_price": 400},
 	{"id": "forge_armor_heavy", "item_def_id": "item_armor_heavy", "good_id": "metal", "quantity": 8, "quality": 30, "station_kind": "workshop", "duration_minutes": 38, "difficulty": 70, "milestone_tier": "master", "instructor_occupation_id": "artisan", "instructor_price": 1200},
 ]
@@ -169,8 +171,8 @@ func test_a_goods_recipe_enters_the_catalog_without_crossing_with_items() -> voi
 	rows.append(_good_row("forge_ingot", "item_sword"))
 	var catalog: ForgeCatalog = _catalog(rows)
 	assert_eq(catalog.problem, "", "Receita de bem entre as de item: o catálogo serve (o bem 'item_sword' não é conferido contra os itens).")
-	assert_eq(catalog.recipes().size(), REAL_RECORDS.size() + 1, "A de bem entra em `recipes()`.")
-	assert_eq(catalog.recipes()[REAL_RECORDS.size()].id, "forge_ingot", "Na ordem do arquivo.")
+	assert_eq(catalog.recipes().size(), REAL_RECORDS.size() + REAL_GOOD_IDS.size() + 1, "A de bem entra em `recipes()`.")
+	assert_eq(catalog.recipes()[REAL_RECORDS.size() + REAL_GOOD_IDS.size()].id, "forge_ingot", "Na ordem do arquivo (depois das do arquivo real).")
 	var ingot: ForgeRecipeDef = catalog.recipe_of("forge_ingot")
 	assert_not_null(ingot, "A de bem se acha pelo id da receita.")
 	assert_true(ingot.produces_good())
@@ -185,7 +187,7 @@ func test_goods_recipes_with_the_same_output_do_not_collide_in_the_catalog() -> 
 	rows.append(_good_row("forge_ingot_b", "metal"))
 	var catalog: ForgeCatalog = _catalog(rows)
 	assert_eq(catalog.problem, "", "A regra 'uma receita por item' não vale para a receita de bem.")
-	assert_eq(catalog.recipes().size(), REAL_RECORDS.size() + 2)
+	assert_eq(catalog.recipes().size(), REAL_RECORDS.size() + REAL_GOOD_IDS.size() + 2)
 	assert_not_null(catalog.recipe_of("forge_ingot_a"))
 	assert_not_null(catalog.recipe_of("forge_ingot_b"))
 	var only_goods: Array[Dictionary] = [_good_row("forge_ingot_a", "metal"), _good_row("forge_ingot_b", "metal")]
@@ -214,19 +216,25 @@ func test_the_item_rules_of_the_catalog_still_hold_next_to_goods_recipes() -> vo
 
 # ---------------------------------------------------------------- os dados reais
 
-func test_the_real_file_loads_the_same_three_item_recipes_with_the_same_records() -> void:
+func test_the_real_file_keeps_the_three_item_recipes_with_the_same_records_and_adds_the_two_good_recipes() -> void:
 	var loaded: ForgeRecipeLoader.LoadResult = ForgeRecipeLoader.load_dir(DATA_DIR)
 	assert_true(loaded.result.ok, loaded.result.message)
-	assert_eq(loaded.recipes.size(), REAL_RECORDS.size(), "As mesmas três receitas.")
+	var expected_total: int = REAL_RECORDS.size() + REAL_GOOD_IDS.size()
+	assert_eq(loaded.recipes.size(), expected_total, "As três receitas de item de antes e as duas de bem do piloto.")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_DIR.path_join(ForgeRecipeLoader.RECIPES_FILE)))  # Variant: fronteira com o JSON, tipada logo abaixo.
 	var raw_rows: Array = []
 	if typeof(parsed) == TYPE_ARRAY:
 		raw_rows = parsed
-	assert_eq(raw_rows.size(), REAL_RECORDS.size(), "O arquivo tem só as três linhas.")
+	assert_eq(raw_rows.size(), expected_total, "O arquivo tem as três linhas de item e as duas de bem.")
 	for index: int in loaded.recipes.size():
 		var recipe: ForgeRecipeDef = loaded.recipes[index]
-		assert_false(recipe.produces_good(), "%s: segue sendo receita de item." % recipe.id)
-		assert_eq(recipe.to_record(), REAL_RECORDS[index], "%s: o registro é idêntico ao de antes." % recipe.id)
-		assert_eq(_sorted_keys(recipe.to_record()), _sorted(ITEM_COLUMNS), "%s: as 11 colunas de sempre." % recipe.id)
+		if index < REAL_RECORDS.size():
+			assert_false(recipe.produces_good(), "%s: segue sendo receita de item." % recipe.id)
+			assert_eq(recipe.to_record(), REAL_RECORDS[index], "%s: o registro é idêntico ao de antes." % recipe.id)
+			assert_eq(_sorted_keys(recipe.to_record()), _sorted(ITEM_COLUMNS), "%s: as 11 colunas de sempre." % recipe.id)
+		else:
+			assert_true(recipe.produces_good(), "%s: é receita de bem." % recipe.id)
+			assert_eq(recipe.id, REAL_GOOD_IDS[index - REAL_RECORDS.size()], "A receita de bem, na ordem do arquivo.")
+			assert_eq(_sorted_keys(recipe.to_record()), _sorted(GOOD_COLUMNS), "%s: as 11 colunas da receita de bem." % recipe.id)
 		var raw_row: Dictionary = raw_rows[index]
 		assert_eq(_sorted_keys(raw_row), _sorted_keys(recipe.to_record()), "%s: as colunas do arquivo são as do registro." % recipe.id)

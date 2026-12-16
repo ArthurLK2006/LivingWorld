@@ -1,3 +1,4 @@
 [
-	{"id": "forge_metal__player", "good_id": "metal", "owner_kind_id": "player"}
+	{"id": "forge_metal__player", "good_id": "metal", "owner_kind_id": "player"},
+	{"id": "forge_ore__player", "good_id": "ore", "owner_kind_id": "player"}
 ]
