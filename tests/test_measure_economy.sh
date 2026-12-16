@@ -22,13 +22,21 @@ for expected in 'day,alive,dead,' ',led_trade,' ',led_salary,' ',money_npc_alive
     head -n 1 "$second" | grep -F -- "$expected" > /dev/null || { echo "FALHA: cabeçalho sem '$expected'"; head -n 1 "$second"; exit 1; }
 done
 echo 'OK: cabeçalho e 4 linhas (dias 0 a 3), todas com o mesmo número de colunas'
-# Cada dia fecha sem problema de validação, com o dinheiro e os bens conservados, e o dinheiro total nunca muda (nenhum burn na Fase 3).
+# Cada dia fecha sem problema de validação, com o dinheiro e os bens conservados e sem burn (o destruído não muda). O dinheiro total só muda nos dias de renovação dos mercados (E1: dia múltiplo de algum
+# `period_days` de data/economy/market_renewal.json; sem o arquivo nenhum dia muda) e, quando muda, cresce exatamente o que o livro-razão registra como criado.
 header=$(head -n 1 "$second")
-awk -F, -v header="$header" 'BEGIN { n = split(header, names, ",") ; for (i = 1; i <= n; i++) col[names[i]] = i }
-    NR > 1 { if ($col["problems"] != 0 || $col["money_ok"] != 1 || $col["goods_ok"] != 1) { bad += 1 }
-             if (NR == 2) { total = $col["money_total"] } else if ($col["money_total"] != total) { bad += 1 } }
-    END { exit (bad > 0) }' "$second" || { echo 'FALHA: algum dia com problema de validação, conservação quebrada ou dinheiro total variando'; exit 1; }
-echo 'OK: validate() vazio, dinheiro e bens conservados e dinheiro total constante em todos os dias'
+periods=$(grep -o '"period_days": *[0-9]*' "$project_dir/data/economy/market_renewal.json" 2>/dev/null | grep -o '[0-9]*$' | tr '\n' ' ')
+awk -F, -v header="$header" -v periods="$periods" 'BEGIN { n = split(header, names, ",") ; for (i = 1; i <= n; i++) col[names[i]] = i ; np = split(periods, period, " ") }
+    NR > 1 { day = $col["day"]; total = $col["money_total"]; created = $col["created"]; destroyed = $col["destroyed"]
+             if ($col["problems"] != 0 || $col["money_ok"] != 1 || $col["goods_ok"] != 1) { bad += 1 }
+             if (NR > 2) {
+                 renewal = 0
+                 for (i = 1; i <= np; i++) { if (day % period[i] == 0) { renewal = 1 } }
+                 if (destroyed != last_destroyed || total - last_total != created - last_created || (created != last_created && !renewal)) { bad += 1 }
+             }
+             last_total = total; last_created = created; last_destroyed = destroyed }
+    END { exit (bad > 0) }' "$second" || { echo 'FALHA: algum dia com problema de validação, conservação quebrada, dinheiro destruído ou dinheiro total variando fora da renovação dos mercados'; exit 1; }
+echo 'OK: validate() vazio, dinheiro e bens conservados; o dinheiro total só muda nos dias de renovação, pelo que o livro-razão criou'
 # Colunas de comerciantes (LW-098h4): os seis nomes, em ordem, no FIM e logo depois de goods_ok (as antigas não se mexem); contas coerentes em todo dia (em viagem mais held cabem
 # nos vivos, viagens e lucro nunca descem, sem vivos a maior fome é 0, sem viagem o lucro é 0); sem comerciante no dia 0 (o jogo de hoje) tudo vale 0 em todos os dias.
 tail_names='goods_ok,merchants_alive,merchants_travelling,merchants_held,merchants_trips,merchants_profit,merchants_hunger_max'

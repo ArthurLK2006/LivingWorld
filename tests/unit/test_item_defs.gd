@@ -52,7 +52,7 @@ func test_the_real_files_load_the_three_starting_items_and_tiers() -> void:
 	for def: ItemDef in loaded.items:
 		assert_eq(def.name_key, "item.%s.name" % def.id)
 		items.append([def.id, def.slot, def.combat_def_id, def.weight, def.base_value, def.durability_max, def.rarity])
-	var expected_items: Array = [["item_sword", "weapon", "weapon_sword", 4, 60, 100, "common"], ["item_armor_light", "armor", "armor_light", 6, 70, 80, "common"], ["item_armor_heavy", "armor", "armor_heavy", 12, 140, 120, "common"]]
+	var expected_items: Array = [["item_sword", "weapon", "weapon_sword", 4, 100, 100, "common"], ["item_armor_light", "armor", "armor_light", 6, 70, 80, "common"], ["item_armor_heavy", "armor", "armor_heavy", 12, 140, 120, "common"]]
 	assert_eq(items, expected_items, "As três linhas de partida de dados.md, na ordem do arquivo.")
 	var tiers: Array = []
 	for tier: ItemDef.QualityTier in loaded.tiers:

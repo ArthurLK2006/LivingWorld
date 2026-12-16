@@ -7,6 +7,8 @@
 	{"id": "ore", "name_key": "good.ore.name", "category": "raw_material", "base_value": 6, "weight": 6, "perishability_days": 0},
 	{"id": "metal", "name_key": "good.metal.name", "category": "processed", "base_value": 16, "weight": 5, "perishability_days": 0},
 	{"id": "tool", "name_key": "good.tool.name", "category": "tool", "base_value": 26, "weight": 2, "perishability_days": 0},
+	{"id": "pickaxe_stone", "name_key": "good.pickaxe_stone.name", "category": "tool", "base_value": 26, "weight": 2, "perishability_days": 0, "tool_kind": "pickaxe", "tool_level": 1},
+	{"id": "pickaxe_bronze", "name_key": "good.pickaxe_bronze.name", "category": "tool", "base_value": 64, "weight": 3, "perishability_days": 0, "tool_kind": "pickaxe", "tool_level": 2, "work_time_bp": 8000},
 	{"id": "wool", "name_key": "good.wool.name", "category": "raw_material", "base_value": 5, "weight": 1, "perishability_days": 0},
 	{"id": "fabric", "name_key": "good.fabric.name", "category": "processed", "base_value": 10, "weight": 1, "perishability_days": 0}
 ]

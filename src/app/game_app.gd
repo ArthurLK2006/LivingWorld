@@ -211,11 +211,15 @@ func take_dev_notice() -> Dictionary:
 
 
 ## O aviso do resultado. A falha de INTEGRIDADE do mundo (trava de salvar, emenda 2 do contrato 4) mostra a frase fixa `KEY_BLOCKED_INTEGRITY`, sem valores: o detalhe técnico vai só para o log.
+## O save de uma versão com menos bens negociados do que os dados atuais (`EconomyCodes.SAVE_GOODS_CHANGED`) faz o mesmo com `KEY_SAVE_GOODS_CHANGED`; o `push_warning` leva ao log o detalhe que a frase não traz.
 func _post_dev_result(outcome: Result, ok_key: String, failed_key: String) -> void:
 	if outcome.ok:
 		post_dev_notice(ok_key)
 	elif outcome.code == DevQuickSave.CODE_BLOCKED_INTEGRITY:
 		post_dev_notice(DevQuickSave.KEY_BLOCKED_INTEGRITY)
+	elif outcome.code == EconomyCodes.SAVE_GOODS_CHANGED:
+		push_warning(outcome.message)
+		post_dev_notice(DevQuickSave.KEY_SAVE_GOODS_CHANGED)
 	else:
 		post_dev_notice(failed_key, {"reason": outcome.message})
 
