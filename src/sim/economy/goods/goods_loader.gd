@@ -3,7 +3,7 @@ extends RefCounted
 ## Lê e valida data/economy/goods.json e data/economy/owner_kinds.json pelo módulo `data` (LW-089; docs/economy/dados.md). Bem: `id`, `name_key`, `category` (vocabulário fechado de `GoodDef.CATEGORIES`),
 ## `base_value` e `weight` (inteiros de 1 ou mais), `perishability_days` (0 ou mais) e, só no bem de consumo do NPC, `need_id` e `need_relief` JUNTOS (1 ou mais); `household_use` (opcional, DEC-248) marca o bem
 ## de casa, que não alivia necessidade e por isso não vem com `need_id`. Ferramenta com tipo e nível (contrato 18.14, R1 a R4; tudo opcional): `tool_kind` (snake_case) e `tool_level` (1 a 9) JUNTOS e só na categoria `tool`; `work_time_bp` (1 a 10000) e `yield_bonus` (0 a 100) só em bem com `tool_kind`; o par
-## (`tool_kind`, `tool_level`) pertence a um bem só. Tipo de dono: `id`, `weight_capacity` e `initial_balance` (0 ou mais). Qualquer problema vira `ECON_DATA_INVALID` com arquivo, item e campo. Nunca carrega recurso nem executa nada do arquivo. Mesmo padrão dos outros carregadores. Não exige
+## (`tool_kind`, `tool_level`) pertence a um bem só. Tipo de dono: `id`, `weight_capacity` e `initial_balance` (0 ou mais). `player_sourced` (opcional, contrato 18.14, R21) marca o bem que só o jogador obtém (coleta ou fabricação) e que nenhuma receita de NPC produz. Qualquer problema vira `ECON_DATA_INVALID` com arquivo, item e campo. Nunca carrega recurso nem executa nada do arquivo. Mesmo padrão dos outros carregadores. Não exige
 ## que os ids sejam exatamente os do contrato: um bem novo só por dado também funciona (a quantidade de bens e a receita que o produz são conferidas pelas tarefas seguintes).
 
 const GOODS_TABLE: String = "goods"
@@ -27,6 +27,7 @@ static func build_schemas() -> Array[DataSchema]:
 	goods.add_field("need_id", DataSchema.FieldType.STRING, false)
 	goods.add_field("need_relief", DataSchema.FieldType.INT, false).set_range(1, MAX_VALUE)
 	goods.add_field("household_use", DataSchema.FieldType.BOOL, false)
+	goods.add_field("player_sourced", DataSchema.FieldType.BOOL, false)
 	goods.add_field("tool_kind", DataSchema.FieldType.STRING, false)
 	goods.add_field("tool_level", DataSchema.FieldType.INT, false).set_range(GoodDef.MIN_TOOL_LEVEL, GoodDef.MAX_TOOL_LEVEL)
 	goods.add_field("work_time_bp", DataSchema.FieldType.INT, false).set_range(1, GoodDef.FULL_WORK_TIME_BP)
@@ -130,6 +131,7 @@ static func _build(bundle: DataBundle) -> LoadResult:
 	for record: Dictionary in bundle.tables.get(GOODS_TABLE, []):
 		var good: GoodDef = GoodDef.new(str(record["id"]), str(record["name_key"]), str(record["category"]), record["base_value"], record["weight"], record["perishability_days"], str(record.get("need_id", "")), int(record.get("need_relief", 0)))
 		good.household_use = record.get("household_use", false)
+		good.player_sourced = record.get("player_sourced", false)
 		good.tool_kind = str(record.get("tool_kind", ""))
 		good.tool_level = int(record.get("tool_level", 0))
 		good.work_time_bp = int(record.get("work_time_bp", GoodDef.FULL_WORK_TIME_BP))
