@@ -140,11 +140,12 @@ Fatias do piloto (Arthur autorizou em 15/12; o Maestro aprovou a ordem; tudo em 
 |---|---|---|---|
 | S0 | texto do contrato 18.14 (proposta; vai a Arthur antes de `docs/modules`) | P | nada |
 | S1a, S1b, S1c | E4-1, ferramenta por tipo e nível: carregadores do bem e do nó (#396); a coleta pela melhor da mochila, com a recusa "ferramenta fraca", o tempo e o rendimento (#400); e a exceção da regra de produção, para a ferramenta por nível existir sem receita de NPC (#403, regra R21) | M + M + P | S0 |
+| S1d | E4-1, o bem só do jogador: coluna opcional `player_sourced`; o bem marcado (o minério e a barra de ferro) fica fora da regra "uma receita de NPC por bem" e nenhuma receita de NPC pode produzi-lo (#410, R21 ampliada; achado ao montar a S5b) | P | S1c |
 | S2a, S2b | E3-1, receita do jogador com saída em bem (uma entrada): receita e leitura no `character` (#397); sessão da oficina, porta de entrega e save na economia (#401; 88% do tamanho é teste, acima do teto e registrado) | M + M | S1b |
 | S3a, S3b | ligação dos dados: pedra e bronze. S3a: os dois bens, o mercado, o nó de minério que pede picareta, fundir e forjar a picareta de bronze e o teste do ciclo. S3b: a oficina antiga mostra a receita de bem (4 pontos de texto) | M + P | S1, S2, S1c |
 | S4a | recusa clara em pt-BR de save antigo quando o mercado ganha bem novo (código próprio, frase fixa na tela, arquivo do slot e jogo em andamento intactos; #395) | P | nada (entra antes da S3) |
 | S4b | E3-0, o save antigo ABRE com o bem novo (precondição de integrar QUALQUER bem novo ao `main`; precisa da aprovação de Arthur) | M | S3 |
-| S5a, S5b | ferro. S5a: só o ponto do nó, em PR próprio de `pois.json` para o Maestro (#402; tipo `ore_node`, a 88 m do assentamento C). S5b: minério e barra de ferro, o nó novo (pede picareta nível 2) e a picareta de ferro | P + M | S3 |
+| S5a, S5b | ferro. S5a: só o ponto do nó, em PR próprio de `pois.json` para o Maestro (#402; tipo `ore_node`, a 88 m do assentamento C). S5b: minério e barra de ferro (bens `player_sourced`, S1d), o nó novo (pede picareta nível 2) e a picareta de ferro | P + M | S3, S1d |
 | S6 | aço e machados, só dados | P | S5 |
 | S7 | medição do ciclo inteiro no robô, com a economia nova | M | S6 |
 
