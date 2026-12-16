@@ -79,7 +79,7 @@ func _requirement_of(node: ResourceNodeDef) -> Array:
 	return [node.tool_good_id, node.tool_kind, node.min_tool_level]
 
 
-func test_the_real_file_loads_the_wood_in_the_old_form_and_the_ore_in_kind_and_level_and_the_old_form_still_loads() -> void:
+func test_the_real_file_loads_the_three_nodes_in_kind_and_level_and_the_old_form_still_loads() -> void:
 	var loaded: ResourceNodeLoader.LoadResult = ResourceNodeLoader.load_dir(DATA_DIR, _real_goods())
 	assert_true(loaded.result.ok, loaded.result.message)
 	assert_eq(loaded.nodes.size(), 3, "Os dois nós de partida e o do minério de ferro (S5b).")

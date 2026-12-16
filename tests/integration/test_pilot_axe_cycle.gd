@@ -229,6 +229,17 @@ func test_the_stone_axe_bought_at_market_a_opens_the_wood_node_in_five_minutes()
 	assert_eq(_game.broken(), [] as Array[String])
 
 
+## Arthur (15/12, ponto 4 do pedido): o jogador deve conseguir adquirir FACILMENTE as primeiras ferramentas de pedra, comprando-as no mercado inicial. As moedas do começo e o estoque inicial do mercado A bastam para as duas, uma depois da outra, e o dinheiro e os bens fecham.
+func test_the_start_money_and_the_market_a_stock_buy_the_stone_axe_and_the_stone_pickaxe() -> void:
+	var funds_at_start: int = _game.funds()
+	var axe_paid: int = _buy_one(STONE_AXE)
+	var pick_paid: int = _buy_one(STONE_PICK)
+	assert_lt(axe_paid + pick_paid, funds_at_start, "As duas ferramentas de pedra cabem nas moedas do começo.")
+	assert_eq(_game.funds(), funds_at_start - axe_paid - pick_paid, "O dinheiro é o do começo menos as duas compras, nada além disso.")
+	assert_eq([_game.held(STONE_AXE), _game.held(STONE_PICK)], [1, 1], "Uma de cada na mochila.")
+	assert_eq(_game.broken(), [] as Array[String], "Depois das duas compras o dinheiro e os bens fecham.")
+
+
 func test_the_bronze_axe_alone_gathers_three_of_wood_in_four_minutes() -> void:
 	_gather_wood_with(BRONZE_AXE, BRONZE_MINUTES, WOOD_YIELD)
 
