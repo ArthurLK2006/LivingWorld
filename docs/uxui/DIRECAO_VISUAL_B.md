@@ -58,3 +58,14 @@ Em rascunho no PR #393 (ramo `ux-visual-b`, empilhado sobre o #377). **Sem aceit
 - **Fica no código sem uso na tela:** `Inventory2Hints` e as chaves `ui.inventory2.hint.*` (a barra de dicas saiu). Apagar é decisão do Maestro com Arthur.
 - **Imagens da Arte em rascunho (15/12).** Ícones dos dez bens no PR #398 (o inventário já usa `<id>.png` antes do `_provisorio`, então a imagem troca sozinha quando entrar) e a marca-base no PR #399 (sem uso ainda; trocar a marca de `Inventory2Brand` pela imagem é um commit pequeno, só com o aval do Maestro). "Aprovar os dez" e "Serve como base" são relato da Arte, sem registro próprio.
 - **Falta:** foto real da janela (precisa da autorização de Arthur para aquela execução); migrar coleta, oficina e mercado, só depois do aceite do inventário; as decisões da seção 6.
+
+## 8. Coleta no visual B (escolha de Arthur, 15/12/2026)
+
+Arthur escolheu a **opção 1, a cápsula verde-azulada** (resposta direta "Opção 1" à frente UX/UI, 15/12/2026 à noite), entre duas pranchas só de imagem; a outra era uma plaquinha creme. A prancha fica só local (o repositório é público). **Nada disto está em código**: o #371 segue como está.
+
+- **Comportamento e dados não mudam** em relação ao que ele escolheu em 11/12 (I1): barra curta sobre o recurso, sem cartão fixo; × para parar; "N de M"; aviso curto; "+N Bem" que sobe e some. Mesmos tamanhos, tempos e textos de hoje (`ActivityIndicator` e `pt_br.json`); muda só a pintura.
+- **Cápsula da barra:** fundo verde-azulado da barra de abas (`NAV`, levemente translúcido) com filete `NAV_EDGE`; trilho mais escuro; enchimento dourado do tema (`GOLD`) com brilho; contagem "N de M" em `NAV_TEXT`, seminegrito; × em círculo de cobre (`COPPER`, aro `COPPER_DARK`) com a cruz em creme (`BANNER_TEXT`).
+- **Aviso curto** (por exemplo "Você ficou com 1 de 3."): pílula verde-azulada com filete de cobre e texto `NAV_TEXT`. Essa mensagem (`ui.gather.short`) só aparece quando a entrega vem menor que a anunciada; "você se afastou" e "coleta cancelada" são outras mensagens e ficam como estão.
+- **"+N Bem":** o ícone oficial do bem (`assets/ui/itens/<id>.png`, da Arte) dentro de um medalhão creme (`PAGE`) com aro de cobre; o texto em creme-dourado com contorno escuro, para ler sobre qualquer cenário.
+- **Cores** (`Inventory2ThemeB`, PR #393): `NAV` 153e40, `NAV_EDGE` 2f7068, `NAV_TEXT` f4ead2, `GOLD` f6c767, `COPPER` c47a3c, `COPPER_DARK` 6e3d1c, `PAGE` fdf0dc, `BANNER_TEXT` fff8e6.
+- **Quando for liberado:** a pintura vive no `ActivityIndicator` (ramo `ux-coleta`, PR #371). Como entra (PR separado, quando e com quais cores) é decisão ao implementar, com o Maestro e Arthur. Vale a regra de não inventar: nenhum dado, tempo ou texto novo.
