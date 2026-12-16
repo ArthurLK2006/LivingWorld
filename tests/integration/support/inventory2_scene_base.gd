@@ -234,16 +234,30 @@ func _slot_of(item_id: int) -> String:
 	return "?"
 
 
+## Um de cada bem, na ordem dos dados, ENQUANTO O JOGO ACEITAR (P63). Os 21 bens do piloto somam peso 67 contra a capacidade 60 do jogador: o jogo recusa o que passa (`ECON_CAPACITY_EXCEEDED`), então o jogador nunca carrega um de cada, e o apoio também não (antes eram 10 bens, peso 29, e cabiam todos). O que o jogo recusa por peso fica no mercado; qualquer outra recusa (mercado sem o bem) continua reprovando o teste.
 func _give_every_good() -> void:
+	var left_out: Array[String] = []
 	for good: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(GOODS_PATH)):
 		var given: bool = false
+		var too_heavy: bool = false
 		for settlement: String in SETTLEMENTS:
+			if given or too_heavy:
+				continue
 			var market_id: int = _host.economy.peek_market_of(settlement).market_id
-			if not given and _host.economy.request_transfer_goods(market_id, _actor_id, str(good["id"]), 1).ok:
+			var sent: Result = _host.economy.request_transfer_goods(market_id, _actor_id, str(good["id"]), 1)
+			if sent.ok:
 				given = true
 				_goods_weight += int(good["weight"])
 				_good_weights[str(good["id"])] = int(good["weight"])
-		assert_true(given, "Algum mercado tem %s." % good["id"])
+			elif sent.code == EconomyCodes.CAPACITY_EXCEEDED:
+				too_heavy = true
+		if too_heavy:
+			left_out.append(str(good["id"]))
+		else:
+			assert_true(given, "Algum mercado tem %s." % good["id"])
+	assert_lte(_goods_weight, CAPACITY, "Os bens dados cabem na capacidade do jogador.")
+	assert_gt(_good_weights.size(), 0, "O apoio deu pelo menos um bem.")
+	gut.p("APOIO: %d bens dados (peso %d de %d); ficaram no mercado por peso: %s" % [_good_weights.size(), _goods_weight, CAPACITY, left_out])
 
 
 func _carried_weight() -> int:
