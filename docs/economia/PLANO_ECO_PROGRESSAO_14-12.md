@@ -161,24 +161,24 @@ Contas: a picareta de bronze custa 6 `ore`; a de ferro, 6 `iron_ore`; a de aço,
 
 O robô joga o ciclo do piloto com os dados do #417: compra a picareta de pedra, coleta minério, vende, funde bronze, fabrica a picareta de bronze, coleta o primeiro minério de ferro e persegue a picareta de aço. Rodadas de 30 dias (e uma de 60 no ganho 4): sementes 1 a 3 nos ganhos 4, 8 e 16, sementes 1 e 2 nos ganhos 10 e 12. Em todas, nenhum problema de mundo ou de medição e nenhuma moeda ou peça sem explicação. O robô não usa madeira nem machados, então os machados não mudam o resultado (a S6 deu o mesmo, conferido).
 
-| Ganho da forja por uso | Profissional (perícia 25) | Barra e picareta de aço | Perícia no dia 30 | Renda em 30 dias | Receitas diferentes feitas | Esperando / andando |
-|---|---|---|---|---|---|---|
-| 4 (hoje) | não chega (22; igual aos 60 dias) | não chega | 22 | cerca de 3,2 mil | 3 | 55% / 36 a 37% |
-| 8 | não chega (para em 24) | não chega | 24 | cerca de 3,2 mil | 3 | 55% / 36 a 37% |
-| 10 | dia 11 | dia 12 | 31 a 32 | cerca de 8,1 mil | 6 | 0% / 82% |
-| 12 | dia 10 | dia 10 | 33 | cerca de 8,5 mil | 6 | 0% / 82% |
-| 16 | dia 6 | dia 6 | 34 a 35 | 9,3 a 9,5 mil | 6 | 0% / 82% |
+| Ganho da forja por uso | Espadas até o Profissional | Profissional (perícia 25) | Barra e picareta de aço | Perícia no dia 30 | Renda em 30 dias | Receitas diferentes feitas | Esperando / andando |
+|---|---|---|---|---|---|---|---|
+| 4 (hoje) | 228 (modelo) | não chega (22; igual aos 60 dias) | não chega | 22 | cerca de 3,2 mil | 3 | 55% / 36 a 37% |
+| 8 | 133 (modelo) | não chega (para em 24) | não chega | 24 | cerca de 3,2 mil | 3 | 55% / 36 a 37% |
+| 10 | 85 | dia 11 | dia 12 | 31 a 32 | cerca de 8,1 mil | 6 | 0% / 82% |
+| 12 | 77 | dia 10 | dia 10 | 33 | cerca de 8,5 mil | 6 | 0% / 82% |
+| 16 | 55 | dia 6 | dia 6 | 34 a 35 | 9,3 a 9,5 mil | 6 | 0% / 82% |
 
 **O que a tabela mostra**
 
-- **Com 4 e com 8 o ferro e o aço ficam fora de alcance.** O robô coleta o primeiro minério de ferro no dia 6 em todas as rodadas, mas não chega à perícia 25, nem em 60 dias: a venda de espadas para em 96 (o mesmo número aos 30 e aos 60 dias; com 10 a 16 passa de 198), o dinheiro fica em cerca de 30 moedas e o robô passa 55% do tempo esperando. A espada vende por cerca de 28 em média no ganho 4 e por 36 a 38 nos ganhos 12 e 16 (a qualidade da peça depende da perícia). O corte está entre 8 e 10: o 8 para a um nível do Profissional.
+- **Com 4 e com 8 o ferro e o aço ficam fora de alcance, e o motivo é um número: 96.** O robô só consegue vender 96 espadas (o mesmo número aos 30 e aos 60 dias) e o Profissional pede 228 (ganho 4) ou 133 (ganho 8) pelo modelo da perícia; com 85, 77 e 55 (ganhos 10, 12 e 16, medidos no robô) cabe. Preso nas 96, o robô fica na perícia 22 ou 24, com cerca de 30 moedas e 55% do tempo esperando; com 10 a 16 chega a 198 a 208 espadas em 30 dias. A espada vende por cerca de 28 em média no ganho 4 e por 36 a 38 nos ganhos 12 e 16 (a qualidade da peça depende da perícia). O robô coleta o primeiro minério de ferro no dia 6 em todas as rodadas, mas sem a perícia 25 não o funde. O corte está entre os ganhos 8 e 10 e anda junto com o quanto os mercados compram de espada.
 - **De 10 a 16 muda o dia, não o desfecho.** Tudo o que o Profissional abre (fundir ferro, fundir aço, picareta de aço) acontece no mesmo dia ou no dia seguinte, porque o robô já tem o minério à espera. A picareta de aço não abre nó novo, e o ferro e o aço não têm consumo entre os NPCs: os mercados compram só até o teto (o minério de ferro vendeu 21 unidades, perto do teto de cerca de 22; a barra de aço, 1). A renda depois do Profissional continua sendo da espada (198 a 208 espadas em 30 dias).
-- **É o risco que Arthur apontou:** com 16 o nível chega rápido e o que ele destrava hoje acaba na picareta de aço. O que faz o nível valer a pena é o conteúdo depois dele (receitas em dificuldades intermediárias, as outras armaduras e os outros materiais da seção 5), que ainda não existe em dados.
+- **É o risco que Arthur apontou:** com 16 o nível chega rápido e o que o piloto acrescenta a ele acaba na picareta de aço (a armadura leve, dificuldade 45, já era do Profissional e o robô não a fabrica). O que faz o nível valer a pena é o conteúdo depois dele (receitas em dificuldades intermediárias, as outras armaduras e os outros materiais da seção 5), que ainda não existe em dados.
 - **Coleta e tempo:** nos ganhos 10 a 16 o robô passa 82% do tempo andando (mercados e minério ficam longe) e 1% coletando; a coleta é de 14 a 18% da renda (o minério vende a cerca de 2 a 5 cada) e o resto vem da espada. O reinvestimento (compra de metal) é praticamente igual à renda em todas as rodadas, então não distingue os ganhos.
 - **Peso:** na cadeia do aço (ganhos 10 a 16) a mochila chega a 59 de 60 e o robô foi barrado uma única vez por mochila cheia em 30 dias: aperta, mas não trava o ciclo (insumo da P63).
 - **O que a medição não diz:** o robô não é o jogador (não fabrica machados, não explora, não escolhe por gosto); mede se o ciclo se sustenta, não se é divertido.
 
-**Opções (a decisão é de Arthur; nada mudou no jogo):** (a) manter 4 ou 8: o ferro e o aço só se alcançam com outra fonte de renda ou de prática antes do Profissional (por exemplo, uma receita de dificuldade intermediária); (b) 10 a 12: Profissional por volta do dia 10 ou 11, depois de uma semana e meia de jogo; (c) 16: tudo no dia 6. **Sugestão da Economia:** usar 16 só na cópia de demonstração, para o ciclo inteiro caber numa sessão de teste; decidir o valor definitivo (entre 10 e 16) quando houver conteúdo depois do aço; 4 e 8 não servem ao piloto como está.
+**Opções (a decisão é de Arthur; nada mudou no jogo):** (a) manter 4 ou 8: o Profissional pede 228 ou 133 espadas, mais do que os mercados compram; o ferro e o aço só se alcançariam por outro caminho, como pagar o instrutor (as receitas já trazem o preço, 300 a 600 moedas), que existe na regra do `character` mas não está ligado à tela do jogador (a oficina só mostra "Travada: patamar profissional"); (b) 10 a 12: 85 a 77 espadas, Profissional por volta do dia 10 ou 11, depois de uma semana e meia de jogo; (c) 16: 55 espadas, tudo no dia 6. **Sugestão da Economia:** usar 16 só na cópia de demonstração, para o ciclo inteiro caber numa sessão de teste; decidir o valor definitivo (entre 10 e 16) quando houver conteúdo depois do aço; 4 e 8 não servem ao piloto como está.
 
 ## 8. O que precisa de código (e os saves)
 
