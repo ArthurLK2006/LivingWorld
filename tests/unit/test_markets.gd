@@ -55,7 +55,7 @@ func test_a_registered_market_starts_with_the_price_of_the_stock_and_answers_the
 	var markets: MarketBook = rig.markets
 	assert_eq([markets.market_of(SETTLEMENT_A), markets.market_of("test_settlement_b"), markets.settlement_of(MARKET)], [MARKET, IdGenerator.NO_ID, SETTLEMENT_A])
 	assert_eq(markets.settlement_ids(), ["test_settlement_a", "test_settlement_b", "test_settlement_c"] as Array[String], "Três povoados com mercado (o C é da LW-097).")
-	assert_eq(markets.traded_goods(SETTLEMENT_A).size(), 10)
+	assert_eq(markets.traded_goods(SETTLEMENT_A).size(), 17)
 	assert_true(markets.has_market(MARKET) and markets.is_traded(MARKET, "bread") and not markets.is_traded(MARKET, "gold") and not markets.has_market(99))
 	assert_eq([markets.price_of(MARKET, "bread"), markets.ref_stock_of(MARKET, "bread"), markets.target_of(MARKET, "bread"), markets.buy_cap_of(MARKET, "bread")], [BREAD_BASE, BREAD_TARGET, BREAD_TARGET, 120], "Estoque igual ao alvo: fator 1, preço igual ao valor-base.")
 	assert_eq([markets.ask_of(MARKET, "bread"), markets.bid_of(MARKET, "bread")], [11, 9], "Spread de 10%: a margem é ceil(10 × 1000 ÷ 20000) = 1 de cada lado.")
@@ -152,7 +152,7 @@ func test_goods_with_target_zero_are_not_traded_and_the_same_days_give_the_same_
 	book.open_owner(MARKET, MarketBook.KIND_MARKET)
 	var markets: MarketBook = MarketBook.new(book, GoodsStore.new(book, goods.goods, goods.kinds), goods.goods, targets, loaded.params)
 	assert_false(markets.traded_goods(SETTLEMENT_A).has("ore"), "Alvo 0 = bem não negociado nesse mercado.")
-	assert_eq(markets.traded_goods(SETTLEMENT_A).size(), 9)
+	assert_eq(markets.traded_goods(SETTLEMENT_A).size(), 16)
 	var first: Rig = _rig()
 	var second: Rig = _rig()
 	for rig: Rig in [first, second]:
@@ -180,7 +180,7 @@ func test_the_market_state_survives_json_and_invalid_data_is_refused() -> void:
 		{"label": "campo ausente", "mutate": func(data: Dictionary) -> void: data.erase(MarketBook.KEY_MARKETS), "fragment": "campo 'markets' ausente"},
 		{"label": "dono que não é mercado", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS] = {"7": data[MarketBook.KEY_MARKETS]["1"]}, "fragment": "o ID de um dono do tipo 'market'"},
 		{"label": "assentamento desconhecido", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_SETTLEMENT] = "nowhere", "fragment": "assentamento inválido ou repetido"},
-		{"label": "bem a menos", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS].erase("tool"), "fragment": "esperados exatamente os 10 bens"},
+		{"label": "bem a menos", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS].erase("tool"), "fragment": "bens negociados em 'test_settlement_a' (faltam: tool)", "code": EconomyCodes.SAVE_GOODS_CHANGED},
 		{"label": "preço fora da faixa", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS]["bread"][MarketBook.KEY_PRICE] = 31, "fragment": "'price' deve ser um inteiro de 5 a 30"},
 		{"label": "preço com fração", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS]["bread"][MarketBook.KEY_PRICE] = 12.5, "fragment": "'price' deve ser um inteiro"},
 		{"label": "histórico longo demais", "mutate": func(data: Dictionary) -> void: data[MarketBook.KEY_MARKETS]["1"][MarketBook.KEY_GOODS]["bread"][MarketBook.KEY_HISTORY] = [10, 10, 10, 10, 10, 10, 10, 10], "fragment": "lista de 1 a 7 preços"},
@@ -193,6 +193,6 @@ func test_the_market_state_survives_json_and_invalid_data_is_refused() -> void:
 		mutate.call(data)
 		var result: Result = restored.markets.load_from(data)
 		assert_false(result.ok, "%s: deveria falhar." % test_case["label"])
-		assert_eq(result.code, EconomyCodes.INVALID_SAVE, test_case["label"])
+		assert_eq(result.code, test_case.get("code", EconomyCodes.INVALID_SAVE), test_case["label"])
 		assert_string_contains(result.message, test_case["fragment"], test_case["label"])
 		assert_eq(restored.markets.serialize(), good, "%s: o livro continua como estava." % test_case["label"])

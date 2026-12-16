@@ -9,6 +9,7 @@ const START_MINUTE: int = 1000
 const WOOD_POI: String = "poi_wood_a"
 const WOOD_NODE: String = "node_wood_a"
 const ORE_NODE: String = "node_ore_b"
+const IRON_NODE: String = "node_iron_c"
 const WOOD: String = "wood"
 const TOOL: String = "tool"
 const MARKER_POI: String = "test_marker_near"
@@ -417,7 +418,7 @@ func test_the_nodes_come_by_node_id_and_carry_the_poi_and_the_projected_stock() 
 	var ids: Array[String] = []
 	for entry: BridgePlayerGatheringReplies.GatherNodeEntry in listed.nodes:
 		ids.append(entry.node_id)
-	assert_eq(ids, [ORE_NODE, WOOD_NODE] as Array[String], "Por node_id crescente (os dados reais têm dois nós).")
+	assert_eq(ids, [IRON_NODE, ORE_NODE, WOOD_NODE] as Array[String], "Por node_id crescente (os dados reais têm três nós: a madeira, o minério e o minério de ferro, S5b).")
 	for entry: BridgePlayerGatheringReplies.GatherNodeEntry in listed.nodes:
 		var definition: ResourceNodeDef = ResourceNodeBook.definition_in(_definitions, entry.node_id)
 		var queried: ResourceNodeReplies.ResourceNodeQuery = _host.economy.peek_resource_node(entry.node_id)

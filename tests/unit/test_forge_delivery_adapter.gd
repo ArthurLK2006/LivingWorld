@@ -5,8 +5,8 @@ const OWNER_UNKNOWN: int = 987654
 const NO_SUCH_ITEM: String = "item_nothing"
 ## Peso que NÃO cabe: o jogador carrega até 60 e a espada pesa 4.
 const HUGE_WEIGHT: int = 1000
-## O metal que sobra na mochila depois de gastar 3 dos 6 (peso 5 por unidade).
-const WEIGHT_AFTER: int = 15
+## O metal que sobra na mochila depois de gastar 2 dos 4 (peso 5 por unidade).
+const WEIGHT_AFTER: int = 10
 ## O `weight_capacity` do tipo `player` em `owner_kinds.json` (a do jogo real).
 const PLAYER_CAPACITY: int = 60
 ## Um `item_id` que nenhuma instância tem.
@@ -384,7 +384,7 @@ func test_the_setups_read_the_forge_files_into_the_game_definitions() -> void:
 	var forgeable: Array[String] = []
 	for entry: ForgeableGoodDef in economy_setup.definitions.forgeable_goods:
 		forgeable.append("%s/%s" % [entry.owner_kind_id, entry.good_id])
-	assert_eq(forgeable, ["player/metal"] as Array[String], "forgeable_goods.json: o metal do jogador entrou nas definições")
+	assert_eq(forgeable, ["player/metal", "player/ore", "player/iron_ore", "player/iron_bar", "player/steel_bar"] as Array[String], "forgeable_goods.json: o metal e o minério do jogador (a fundição do bronze), o minério e a barra de ferro (a do ferro, S5b) e a barra de aço (a do aço, S6) entraram nas definições")
 
 
 func test_a_forge_data_error_makes_the_setup_fail_and_the_game_does_not_start() -> void:

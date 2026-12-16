@@ -346,7 +346,7 @@ func test_record_use_publishes_the_improvement_and_the_recipe_it_opens() -> void
 	_set_forging(actor, PROFESSIONAL - 1, 57)
 	_flush()
 	assert_true(_module.request_record_forging_use(actor, SWORD).ok)
-	assert_eq(_flush(), ["SkillImproved:forging:24>25", "RecipeLearned:%d:forge_armor_light:milestone" % actor] as Array[String])
+	assert_eq(_flush(), ["SkillImproved:forging:24>25", "RecipeLearned:%d:forge_armor_light:milestone" % actor, "RecipeLearned:%d:forge_smelt_iron:milestone" % actor, "RecipeLearned:%d:forge_pickaxe_iron:milestone" % actor, "RecipeLearned:%d:forge_smelt_steel:milestone" % actor, "RecipeLearned:%d:forge_pickaxe_steel:milestone" % actor] as Array[String])
 	assert_false(_entry(actor).has("learned_recipes"), "O marco é derivado do nível: abrir a receita por um uso real não grava nada em learned_recipes.")
 	assert_eq(_module.peek_recipes(actor).recipes[1].known_by, "milestone", "A leve (a segunda do arquivo) vale pelo patamar.")
 

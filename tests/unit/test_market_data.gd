@@ -1,5 +1,5 @@
 extends GutTest
-## LW-090: os dados dos mercados (data/economy/market_targets.json e price_params.json) e o `MarketLoader` (docs/economy/dados.md). Aqui: o arquivo real (três povoados, os 10 bens em cada, o estoque inicial dentro do teto e
+## LW-090: os dados dos mercados (data/economy/market_targets.json e price_params.json) e o `MarketLoader` (docs/economy/dados.md). Aqui: o arquivo real (três povoados, os 17 bens em cada, o estoque inicial dentro do teto e
 ## do peso do mercado, as constantes de preço) e o dado inválido, que falha apontando arquivo, item e campo. Valores esperados escritos à mão; os [HIP] só são conferidos quanto à faixa.
 
 const DATA_DIR: String = "res://data/economy"
@@ -43,7 +43,7 @@ func test_the_real_data_has_every_good_in_the_three_markets_inside_the_cap_and_t
 	for kind: OwnerKindDef in goods.kinds:
 		if kind.id == "market":
 			market_capacity = kind.weight_capacity
-	assert_eq(loaded.targets.size(), 30, "Três povoados com os 10 bens cada (o 3º, da LW-097, tem o seu mercado).")
+	assert_eq(loaded.targets.size(), 51, "Três povoados com os 17 bens cada (os 10 de antes, as duas picaretas do S3a, a picareta, o minério e a barra de ferro do S5b e a picareta e a barra de aço do S6; o 3º, da LW-097, tem o seu mercado).")
 	for settlement_id: String in SETTLEMENTS:
 		var seen: Array[String] = []
 		var initial_weight: int = 0
@@ -57,7 +57,7 @@ func test_the_real_data_has_every_good_in_the_three_markets_inside_the_cap_and_t
 			assert_eq(target.id, "mt_%s_%s" % [settlement_id, target.good_id])
 			initial_weight += target.initial_stock * weights[target.good_id]
 			cap_weight += target.buy_cap() * weights[target.good_id]
-		assert_eq(seen.size(), 10, "%s: os 10 bens." % settlement_id)
+		assert_eq(seen.size(), 17, "%s: os 17 bens." % settlement_id)
 		assert_true(initial_weight <= market_capacity and cap_weight <= market_capacity, "%s: estoque inicial e teto cabem na capacidade do mercado (%d)." % [settlement_id, market_capacity])
 	var imported: Dictionary[String, int] = {}
 	for target: MarketTargetDef in loaded.targets:
