@@ -102,7 +102,8 @@ edit economy/resource_nodes.json 's/"poi_id": "poi_wood_a"/"poi_id": "ghost_poi"
 expect_invalid 'poi_id do nó de recurso que não existe' 'economy/resource_nodes.json' "item 'node_wood_a'" "campo 'poi_id'" 'ghost_poi'
 edit economy/resource_nodes.json 's/"good_id": "wood"/"good_id": "ghost_good"/'
 expect_invalid 'good_id do nó de recurso que não existe' 'economy/resource_nodes.json' "item 'node_wood_a'" "campo 'good_id'" 'ghost_good'
-edit economy/resource_nodes.json 's/"tool_good_id": "tool"/"tool_good_id": "ghost_tool"/'
+# S6b: nenhum nó real pede mais o bem exato (o da madeira pede machado nível 1, tipo e nível): a prova do `tool_good_id` que não existe troca o par `tool_kind`/`min_tool_level` do nó da madeira pela forma antiga com o bem fantasma.
+edit economy/resource_nodes.json 's/"tool_kind": "axe", "min_tool_level": 1/"tool_good_id": "ghost_tool"/'
 expect_invalid 'tool_good_id do nó de recurso que não existe' 'economy/resource_nodes.json' "item 'node_wood_a'" "campo 'tool_good_id'" 'ghost_tool'
 expect_valid 'nós de recurso com os ids certos de novo'
 edit economy/forgeable_goods.json 's/"good_id": "metal"/"good_id": "ghost_good"/'

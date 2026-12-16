@@ -65,7 +65,7 @@ func _frozen() -> Array:
 	return [_game.world_hash(), _game.snapshot(), _game.serialized()]
 
 
-## FERRAMENTA: a coleta exige uma `tool` na mochila; o jogador a COMPRA no mercado A pela ponte (a cotação lida antes, o que o mercado recebeu). Devolve o que pagou.
+## FERRAMENTA: a coleta de madeira exige um machado de pedra (`axe_stone`, S6b) na mochila; o jogador a COMPRA no mercado A pela ponte (a cotação lida antes, o que o mercado recebeu). Devolve o que pagou.
 func _buy_tool() -> int:
 	assert_true(_game.go_market().ok, "O jogador está junto do mercado A.")
 	var quote: BridgePlayerEconomyReplies.TradeQuoteReply = _game.quote(SaleAppGame.SETTLEMENT, 1, SaleCycleGame.TOOL)

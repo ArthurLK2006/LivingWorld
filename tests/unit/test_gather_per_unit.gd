@@ -162,7 +162,7 @@ func test_saving_after_one_unit_loads_and_continues_without_repeating() -> void:
 	assert_eq(first.held(player, "wood"), 1)
 	var block: Dictionary = first.module.serialize()
 	var saved: Dictionary = block["activities"][str(player)]
-	assert_eq(saved.keys().size(), ActivityBook.FIELDS.size(), "sem campo novo no save")
+	assert_eq(saved.keys().size(), ActivityBook.FIELDS.size() + 1, "sem campo novo no save além da chave da ferramenta (`tool_good_id`, R11): o nó da madeira é por tipo e nível desde a S6b")
 	assert_eq(saved["quantity"], WOOD_YIELD - 1, "a linha guarda o que falta")
 	var second: ResourceRig = _rig(START + 3, block)
 	assert_eq(second.module.peek_gather_delivered(player), 1)

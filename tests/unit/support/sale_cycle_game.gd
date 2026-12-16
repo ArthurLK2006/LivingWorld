@@ -6,7 +6,8 @@ extends SaleAppGame
 const SKILL: String = "forging"
 const WOOD_POI: String = "poi_wood_a"
 const WOOD: String = "wood"
-const TOOL: String = "tool"
+## A ferramenta que o nó de madeira pede (S6b: machado nível 1; o bem genérico `tool` já não coleta madeira).
+const TOOL: String = "axe_stone"
 ## A espada: 2 de metal, 18 minutos, dificuldade 20 (`forge_recipes.json`).
 const FORGE_MINUTES: int = 18
 const FORGE_DIFFICULTY: int = 20

@@ -11,7 +11,8 @@ const WORKSHOP_POI: String = "poi_workshop_a"
 const WOOD_POI: String = "poi_wood_a"
 const SETTLEMENT: String = "test_settlement_a"
 const METAL: String = "metal"
-const TOOL: String = "tool"
+## A ferramenta que o nó de madeira pede (S6b: machado nível 1; o bem genérico `tool` já não coleta madeira).
+const TOOL: String = "axe_stone"
 const SWORD: String = "forge_sword"
 const LIGHT: String = "forge_armor_light"
 const HEAVY: String = "forge_armor_heavy"
@@ -227,7 +228,7 @@ func test_the_recipes_come_with_the_knowledge_the_hint_the_stock_and_the_quality
 	var listed: BridgePlayerCraftingReplies.RecipesReply = _bridge.peek_recipes(_actor_id)
 	assert_true(listed.result.ok, listed.result.message)
 	var oracle: RecipeListQuery = _host.character.peek_recipes(_actor_id)
-	assert_eq(listed.recipes.size(), 9, "Espada, armadura leve, armadura pesada, as duas receitas de bem do bronze (fundir e picareta), as duas do ferro (fundir e picareta) e as duas do aço (fundir e picareta), na ordem do arquivo.")
+	assert_eq(listed.recipes.size(), 12, "Espada, armadura leve, armadura pesada, as duas receitas de bem do bronze (fundir e picareta), as duas do ferro (fundir e picareta), as duas do aço (fundir e picareta) e os três machados (bronze, ferro e aço), na ordem do arquivo.")
 	for index: int in listed.recipes.size():
 		var entry: BridgePlayerCraftingReplies.RecipeEntry = listed.recipes[index]
 		var view: RecipeView = oracle.recipes[index]
@@ -254,6 +255,12 @@ func test_the_recipes_come_with_the_knowledge_the_hint_the_stock_and_the_quality
 	var pickaxe_steel: BridgePlayerCraftingReplies.RecipeEntry = listed.recipes[8]
 	assert_eq([smelt_steel.recipe_id, smelt_steel.item_def_id, smelt_steel.good_id, smelt_steel.quantity, smelt_steel.output_good_id, smelt_steel.output_quantity, smelt_steel.duration_minutes, smelt_steel.station_kind, smelt_steel.known, smelt_steel.known_by, smelt_steel.locked_hint.milestone_tier, smelt_steel.locked_hint.instructor_occupation_id, smelt_steel.locked_hint.instructor_price], ["forge_smelt_steel", "", "iron_bar", 3, "steel_bar", 2, 30, "workshop", false, "none", "professional", "artisan", 500], "A fundição do aço é receita de BEM travada no nível 0: 3 de barra de ferro por 2 de barra de aço; marco Profissional ou instrutor por 500.")
 	assert_eq([pickaxe_steel.recipe_id, pickaxe_steel.item_def_id, pickaxe_steel.good_id, pickaxe_steel.quantity, pickaxe_steel.output_good_id, pickaxe_steel.output_quantity, pickaxe_steel.duration_minutes, pickaxe_steel.station_kind, pickaxe_steel.known, pickaxe_steel.known_by, pickaxe_steel.locked_hint.milestone_tier, pickaxe_steel.locked_hint.instructor_occupation_id, pickaxe_steel.locked_hint.instructor_price], ["forge_pickaxe_steel", "", "steel_bar", 3, "pickaxe_steel", 1, 40, "workshop", false, "none", "professional", "artisan", 600], "A picareta de aço é receita de BEM travada no nível 0: 3 de barra de aço por 1 picareta de aço; marco Profissional ou instrutor por 600.")
+	var axe_bronze: BridgePlayerCraftingReplies.RecipeEntry = listed.recipes[9]
+	var axe_iron: BridgePlayerCraftingReplies.RecipeEntry = listed.recipes[10]
+	var axe_steel: BridgePlayerCraftingReplies.RecipeEntry = listed.recipes[11]
+	assert_eq([axe_bronze.recipe_id, axe_bronze.item_def_id, axe_bronze.good_id, axe_bronze.quantity, axe_bronze.output_good_id, axe_bronze.output_quantity, axe_bronze.duration_minutes, axe_bronze.station_kind, axe_bronze.known, axe_bronze.known_by], ["forge_axe_bronze", "", "metal", 3, "axe_bronze", 1, 20, "workshop", true, "milestone"], "O machado de bronze é receita de BEM conhecida no nível 0 (marco Aprendiz, P59, como a picareta de bronze): 3 de metal por 1 machado de bronze.")
+	assert_eq([axe_iron.recipe_id, axe_iron.item_def_id, axe_iron.good_id, axe_iron.quantity, axe_iron.output_good_id, axe_iron.output_quantity, axe_iron.duration_minutes, axe_iron.station_kind, axe_iron.known, axe_iron.known_by, axe_iron.locked_hint.milestone_tier, axe_iron.locked_hint.instructor_occupation_id, axe_iron.locked_hint.instructor_price], ["forge_axe_iron", "", "iron_bar", 3, "axe_iron", 1, 30, "workshop", false, "none", "professional", "artisan", 400], "O machado de ferro é receita de BEM travada no nível 0: 3 de barra de ferro por 1 machado de ferro; marco Profissional ou instrutor por 400.")
+	assert_eq([axe_steel.recipe_id, axe_steel.item_def_id, axe_steel.good_id, axe_steel.quantity, axe_steel.output_good_id, axe_steel.output_quantity, axe_steel.duration_minutes, axe_steel.station_kind, axe_steel.known, axe_steel.known_by, axe_steel.locked_hint.milestone_tier, axe_steel.locked_hint.instructor_occupation_id, axe_steel.locked_hint.instructor_price], ["forge_axe_steel", "", "steel_bar", 3, "axe_steel", 1, 40, "workshop", false, "none", "professional", "artisan", 600], "O machado de aço é receita de BEM travada no nível 0: 3 de barra de aço por 1 machado de aço; marco Profissional ou instrutor por 600.")
 
 
 func test_the_held_amount_is_read_now_and_never_remembered() -> void:

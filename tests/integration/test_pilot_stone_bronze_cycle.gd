@@ -10,13 +10,17 @@ const WOOD_NODE: String = "node_wood_a"
 const ORE: String = "ore"
 const METAL: String = "metal"
 const GENERIC_TOOL: String = "tool"
+## S6b: o nó da madeira pede machado nível 1 (o bem `tool` genérico já não coleta madeira).
+const STONE_AXE: String = "axe_stone"
+const AXE: String = "axe"
 const STONE_PICK: String = "pickaxe_stone"
 const BRONZE_PICK: String = "pickaxe_bronze"
 const PICKAXE: String = "pickaxe"
 const SMELT: String = "forge_smelt_bronze"
 const PICK_RECIPE: String = "forge_pickaxe_bronze"
 const SWORD_RECIPE: String = "forge_sword"
-const KNOWN_FROM_THE_START: Array[String] = ["forge_pickaxe_bronze", "forge_smelt_bronze", "forge_sword"]
+## As receitas do Aprendiz (conhecidas desde o nível 0), em ordem alfabética; o machado de bronze entrou na S6b (P59: o jogador nasce conhecendo 4 receitas).
+const KNOWN_FROM_THE_START: Array[String] = ["forge_axe_bronze", "forge_pickaxe_bronze", "forge_smelt_bronze", "forge_sword"]
 ## `resource_nodes.json`: o minério leva 7 minutos com a de pedra (tempo cheio) e rende 2 por coleta no patamar de aprendiz.
 const ORE_MINUTES: int = 7
 const ORE_YIELD: int = 2
@@ -150,12 +154,15 @@ func test_the_ore_node_refuses_without_the_pickaxe_and_the_generic_tool_does_not
 	assert_eq(_game.broken(), [] as Array[String])
 
 
-func test_the_wood_node_still_takes_the_generic_tool() -> void:
+func test_the_wood_node_takes_the_stone_axe_and_no_longer_the_generic_tool() -> void:
 	assert_true(_game.give(1, GENERIC_TOOL).ok, "O estoque do mercado dá a ferramenta genérica.")
 	assert_true(_go_wood().ok, "O jogador vai junto ao bosque.")
+	var generic: BridgePlayerGatheringReplies.StartReply = _start_gather(WOOD_POI)
+	assert_eq([generic.result.code, generic.text_key, generic.ends_minute], [EconomyCodes.TOOL_MISSING, KEY_TOOL_MISSING, 0], "Só com a `tool` genérica o nó da madeira recusa: desde a S6b ele pede machado nível 1.")
+	assert_true(_game.give(1, STONE_AXE).ok, "O estoque do mercado dá o machado de pedra.")
 	var started: BridgePlayerGatheringReplies.StartReply = _start_gather(WOOD_POI)
 	assert_true(started.result.ok, started.result.message)
-	assert_eq([started.node_id, started.text_key], [WOOD_NODE, KEY_STARTED], "O nó da madeira não mudou: segue pedindo o bem `tool` exato (até os machados, fatia futura).")
+	assert_eq([started.node_id, started.text_key], [WOOD_NODE, KEY_STARTED], "Com o machado de pedra o nó da madeira coleta.")
 
 
 func test_the_stone_pickaxe_bought_at_market_a_opens_the_ore_node_and_the_nodes_read_their_requirement() -> void:
@@ -174,7 +181,7 @@ func test_the_stone_pickaxe_bought_at_market_a_opens_the_ore_node_and_the_nodes_
 	if ore_entry == null or wood_entry == null:
 		return
 	assert_eq([ore_entry.tool_kind, ore_entry.min_tool_level, ore_entry.tool_good_id], [PICKAXE, 1, ""], "O nó do minério pede picareta nível 1, sem bem exato.")
-	assert_eq([wood_entry.tool_kind, wood_entry.min_tool_level, wood_entry.tool_good_id], ["", 0, GENERIC_TOOL], "O nó da madeira segue pedindo o bem `tool`.")
+	assert_eq([wood_entry.tool_kind, wood_entry.min_tool_level, wood_entry.tool_good_id], [AXE, 1, ""], "O nó da madeira pede machado nível 1, sem bem exato (S6b).")
 	assert_true(_go_ore().ok, "O jogador vai junto ao nó do minério.")
 	var gathered: Array[int] = _gather_once()
 	assert_eq(gathered, [ORE_MINUTES, ORE_YIELD] as Array[int], "A de pedra coleta no tempo cheio do nó e rende o que o patamar de aprendiz manda.")
@@ -199,7 +206,7 @@ func test_the_first_leg_buys_mines_smelts_forges_and_the_bronze_pickaxe_gathers_
 	assert_true(items.total_weight <= items.capacity, "Com os 6 de minério a mochila ainda cabe no limite.")
 	assert_eq(_game.funds(), funds_at_start - paid, "Coletar não moveu dinheiro.")
 	assert_true(_game.go_workshop().ok, "O jogador vai para junto da oficina.")
-	assert_eq(_known_recipes(), KNOWN_FROM_THE_START, "As três receitas do Aprendiz são conhecidas desde o começo; as armaduras seguem travadas.")
+	assert_eq(_known_recipes(), KNOWN_FROM_THE_START, "As quatro receitas do Aprendiz (a espada, as duas do bronze e o machado de bronze) são conhecidas desde o começo; as armaduras seguem travadas.")
 	var smelt_entry: BridgePlayerCraftingReplies.RecipeEntry = _game.recipe_entry(SMELT)
 	assert_eq([smelt_entry.known, smelt_entry.item_def_id, smelt_entry.good_id, smelt_entry.quantity, smelt_entry.held, smelt_entry.output_good_id, smelt_entry.output_quantity, smelt_entry.duration_minutes], [true, "", ORE, ORE_NEEDED, ORE_NEEDED, METAL, METAL_MADE, SMELT_MINUTES], "A lista mostra a fundição: o minério que há na mochila e a barra que sairá.")
 	var forged_before: int = _forged_total(ORE)

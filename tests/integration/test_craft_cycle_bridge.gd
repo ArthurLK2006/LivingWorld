@@ -56,7 +56,7 @@ func test_the_first_cycle_buys_the_metal_forges_one_sword_and_every_book_closes(
 	for entry: BridgePlayerCraftingReplies.RecipeEntry in _game.bridge().peek_recipes(_game.player).recipes:
 		if entry.known:
 			known.append(entry.recipe_id)
-	assert_eq(known, [CraftAppGame.RECIPE, "forge_smelt_bronze", "forge_pickaxe_bronze"] as Array[String], "Só as do Aprendiz são conhecidas (a espada e as duas do bronze, lista exata): as armaduras estão travadas.")
+	assert_eq(known, [CraftAppGame.RECIPE, "forge_smelt_bronze", "forge_pickaxe_bronze", "forge_axe_bronze"] as Array[String], "Só as do Aprendiz são conhecidas (a espada, as duas do bronze e o machado de bronze, lista exata; P59: 4 receitas): as armaduras estão travadas.")
 	var sword: BridgePlayerCraftingReplies.RecipeEntry = _game.recipe_entry()
 	assert_eq([sword.held, sword.quantity, sword.duration_minutes, sword.quality_preview], [CraftAppGame.QUANTITY, CraftAppGame.QUANTITY, CraftAppGame.MINUTES, CraftAppGame.QUALITY], "A lista mostra o metal que há na mochila e a qualidade que sairá.")
 	var forged: Array[SimEvent] = _game.listen_forged()

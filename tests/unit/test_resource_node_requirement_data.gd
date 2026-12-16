@@ -22,13 +22,13 @@ func _leveled_tool(good_id: String, kind: String, level: int) -> GoodDef:
 	return good
 
 
-## Os bens reais mais cinco ferramentas com tipo e nível, FORA da ordem de nível (o maior da picareta, 4, o da de aço dos dados reais, não é o primeiro nem o último): picareta 2, 3 e 1; machado 2; pá 9 (o teto do esquema).
+## Os bens reais mais cinco ferramentas com tipo e nível, FORA da ordem de nível (o maior da picareta, 4, o da de aço dos dados reais, não é o primeiro nem o último): picareta 2, 3 e 1; enxada 2 (um tipo que os bens reais não têm: os reais já têm os machados 1 a 4, S6b); pá 9 (o teto do esquema).
 func _goods() -> Array[GoodDef]:
 	var goods: Array[GoodDef] = _real_goods()
 	goods.append(_leveled_tool("pickaxe_lv2", "pickaxe", 2))
 	goods.append(_leveled_tool("pickaxe_lv3", "pickaxe", 3))
 	goods.append(_leveled_tool("pickaxe_lv1", "pickaxe", 1))
-	goods.append(_leveled_tool("axe_lv2", "axe", 2))
+	goods.append(_leveled_tool("hoe_lv2", "hoe", 2))
 	goods.append(_leveled_tool("shovel_lv9", "shovel", 9))
 	return goods
 
@@ -84,9 +84,9 @@ func test_the_real_file_loads_the_wood_in_the_old_form_and_the_ore_in_kind_and_l
 	assert_true(loaded.result.ok, loaded.result.message)
 	assert_eq(loaded.nodes.size(), 3, "Os dois nós de partida e o do minério de ferro (S5b).")
 	assert_eq([loaded.nodes[0].id, loaded.nodes[1].id, loaded.nodes[2].id], ["node_wood_a", "node_ore_b", "node_iron_c"])
-	var real_requirements: Dictionary = {"node_wood_a": ["tool", "", 0], "node_ore_b": ["", "pickaxe", 1], "node_iron_c": ["", "pickaxe", 2]}
+	var real_requirements: Dictionary = {"node_wood_a": ["", "axe", 1], "node_ore_b": ["", "pickaxe", 1], "node_iron_c": ["", "pickaxe", 2]}
 	for node: ResourceNodeDef in loaded.nodes:
-		assert_eq(_requirement_of(node), real_requirements[node.id], "%s: o requisito é o do dado (a madeira na forma antiga, o minério em tipo e nível 1, o minério de ferro em tipo e nível 2)." % node.id)
+		assert_eq(_requirement_of(node), real_requirements[node.id], "%s: o requisito é o do dado (a madeira em tipo e nível, machado 1 (S6b), o minério em picareta 1, o minério de ferro em picareta 2)." % node.id)
 	var old_form: ResourceNodeLoader.LoadResult = _load([_old_record()])
 	assert_true(old_form.result.ok, old_form.result.message)
 	assert_eq(_values_of(old_form.nodes[0]), _old_record().values(), "A forma antiga em memória: as dez colunas de sempre.")
@@ -114,7 +114,7 @@ func test_the_kind_and_level_form_is_valid_and_fills_every_field_from_its_own_co
 
 
 func test_the_lowest_level_the_highest_of_each_kind_and_the_schema_ceiling_are_accepted() -> void:
-	var accepted: Array[Array] = [["pickaxe", 1], ["pickaxe", 3], ["axe", 2], ["shovel", 9]]
+	var accepted: Array[Array] = [["pickaxe", 1], ["pickaxe", 3], ["axe", 2], ["axe", 4], ["hoe", 2], ["shovel", 9]]
 	for pair: Array in accepted:
 		var row: Dictionary = _kind_record()
 		row.merge({"tool_kind": pair[0], "min_tool_level": pair[1]}, true)
@@ -140,7 +140,7 @@ func test_invalid_requirements_are_refused_pointing_at_file_item_and_field() -> 
 		{"label": "R6: tipo que nenhum bem tem", "set": {"tool_kind": "ghost_kind"}, "expect": [item, "campo 'tool_kind'", "'ghost_kind'", "nenhum bem"]},
 		{"label": "R6: tipo vazio", "set": {"tool_kind": ""}, "expect": [item, "campo 'tool_kind'", "nenhum bem"]},
 		{"label": "R6: nível acima do maior do tipo", "set": {"min_tool_level": 5}, "expect": [item, "campo 'min_tool_level'", "nível mínimo 5", "'pickaxe' (4)"]},
-		{"label": "R6: o maior nível é o de cada tipo, não o de outro", "set": {"tool_kind": "axe", "min_tool_level": 3}, "expect": [item, "campo 'min_tool_level'", "nível mínimo 3", "'axe' (2)"]},
+		{"label": "R6: o maior nível é o de cada tipo, não o de outro", "set": {"tool_kind": "hoe", "min_tool_level": 3}, "expect": [item, "campo 'min_tool_level'", "nível mínimo 3", "'hoe' (2)"]},
 	]
 	for test_case: Dictionary in cases:
 		var row: Dictionary = _old_record() if test_case.get("base", "kind") == "old" else _kind_record()
@@ -154,9 +154,9 @@ func test_invalid_requirements_are_refused_pointing_at_file_item_and_field() -> 
 
 
 func test_r6_the_generic_tool_good_has_no_kind_so_a_node_that_asks_for_kind_and_level_is_impossible() -> void:
-	var axe: Dictionary = _kind_record()
-	axe["tool_kind"] = "axe"
-	_expect_failure_with("R6: só os bens reais, que ainda não têm machado", [axe], _real_goods(), [NODES_FILE, "item 'node_test'", "campo 'tool_kind'", "'axe'", "nenhum bem"])
+	var shovel: Dictionary = _kind_record()
+	shovel["tool_kind"] = "shovel"
+	_expect_failure_with("R6: só os bens reais, que não têm pá (os machados são reais desde a S6b)", [shovel], _real_goods(), [NODES_FILE, "item 'node_test'", "campo 'tool_kind'", "'shovel'", "nenhum bem"])
 	var too_high: Dictionary = _kind_record()
 	too_high["tool_kind"] = "pickaxe"
 	too_high["min_tool_level"] = 5

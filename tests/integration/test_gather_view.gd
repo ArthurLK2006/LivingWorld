@@ -14,7 +14,8 @@ const WOOD_NODE: String = "node_wood_a"
 const WOOD: String = "wood"
 const ORE: String = "ore"
 const BREAD: String = "bread"
-const TOOL: String = "tool"
+## A ferramenta que o nó de madeira pede (S6b: machado nível 1; o bem genérico `tool` já não coleta madeira).
+const TOOL: String = "axe_stone"
 const UNKNOWN_ACTOR: int = 999999
 const WOOD_MINUTES: int = 5
 const HALF_MINUTES: int = 3
@@ -197,7 +198,7 @@ func test_the_key_near_the_wood_starts_the_gathering_and_the_bar_appears() -> vo
 	assert_true(_bar().visible and _label(GatherView.PROGRESS_NAME).visible, "A barra aparece com a coleta.")
 	assert_eq(_label(GatherView.PROGRESS_NAME).text, "Coletando Madeira… 0%")
 	assert_almost_eq(_bar().value, 0.0, BAR_TOLERANCE)
-	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("Ferramenta 1"), "A mochila só tem a ferramenta.")
+	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("Machado de pedra 1"), "A mochila só tem o machado.")
 	assert_false(_interaction.interact(), "Apertar de novo durante a coleta é recusado pela ponte.")
 	assert_eq(_result.text, "Você já está coletando.")
 	_assert_no_missing_text()
@@ -215,7 +216,7 @@ func test_the_bar_walks_with_the_time_and_the_view_delivers_by_itself_exactly_on
 	var expected: int = _bridge.peek_gather(_actor_id).quantity
 	assert_gt(expected, 0, "A coleta rende madeira.")
 	assert_eq([_delivered.size(), _owned(WOOD)], [0, expected - 1], "Faltando 1 minuto, as unidades cumpridas já estão na mochila; o evento é só no fim.")
-	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("Ferramenta 1 · Madeira %d" % (expected - 1)), "A linha da mochila mostra as unidades entrando.")
+	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("Machado de pedra 1 · Madeira %d" % (expected - 1)), "A linha da mochila mostra as unidades entrando.")
 	_advance(1)
 	_gather.refresh()
 	assert_false(_bridge.peek_gather(_actor_id).active, "Entregue: a atividade acabou.")
@@ -225,7 +226,7 @@ func test_the_bar_walks_with_the_time_and_the_view_delivers_by_itself_exactly_on
 	assert_false(_bar().visible or _label(GatherView.PROGRESS_NAME).visible, "Depois da entrega a barra some.")
 	assert_true(_label(GatherView.RESULT_NAME).visible)
 	assert_eq(_label(GatherView.RESULT_NAME).text, "Coleta concluída.")
-	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("Ferramenta 1 · Madeira %d" % expected))
+	assert_eq(_label(GatherView.PACK_NAME).text, _expected_pack("Machado de pedra 1 · Madeira %d" % expected))
 	for _round: int in 5:
 		_gather.tick(GatherView.REFRESH_INTERVAL_S)
 	assert_eq([_delivered, _owned(WOOD), _label(GatherView.RESULT_NAME).text], [[expected] as Array[int], expected, "Coleta concluída."], "Nada se repete depois da entrega.")

@@ -5,7 +5,8 @@ extends GutTest
 
 const SETTLEMENT: String = "test_settlement_a"
 const WOOD_POI: String = "poi_wood_a"
-const TOOL: String = "tool"
+## A ferramenta que o nó de madeira pede (S6b: machado nível 1; o bem genérico `tool` já não coleta madeira).
+const TOOL: String = "axe_stone"
 const BESIDE_M: float = 2.0
 const UNKNOWN_ACTOR: int = 999999
 const MAX_STEPS: int = 200

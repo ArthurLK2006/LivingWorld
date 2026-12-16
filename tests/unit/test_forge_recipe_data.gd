@@ -39,9 +39,12 @@ const GOOD_ROWS: Array = [
 	["forge_pickaxe_iron", "iron_bar", 3, "pickaxe_iron", 1, "workshop", 30, 50, "professional", "artisan", 400],
 	["forge_smelt_steel", "iron_bar", 3, "steel_bar", 2, "workshop", 30, 55, "professional", "artisan", 500],
 	["forge_pickaxe_steel", "steel_bar", 3, "pickaxe_steel", 1, "workshop", 40, 70, "professional", "artisan", 600],
+	["forge_axe_bronze", "metal", 3, "axe_bronze", 1, "workshop", 20, 15, "apprentice", "", 0],
+	["forge_axe_iron", "iron_bar", 3, "axe_iron", 1, "workshop", 30, 50, "professional", "artisan", 400],
+	["forge_axe_steel", "steel_bar", 3, "axe_steel", 1, "workshop", 40, 70, "professional", "artisan", 600],
 ]
-## A regra (6): as receitas do Aprendiz (as conhecidas no nível 0), em ordem alfabética. A lista é EXATA: uma a mais ou uma a menos quebra a regra.
-const APPRENTICE_RECIPES: Array[String] = ["forge_pickaxe_bronze", "forge_smelt_bronze", "forge_sword"]
+## A regra (6): as receitas do Aprendiz (as conhecidas no nível 0), em ordem alfabética. A lista é EXATA: uma a mais ou uma a menos quebra a regra. S6b (P59): o machado de bronze é do Aprendiz como a picareta de bronze, então o jogador nasce conhecendo 4 receitas.
+const APPRENTICE_RECIPES: Array[String] = ["forge_axe_bronze", "forge_pickaxe_bronze", "forge_smelt_bronze", "forge_sword"]
 
 
 ## O que as regras cruzam com as receitas: bônus por patamar, faixas de qualidade, pesos dos itens e dos bens, saldo inicial do jogador, tipos de ponto de interesse e nível máximo da habilidade.
@@ -279,7 +282,7 @@ func test_the_real_file_loads_the_item_recipes_and_the_good_recipes_with_their_v
 		else:
 			values.append(_values_of(recipe))
 	assert_eq(values, START_ROWS, "Partida: espada, armadura leve e armadura pesada, na ordem do arquivo (qualidade base 30, instrutor 400 e 1.200).")
-	assert_eq(good_values, GOOD_ROWS, "Piloto (S3a, S5b e S6): fundir o minério em barra e fabricar a picareta, de bronze (Aprendiz, sem instrutor), de ferro (Profissional, instrutor artesão por 300 e 400) e de aço (fundir 3 de barra de ferro em 2 de aço e forjar a picareta; Profissional, instrutor artesão por 500 e 600), na ordem do arquivo (sem item nem qualidade).")
+	assert_eq(good_values, GOOD_ROWS, "Piloto (S3a, S5b, S6 e S6b): fundir o minério em barra e fabricar a picareta, de bronze (Aprendiz, sem instrutor), de ferro (Profissional, instrutor artesão por 300 e 400) e de aço (fundir 3 de barra de ferro em 2 de aço e forjar a picareta; Profissional, instrutor artesão por 500 e 600), e forjar o machado de bronze (Aprendiz, 3 de metal), de ferro (3 de barra, instrutor por 400) e de aço (3 de barra de aço, instrutor por 600), na ordem do arquivo (sem item nem qualidade).")
 	var again: ForgeRecipeLoader.LoadResult = ForgeRecipeLoader.load_dir()
 	assert_eq(again.recipes.size(), loaded.recipes.size(), "Carregar duas vezes (a segunda pela pasta padrão) dá o mesmo.")
 
@@ -306,7 +309,7 @@ func test_the_real_stations_and_the_apprentice_recipes_come_from_the_files() -> 
 		if recipe.milestone_tier == SkillRule.TIER_APPRENTICE:
 			apprentice_recipes.append(recipe.id)
 	apprentice_recipes.sort()
-	assert_eq(apprentice_recipes, APPRENTICE_RECIPES, "A lista EXATA das receitas do Aprendiz: as conhecidas no nível 0 (a espada e as duas do bronze).")
+	assert_eq(apprentice_recipes, APPRENTICE_RECIPES, "A lista EXATA das receitas do Aprendiz: as conhecidas no nível 0 (a espada, as duas do bronze e o machado de bronze, P59).")
 	for recipe: ForgeRecipeDef in _recipes:
 		if not recipe.instructor_occupation_id.is_empty():
 			assert_gt(recipe.instructor_price, _context.player_balance, "%s: o instrutor custa mais que o saldo inicial do jogador." % recipe.id)

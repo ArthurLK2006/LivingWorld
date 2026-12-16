@@ -11,7 +11,8 @@ const ORE_NODE: String = "node_ore_b"
 const WOOD: String = "wood"
 const ORE: String = "ore"
 const BREAD: String = "bread"
-const TOOL: String = "tool"
+## A ferramenta que o nó de madeira pede (S6b: machado nível 1; o bem genérico `tool` já não coleta madeira).
+const TOOL: String = "axe_stone"
 const PICKAXE_STONE: String = "pickaxe_stone"
 const NPC_ID: int = 424242
 const WOOD_MINUTES: int = 10

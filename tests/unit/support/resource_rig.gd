@@ -10,6 +10,8 @@ const ORE: String = "node_ore_b"
 const KIND_PLAYER: String = "player"
 ## Um patamar real de `gather_tiers.json` (as atividades de teste da LW-160c1).
 const TIER: String = "apprentice"
+## O lastro de peso das mochilas cheias: o bem genérico `tool` (peso 2, o mesmo do machado de pedra; 29 no mercado A). O nó de madeira passou a pedir machado (S6b), então o `tool` já não serve de ferramenta, só de peso.
+const BALLAST: String = "tool"
 
 var definitions: EconomyDefinitions
 var state: EconomyState
@@ -143,13 +145,15 @@ func finish(now: int) -> ActivityReplies.GatherResult:
 	return gathering().finish(player(), now)
 
 
-## No módulo (`with_module`): abre um dono `player` pela porta, com ID novo do gerador do mundo, e leva `tools` ferramentas do mercado do povoado A por `request_transfer_goods`. Devolve o ID do dono.
+## No módulo (`with_module`): abre um dono `player` pela porta, com ID novo do gerador do mundo, e leva `tools` ferramentas do mercado do povoado A por `request_transfer_goods`. A primeira é a que o nó de madeira pede (`tool_good()`, o machado de pedra; o mercado tem poucos) e as demais são LASTRO de peso (`BALLAST`, o `tool` genérico, 29 no mercado), para os testes que enchem a mochila. Devolve o ID do dono.
 func open_player(tools: int = 1) -> int:
 	var owner_id: int = runner.world.context.ids.next_id()
 	if not module.request_open_owner(owner_id, KIND_PLAYER).ok:
 		push_error("ResourceRig: o jogador não abriu pela porta.")
-	if tools > 0 and not move(market_id(), owner_id, tool_good(), tools).ok:
-		push_error("ResourceRig: as ferramentas não passaram do mercado para o jogador.")
+	if tools > 0 and not move(market_id(), owner_id, tool_good(), 1).ok:
+		push_error("ResourceRig: a ferramenta da madeira não passou do mercado para o jogador.")
+	if tools > 1 and not move(market_id(), owner_id, BALLAST, tools - 1).ok:
+		push_error("ResourceRig: o lastro de ferramentas não passou do mercado para o jogador.")
 	return owner_id
 
 
@@ -162,9 +166,22 @@ func gather_start(tools: int = 1, node_id: String = WOOD) -> int:
 	return owner_id
 
 
-## O bem da ferramenta (`tool_good_id` do nó de madeira, dos dados).
+## O bem da ferramenta do nó de madeira, dos dados: o nó pede machado nível 1 (`tool_kind` e `min_tool_level`, S6b), então é o bem desse tipo e desse nível (o machado de pedra); um nó que pedisse um bem exato (`tool_good_id`) daria esse.
 func tool_good() -> String:
-	return ResourceNodeBook.definition_in(definitions, WOOD).tool_good_id
+	var node: ResourceNodeDef = ResourceNodeBook.definition_in(definitions, WOOD)
+	if not node.tool_good_id.is_empty():
+		return node.tool_good_id
+	for good: GoodDef in definitions.goods:
+		if good.tool_kind == node.tool_kind and good.tool_level == node.min_tool_level:
+			return good.id
+	return ""
+
+
+## O jogador do estado montado à mão leva `units` ferramentas no total: UMA é a que o nó de madeira pede (`tool_good()`) e as demais são o lastro `BALLAST` (o mesmo peso 2 do machado de pedra), para encher a mochila como as 29 ferramentas de peso 2 de antes.
+func equip_wood_tools(units: int) -> void:
+	equip(tool_good(), 1)
+	if units > 1:
+		equip(BALLAST, units - 1)
 
 
 ## O mercado do povoado A do módulo (no jogo novo tem 29 ferramentas).

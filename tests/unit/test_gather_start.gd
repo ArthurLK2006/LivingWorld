@@ -11,7 +11,7 @@ const UNKNOWN_OWNER: int = 999
 const NPC_OWNER: int = 77
 const DUMP_OWNER: int = 88
 const SECOND_PLAYER: int = 12
-## 29 ferramentas (peso 2) pesam 58 dos 60 do jogador: sobram 2 e não cabe uma madeira (peso 5).
+## 29 ferramentas (peso 2: o machado de pedra e 28 de lastro) pesam 58 dos 60 do jogador: sobram 2 e não cabe uma madeira (peso 5).
 const FULL_BAG_TOOLS: int = 29
 ## A duração da coleta de madeira (10 min) e o rendimento no patamar `apprentice` (3), de `resource_nodes.json`.
 const WOOD_MINUTES: int = 5
@@ -71,9 +71,9 @@ func test_a_start_opens_the_node_on_first_use_keeps_the_tool_and_delivers_nothin
 
 func test_an_unknown_closed_or_non_player_owner_is_not_a_gatherer() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	assert_true(rig.state.book.open_owner(NPC_OWNER, "npc").ok)
-	assert_true(rig.state.goods.create(NPC_OWNER, "tool", 1, GoodsStore.REASON_GAME_START).ok)
+	assert_true(rig.state.goods.create(NPC_OWNER, rig.tool_good(), 1, GoodsStore.REASON_GAME_START).ok)
 	var before: Array = _snapshot(rig)
 	_assert_refused(rig, rig.gathering().start(UNKNOWN_OWNER, WOOD, TIER, START, rig.ids), EconomyCodes.NOT_GATHERER, before, "dono inexistente")
 	_assert_refused(rig, rig.gathering().start(NPC_OWNER, WOOD, TIER, START, rig.ids), EconomyCodes.NOT_GATHERER, before, "dono do tipo npc")
@@ -84,13 +84,13 @@ func test_an_unknown_closed_or_non_player_owner_is_not_a_gatherer() -> void:
 
 func test_an_unknown_node_is_refused() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	_assert_refused(rig, rig.start("node_nope", START), EconomyCodes.UNKNOWN_NODE, _snapshot(rig), "nó fora dos dados")
 
 
 func test_a_second_start_of_the_same_owner_is_busy_and_the_first_goes_on() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	assert_true(rig.start(WOOD, START).result.ok)
 	var activities: Dictionary = rig.state.activities.serialize()
 	_assert_refused(rig, rig.start(ORE, START + 1), EconomyCodes.ACTIVITY_BUSY, _snapshot(rig), "segunda partida do mesmo dono")
@@ -100,9 +100,9 @@ func test_a_second_start_of_the_same_owner_is_busy_and_the_first_goes_on() -> vo
 
 func test_two_players_can_gather_at_the_same_node_one_each() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	assert_true(rig.state.book.open_owner(SECOND_PLAYER, "player").ok)
-	assert_true(rig.state.goods.create(SECOND_PLAYER, "tool", 1, GoodsStore.REASON_GAME_START).ok)
+	assert_true(rig.state.goods.create(SECOND_PLAYER, rig.tool_good(), 1, GoodsStore.REASON_GAME_START).ok)
 	assert_true(rig.start(WOOD, START).result.ok)
 	var second: ActivityReplies.ActivityResult = rig.gathering().start(SECOND_PLAYER, WOOD, TIER, START + 3, rig.ids)
 	assert_true(second.result.ok, second.result.message)
@@ -120,21 +120,21 @@ func test_a_missing_tool_is_refused_even_at_the_first_use_of_the_node() -> void:
 
 func test_an_opened_and_emptied_node_is_refused() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	_drain(rig, WOOD)
 	_assert_refused(rig, rig.start(WOOD, START), EconomyCodes.NODE_EMPTY, _snapshot(rig), "nó esvaziado")
 
 
 func test_a_full_bag_is_refused() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", FULL_BAG_TOOLS)
+	rig.equip_wood_tools(FULL_BAG_TOOLS)
 	_assert_refused(rig, rig.start(WOOD, START), EconomyCodes.CAPACITY_EXCEEDED, _snapshot(rig), "mochila cheia")
 	assert_true(rig.state.nodes.is_pristine(), "o nó continua NÃO ABERTO")
 
 
 func test_an_unknown_tier_is_refused() -> void:
 	var rig: ResourceRig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	_assert_refused(rig, rig.start(WOOD, START, "grandmaster"), EconomyCodes.BAD_TIER, _snapshot(rig), "patamar desconhecido")
 	assert_true(rig.state.nodes.is_pristine(), "o nó continua NÃO ABERTO")
 
@@ -145,7 +145,7 @@ func test_the_checks_run_in_the_contract_order_for_every_neighbour_pair() -> voi
 	_assert_refused(rig, rig.gathering().start(UNKNOWN_OWNER, "node_nope", TIER, START, rig.ids), EconomyCodes.NOT_GATHERER, _snapshot(rig), "1 antes de 2")
 	# 2 < 3: nó desconhecido E atividade em curso.
 	rig = ResourceRig.build()
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	assert_true(rig.begin_gather(WOOD, START, START + WOOD_MINUTES))
 	_assert_refused(rig, rig.start("node_nope", START), EconomyCodes.UNKNOWN_NODE, _snapshot(rig), "2 antes de 3")
 	# 3 < 4: atividade em curso E sem ferramenta.
@@ -159,12 +159,12 @@ func test_the_checks_run_in_the_contract_order_for_every_neighbour_pair() -> voi
 	_assert_refused(rig, rig.start(WOOD, START), EconomyCodes.TOOL_MISSING, _snapshot(rig), "4 antes de 5")
 	# 5 < 6: nó esvaziado E mochila cheia.
 	rig = ResourceRig.build()
-	rig.equip("tool", FULL_BAG_TOOLS)
+	rig.equip_wood_tools(FULL_BAG_TOOLS)
 	_drain(rig, WOOD)
 	_assert_refused(rig, rig.start(WOOD, START), EconomyCodes.NODE_EMPTY, _snapshot(rig), "5 antes de 6")
 	# 6 < 7: mochila cheia E patamar desconhecido.
 	rig = ResourceRig.build()
-	rig.equip("tool", FULL_BAG_TOOLS)
+	rig.equip_wood_tools(FULL_BAG_TOOLS)
 	_assert_refused(rig, rig.start(WOOD, START, "grandmaster"), EconomyCodes.CAPACITY_EXCEEDED, _snapshot(rig), "6 antes de 7")
 
 
@@ -172,8 +172,8 @@ func test_the_yield_follows_the_tier_by_hand_with_the_real_data() -> void:
 	# Madeira rende 3: 3 x 10000 / 10000 = 3; 3 x 15000 / 10000 = 4 (4,5); 3 x 20000 / 10000 = 6. Minério rende 2: 2; 3; 4 (com os dados antigos, 12500 e 15000, o Profissional rendia o mesmo que o Aprendiz).
 	for expected: Array in [[WOOD, "apprentice", 3], [WOOD, "professional", 4], [WOOD, "master", 6], [ORE, "apprentice", 2], [ORE, "professional", 3], [ORE, "master", 4]]:
 		var rig: ResourceRig = ResourceRig.build()
-		# O minério pede picareta de nível 1 (ligação pedra e bronze, S3a): a de pedra; a madeira segue com o `tool` genérico.
-		rig.equip("pickaxe_stone" if str(expected[0]) == ORE else "tool", 1)
+		# O minério pede picareta de nível 1 (ligação pedra e bronze, S3a): a de pedra; a madeira pede machado de nível 1 (S6b): o de pedra.
+		rig.equip("pickaxe_stone" if str(expected[0]) == ORE else rig.tool_good(), 1)
 		var started: ActivityReplies.ActivityResult = rig.start(str(expected[0]), START, str(expected[1]))
 		assert_true(started.result.ok, started.result.message)
 		assert_eq(rig.state.activities.row_of(rig.player()).quantity, int(expected[2]), "%s no patamar %s" % [str(expected[0]), str(expected[1])])
@@ -184,7 +184,7 @@ func test_the_yield_never_falls_below_one() -> void:
 	ResourceNodeBook.definition_in(rig.definitions, WOOD).yield_units = 1
 	var tier: GatherTierDef = rig.definitions.gather_tiers[0]
 	tier.yield_bp = 5000
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	assert_true(rig.start(WOOD, START, tier.id).result.ok)
 	assert_eq(rig.state.activities.row_of(rig.player()).quantity, 1, "1 x 5000 / 10000 = 0 vira 1, nunca 0")
 
@@ -192,7 +192,7 @@ func test_the_yield_never_falls_below_one() -> void:
 func test_a_refusal_never_materializes_the_regrowth() -> void:
 	var rig: ResourceRig = ResourceRig.build()
 	var node: ResourceNodeDef = ResourceNodeBook.definition_in(rig.definitions, WOOD)
-	rig.equip("tool", FULL_BAG_TOOLS)
+	rig.equip_wood_tools(FULL_BAG_TOOLS)
 	assert_true(rig.open(WOOD, START).ok)
 	assert_true(rig.take(WOOD, 10, START).ok, "o nó perdeu 10: há regeneração por gravar")
 	var later: int = START + 2 * node.regrow_minutes + 10
@@ -203,7 +203,7 @@ func test_a_refusal_never_materializes_the_regrowth() -> void:
 func test_a_drained_node_with_regrowth_due_passes_the_stock_check_by_the_projection() -> void:
 	var rig: ResourceRig = ResourceRig.build()
 	var node: ResourceNodeDef = ResourceNodeBook.definition_in(rig.definitions, WOOD)
-	rig.equip("tool", 1)
+	rig.equip(rig.tool_good(), 1)
 	_drain(rig, WOOD)
 	var later: int = START + node.regrow_minutes
 	var started: ActivityReplies.ActivityResult = rig.start(WOOD, later)

@@ -16,6 +16,9 @@ const NODE_3: String = "node_test_ore_lv3"
 const NODE_SMALL: String = "node_test_ore_small"
 const NODE_QUICK: String = "node_test_ore_quick"
 const NODE_YIELD_UNITS: int = 2
+## O nó da FORMA ANTIGA (pede o bem exato `tool`, sem tipo e nível), com os valores que o nó real da madeira tinha até a S6b (40 de estoque, 3 por coleta, 5 minutos): desde a S6b nenhum nó real está na forma antiga, e a regra "a forma antiga segue como era" se prova com este.
+const NODE_OLD: String = "node_test_wood_old"
+const OLD_TOOL: String = "tool"
 
 
 ## O rig de `ResourceRig` (estado montado à mão, sem módulo) com as ferramentas e os nós de teste nas definições e o jogador já aberto.
@@ -34,6 +37,7 @@ static func build() -> ResourceRig:
 	rig.definitions.resource_nodes.append(_node(NODE_3, 3, 30, 10))
 	rig.definitions.resource_nodes.append(_node(NODE_SMALL, 1, 3, 10))
 	rig.definitions.resource_nodes.append(_node(NODE_QUICK, 1, 30, 1))
+	rig.definitions.resource_nodes.append(ResourceNodeDef.new(NODE_OLD, "wood", "poi_%s" % NODE_OLD, 40, 2, 60, 3, 5, 5, OLD_TOOL))
 	var rules: TradeRules = rig.definitions.trade_rules if rig.definitions.trade_rules != null else NeutralTradeRules.new()
 	rig.state = EconomyState.create(rig.definitions, rules, true)
 	rig.player()

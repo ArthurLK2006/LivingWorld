@@ -181,12 +181,12 @@ func _state(good_id: String) -> Dictionary:
 	return state
 
 
-## A tela inteira (dinheiro, peso e as 17 linhas) é igual ao que a ponte diz agora.
+## A tela inteira (dinheiro, peso e as 21 linhas) é igual ao que a ponte diz agora.
 func _assert_screen_matches_the_bridge() -> void:
 	var player: Dictionary = _state(BREAD)
 	assert_eq((_node(NAME_FUNDS) as Label).text, _text("ui.market.funds", {"funds": player["funds"]}))
 	assert_eq((_node(NAME_WEIGHT) as Label).text, _text("ui.market.weight", {"weight": player["weight"], "capacity": player["capacity"]}))
-	assert_eq(_items().size(), 17, "Uma linha por bem do mercado.")
+	assert_eq(_items().size(), 21, "Uma linha por bem do mercado.")
 	for item: TreeItem in _items():
 		var good_id: String = str(item.get_metadata(MarketLayout.COLUMN_NAME))
 		var state: Dictionary = _state(good_id)
@@ -399,7 +399,7 @@ func test_it_refreshes_by_itself_every_second_and_keeps_the_choice_and_the_focus
 func test_a_good_in_shortage_shows_the_shortage_text_in_the_stock_cell() -> void:
 	_view = _make_view(ShortageBridge.new(_host, _terrain, _places), _actor_id)
 	_view.open(_market_id)
-	assert_eq(_items().size(), 17, "Uma linha por bem do mercado.")
+	assert_eq(_items().size(), 21, "Uma linha por bem do mercado.")
 	for item: TreeItem in _items():
 		var good_id: String = str(item.get_metadata(MarketLayout.COLUMN_NAME))
 		assert_eq(_row_of(good_id)[MarketLayout.COLUMN_STOCK], _text("ui.market.shortage", {"stock": _state(good_id)["stock"]}), "A célula de estoque de %s mostra a falta, com o estoque real." % good_id)

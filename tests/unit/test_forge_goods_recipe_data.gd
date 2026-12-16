@@ -8,8 +8,8 @@ const INVALID_CODE: String = "CHARACTER_DATA_INVALID"
 const ITEM_COLUMNS: Array[String] = ["id", "item_def_id", "good_id", "quantity", "quality", "station_kind", "duration_minutes", "difficulty", "milestone_tier", "instructor_occupation_id", "instructor_price"]
 const GOOD_COLUMNS: Array[String] = ["id", "good_id", "quantity", "output_good_id", "output_quantity", "station_kind", "duration_minutes", "difficulty", "milestone_tier", "instructor_occupation_id", "instructor_price"]
 ## O que o arquivo real tem hoje, escrito à mão a partir do JSON (as três receitas de item, na ordem do arquivo).
-## S3a (ligação pedra e bronze): as duas receitas de BEM que o arquivo real ganhou (fundição e picareta de bronze) e, no S5b, as duas do ferro (fundição e picareta de ferro) e, no S6, as duas do aço (fundição e picareta de aço), na ordem do arquivo, depois das três de item.
-const REAL_GOOD_IDS: Array[String] = ["forge_smelt_bronze", "forge_pickaxe_bronze", "forge_smelt_iron", "forge_pickaxe_iron", "forge_smelt_steel", "forge_pickaxe_steel"]
+## S3a (ligação pedra e bronze): as duas receitas de BEM que o arquivo real ganhou (fundição e picareta de bronze) e, no S5b, as duas do ferro (fundição e picareta de ferro) e, no S6, as duas do aço (fundição e picareta de aço) e, no S6b, as três dos machados (bronze, ferro e aço), na ordem do arquivo, depois das três de item.
+const REAL_GOOD_IDS: Array[String] = ["forge_smelt_bronze", "forge_pickaxe_bronze", "forge_smelt_iron", "forge_pickaxe_iron", "forge_smelt_steel", "forge_pickaxe_steel", "forge_axe_bronze", "forge_axe_iron", "forge_axe_steel"]
 const REAL_RECORDS: Array = [
 	{"id": "forge_sword", "item_def_id": "item_sword", "good_id": "metal", "quantity": 2, "quality": 30, "station_kind": "workshop", "duration_minutes": 18, "difficulty": 20, "milestone_tier": "apprentice", "instructor_occupation_id": "", "instructor_price": 0},
 	{"id": "forge_armor_light", "item_def_id": "item_armor_light", "good_id": "metal", "quantity": 4, "quality": 30, "station_kind": "workshop", "duration_minutes": 26, "difficulty": 45, "milestone_tier": "professional", "instructor_occupation_id": "artisan", "instructor_price": 400},
@@ -216,16 +216,16 @@ func test_the_item_rules_of_the_catalog_still_hold_next_to_goods_recipes() -> vo
 
 # ---------------------------------------------------------------- os dados reais
 
-func test_the_real_file_keeps_the_three_item_recipes_with_the_same_records_and_adds_the_six_good_recipes() -> void:
+func test_the_real_file_keeps_the_three_item_recipes_with_the_same_records_and_adds_the_nine_good_recipes() -> void:
 	var loaded: ForgeRecipeLoader.LoadResult = ForgeRecipeLoader.load_dir(DATA_DIR)
 	assert_true(loaded.result.ok, loaded.result.message)
 	var expected_total: int = REAL_RECORDS.size() + REAL_GOOD_IDS.size()
-	assert_eq(loaded.recipes.size(), expected_total, "As três receitas de item de antes e as seis de bem do piloto (bronze, ferro e aço).")
+	assert_eq(loaded.recipes.size(), expected_total, "As três receitas de item de antes e as nove de bem do piloto (bronze, ferro e aço, e os três machados).")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA_DIR.path_join(ForgeRecipeLoader.RECIPES_FILE)))  # Variant: fronteira com o JSON, tipada logo abaixo.
 	var raw_rows: Array = []
 	if typeof(parsed) == TYPE_ARRAY:
 		raw_rows = parsed
-	assert_eq(raw_rows.size(), expected_total, "O arquivo tem as três linhas de item e as seis de bem.")
+	assert_eq(raw_rows.size(), expected_total, "O arquivo tem as três linhas de item e as nove de bem.")
 	for index: int in loaded.recipes.size():
 		var recipe: ForgeRecipeDef = loaded.recipes[index]
 		if index < REAL_RECORDS.size():

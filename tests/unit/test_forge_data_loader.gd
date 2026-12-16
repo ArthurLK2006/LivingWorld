@@ -35,7 +35,7 @@ func _tables(recipe_rows: Array[Dictionary], tier_rows: Array[Dictionary], with_
 func test_the_real_pair_loads() -> void:
 	var loaded: ForgeDataLoader.LoadResult = ForgeDataLoader.load_dir(DATA_DIR)
 	assert_true(loaded.result.ok, loaded.result.message)
-	assert_eq([loaded.recipes.recipes.size(), loaded.tiers.tiers.size()], [9, 3], "Nove receitas (as três de item e as seis de bem do piloto: bronze, ferro e aço) e três patamares.")
+	assert_eq([loaded.recipes.recipes.size(), loaded.tiers.tiers.size()], [12, 3], "Doze receitas (as três de item e as nove de bem do piloto: bronze, ferro e aço, e os três machados) e três patamares.")
 
 
 func test_no_file_in_the_folder_means_no_forging_and_no_error() -> void:

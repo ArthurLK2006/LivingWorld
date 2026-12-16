@@ -40,4 +40,4 @@ func test_activities_appear_only_after_the_start_and_the_gather_line_keeps_its_s
 	_resource_rigs.append(gather_rig)
 	var gatherer: int = gather_rig.gather_start()
 	var row: Dictionary = gather_rig.module.serialize()["activities"][str(gatherer)]
-	assert_eq(row.keys(), ActivityBook.FIELDS, "a linha gather salva continua com os seis campos, sem good_id nem item_def_id")
+	assert_eq(row.keys(), ActivityBook.FIELDS + [ActivityBook.KEY_TOOL], "a linha gather salva continua com os seis campos, sem good_id nem item_def_id, e leva a chave da ferramenta (`tool_good_id`, R11): o nó da madeira é por tipo e nível desde a S6b")

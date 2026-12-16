@@ -211,10 +211,10 @@ func test_a_tool_that_vanished_from_the_data_gives_the_yield_without_it_with_the
 
 func test_an_old_form_node_behaves_as_before_and_ignores_the_leveled_tools() -> void:
 	var rig: ResourceRig = ToolRig.build()
-	rig.equip("tool", 1)
+	rig.equip(ToolRig.OLD_TOOL, 1)
 	rig.equip(ToolRig.PICK_3, 1)
-	var started: ActivityReplies.ActivityResult = _started(rig, ResourceRig.WOOD)
-	assert_eq(started.ends_minute, START + 5, "o tempo do nó, sem `work_time_bp`: 5 minutos de `resource_nodes.json`")
+	var started: ActivityReplies.ActivityResult = _started(rig, ToolRig.NODE_OLD)
+	assert_eq(started.ends_minute, START + 5, "o tempo do nó, sem `work_time_bp`: 5 minutos (os do nó de teste da forma antiga, os mesmos que o nó real da madeira tinha até a S6b)")
 	assert_eq([_row(rig).quantity, _row(rig).tool_good_id], [3, ""], "o rendimento do nó, sem `yield_bonus`, e nenhuma ferramenta guardada na linha")
 	var entry: Dictionary = rig.state.activities.serialize()[str(rig.player())]
 	assert_eq(entry.keys(), ActivityBook.FIELDS, "a linha salva com as seis chaves de hoje")
@@ -222,4 +222,4 @@ func test_an_old_form_node_behaves_as_before_and_ignores_the_leveled_tools() -> 
 	var bare: ResourceRig = ToolRig.build()
 	bare.equip(ToolRig.PICK_3, 1)
 	var before: Array = _snapshot(bare)
-	_assert_refused(bare, bare.start(ResourceRig.WOOD, START), EconomyCodes.TOOL_MISSING, before, "nó antigo sem o bem exato: tipo e nível não o substituem")
+	_assert_refused(bare, bare.start(ToolRig.NODE_OLD, START), EconomyCodes.TOOL_MISSING, before, "nó antigo sem o bem exato: tipo e nível não o substituem")

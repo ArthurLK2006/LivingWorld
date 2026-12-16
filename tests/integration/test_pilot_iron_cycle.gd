@@ -9,7 +9,6 @@ const ORE_NODE: String = "node_ore_b"
 const WOOD_NODE: String = "node_wood_a"
 const IRON_ORE: String = "iron_ore"
 const IRON_BAR: String = "iron_bar"
-const GENERIC_TOOL: String = "tool"
 const STONE_PICK: String = "pickaxe_stone"
 const BRONZE_PICK: String = "pickaxe_bronze"
 const IRON_PICK: String = "pickaxe_iron"
@@ -18,11 +17,11 @@ const SMELT: String = "forge_smelt_iron"
 const PICK_RECIPE: String = "forge_pickaxe_iron"
 const SKILL: String = "forging"
 ## As receitas do Aprendiz (conhecidas desde o nível 0), em ordem alfabética: as duas de ferro NÃO entram.
-const KNOWN_FROM_THE_START: Array[String] = ["forge_pickaxe_bronze", "forge_smelt_bronze", "forge_sword"]
+const KNOWN_FROM_THE_START: Array[String] = ["forge_axe_bronze", "forge_pickaxe_bronze", "forge_smelt_bronze", "forge_sword"]
 ## No marco Profissional (nível 25, `skills.json`) a armadura leve, as duas de ferro e (S6) as duas de aço se juntam às do Aprendiz; a pesada só no Mestre.
-const KNOWN_AT_PROFESSIONAL: Array[String] = ["forge_armor_light", "forge_pickaxe_bronze", "forge_pickaxe_iron", "forge_pickaxe_steel", "forge_smelt_bronze", "forge_smelt_iron", "forge_smelt_steel", "forge_sword"]
+const KNOWN_AT_PROFESSIONAL: Array[String] = ["forge_armor_light", "forge_axe_bronze", "forge_axe_iron", "forge_axe_steel", "forge_pickaxe_bronze", "forge_pickaxe_iron", "forge_pickaxe_steel", "forge_smelt_bronze", "forge_smelt_iron", "forge_smelt_steel", "forge_sword"]
 ## Ensinadas por instrutor no nível 0 (sem o marco): as do Aprendiz e as duas de ferro.
-const KNOWN_BY_INSTRUCTOR: Array[String] = ["forge_pickaxe_bronze", "forge_pickaxe_iron", "forge_smelt_bronze", "forge_smelt_iron", "forge_sword"]
+const KNOWN_BY_INSTRUCTOR: Array[String] = ["forge_axe_bronze", "forge_pickaxe_bronze", "forge_pickaxe_iron", "forge_smelt_bronze", "forge_smelt_iron", "forge_sword"]
 const PROFESSIONAL_LEVEL: int = 25
 ## Usos de `forging` na dificuldade da armadura pesada (a maior dos dados): sobem o nível depressa pelo mesmo comando que cada fabricação dispara.
 const LEVELING_DIFFICULTY: int = 70
@@ -193,14 +192,14 @@ func test_the_bronze_pickaxe_bought_at_the_market_gathers_iron_in_six_minutes_be
 	assert_eq(_game.broken(), [] as Array[String])
 
 
-func test_the_nodes_read_the_iron_requirement_and_the_other_two_do_not_change() -> void:
+func test_the_nodes_read_the_iron_requirement_and_the_wood_and_ore_ones() -> void:
 	var found: Dictionary = {}
 	var iron_entry: BridgePlayerGatheringReplies.GatherNodeEntry = null
 	for node: BridgePlayerGatheringReplies.GatherNodeEntry in _game.bridge().peek_gather_nodes().nodes:
 		found[node.node_id] = [node.tool_kind, node.min_tool_level, node.tool_good_id]
 		if node.node_id == IRON_NODE:
 			iron_entry = node
-	assert_eq(found, {WOOD_NODE: ["", 0, GENERIC_TOOL], ORE_NODE: [PICKAXE, 1, ""], IRON_NODE: [PICKAXE, 2, ""]}, "A leitura dos nós: a madeira segue no bem `tool`, o minério pede picareta nível 1 e o minério de ferro pede picareta nível 2.")
+	assert_eq(found, {WOOD_NODE: ["axe", 1, ""], ORE_NODE: [PICKAXE, 1, ""], IRON_NODE: [PICKAXE, 2, ""]}, "A leitura dos nós: a madeira pede machado nível 1 (S6b), o minério pede picareta nível 1 e o minério de ferro pede picareta nível 2.")
 	assert_not_null(iron_entry, "A leitura dos nós traz o do minério de ferro.")
 	if iron_entry == null:
 		return
@@ -209,7 +208,7 @@ func test_the_nodes_read_the_iron_requirement_and_the_other_two_do_not_change() 
 
 func test_the_two_iron_recipes_start_locked_at_level_zero_and_refuse_to_start() -> void:
 	assert_eq(_game.skill(), [0, 0] as Array, "Jogador novo: nível 0 e nenhum ponto de `forging`.")
-	assert_eq(_known_recipes(), KNOWN_FROM_THE_START, "As conhecidas continuam sendo só as três do Aprendiz; as de ferro e as armaduras seguem travadas.")
+	assert_eq(_known_recipes(), KNOWN_FROM_THE_START, "As conhecidas continuam sendo só as quatro do Aprendiz (com o machado de bronze, P59); as de ferro e as armaduras seguem travadas.")
 	var smelt: BridgePlayerCraftingReplies.RecipeEntry = _game.recipe_entry(SMELT)
 	var pickaxe: BridgePlayerCraftingReplies.RecipeEntry = _game.recipe_entry(PICK_RECIPE)
 	assert_not_null(smelt, "A lista da ponte traz a fundição do ferro.")

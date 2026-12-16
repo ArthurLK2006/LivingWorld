@@ -63,7 +63,7 @@ func test_the_real_data_has_ten_recipes_one_producer_per_good_except_the_leveled
 			leveled.append(good.id)
 		if good.player_sourced:
 			sourced.append(good.id)
-	assert_eq(leveled, ["pickaxe_stone", "pickaxe_bronze", "pickaxe_iron", "pickaxe_steel"] as Array[String], "As ferramentas por tipo e nível do piloto (S1c, R21): as quatro picaretas.")
+	assert_eq(leveled, ["pickaxe_stone", "pickaxe_bronze", "pickaxe_iron", "pickaxe_steel", "axe_stone", "axe_bronze", "axe_iron", "axe_steel"] as Array[String], "As ferramentas por tipo e nível do piloto (S1c, R21): as quatro picaretas e os quatro machados (S6b).")
 	assert_eq(sourced, ["iron_ore", "iron_bar", "steel_bar"] as Array[String], "Os bens só do jogador (S1d, R21 ampliada): o minério e a barra de ferro e a barra de aço (S6).")
 	for good_id: String in values:
 		if leveled.has(good_id):

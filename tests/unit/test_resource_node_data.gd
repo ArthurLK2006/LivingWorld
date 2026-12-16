@@ -88,8 +88,9 @@ func test_the_real_file_loads_the_three_nodes_with_the_values_of_the_data_doc() 
 	var loaded: ResourceNodeLoader.LoadResult = ResourceNodeLoader.load_dir(DATA_DIR, _goods())
 	assert_true(loaded.result.ok, loaded.result.message)
 	assert_eq(loaded.nodes.size(), 3, "Os dois nós de partida e o do minério de ferro (S5b).")
-	assert_eq(_values_of(loaded.nodes[0]), ["node_wood_a", "wood", "poi_wood_a", 40, 2, 60, 3, 5, 5, "tool"])
-	assert_eq([loaded.nodes[0].tool_kind, loaded.nodes[0].min_tool_level], ["", 0], "O nó da madeira segue pedindo o bem `tool` exato, sem tipo e nível (os machados são uma fatia futura).")
+	## S6b (18.14, seção 4): a madeira também pede tipo e nível, machado nível 1, no lugar do bem `tool` exato; a coluna `tool_good_id` saiu da linha (o `tool` genérico segue só nas manutenções dos locais dos NPCs).
+	assert_eq(_values_of(loaded.nodes[0]), ["node_wood_a", "wood", "poi_wood_a", 40, 2, 60, 3, 5, 5, ""])
+	assert_eq([loaded.nodes[0].tool_kind, loaded.nodes[0].min_tool_level], ["axe", 1], "O nó da madeira pede machado de nível 1.")
 	## S3a (18.14, seção 4): o minério pede picareta nível 1 (tipo e nível mínimo) no lugar do bem `tool` exato; a coluna `tool_good_id` saiu da linha.
 	assert_eq(_values_of(loaded.nodes[1]), ["node_ore_b", "ore", "poi_ore_b", 30, 1, 60, 2, 7, 10, ""])
 	assert_eq([loaded.nodes[1].tool_kind, loaded.nodes[1].min_tool_level], ["pickaxe", 1], "O nó do minério pede picareta de nível 1.")
