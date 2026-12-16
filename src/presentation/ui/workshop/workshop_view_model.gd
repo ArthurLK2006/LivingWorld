@@ -7,7 +7,7 @@ extends RefCounted
 const PERCENT_FULL: int = 100
 
 
-## Uma linha por receita (cópia de `RecipeEntry`): o item e o bem do material com a quantidade pedida e quanto o jogador TEM, a duração, se a ponte diz que ele a CONHECE, a dica do que a destrava (patamar e instrutor) e a qualidade que a produção teria HOJE (o número e o id do patamar dela).
+## Uma linha por receita (cópia de `RecipeEntry`): o item e o bem do material com a quantidade pedida e quanto o jogador TEM, a duração, se a ponte diz que ele a CONHECE, a dica do que a destrava (patamar e instrutor), a qualidade que a produção teria HOJE (o número e o id do patamar dela) e a saída em BEM (`output_good_id` e `output_quantity`: vazios e 0 na receita de item; na de bem o `item_def_id` é vazio).
 class RecipeRow:
 	extends RefCounted
 
@@ -23,6 +23,8 @@ class RecipeRow:
 	var instructor_price: int
 	var quality_preview: int
 	var quality_tier_preview: String
+	var output_good_id: String
+	var output_quantity: int
 
 	func _init(entry: BridgePlayerCraftingReplies.RecipeEntry) -> void:
 		recipe_id = entry.recipe_id
@@ -37,10 +39,16 @@ class RecipeRow:
 		instructor_price = entry.locked_hint.instructor_price
 		quality_preview = entry.quality_preview
 		quality_tier_preview = entry.quality_tier_preview
+		output_good_id = entry.output_good_id
+		output_quantity = entry.output_quantity
 
 	## A dica da receita travada diz que há instrutor que a ensina (a ocupação não é vazia).
 	func has_instructor() -> bool:
 		return not instructor_occupation_id.is_empty()
+
+	## A receita entrega um BEM (o id do bem de saída não é vazio) em vez de um item.
+	func produces_good() -> bool:
+		return not output_good_id.is_empty()
 
 
 ## Uma instância de equipamento do jogador (cópia de `PlayerItemEntry`): o id dela, a definição, a qualidade, o id do patamar de qualidade e o slot em que está equipada (vazio = no inventário).
@@ -67,6 +75,8 @@ var _recipe_id: String = ""
 var _item_def_id: String = ""
 var _good_id: String = ""
 var _quantity: int = 0
+var _output_good_id: String = ""
+var _output_quantity: int = 0
 var _started_minute: int = 0
 var _ends_minute: int = 0
 var _remaining_minutes: int = 0
@@ -98,6 +108,8 @@ func refresh(bridge: SimBridge, actor_id: int) -> bool:
 		_item_def_id = craft.item_def_id
 		_good_id = craft.good_id
 		_quantity = craft.quantity
+		_output_good_id = craft.output_good_id
+		_output_quantity = craft.output_quantity
 		_started_minute = craft.started_minute
 		_ends_minute = craft.ends_minute
 		_remaining_minutes = maxi(craft.remaining_minutes, 0)
@@ -147,6 +159,15 @@ func good_id() -> String:
 
 func quantity() -> int:
 	return _quantity
+
+
+## A saída em BEM da sessão ("" e 0 sem sessão e na sessão de item, que entrega o `item_def_id`); só para mostrar.
+func output_good_id() -> String:
+	return _output_good_id
+
+
+func output_quantity() -> int:
+	return _output_quantity
 
 
 ## O minuto de simulação em que a sessão partiu (a identidade dela), o em que termina e quanto falta (0 sem sessão ou já pronta).
@@ -234,6 +255,8 @@ func _clear() -> void:
 	_item_def_id = ""
 	_good_id = ""
 	_quantity = 0
+	_output_good_id = ""
+	_output_quantity = 0
 	_started_minute = 0
 	_ends_minute = 0
 	_remaining_minutes = 0
