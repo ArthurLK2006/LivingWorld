@@ -114,7 +114,7 @@ func test_the_kind_and_level_form_is_valid_and_fills_every_field_from_its_own_co
 
 
 func test_the_lowest_level_the_highest_of_each_kind_and_the_schema_ceiling_are_accepted() -> void:
-	var accepted: Array[Array] = [["pickaxe", 1], ["pickaxe", 3], ["axe", 2], ["shovel", 9]]
+	var accepted: Array[Array] = [["pickaxe", 1], ["pickaxe", 3], ["pickaxe", 4], ["axe", 2], ["shovel", 9]]
 	for pair: Array in accepted:
 		var row: Dictionary = _kind_record()
 		row.merge({"tool_kind": pair[0], "min_tool_level": pair[1]}, true)
