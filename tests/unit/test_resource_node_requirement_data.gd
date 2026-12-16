@@ -22,7 +22,7 @@ func _leveled_tool(good_id: String, kind: String, level: int) -> GoodDef:
 	return good
 
 
-## Os bens reais mais cinco ferramentas com tipo e nível, FORA da ordem de nível (o maior da picareta, 3, não é o primeiro nem o último): picareta 2, 3 e 1; machado 2; pá 9 (o teto do esquema).
+## Os bens reais mais cinco ferramentas com tipo e nível, FORA da ordem de nível (o maior da picareta, 4, o da de aço dos dados reais, não é o primeiro nem o último): picareta 2, 3 e 1; machado 2; pá 9 (o teto do esquema).
 func _goods() -> Array[GoodDef]:
 	var goods: Array[GoodDef] = _real_goods()
 	goods.append(_leveled_tool("pickaxe_lv2", "pickaxe", 2))
@@ -139,7 +139,7 @@ func test_invalid_requirements_are_refused_pointing_at_file_item_and_field() -> 
 		{"label": "R5: tipo de tipo errado", "set": {"tool_kind": 7}, "expect": [item, "campo 'tool_kind'", "tipo inválido"]},
 		{"label": "R6: tipo que nenhum bem tem", "set": {"tool_kind": "ghost_kind"}, "expect": [item, "campo 'tool_kind'", "'ghost_kind'", "nenhum bem"]},
 		{"label": "R6: tipo vazio", "set": {"tool_kind": ""}, "expect": [item, "campo 'tool_kind'", "nenhum bem"]},
-		{"label": "R6: nível acima do maior do tipo", "set": {"min_tool_level": 4}, "expect": [item, "campo 'min_tool_level'", "nível mínimo 4", "'pickaxe' (3)"]},
+		{"label": "R6: nível acima do maior do tipo", "set": {"min_tool_level": 5}, "expect": [item, "campo 'min_tool_level'", "nível mínimo 5", "'pickaxe' (4)"]},
 		{"label": "R6: o maior nível é o de cada tipo, não o de outro", "set": {"tool_kind": "axe", "min_tool_level": 3}, "expect": [item, "campo 'min_tool_level'", "nível mínimo 3", "'axe' (2)"]},
 	]
 	for test_case: Dictionary in cases:
@@ -159,8 +159,8 @@ func test_r6_the_generic_tool_good_has_no_kind_so_a_node_that_asks_for_kind_and_
 	_expect_failure_with("R6: só os bens reais, que ainda não têm machado", [axe], _real_goods(), [NODES_FILE, "item 'node_test'", "campo 'tool_kind'", "'axe'", "nenhum bem"])
 	var too_high: Dictionary = _kind_record()
 	too_high["tool_kind"] = "pickaxe"
-	too_high["min_tool_level"] = 4
-	_expect_failure_with("R6: só os bens reais, nível acima da picareta de ferro", [too_high], _real_goods(), [NODES_FILE, "item 'node_test'", "campo 'min_tool_level'", "passa do maior nível"])
+	too_high["min_tool_level"] = 5
+	_expect_failure_with("R6: só os bens reais, nível acima da picareta de aço", [too_high], _real_goods(), [NODES_FILE, "item 'node_test'", "campo 'min_tool_level'", "passa do maior nível"])
 	var no_goods: Array[GoodDef] = []
 	_expect_failure_with("R6: lista de bens vazia", [_kind_record()], no_goods, [NODES_FILE, "campo 'tool_kind'", "nenhum bem"])
 
@@ -169,8 +169,8 @@ func test_the_json_numbers_arrive_as_integers_and_the_level_rule_still_sees_them
 	var valid: ResourceNodeLoader.LoadResult = _load_json(JSON_NODE)
 	assert_true(valid.result.ok, valid.result.message)
 	assert_eq([typeof(valid.nodes[0].min_tool_level), valid.nodes[0].min_tool_level, valid.nodes[0].tool_kind], [TYPE_INT, 2, "pickaxe"], "O número do JSON (decimal) vira inteiro no nó.")
-	var too_high: ResourceNodeLoader.LoadResult = _load_json(JSON_NODE.replace('"min_tool_level": 2', '"min_tool_level": 4'))
-	assert_false(too_high.result.ok, "O nível 4 passa do maior da picareta (3), também com o número vindo do JSON.")
+	var too_high: ResourceNodeLoader.LoadResult = _load_json(JSON_NODE.replace('"min_tool_level": 2', '"min_tool_level": 5'))
+	assert_false(too_high.result.ok, "O nível 5 passa do maior da picareta (4), também com o número vindo do JSON.")
 	assert_string_contains(too_high.result.message, "item 'node_json'")
 	assert_string_contains(too_high.result.message, "campo 'min_tool_level'")
 

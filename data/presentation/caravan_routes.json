@@ -27,6 +27,8 @@
 		{"good_id": "pickaxe_bronze", "color": "#90722E", "shape": "bundle"},
 		{"good_id": "pickaxe_iron", "color": "#C5CCD6", "shape": "bundle"},
 		{"good_id": "iron_ore", "color": "#453634", "shape": "box"},
-		{"good_id": "iron_bar", "color": "#5E747A", "shape": "barrel"}
+		{"good_id": "iron_bar", "color": "#5E747A", "shape": "barrel"},
+		{"good_id": "pickaxe_steel", "color": "#6A98C8", "shape": "bundle"},
+		{"good_id": "steel_bar", "color": "#243552", "shape": "barrel"}
 	]
 }

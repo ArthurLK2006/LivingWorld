@@ -19,8 +19,8 @@ const PICK_RECIPE: String = "forge_pickaxe_iron"
 const SKILL: String = "forging"
 ## As receitas do Aprendiz (conhecidas desde o nível 0), em ordem alfabética: as duas de ferro NÃO entram.
 const KNOWN_FROM_THE_START: Array[String] = ["forge_pickaxe_bronze", "forge_smelt_bronze", "forge_sword"]
-## No marco Profissional (nível 25, `skills.json`) a armadura leve e as duas de ferro se juntam às do Aprendiz; a pesada só no Mestre.
-const KNOWN_AT_PROFESSIONAL: Array[String] = ["forge_armor_light", "forge_pickaxe_bronze", "forge_pickaxe_iron", "forge_smelt_bronze", "forge_smelt_iron", "forge_sword"]
+## No marco Profissional (nível 25, `skills.json`) a armadura leve, as duas de ferro e (S6) as duas de aço se juntam às do Aprendiz; a pesada só no Mestre.
+const KNOWN_AT_PROFESSIONAL: Array[String] = ["forge_armor_light", "forge_pickaxe_bronze", "forge_pickaxe_iron", "forge_pickaxe_steel", "forge_smelt_bronze", "forge_smelt_iron", "forge_smelt_steel", "forge_sword"]
 ## Ensinadas por instrutor no nível 0 (sem o marco): as do Aprendiz e as duas de ferro.
 const KNOWN_BY_INSTRUCTOR: Array[String] = ["forge_pickaxe_bronze", "forge_pickaxe_iron", "forge_smelt_bronze", "forge_smelt_iron", "forge_sword"]
 const PROFESSIONAL_LEVEL: int = 25
@@ -242,7 +242,7 @@ func test_at_the_professional_milestone_the_iron_is_smelted_the_iron_pickaxe_for
 	assert_eq(_known_recipes(), KNOWN_FROM_THE_START, "Antes do marco as de ferro seguem travadas.")
 	_reach_professional()
 	assert_true(_game.go_workshop().ok, "O jogador vai para junto da oficina.")
-	assert_eq(_known_recipes(), KNOWN_AT_PROFESSIONAL, "No marco Profissional a armadura leve e as duas de ferro se juntam às do Aprendiz; a pesada segue travada (Mestre).")
+	assert_eq(_known_recipes(), KNOWN_AT_PROFESSIONAL, "No marco Profissional a armadura leve, as duas de ferro e as duas de aço (S6) se juntam às do Aprendiz; a pesada segue travada (Mestre).")
 	var smelt_entry: BridgePlayerCraftingReplies.RecipeEntry = _game.recipe_entry(SMELT)
 	assert_eq([smelt_entry.known, smelt_entry.known_by, smelt_entry.item_def_id, smelt_entry.good_id, smelt_entry.quantity, smelt_entry.held, smelt_entry.output_good_id, smelt_entry.output_quantity, smelt_entry.duration_minutes], [true, "milestone", "", IRON_ORE, ORE_NEEDED, ORE_NEEDED, IRON_BAR, BAR_MADE, SMELT_MINUTES], "A lista mostra a fundição conhecida pelo marco: o minério que há na mochila e a barra que sairá.")
 	var forged_before: int = _forged_total(IRON_ORE)

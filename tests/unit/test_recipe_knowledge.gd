@@ -13,6 +13,9 @@ const PICKAXE: String = "forge_pickaxe_bronze"
 ## S5b (ligação do ferro): as duas receitas de BEM do ferro, depois das do bronze no arquivo; o marco delas é o Profissional (instrutor artesão por 300 e 400).
 const SMELT_IRON: String = "forge_smelt_iron"
 const PICKAXE_IRON: String = "forge_pickaxe_iron"
+## S6 (ligação do aço): as duas receitas de BEM do aço, depois das do ferro no arquivo; o marco delas também é o Profissional (instrutor artesão por 500 e 600).
+const SMELT_STEEL: String = "forge_smelt_steel"
+const PICKAXE_STEEL: String = "forge_pickaxe_steel"
 ## Os níveis dos patamares de `skills.json` (conferidos no primeiro teste).
 const PROFESSIONAL: int = 25
 const MASTER: int = 60
@@ -149,7 +152,7 @@ func test_level_zero_knows_only_the_apprentice_recipes() -> void:
 	var ids: Array[String] = []
 	for view: RecipeView in listed.recipes:
 		ids.append(view.recipe_id)
-	assert_eq(ids, [SWORD, LIGHT, HEAVY, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON] as Array[String], "Na ordem do arquivo: as três de item e as quatro de bem (bronze e ferro).")
+	assert_eq(ids, [SWORD, LIGHT, HEAVY, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL] as Array[String], "Na ordem do arquivo: as três de item e as seis de bem (bronze, ferro e aço).")
 	assert_eq(_known_ids(actor), [SWORD, SMELT, PICKAXE] as Array[String], "No nível 0 a lista EXATA do Aprendiz: a espada e as duas do bronze (as armaduras seguem travadas).")
 	var sword: RecipeView = _view(actor, SWORD)
 	assert_eq([sword.item_def_id, sword.good_id, sword.quantity, sword.duration_minutes, sword.station_kind], ["item_sword", "metal", 2, 18, "workshop"])
@@ -171,6 +174,12 @@ func test_level_zero_knows_only_the_apprentice_recipes() -> void:
 	var pickaxe_iron: RecipeView = _view(actor, PICKAXE_IRON)
 	assert_eq([pickaxe_iron.item_def_id, pickaxe_iron.good_id, pickaxe_iron.quantity, pickaxe_iron.output_good_id, pickaxe_iron.output_quantity, pickaxe_iron.duration_minutes, pickaxe_iron.station_kind], ["", "iron_bar", 3, "pickaxe_iron", 1, 30, "workshop"], "A picareta de ferro é receita de bem: 3 de barra de ferro por 1 picareta.")
 	assert_eq([pickaxe_iron.known, pickaxe_iron.known_by, pickaxe_iron.milestone_tier, pickaxe_iron.instructor_occupation_id, pickaxe_iron.instructor_price], [false, "none", "professional", "artisan", 400], "Travada no nível 0: marco Profissional ou instrutor por 400.")
+	var smelt_steel: RecipeView = _view(actor, SMELT_STEEL)
+	assert_eq([smelt_steel.item_def_id, smelt_steel.good_id, smelt_steel.quantity, smelt_steel.output_good_id, smelt_steel.output_quantity, smelt_steel.duration_minutes, smelt_steel.station_kind], ["", "iron_bar", 3, "steel_bar", 2, 30, "workshop"], "A fundição do aço é receita de bem: 3 de barra de ferro por 2 de barra de aço.")
+	assert_eq([smelt_steel.known, smelt_steel.known_by, smelt_steel.milestone_tier, smelt_steel.instructor_occupation_id, smelt_steel.instructor_price], [false, "none", "professional", "artisan", 500], "Travada no nível 0: marco Profissional ou instrutor por 500.")
+	var pickaxe_steel: RecipeView = _view(actor, PICKAXE_STEEL)
+	assert_eq([pickaxe_steel.item_def_id, pickaxe_steel.good_id, pickaxe_steel.quantity, pickaxe_steel.output_good_id, pickaxe_steel.output_quantity, pickaxe_steel.duration_minutes, pickaxe_steel.station_kind], ["", "steel_bar", 3, "pickaxe_steel", 1, 40, "workshop"], "A picareta de aço é receita de bem: 3 de barra de aço por 1 picareta.")
+	assert_eq([pickaxe_steel.known, pickaxe_steel.known_by, pickaxe_steel.milestone_tier, pickaxe_steel.instructor_occupation_id, pickaxe_steel.instructor_price], [false, "none", "professional", "artisan", 600], "Travada no nível 0: marco Profissional ou instrutor por 600.")
 	assert_eq(_module.serialize(), untouched, "Consultar não deixa rastro.")
 	assert_eq(_module.peek_recipes(999).result.code, CharacterModule.CODE_UNKNOWN_ACTOR)
 
@@ -178,8 +187,8 @@ func test_level_zero_knows_only_the_apprentice_recipes() -> void:
 func test_the_milestone_opens_at_the_exact_levels() -> void:
 	var actor: int = _spawn()
 	var rows: Array[Dictionary] = [
-		{"level": PROFESSIONAL - 1, "known": [SWORD, SMELT, PICKAXE]}, {"level": PROFESSIONAL, "known": [SWORD, LIGHT, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON]},
-		{"level": MASTER - 1, "known": [SWORD, LIGHT, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON]}, {"level": MASTER, "known": [SWORD, LIGHT, HEAVY, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON]},
+		{"level": PROFESSIONAL - 1, "known": [SWORD, SMELT, PICKAXE]}, {"level": PROFESSIONAL, "known": [SWORD, LIGHT, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL]},
+		{"level": MASTER - 1, "known": [SWORD, LIGHT, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL]}, {"level": MASTER, "known": [SWORD, LIGHT, HEAVY, SMELT, PICKAXE, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL]},
 	]
 	for row: Dictionary in rows:
 		_set_forging(actor, row["level"])
@@ -304,9 +313,9 @@ func test_reached_between_opens_only_the_new_milestones() -> void:
 		for recipe: ForgeRecipeDef in ForgeRule.reached_between(_recipes.recipes, tier_before, tier_after):
 			found.append(recipe.id)
 		return found
-	assert_eq(ids.call("apprentice", "professional"), [LIGHT, SMELT_IRON, PICKAXE_IRON] as Array[String], "O Profissional abre a armadura leve e as duas receitas do ferro (S5b).")
+	assert_eq(ids.call("apprentice", "professional"), [LIGHT, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL] as Array[String], "O Profissional abre a armadura leve e as duas receitas do ferro (S5b) e as duas do aço (S6).")
 	assert_eq(ids.call("professional", "master"), [HEAVY] as Array[String])
-	assert_eq(ids.call("apprentice", "master"), [LIGHT, HEAVY, SMELT_IRON, PICKAXE_IRON] as Array[String], "Subir dois patamares abre a leve, a pesada e as duas do ferro; a espada e as do bronze (Aprendiz) nunca.")
+	assert_eq(ids.call("apprentice", "master"), [LIGHT, HEAVY, SMELT_IRON, PICKAXE_IRON, SMELT_STEEL, PICKAXE_STEEL] as Array[String], "Subir dois patamares abre a leve, a pesada e as duas do ferro e as duas do aço; a espada e as do bronze (Aprendiz) nunca.")
 	assert_eq(ids.call("professional", "professional"), [] as Array[String])
 	assert_eq(ids.call("apprentice", "apprentice"), [] as Array[String])
 

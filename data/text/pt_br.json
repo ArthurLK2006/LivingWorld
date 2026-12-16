@@ -410,6 +410,8 @@
 	"good.pickaxe_iron.name": "Picareta de ferro",
 	"good.iron_ore.name": "Minério de ferro",
 	"good.iron_bar.name": "Barra de ferro",
+	"good.pickaxe_steel.name": "Picareta de aço",
+	"good.steel_bar.name": "Barra de aço",
 	"good.wool.name": "Lã",
 	"good.fabric.name": "Tecido",
 	"recipe.grow_grain.name": "Cultivar grão",

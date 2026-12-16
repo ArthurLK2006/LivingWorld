@@ -12,6 +12,8 @@
 	{"id": "mt_test_settlement_a_pickaxe_iron", "settlement_id": "test_settlement_a", "good_id": "pickaxe_iron", "target_stock": 2, "initial_stock": 2, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_a_iron_ore", "settlement_id": "test_settlement_a", "good_id": "iron_ore", "target_stock": 6, "initial_stock": 6, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_a_iron_bar", "settlement_id": "test_settlement_a", "good_id": "iron_bar", "target_stock": 4, "initial_stock": 4, "buy_cap_bp": 20000},
+	{"id": "mt_test_settlement_a_pickaxe_steel", "settlement_id": "test_settlement_a", "good_id": "pickaxe_steel", "target_stock": 2, "initial_stock": 2, "buy_cap_bp": 20000},
+	{"id": "mt_test_settlement_a_steel_bar", "settlement_id": "test_settlement_a", "good_id": "steel_bar", "target_stock": 2, "initial_stock": 2, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_a_wool", "settlement_id": "test_settlement_a", "good_id": "wool", "target_stock": 10, "initial_stock": 10, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_a_fabric", "settlement_id": "test_settlement_a", "good_id": "fabric", "target_stock": 25, "initial_stock": 25, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_b_grain", "settlement_id": "test_settlement_b", "good_id": "grain", "target_stock": 80, "initial_stock": 80, "buy_cap_bp": 20000},
@@ -27,6 +29,8 @@
 	{"id": "mt_test_settlement_b_pickaxe_iron", "settlement_id": "test_settlement_b", "good_id": "pickaxe_iron", "target_stock": 2, "initial_stock": 2, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_b_iron_ore", "settlement_id": "test_settlement_b", "good_id": "iron_ore", "target_stock": 6, "initial_stock": 6, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_b_iron_bar", "settlement_id": "test_settlement_b", "good_id": "iron_bar", "target_stock": 4, "initial_stock": 4, "buy_cap_bp": 20000},
+	{"id": "mt_test_settlement_b_pickaxe_steel", "settlement_id": "test_settlement_b", "good_id": "pickaxe_steel", "target_stock": 2, "initial_stock": 2, "buy_cap_bp": 20000},
+	{"id": "mt_test_settlement_b_steel_bar", "settlement_id": "test_settlement_b", "good_id": "steel_bar", "target_stock": 2, "initial_stock": 2, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_b_wool", "settlement_id": "test_settlement_b", "good_id": "wool", "target_stock": 30, "initial_stock": 30, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_b_fabric", "settlement_id": "test_settlement_b", "good_id": "fabric", "target_stock": 30, "initial_stock": 30, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_c_grain", "settlement_id": "test_settlement_c", "good_id": "grain", "target_stock": 10, "initial_stock": 10, "buy_cap_bp": 20000},
@@ -42,6 +46,8 @@
 	{"id": "mt_test_settlement_c_pickaxe_iron", "settlement_id": "test_settlement_c", "good_id": "pickaxe_iron", "target_stock": 2, "initial_stock": 2, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_c_iron_ore", "settlement_id": "test_settlement_c", "good_id": "iron_ore", "target_stock": 10, "initial_stock": 10, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_c_iron_bar", "settlement_id": "test_settlement_c", "good_id": "iron_bar", "target_stock": 6, "initial_stock": 6, "buy_cap_bp": 20000},
+	{"id": "mt_test_settlement_c_pickaxe_steel", "settlement_id": "test_settlement_c", "good_id": "pickaxe_steel", "target_stock": 2, "initial_stock": 2, "buy_cap_bp": 20000},
+	{"id": "mt_test_settlement_c_steel_bar", "settlement_id": "test_settlement_c", "good_id": "steel_bar", "target_stock": 4, "initial_stock": 4, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_c_wool", "settlement_id": "test_settlement_c", "good_id": "wool", "target_stock": 10, "initial_stock": 10, "buy_cap_bp": 20000},
 	{"id": "mt_test_settlement_c_fabric", "settlement_id": "test_settlement_c", "good_id": "fabric", "target_stock": 9, "initial_stock": 9, "buy_cap_bp": 20000}
 ]

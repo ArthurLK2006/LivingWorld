@@ -2,5 +2,6 @@
 	{"id": "forge_metal__player", "good_id": "metal", "owner_kind_id": "player"},
 	{"id": "forge_ore__player", "good_id": "ore", "owner_kind_id": "player"},
 	{"id": "forge_iron_ore__player", "good_id": "iron_ore", "owner_kind_id": "player"},
-	{"id": "forge_iron_bar__player", "good_id": "iron_bar", "owner_kind_id": "player"}
+	{"id": "forge_iron_bar__player", "good_id": "iron_bar", "owner_kind_id": "player"},
+	{"id": "forge_steel_bar__player", "good_id": "steel_bar", "owner_kind_id": "player"}
 ]

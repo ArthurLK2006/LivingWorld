@@ -1,12 +1,12 @@
 extends GutTest
-## LW-089: os dados dos bens e dos tipos de dono (data/economy/goods.json e owner_kinds.json) e o `GoodsLoader` (docs/economy/dados.md). Aqui: o arquivo real (15 bens, 8 tipos, textos por chave), um bem novo só por dado
+## LW-089: os dados dos bens e dos tipos de dono (data/economy/goods.json e owner_kinds.json) e o `GoodsLoader` (docs/economy/dados.md). Aqui: o arquivo real (17 bens, 8 tipos, textos por chave), um bem novo só por dado
 ## (como o ofício da LW-093b) e o dado inválido, que falha apontando arquivo, item e campo. Valores esperados escritos à mão; os [HIP] dos dados reais (valor e peso) só são conferidos quanto à faixa.
 
 const DATA_DIR: String = "res://data/economy"
 const TEXT_FILE: String = "res://data/text/pt_br.json"
 const GOODS_FILE: String = "goods.json"
 const KINDS_FILE: String = "owner_kinds.json"
-const GOOD_IDS: Array[String] = ["grain", "flour", "bread", "wood", "plank", "ore", "metal", "tool", "pickaxe_stone", "pickaxe_bronze", "pickaxe_iron", "iron_ore", "iron_bar", "wool", "fabric"]
+const GOOD_IDS: Array[String] = ["grain", "flour", "bread", "wood", "plank", "ore", "metal", "tool", "pickaxe_stone", "pickaxe_bronze", "pickaxe_iron", "iron_ore", "iron_bar", "pickaxe_steel", "steel_bar", "wool", "fabric"]
 const KIND_IDS: Array[String] = ["npc", "player", "site", "market", "contract", "merchant", "flow", "resource_node"]
 
 
@@ -36,7 +36,7 @@ func _row(tables: Dictionary[String, Array], table_id: String, row_id: String) -
 	return {}
 
 
-func test_the_real_data_loads_the_fifteen_goods_and_the_eight_owner_kinds() -> void:
+func test_the_real_data_loads_the_seventeen_goods_and_the_eight_owner_kinds() -> void:
 	var loaded: GoodsLoader.LoadResult = GoodsLoader.load_dir(DATA_DIR)
 	assert_true(loaded.result.ok, loaded.result.message)
 	var good_ids: Array[String] = []
@@ -45,7 +45,7 @@ func test_the_real_data_loads_the_fifteen_goods_and_the_eight_owner_kinds() -> v
 		assert_true(good.base_value >= 1 and good.weight >= 1 and good.perishability_days >= 0, "%s: valor, peso e validade na faixa." % good.id)
 		assert_true(GoodDef.CATEGORIES.has(good.category), "%s: categoria do vocabulário." % good.id)
 		assert_eq(good.name_key, "good.%s.name" % good.id)
-	assert_eq(good_ids, GOOD_IDS, "Os 15 bens (os 10 do contrato, as duas picaretas do S3a e a picareta, o minério e a barra de ferro do S5b), na ordem do arquivo.")
+	assert_eq(good_ids, GOOD_IDS, "Os 17 bens (os 10 do contrato, as duas picaretas do S3a, a picareta, o minério e a barra de ferro do S5b e a picareta e a barra de aço do S6), na ordem do arquivo.")
 	var consumable: Dictionary[String, int] = {}
 	for good: GoodDef in loaded.goods:
 		if good.is_consumable():

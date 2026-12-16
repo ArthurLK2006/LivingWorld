@@ -12,6 +12,8 @@ const SMELT_RECIPE: String = "forge_smelt_bronze"
 const PICKAXE_RECIPE: String = "forge_pickaxe_bronze"
 const SMELT_IRON_RECIPE: String = "forge_smelt_iron"
 const PICKAXE_IRON_RECIPE: String = "forge_pickaxe_iron"
+const SMELT_STEEL_RECIPE: String = "forge_smelt_steel"
+const PICKAXE_STEEL_RECIPE: String = "forge_pickaxe_steel"
 const SWORD: String = "item_sword"
 const LIGHT: String = "item_armor_light"
 const METAL: String = "metal"
@@ -123,7 +125,7 @@ func test_the_rows_are_the_bridge_data_the_sword_known_and_the_others_locked_wit
 	var ids: Array[String] = []
 	for row: WorkshopViewModel.RecipeRow in rows:
 		ids.append(row.recipe_id)
-	assert_eq(ids, [SWORD_RECIPE, LIGHT_RECIPE, HEAVY_RECIPE, SMELT_RECIPE, PICKAXE_RECIPE, SMELT_IRON_RECIPE, PICKAXE_IRON_RECIPE] as Array[String], "Na ordem do arquivo: as três de item, as duas de bem do bronze e as duas do ferro.")
+	assert_eq(ids, [SWORD_RECIPE, LIGHT_RECIPE, HEAVY_RECIPE, SMELT_RECIPE, PICKAXE_RECIPE, SMELT_IRON_RECIPE, PICKAXE_IRON_RECIPE, SMELT_STEEL_RECIPE, PICKAXE_STEEL_RECIPE] as Array[String], "Na ordem do arquivo: as três de item, as duas de bem do bronze, as duas do ferro e as duas do aço.")
 	var sword: WorkshopViewModel.RecipeRow = _model.recipe_row(SWORD_RECIPE)
 	assert_eq([sword.item_def_id, sword.good_id, sword.quantity, sword.held, sword.duration_minutes, sword.is_known], [SWORD, METAL, SWORD_METAL, 1, SWORD_MINUTES, true], "A espada: 2 de metal, o jogador tem 1, 20 minutos, conhecida.")
 	assert_eq([sword.quality_preview, sword.quality_tier_preview], [SWORD_QUALITY, "common"], "Qualidade prevista 30, Comum.")
@@ -140,6 +142,10 @@ func test_the_rows_are_the_bridge_data_the_sword_known_and_the_others_locked_wit
 	assert_eq([smelt_iron.item_def_id, smelt_iron.good_id, smelt_iron.quantity, smelt_iron.duration_minutes, smelt_iron.is_known, smelt_iron.milestone_tier, smelt_iron.instructor_occupation_id, smelt_iron.instructor_price], ["", "iron_ore", 6, 20, false, "professional", "artisan", 300], "A fundição do ferro (receita de bem): 6 de minério de ferro, 20 minutos, travada: marco Profissional ou instrutor por 300.")
 	var pickaxe_iron: WorkshopViewModel.RecipeRow = _model.recipe_row(PICKAXE_IRON_RECIPE)
 	assert_eq([pickaxe_iron.item_def_id, pickaxe_iron.good_id, pickaxe_iron.quantity, pickaxe_iron.duration_minutes, pickaxe_iron.is_known, pickaxe_iron.milestone_tier, pickaxe_iron.instructor_occupation_id, pickaxe_iron.instructor_price], ["", "iron_bar", 3, 30, false, "professional", "artisan", 400], "A picareta de ferro (receita de bem): 3 de barra de ferro, 30 minutos, travada: marco Profissional ou instrutor por 400.")
+	var smelt_steel: WorkshopViewModel.RecipeRow = _model.recipe_row(SMELT_STEEL_RECIPE)
+	assert_eq([smelt_steel.item_def_id, smelt_steel.good_id, smelt_steel.quantity, smelt_steel.duration_minutes, smelt_steel.is_known, smelt_steel.milestone_tier, smelt_steel.instructor_occupation_id, smelt_steel.instructor_price], ["", "iron_bar", 3, 30, false, "professional", "artisan", 500], "A fundição do aço (receita de bem): 3 de barra de ferro, 30 minutos, travada: marco Profissional ou instrutor por 500.")
+	var pickaxe_steel: WorkshopViewModel.RecipeRow = _model.recipe_row(PICKAXE_STEEL_RECIPE)
+	assert_eq([pickaxe_steel.item_def_id, pickaxe_steel.good_id, pickaxe_steel.quantity, pickaxe_steel.duration_minutes, pickaxe_steel.is_known, pickaxe_steel.milestone_tier, pickaxe_steel.instructor_occupation_id, pickaxe_steel.instructor_price], ["", "steel_bar", 3, 40, false, "professional", "artisan", 600], "A picareta de aço (receita de bem): 3 de barra de aço, 40 minutos, travada: marco Profissional ou instrutor por 600.")
 
 
 func test_what_the_player_holds_follows_the_pack_and_known_is_whatever_the_bridge_says() -> void:
@@ -228,7 +234,7 @@ func test_the_skill_line_the_equipment_list_and_the_copies() -> void:
 	items.clear()
 	var recipes: Array[WorkshopViewModel.RecipeRow] = _model.recipes()
 	recipes.clear()
-	assert_eq([_model.items().size(), _model.recipes().size()], [2, 7], "Mexer nas listas devolvidas não mexe nas do modelo.")
+	assert_eq([_model.items().size(), _model.recipes().size()], [2, 9], "Mexer nas listas devolvidas não mexe nas do modelo.")
 
 
 func test_reading_never_changes_the_game() -> void:
@@ -248,7 +254,7 @@ func test_a_failing_bridge_leaves_the_model_empty_and_invalid_never_a_stale_numb
 	assert_true(_bridge.request_start_craft(_actor_id, SWORD_RECIPE).result.ok)
 	_advance(FIFTH)
 	_refresh()
-	assert_true(_model.is_active() and _model.percent() > 0 and _model.has_skill() and _model.has_items() and _model.recipes().size() == 7, "A leitura boa tem de tudo.")
+	assert_true(_model.is_active() and _model.percent() > 0 and _model.has_skill() and _model.has_items() and _model.recipes().size() == 9, "A leitura boa tem de tudo.")
 	var bare: SimBridge = SimBridge.new(null, null)
 	assert_false(_model.refresh(bare, _actor_id), "Sem jogo a leitura falha.")
 	_assert_empty()
@@ -278,7 +284,7 @@ func test_the_skill_and_the_equipment_list_are_optional_and_leave_no_stale_value
 	assert_eq(_model.items().size(), 3, "O kit e a espada nova.")
 	assert_true(_model.refresh(OptionalsFailing.new(_host), _actor_id), "Sem a habilidade e sem a lista o modelo segue válido.")
 	assert_true(_model.is_valid())
-	assert_eq(_model.recipes().size(), 7, "As receitas continuam.")
+	assert_eq(_model.recipes().size(), 9, "As receitas continuam.")
 	assert_eq([_model.has_skill(), _model.skill_level(), _model.skill_points(), _model.skill_tier()], [false, 0, 0, ""], "Sem a linha da habilidade e sem número velho.")
 	assert_eq([_model.has_items(), _model.items().size()], [false, 0], "Sem a lista de equipamentos e sem linha velha.")
 	assert_null(_model.newest_item(SWORD), "Nem a instância nova da leitura anterior.")

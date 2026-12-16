@@ -39,7 +39,7 @@ func _module_with_test_data() -> ResourceRig:
 
 
 ## S3a (ligação pedra e bronze): as duas picaretas reais ([tool_kind, tool_level, work_time_bp, yield_bonus]) e o requisito dos dois nós reais ([tool_kind, min_tool_level, tool_good_id]): a madeira segue na forma antiga, o minério pede picareta nível 1.
-const LEVELED_GOODS: Dictionary = {"pickaxe_stone": ["pickaxe", 1, 10000, 0], "pickaxe_bronze": ["pickaxe", 2, 8000, 0], "pickaxe_iron": ["pickaxe", 3, 8000, 1]}
+const LEVELED_GOODS: Dictionary = {"pickaxe_stone": ["pickaxe", 1, 10000, 0], "pickaxe_bronze": ["pickaxe", 2, 8000, 0], "pickaxe_iron": ["pickaxe", 3, 8000, 1], "pickaxe_steel": ["pickaxe", 4, 6500, 1]}
 const REAL_NODES: Dictionary = {"node_wood_a": ["", 0, "tool"], "node_ore_b": ["pickaxe", 1, ""], "node_iron_c": ["pickaxe", 2, ""]}
 
 
