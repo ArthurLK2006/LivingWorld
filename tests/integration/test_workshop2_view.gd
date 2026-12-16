@@ -1,5 +1,5 @@
 extends GutTest
-## A oficina com o quadro de receitas (`Workshop2View`) numa partida real: cartões, Fabricar com o quadro aberto, andamento no cartão, indicador sobre a forja, Cancelar, Concluir, afastamento e teclado; e, na cena principal, quem o jogo monta.
+## A oficina no estilo B (`Workshop2View`) numa partida real: as casas das receitas e o detalhe, Fabricar com o quadro aberto, andamento na faixa, indicador sobre a forja, Cancelar, Concluir, afastamento e teclado; e, na cena principal, quem o jogo monta.
 ## [LIM] Sem janela não há pixel: desenho e cor não são conferidos.
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
@@ -74,69 +74,113 @@ func after_each() -> void:
 	get_tree().root.size = _old_size
 
 
-func test_the_board_has_a_card_per_recipe_with_the_real_numbers_and_fits_the_screen() -> void:
+func test_the_board_has_a_tile_per_recipe_shows_the_chosen_one_and_fits_the_screen() -> void:
 	_workshop.activate()
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _settle()
 	var model: WorkshopViewModel = _model()
 	for recipe: WorkshopViewModel.RecipeRow in model.recipes():
-		var card: Workshop2Card = _workshop.card_of(recipe.recipe_id)
-		assert_not_null(card, recipe.recipe_id)
-		assert_eq(card.make_button().disabled, not recipe.is_known or recipe.held < recipe.quantity, recipe.recipe_id)
-	assert_eq(_card_text("Wk2Value1"), _texts.get_text("ui.craft.card_held", {"held": HELD}))
-	var panel: Control = _node(WorkshopLayout.PANEL_NAME)
-	assert_true(Rect2(Vector2.ZERO, panel.get_viewport_rect().size).encloses(panel.get_global_rect()), "O quadro cabe na tela.")
-	var scroll: ScrollContainer = _node("Workshop2Scroll") as ScrollContainer
-	assert_false(scroll.get_h_scroll_bar().visible, "Três cartões cabem sem rolar.")
+		assert_not_null(_workshop.tile_of(recipe.recipe_id), recipe.recipe_id)
+	assert_eq(_workshop.selected_id(), SWORD_RECIPE, "Abre na receita que dá para fazer.")
+	assert_true(_workshop.tile_of(SWORD_RECIPE).button_pressed, "A casa dela está apertada.")
+	assert_eq((_node("WorkshopDetailTitle") as Label).text, _texts.get_text("item.item_sword.name"), "O detalhe leva o nome dela.")
+	assert_eq(_text("Wk2Input_0Value"), _texts.get_text("ui.craft.card_held", {"held": HELD}), "Com o que o jogador tem de verdade.")
+	assert_eq(_text("Wk2Produces"), _texts.get_text("ui.craft.produces", {"quantity": 1, "name": _texts.get_text("item.item_sword.name")}))
+	var make: Button = _workshop.detail().make_button()
+	assert_eq([make.name, make.disabled], [StringName(WorkshopLayout.MAKE_PREFIX + SWORD_RECIPE), false])
+	_assert_clean_layout("A 1152 x 648")
+	assert_true(UiProbe.is_fully_in_view(make), "O botão Fabricar está à vista.")
 
 
-func test_the_focus_starts_on_the_first_recipe_and_the_world_cross_never_takes_it() -> void:
+func test_the_focus_starts_on_make_and_the_world_cross_never_takes_it() -> void:
 	_workshop.activate()
-	assert_eq(get_viewport().gui_get_focus_owner(), _workshop.card_of(SWORD_RECIPE).make_button())
+	assert_eq(get_viewport().gui_get_focus_owner(), _workshop.detail().make_button(), "Enter fabrica a receita escolhida.")
 	var cross: Button = _node(ActivityIndicator.STOP_NAME) as Button
 	assert_eq([cross.focus_mode, cross.button_mask], [Control.FOCUS_NONE, MOUSE_BUTTON_MASK_LEFT])
 
 
-func test_make_keeps_the_board_open_and_the_card_tracks_the_craft() -> void:
+func test_focusing_or_clicking_another_tile_chooses_it_and_the_detail_follows() -> void:
+	_workshop.activate()
+	await _settle()
+	var other: WorkshopViewModel.RecipeRow = _other_recipe()
+	var tile: Workshop2Tile = _workshop.tile_of(other.recipe_id)
+	tile.grab_focus()
+	assert_eq(_workshop.selected_id(), other.recipe_id, "Focar a casa escolhe a receita.")
+	assert_true(tile.button_pressed)
+	assert_false(_workshop.tile_of(SWORD_RECIPE).button_pressed, "A anterior se solta.")
+	assert_eq((_node("WorkshopDetailTitle") as Label).text, _texts.get_text("item.%s.name" % other.item_def_id))
+	assert_eq(_workshop.detail().make_button().disabled, not other.is_known or other.held < other.quantity, "O botão só liga se dá para fazer.")
+	_workshop.tile_of(SWORD_RECIPE).grab_focus()
+	await _settle()
+	UiProbe.click(tile)
+	await _settle()
+	assert_eq(_workshop.selected_id(), other.recipe_id, "O clique também escolhe.")
+	assert_true(tile.button_pressed, "E a casa continua apertada depois do clique.")
+
+
+func test_make_keeps_the_board_open_and_the_strip_tracks_the_craft() -> void:
 	_make_a_sword()
 	assert_true(_workshop.is_open(), "Fabricar não fecha o quadro.")
-	var card: Workshop2Card = _workshop.card_of(SWORD_RECIPE)
-	assert_true(card.is_tracking())
-	assert_false(card.make_button().visible)
-	assert_eq(_card_text(Workshop2Card.LEFT_NAME), _texts.get_text("ui.craft.remaining", {"minutes": _recipe.duration_minutes}))
-	assert_true(_card_node(Workshop2Card.CANCEL_NAME).visible)
-	assert_false(_card_node(Workshop2Card.FINISH_NAME).visible)
-	assert_ne(get_viewport().gui_get_focus_owner(), _card_node(Workshop2Card.CANCEL_NAME), "Um Enter a mais não cancela.")
-	assert_false(_node(WorkshopLayout.STATUS_NAME).visible, "Sem o cartão grande no alto.")
+	var strip: Workshop2Strip = _workshop.strip()
+	assert_true(strip.is_visible_in_tree(), "A faixa do andamento aparece.")
+	assert_eq(strip.progress.text, _texts.get_text("ui.craft.progress", {"item": _texts.get_text("item.item_sword.name"), "percent": 0}))
+	assert_eq(strip.remaining.text, _texts.get_text("ui.craft.remaining", {"minutes": _recipe.duration_minutes}))
+	assert_true(strip.cancel_button.visible and not strip.cancel_button.disabled)
+	assert_false(strip.finish_button.visible, "Sem estar pronta, não há Concluir.")
+	assert_eq(strip.note.text, _texts.get_text("ui.craft.cancel_note"), "Cancelar não gasta o material, e a tela diz.")
+	assert_ne(get_viewport().gui_get_focus_owner(), strip.cancel_button, "Um Enter a mais não cancela.")
+	assert_true(_workshop.detail().make_button().disabled, "A forja está ocupada: o botão apaga.")
+	assert_eq(_text("Wk2Reason"), _texts.get_text("ui.craft.progress", {"item": _texts.get_text("item.item_sword.name"), "percent": 0}), "E o motivo é o de hoje.")
 	var half: int = floori(_recipe.duration_minutes / 2.0)
 	_advance(half)
 	_workshop.refresh()
-	assert_almost_eq((_card_node(Workshop2Card.BAR_NAME) as ProgressBar).value, float(half) / _recipe.duration_minutes, 0.001)
+	assert_almost_eq(strip.bar.value, float(half) / _recipe.duration_minutes, 0.001)
+	await _settle()
+	_assert_clean_layout("Com a faixa de pé")
 
 
-func test_cancel_in_the_card_keeps_the_material_and_says_it_was_the_player() -> void:
+func test_the_strip_stays_in_view_whatever_recipe_is_chosen() -> void:
 	_make_a_sword()
-	(_card_node(Workshop2Card.CANCEL_NAME) as Button).pressed.emit()
+	var other: WorkshopViewModel.RecipeRow = _other_recipe()
+	_workshop.select_recipe(other.recipe_id)
+	assert_true(_workshop.strip().is_visible_in_tree() and UiProbe.is_fully_in_view(_workshop.strip().cancel_button), "O andamento não depende da receita escolhida.")
+
+
+func test_cancel_in_the_strip_keeps_the_material_and_says_it_was_the_player() -> void:
+	_make_a_sword()
+	_workshop.strip().cancel_button.pressed.emit()
 	assert_false(_bridge.peek_craft(_actor_id).active, "A simulação cancelou.")
 	assert_eq(_held(METAL), HELD, "Cancelar não gasta o material.")
 	assert_eq((_node(WorkshopLayout.RESULT_NAME) as Label).text, _texts.get_text("ui.craft.cancelled_by_player"))
-	assert_false(_workshop.card_of(SWORD_RECIPE).is_tracking())
-	assert_true(_workshop.card_of(SWORD_RECIPE).make_button().visible)
+	assert_false(_workshop.strip().is_visible_in_tree(), "A faixa some.")
+	assert_false(_workshop.detail().make_button().disabled, "E o botão volta a ligar.")
 
 
-func test_when_ready_finish_in_the_card_delivers_one_sword() -> void:
+func test_when_ready_finish_in_the_strip_delivers_one_sword() -> void:
 	var swords: int = _swords()
 	_make_a_sword()
 	_advance(_recipe.duration_minutes)
 	_workshop.refresh()
-	assert_eq(_card_text(Workshop2Card.LEFT_NAME), _texts.get_text("ui.craft.ready", {"item": _texts.get_text("item.item_sword.name")}))
-	var finish: Button = _card_node(Workshop2Card.FINISH_NAME) as Button
+	assert_eq(_workshop.strip().progress.text, _texts.get_text("ui.craft.ready", {"item": _texts.get_text("item.item_sword.name")}))
+	assert_eq(_workshop.tile_of(SWORD_RECIPE).badge_id(), Inventory2Icon.EQUIPPED, "A casa dela leva a marca de pronta.")
+	var finish: Button = _workshop.strip().finish_button
 	assert_true(finish.visible)
 	finish.pressed.emit()
 	finish.pressed.emit()
 	assert_eq([_swords(), _held(METAL)], [swords + 1, HELD - _recipe.quantity], "Uma espada, e o metal dela.")
 	assert_true(_workshop.is_open(), "O quadro segue aberto mostrando o resultado.")
-	assert_false(_workshop.card_of(SWORD_RECIPE).is_tracking())
+	assert_false(_workshop.strip().is_visible_in_tree())
+	assert_eq(_workshop.tile_of(SWORD_RECIPE).badge_id(), "", "A marca sai com a conclusão.")
+
+
+func test_the_veil_follows_the_board_and_the_cross_closes_it() -> void:
+	var veil: Control = _node("WorkshopBack")
+	assert_false(veil.visible, "Fechado, o mundo fica limpo.")
+	_workshop.activate()
+	await _settle()
+	assert_true(veil.visible and _workshop.is_open(), "Aberto, o véu escurece o mundo.")
+	UiProbe.click(_node(WorkshopLayout.CLOSE_NAME) as Button)
+	await _settle()
+	assert_false(_workshop.is_open() or veil.visible, "O ✕ fecha o quadro e leva o véu.")
 
 
 func test_closed_board_leaves_only_a_small_bar_over_the_forge() -> void:
@@ -144,7 +188,7 @@ func test_closed_board_leaves_only_a_small_bar_over_the_forge() -> void:
 	_workshop.close()
 	var row: Control = _node(ActivityIndicator.ROW_NAME)
 	assert_true(row.visible)
-	assert_false(_node(WorkshopLayout.STATUS_NAME).visible)
+	assert_false(_node(WorkshopLayout.STATUS_NAME).is_visible_in_tree(), "O andamento não fica sobre o mundo: só a barra pequena.")
 	_advance(_recipe.duration_minutes)
 	_workshop.refresh()
 	assert_true(_workshop.indicator().is_message_pinned())
@@ -235,7 +279,7 @@ func _away_message() -> String:
 
 func _make_a_sword() -> void:
 	_workshop.activate()
-	_workshop.card_of(SWORD_RECIPE).make_button().pressed.emit()
+	_workshop.detail().make_button().pressed.emit()
 
 
 func _press(action: StringName) -> void:
@@ -245,8 +289,25 @@ func _press(action: StringName) -> void:
 	_workshop._input(event)
 
 
-func _card_node(node_name: String) -> Control:
-	return _workshop.card_of(SWORD_RECIPE).find_child(node_name, true, false) as Control
+## Uma receita que não é a espada (a primeira da leitura).
+func _other_recipe() -> WorkshopViewModel.RecipeRow:
+	for recipe: WorkshopViewModel.RecipeRow in _model().recipes():
+		if recipe.recipe_id != SWORD_RECIPE:
+			return recipe
+	assert_true(false, "O jogo tem outra receita além da espada.")
+	return null
+
+
+## Nada sai da tela, nenhum texto é cortado e nada se sobrepõe (a sonda de layout); a falha diz o quê.
+func _assert_clean_layout(where: String) -> void:
+	var controls: Array[Control] = UiProbe.visible_controls(_workshop)
+	for found: Array in [UiProbe.outside_window(controls), UiProbe.cut_texts(controls), UiProbe.overlaps(controls)]:
+		assert_eq(found.size(), 0, "%s: %s" % [where, "; ".join(found)])
+
+
+func _settle() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 func _forge() -> Vector3:
@@ -287,5 +348,5 @@ func _node(node_name: String) -> Control:
 	return _workshop.find_child(node_name, true, false) as Control
 
 
-func _card_text(node_name: String) -> String:
-	return (_workshop.card_of(SWORD_RECIPE).find_child(node_name, true, false) as Label).text
+func _text(node_name: String) -> String:
+	return (_workshop.find_child(node_name, true, false) as Label).text

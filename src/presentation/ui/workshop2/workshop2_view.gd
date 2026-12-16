@@ -1,20 +1,25 @@
 class_name Workshop2View
 extends WorkshopView
-## A oficina do jogo: o QUADRO DE RECEITAS (formato B) que FICA ABERTO enquanto fabrica (direção de Arthur de 11/12/2026): o andamento, quanto falta, Cancelar e Concluir vão no cartão da receita. Fechando o quadro, a fabricação segue e só um indicador pequeno fica sobre a forja (barra com × de cancelar; pronta, o aviso de como concluir). Com o quadro aberto, E conclui quando a peça está pronta e, senão, fecha; Esc sempre fecha. Faz à ponte os mesmos pedidos da base; o painel anterior volta com `LW_WORKSHOP_CLASSIC=1`.
+## A oficina do jogo no estilo B: duas páginas (as receitas em casas com a imagem oficial; o detalhe da escolhida com o botão Fabricar) sobre a moldura do inventário (direção de Arthur de 15 e 16/12/2026). O quadro FICA ABERTO enquanto fabrica (direção de 11/12): o andamento, quanto falta, Cancelar e Concluir vão na faixa sob as páginas, à vista seja qual for a receita escolhida; fechado, uma barra sobre a forja mostra o andamento. Muda só a roupa e o jeito de escolher: a ponte, os pedidos e as regras são os da oficina de hoje.
+## Escolher é focar ou clicar numa casa; fabricar é o botão do detalhe (Enter também). `LW_WORKSHOP_CLASSIC=1` volta ao painel de hoje (`main_world_view.gd`).
 
 const KEY_CANCEL: String = "ui.craft.cancel"
 const KEY_CANCEL_NOTE: String = "ui.craft.cancel_note"
 const KEY_CANCELLED_BY_PLAYER: String = "ui.craft.cancelled_by_player"
-const KEY_READY: String = "ui.craft.ready"
+const KEY_READY: String = Workshop2Presenter.KEY_READY
 const KEY_READY_AWAY: String = "ui.craft.ready_away"
 const KEY_FINISH: String = "ui.craft.finish"
 const KEY_CARD_HINTS: String = "ui.craft.card_hints"
 const KEY_READY_HINTS: String = "ui.craft.ready_hints"
+const KEY_RECIPES: String = "ui.craft.recipes"
+const KEY_BRAND: String = "ui.inventory2.brand"
 const INDICATOR_NAME: String = "Workshop2Indicator"
 const WORKSHOP_KIND: String = "workshop"
 
-var _cards: Dictionary[String, Workshop2Card] = {}
+var _tiles: Dictionary[String, Workshop2Tile] = {}
 var _shown: Dictionary[String, String] = {}
+var _selected: String = ""
+var _shown_detail: String = ""
 var _indicator: ActivityIndicator
 ## Onde ficam as forjas e quem está jogando: o indicador vai sobre a forja mais perto.
 var _forges: Array[Vector3] = []
@@ -35,6 +40,16 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	if not super(bridge, texts, actor_id, frozen):
 		return false
 	_indicator.theme = Inventory2Theme.build()
+	var board: Workshop2Layout = _board()
+	board.chrome.brand.name_label.text = _texts.get_text(KEY_BRAND)
+	board.recipes_title.text = _texts.get_text(KEY_RECIPES)
+	# O ✕ é desenhado: o texto do botão da base ("Fechar") vai só na dica.
+	board.close_button.tooltip_text = board.close_button.text
+	board.close_button.text = ""
+	board.strip.name_buttons(_texts.get_text(KEY_CANCEL), _texts.get_text(KEY_FINISH))
+	board.strip.cancel_pressed.connect(cancel_craft)
+	board.strip.finish_pressed.connect(finish_craft)
+	board.detail.make_pressed.connect(_on_make_pressed)
 	for point: BridgeReplies.PointReply in bridge.peek_points_of_interest().points:
 		if point.kind == WORKSHOP_KIND:
 			_forges.append(Vector3(point.x, point.y, point.z))
@@ -47,8 +62,20 @@ func follow(camera: Camera3D, player: Node3D) -> void:
 	_indicator.follow(camera)
 
 
-func card_of(recipe_id: String) -> Workshop2Card:
-	return _cards.get(recipe_id) as Workshop2Card
+func tile_of(recipe_id: String) -> Workshop2Tile:
+	return _tiles.get(recipe_id) as Workshop2Tile
+
+
+func selected_id() -> String:
+	return _selected
+
+
+func detail() -> Workshop2Detail:
+	return _board().detail
+
+
+func strip() -> Workshop2Strip:
+	return _board().strip
 
 
 func indicator() -> ActivityIndicator:
@@ -59,6 +86,7 @@ func open() -> void:
 	var was_open: bool = is_open()
 	super()
 	if is_open() and not was_open:
+		_board().show_veil(true)
 		_indicator.hide_progress()
 		_indicator.hide_message()
 
@@ -67,18 +95,23 @@ func close() -> void:
 	var was_open: bool = is_open()
 	super()
 	if was_open:
+		_board().show_veil(false)
 		refresh()
-
-
-func refresh() -> void:
-	super()
-	_hide_old_tracking()
 
 
 func tick(delta_seconds: float) -> void:
 	super(delta_seconds)
-	_hide_old_tracking()
 	_indicator.tick(delta_seconds)
+
+
+## Escolhe a receita: a casa fica apertada (as outras soltas) e o detalhe passa a mostrá-la. Id desconhecido não faz nada.
+func select_recipe(recipe_id: String) -> void:
+	if not _tiles.has(recipe_id):
+		return
+	_selected = recipe_id
+	for id: String in _tiles:
+		_tiles[id].set_pressed_no_signal(id == recipe_id)
+	_show_detail()
 
 
 ## Começa a fabricar SEM fechar o quadro.
@@ -140,12 +173,12 @@ func _show() -> void:
 	super()
 	var is_active: bool = _model.is_active()
 	var is_done: bool = is_active and _model.is_done()
-	for recipe_id: String in _cards:
-		var card: Workshop2Card = _cards[recipe_id]
-		if is_active and recipe_id == _model.recipe_id():
-			card.show_progress(_model.progress(), _left_text(), "" if is_done else _texts.get_text(KEY_CANCEL_NOTE), is_done, not _is_paused)
-		else:
-			card.hide_progress()
+	# A faixa do andamento é só da fabricação em curso (a base a mostraria também por um aviso, que aqui vai no pé).
+	_layout.status.visible = is_active
+	if is_active:
+		if is_done:
+			_layout.progress.text = _left_text()
+		_board().strip.show_actions(is_done, not _is_paused, "" if is_done else _texts.get_text(KEY_CANCEL_NOTE))
 	if is_open():
 		var keys: Dictionary = {"cancel_key": _key_of(ACTION_CANCEL), "interact_key": _key_of(InputActions.INTERACT)}
 		_layout.hints.text = _texts.get_text(KEY_READY_HINTS if is_done else KEY_CARD_HINTS, keys)
@@ -156,32 +189,71 @@ func _show() -> void:
 func _show_unavailable() -> void:
 	super()
 	_indicator.hide_progress()
+	_board().detail.clear()
+	_board().detail_title.text = ""
+	_shown_detail = ""
 
 
+## Uma casa por receita, criada uma vez e reescrita no lugar só quando muda (o foco sobrevive); depois o detalhe da escolhida. Sem escolha válida, vale a primeira receita que dá para fazer ou, não havendo, a primeira.
 func _show_recipes() -> void:
-	for data: Workshop2CardData in Workshop2Presenter.cards(_model, _texts, _is_paused):
-		var card: Workshop2Card = card_of(data.recipe_id)
-		if card == null:
-			card = _board().add_card(data.recipe_id)
-			card.make_pressed.connect(start_craft)
-			card.cancel_pressed.connect(cancel_craft)
-			card.finish_pressed.connect(finish_craft)
-			card.name_track_buttons(_texts.get_text(KEY_CANCEL), _texts.get_text(KEY_FINISH))
-			_cards[data.recipe_id] = card
-		var values: Array = data.rows.map(func(row: Workshop2CardData.Row) -> String: return row.value)
-		var digest: String = str([data.state, data.reason, data.title, values])
+	var recipes: Array[Workshop2RecipeData] = Workshop2Presenter.recipes(_model, _texts, _is_paused)
+	for data: Workshop2RecipeData in recipes:
+		var tile: Workshop2Tile = tile_of(data.recipe_id)
+		if tile == null:
+			tile = _board().add_tile(data.recipe_id)
+			tile.focus_entered.connect(select_recipe.bind(data.recipe_id))
+			tile.pressed.connect(_on_tile_pressed.bind(data.recipe_id))
+			_tiles[data.recipe_id] = tile
+		var digest: String = data.digest()
 		if _shown.get(data.recipe_id, "") != digest:
 			_shown[data.recipe_id] = digest
-			card.show_recipe(data)
+			tile.show_recipe(data)
+	if not _tiles.has(_selected):
+		_selected = _first_choice(recipes)
+	select_recipe(_selected)
 
 
+func _show_detail() -> void:
+	var row: WorkshopViewModel.RecipeRow = _model.recipe_row(_selected)
+	if row == null:
+		return
+	var data: Workshop2RecipeData = Workshop2Presenter.recipe(row, _model, _texts, _is_paused)
+	var digest: String = data.digest()
+	if digest == _shown_detail:
+		return
+	_shown_detail = digest
+	_board().detail_title.text = data.title
+	_board().detail.show_recipe(data, WorkshopLayout.MAKE_PREFIX + data.recipe_id)
+
+
+func _first_choice(recipes: Array[Workshop2RecipeData]) -> String:
+	for data: Workshop2RecipeData in recipes:
+		if data.state == Workshop2RecipeData.State.READY:
+			return data.recipe_id
+	return recipes[0].recipe_id if not recipes.is_empty() else ""
+
+
+## Clicar numa casa (ou Enter nela) escolhe a receita e leva o foco ao botão Fabricar, se ele liga: o segundo Enter fabrica.
+func _on_tile_pressed(recipe_id: String) -> void:
+	select_recipe(recipe_id)
+	var make: Button = _board().detail.make_button()
+	if not make.disabled:
+		make.grab_focus()
+
+
+func _on_make_pressed() -> void:
+	start_craft(_selected)
+
+
+## O foco inicial: o botão Fabricar da escolhida, se liga; senão a casa dela; senão o Fechar.
 func _focus_first() -> void:
-	for recipe: WorkshopViewModel.RecipeRow in _model.recipes():
-		var card: Workshop2Card = card_of(recipe.recipe_id)
-		if card != null and card.make_button().visible and not card.make_button().disabled:
-			card.make_button().grab_focus()
-			return
-	_layout.close_button.grab_focus()
+	var make: Button = _board().detail.make_button()
+	if not _selected.is_empty() and not make.disabled:
+		make.grab_focus()
+	elif tile_of(_selected) != null:
+		tile_of(_selected).grab_focus()
+	else:
+		_layout.close_button.grab_focus()
 
 
 ## Com o quadro fechado: a barra sobre a forja enquanto fabrica; pronta, o aviso fica até concluir.
@@ -218,12 +290,6 @@ func _left_text() -> String:
 		return _texts.get_text(KEY_READY, {"item": _item_name(_model.item_def_id())})
 	var key: String = KEY_REMAINING_ONE if _model.remaining_minutes() == 1 else KEY_REMAINING
 	return _texts.get_text(key, {"minutes": _model.remaining_minutes()})
-
-
-## O acompanhamento no alto, da base, não aparece nesta tela.
-func _hide_old_tracking() -> void:
-	if _layout.status != null:
-		_layout.status.visible = false
 
 
 func _board() -> Workshop2Layout:

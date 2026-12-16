@@ -1,83 +1,108 @@
 class_name Workshop2Layout
 extends WorkshopLayout
-## Os nós do QUADRO DE RECEITAS (formato B, escolhido por Arthur em 08/12/2026) no estilo do Livro do mercador: o quadro de 1040×568 com o cabeçalho (título, perícia, Fechar), um cartão por receita lado a lado (rolam se
-## passarem de três) e o pé (mochila, resultado, teclas), dentro da moldura da capa. Preenche os mesmos campos da base, que a tela escreve; não escreve texto nem lê a ponte. O acompanhamento da base (`status`) é montado
-## porque a base o preenche, mas a tela nova não o mostra: o andamento vai no cartão da receita e, com o quadro fechado, no indicador do mundo.
+## Os nós da OFICINA no estilo B (`docs/uxui/DIRECAO_VISUAL_B.md`), sobre a moldura comum do inventário (`Inventory2Chrome`): a barra de cima com a habilidade da forja, a placa "Oficina", a página das receitas (casas em grade, com rolagem) e a do detalhe (com o botão Fabricar fixo no pé), a faixa do andamento e o pé (resultado e mochila). Preenche os mesmos campos da base, que a tela escreve; não escreve texto nem lê a ponte.
+## A janela da moldura É o `panel` da base (a tela abre e fecha por ele); o véu atrás dela é aberto e fechado à parte (`show_veil`). A faixa do andamento é a `status` da base, com a barra, a frase e o tempo que a base já escreve.
 
-## Valores [HIP] (px): o tamanho do quadro (o da proposta aprovada, dentro de 1152×648), a largura do acompanhamento e as alturas.
-const BOARD_SIZE: Vector2 = Vector2(1040.0, 568.0)
-const TRACK_WIDTH_PX: float = 380.0
-const TRACK_BAR_PX: float = 10.0
-const CARDS_NAME: String = "Workshop2Cards"
-const CARD_PREFIX: String = "Workshop2Card_"
-## A largura da moldura da capa em volta da folha do quadro.
-const FRAME_PX: int = 9
+const PREFIX: String = "Workshop"
+const LIST_STRETCH: float = 0.5
+const DETAIL_STRETCH: float = 0.5
+const TILE_GAP_PX: int = 8
+const FOOTER_GAP_PX: int = 2
+const PACK_LINES: int = 2
+## Duas linhas do texto pequeno (12 px): o rótulo cortado (`clip_text`) mede altura 1 sozinho, então a altura vem daqui.
+const PACK_HEIGHT_PX: float = 32.0
+const SKILL_GLYPH: String = "star"
+const LIST_GLYPH: String = "book"
+const DETAIL_GLYPH: String = "scroll"
+const TILE_PREFIX: String = "WorkshopTile_"
+const DETAIL_NAME: String = "WorkshopDetail"
+const SCROLL_NAME: String = "WorkshopListScroll"
 
-var cards: HBoxContainer
+var chrome: Inventory2Chrome
+var recipes_title: Label
+var detail_title: Label
+## As casas das receitas, uma ao lado da outra, quebrando a linha pela largura da página.
+var tiles: HFlowContainer
+var detail: Workshop2Detail
+var strip: Workshop2Strip
 
 
 func build(parent: Control) -> void:
 	if parent == null:
 		push_error("Workshop2Layout.build: raiz nula; esperado o Control raiz da tela.")
 		return
-	parent.theme = Inventory2Theme.build()
-	_build_tracking(parent)
-	_build_board(parent)
-
-
-## O cartão de uma receita no fim da fileira; o botão Fabricar leva o mesmo nome que na tela anterior.
-func add_card(recipe_id: String) -> Workshop2Card:
-	var card: Workshop2Card = Inventory2Nodes.add(cards, Workshop2Card.new(), CARD_PREFIX + recipe_id) as Workshop2Card
-	card.make_button().name = MAKE_PREFIX + recipe_id
-	return card
-
-
-func _build_tracking(parent: Control) -> void:
-	status = Inventory2Nodes.add(parent, PanelContainer.new(), STATUS_NAME) as PanelContainer
-	status.theme_type_variation = Inventory2Theme.PAGE
-	status.custom_minimum_size = Vector2(TRACK_WIDTH_PX, 0.0)
-	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var column: VBoxContainer = Inventory2Nodes.add(status, VBoxContainer.new(), "WorkshopStatusColumn") as VBoxContainer
-	progress = Inventory2Nodes.wrapped(column, PROGRESS_NAME, Inventory2Theme.HEADING)
-	bar = Inventory2Nodes.bar(column, BAR_NAME, TRACK_BAR_PX)
-	remaining = Inventory2Nodes.wrapped(column, REMAINING_NAME, Inventory2Theme.MUTED)
-	notice = Inventory2Nodes.wrapped(column, NOTICE_NAME, Inventory2Theme.MUTED)
-	for passive: Control in [column, bar]:
-		passive.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for hidden: Control in [progress, bar, remaining, notice, status]:
-		hidden.visible = false
-	status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, STATUS_MARGIN_PX)
-	status.grow_horizontal = Control.GROW_DIRECTION_BOTH
-
-
-func _build_board(parent: Control) -> void:
-	panel = Inventory2Nodes.add(parent, PanelContainer.new(), PANEL_NAME) as PanelContainer
-	panel.theme_type_variation = Inventory2Theme.WINDOW
-	panel.custom_minimum_size = BOARD_SIZE
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var frame: MarginContainer = Inventory2Nodes.add(panel, MarginContainer.new(), "Workshop2Frame") as MarginContainer
-	for side: String in ["left", "top", "right", "bottom"]:
-		frame.add_theme_constant_override("margin_" + side, FRAME_PX)
-	var page: PanelContainer = Inventory2Nodes.add(frame, PanelContainer.new(), "Workshop2Page") as PanelContainer
-	page.theme_type_variation = Inventory2Theme.PAGE
-	var column: VBoxContainer = Inventory2Nodes.add(page, VBoxContainer.new(), "WorkshopColumn") as VBoxContainer
-	var head: HBoxContainer = Inventory2Nodes.add(column, HBoxContainer.new(), "Workshop2Head") as HBoxContainer
-	title = Inventory2Nodes.label(head, TITLE_NAME, Inventory2Theme.TITLE)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	skill = Inventory2Nodes.label(head, SKILL_NAME, Inventory2Theme.MUTED)
-	close_button = Inventory2Nodes.add(head, Button.new(), CLOSE_NAME) as Button
-	recipes = Inventory2Nodes.add(column, VBoxContainer.new(), RECIPES_NAME) as VBoxContainer
-	recipes.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var scroll: ScrollContainer = Inventory2Nodes.add(recipes, ScrollContainer.new(), "Workshop2Scroll") as ScrollContainer
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	cards = Inventory2Nodes.add(scroll, HBoxContainer.new(), CARDS_NAME) as HBoxContainer
-	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pack = Inventory2Nodes.wrapped(column, PACK_NAME, Inventory2Theme.MUTED)
-	result = Inventory2Nodes.wrapped(column, RESULT_NAME, Inventory2Theme.HEADING)
-	hints = Inventory2Nodes.wrapped(column, HINTS_NAME, Inventory2Theme.SMALL)
+	parent.theme = Inventory2ThemeB.build()
+	chrome = Inventory2Chrome.new()
+	chrome.build(parent, PREFIX, false)
+	panel = chrome.window
+	title = chrome.plaque_title
+	title.name = TITLE_NAME
+	close_button = chrome.close_button
+	skill = chrome.add_chip(SKILL_NAME, SKILL_GLYPH)
+	_build_list(chrome.add_page("WorkshopListPage", LIST_STRETCH))
+	_build_detail(chrome.add_page("WorkshopDetailPage", DETAIL_STRETCH))
+	_build_strip(chrome.column)
+	_build_footer(chrome.column)
+	parent.resized.connect(_fit.bind(parent))
+	_fit(parent)
+	show_veil(false)
 	panel.visible = false
+
+
+## A casa da receita no fim da grade.
+func add_tile(recipe_id: String) -> Workshop2Tile:
+	var tile: Workshop2Tile = Inventory2Nodes.add(tiles, Workshop2Tile.new(), TILE_PREFIX + recipe_id) as Workshop2Tile
+	tile.recipe_id = recipe_id
+	return tile
+
+
+## O véu que escurece o mundo atrás da janela.
+func show_veil(is_shown: bool) -> void:
+	chrome.back.visible = is_shown
+
+
+func _build_list(page: VBoxContainer) -> void:
+	recipes_title = Inventory2Chrome.banner(page, "WorkshopListBanner", LIST_GLYPH, "WorkshopListTitle")
+	recipes = Inventory2Nodes.add(page, VBoxContainer.new(), RECIPES_NAME) as VBoxContainer
+	recipes.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var scroll: ScrollContainer = Inventory2Nodes.add(recipes, ScrollContainer.new(), SCROLL_NAME) as ScrollContainer
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	tiles = Inventory2Nodes.add(scroll, HFlowContainer.new(), "WorkshopTiles") as HFlowContainer
+	tiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tiles.add_theme_constant_override(&"h_separation", TILE_GAP_PX)
+	tiles.add_theme_constant_override(&"v_separation", TILE_GAP_PX)
+
+
+func _build_detail(page: VBoxContainer) -> void:
+	detail_title = Inventory2Chrome.banner(page, "WorkshopDetailBanner", DETAIL_GLYPH, "WorkshopDetailTitle")
+	detail = Inventory2Nodes.add(page, Workshop2Detail.new(), DETAIL_NAME) as Workshop2Detail
+	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+
+## A faixa do andamento: a da base (`status`) com os campos dela, escondida até haver fabricação em curso.
+func _build_strip(column: Node) -> void:
+	strip = Inventory2Nodes.add(column, Workshop2Strip.new(), STATUS_NAME) as Workshop2Strip
+	status = strip
+	progress = strip.progress
+	bar = strip.bar
+	remaining = strip.remaining
+	notice = strip.note
+
+
+## O pé, sob a capa: a linha de resultado e a da mochila. As dicas de teclas da base ficam escondidas (o estilo B não tem barra de dicas).
+func _build_footer(column: Node) -> void:
+	var footer: VBoxContainer = Inventory2Nodes.add(column, VBoxContainer.new(), "WorkshopFooter") as VBoxContainer
+	footer.add_theme_constant_override(&"separation", FOOTER_GAP_PX)
+	result = Inventory2Nodes.wrapped(footer, RESULT_NAME, Inventory2Theme.ON_COVER)
+	pack = Inventory2Nodes.wrapped(footer, PACK_NAME, Inventory2Theme.ON_COVER)
+	pack.clip_text = true
+	pack.max_lines_visible = PACK_LINES
+	pack.custom_minimum_size = Vector2(0.0, PACK_HEIGHT_PX)
+	hints = Inventory2Nodes.wrapped(footer, HINTS_NAME, Inventory2Theme.MUTED)
+	hints.visible = false
+
+
+func _fit(root: Control) -> void:
+	chrome.fit_window(root.size)
