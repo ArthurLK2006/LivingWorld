@@ -186,7 +186,7 @@ Em 16/12 Arthur respondeu, na caixa da frente de Economia, que a Economia pode r
 
 | Pergunta | Escolha da Economia | O que acontece, e quando |
 |---|---|---|
-| P59, receitas conhecidas no começo | lista fixa e curta: espada, fundir bronze, picareta de bronze e machado de bronze, cada uma com a sua receita | já é assim nos dados (o Aprendiz tem estas 4 e o teste `test_forge_goods_recipe_data` fixa a lista); o caminho por instrutor não serve hoje: a regra existe no `character`, mas nenhuma tela a chama |
+| P59, receitas conhecidas no começo | lista fixa e curta: espada, fundir bronze, picareta de bronze e machado de bronze, cada uma com a sua receita | já é assim nos dados (o Aprendiz tem estas 4 e o teste `test_forge_recipe_data` fixa a lista exata); o caminho por instrutor não serve hoje: a regra existe no `character`, mas nenhuma tela a chama |
 | P60, valores de referência e save antigo | regravar os cinco valores uma só vez, no estado final, com o antes e o depois; save antigo só recusado, com mensagem clara, sem migração | na integração, com o Maestro (DEC-175); a recusa é o que a DEC-127 e o AGENTS 4.15 já mandam; os dois testes "save gravado pelo `main` carrega" têm a gravação refeita com o estado final no mesmo momento |
 | P62, painel antigo da mochila | aposentar depois do teste dele do inventário novo (opção B); até lá o teste fica vermelho de propósito | a UX/UI executa depois do teste; a Economia não mexe em `src/presentation` |
 | P63, capacidade 60 | mudar o apoio do teste e manter a capacidade | em rascunho no #417 (tabela antes, depois e motivo no corpo do PR), marcado "Aguarda aprovação de Arthur (teste alterado)" |
