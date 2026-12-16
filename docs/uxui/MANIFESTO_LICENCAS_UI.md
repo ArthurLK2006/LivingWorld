@@ -2,7 +2,7 @@
 
 Origem, licença, tamanho e SHA-256 de **todo** arquivo versionado em `assets/ui/`. O teste `tests/unit/test_ui_assets_manifest.gd` falha se um arquivo ficar sem registro, mudar de conteúdo ou sumir. Os `.import` são gerados pelo Godot e não entram na tabela.
 
-Total: **40 arquivos, 4.764.704 bytes** (letras 2.082.052; imagens de itens 2.216.644; imagens da personagem 418.028; texturas 47.980).
+Total: **43 arquivos, 4.997.579 bytes** (letras 2.082.052; imagens de itens 2.449.519; imagens da personagem 418.028; texturas 47.980).
 
 ## 1. Letras
 
@@ -39,6 +39,8 @@ Todas geradas **neste projeto**, por `tools/uxui/render_inventory_art.py` (Blend
 
 **Origem A (Arte), dez bens, 15/12/2026:** as dez miniaturas dos bens (`grain`, `flour`, `bread`, `wood`, `plank`, `ore`, `metal`, `wool`, `fabric`, `tool`; 512x512 RGBA, fundo transparente) vêm da mesma pasta, `~/LivingWorld-ArtDirection/29_miniaturas/png/` (renders de 08/12/2026 do `gerar.sh`, mesma câmera, luz e contorno das três). Segundo o `LEIA-ME.md` da Arte, geometria, paleta e alfabeto da prancha são do projeto, sem nenhum modelo, textura ou fonte de terceiros. Segundo a Arte, Arthur as aprovou em 15/12/2026 ("Aprovar os dez", no chat dela; relato dela, sem registro próprio ainda). Cópia sem alteração: o SHA-256 de cada uma é o da lista `29_miniaturas/amostras_15-12/SHA256_dez_bens_aprovados_15-12.txt` da Arte. A moeda (`moeda.png`) **não** entra: não foi aprovada. Os dez provisórios correspondentes continuam aqui: só se apaga arquivo com autorização escrita de Arthur.
 
+**Origem A (Arte), minérios e barras, 16/12/2026:** cinco miniaturas (`ore`, `metal`, `iron_ore`, `iron_bar`, `steel_bar`; 512x512 RGBA, fundo transparente, mesma câmera, luz e contorno dos dez) vêm de `~/LivingWorld-ArtDirection/42_minerios_jazidas_16-12/entrega_uxui/`, renderizadas no Blender por script (`miniaturas/scripts/render.py`, `ore_v5` e `iron_ore_v4`) a partir de geometria do projeto. `ore` (minério de bronze, NOVO desenho) e `metal` (barra de bronze) SUBSTITUEM as de 15/12; `iron_ore`, `iron_bar` e `steel_bar` são novas e ainda sem bem na economia (a figura é achada pelo id, `<id>.png`; sem o bem, o arquivo fica sem uso). Segundo a Arte, Arthur aceitou a família em 16/12/2026 (relato dela e do Maestro, sem registro próprio ainda). Cópia sem alteração: o SHA-256 de cada uma é o da lista `42_minerios_jazidas_16-12/entrega_uxui/SHA256_minerios_16-12.txt` da Arte. **Origem e licença, segundo a Arte (declaração de 16/12/2026, conferida por ela nos scripts; relato dela):** renderizado no Blender 5.3.0 por script, geometria e cores do projeto (barras em `_lingotes`, minérios em `_lapidado`, cor chapada em código, três luzes solares criadas por script, fundo liso); sem modelo, textura, fonte nem HDRI de terceiros, e nenhum texto dentro dos PNG. As imagens de `referencias_16-12/` (alvo mostrado por Arthur) foram só guia de estilo e comparação e NÃO entram: nenhum script as lê, e o pacote pago que aparece nelas não foi comprado nem baixado.
+
 As imagens com `_provisorio` no nome são provisórias: valem até a Arte entregar as miniaturas oficiais e Arthur aprovar. **Nenhuma delas é arte oficial.** As duas texturas (`pergaminho.webp` e `couro.webp`) não levam o sufixo, mas têm o mesmo estatuto: provisórias, sem aceite visual de Arthur; nada no jogo as usa hoje.
 
 | Arquivo | Bytes | SHA-256 | Origem |
@@ -67,11 +69,14 @@ As imagens com `_provisorio` no nome são provisórias: valem até a Arte entreg
 | `assets/ui/itens/bread.png` | 126385 | `2fc14eec51db73ef33005ccf52665d76357e9cf909edd27d1903a8876fb5c6f4` | A: miniatura oficial da Arte (LWAE), bem `bread` |
 | `assets/ui/itens/wood.png` | 102722 | `0f0166cab486746157afc6ede25594c281b7ce6a600572bb3efa210f5ebecc71` | A: miniatura oficial da Arte (LWAE), bem `wood` |
 | `assets/ui/itens/plank.png` | 81453 | `ae02d7054604f954620ce5a6c59f27416cf0c9f4e2ef77836d2ab4e4ece15c0f` | A: miniatura oficial da Arte (LWAE), bem `plank` |
-| `assets/ui/itens/ore.png` | 120818 | `c083c9508a9ffad88ef046a8fffb4fb8883d5d21254d232d58182b7cd3619357` | A: miniatura oficial da Arte (LWAE), bem `ore` |
-| `assets/ui/itens/metal.png` | 68569 | `43ab14be2b90ec70d7f378cf1accbce4c09d93f19c4fa8cc89a8afe3b6a8d9d8` | A: miniatura oficial da Arte (LWAE), bem `metal` |
+| `assets/ui/itens/ore.png` | 111985 | `c696b08a48563a678e9db00e6bc9d300528b424fbe170fffa096966a63cac037` | A: miniatura oficial da Arte (LWAE), bem `ore` (minério de bronze, `ore_v5`, refeito em 16/12) |
+| `assets/ui/itens/metal.png` | 70936 | `5cd42d67950c42edab7da47211526f927277f5b44b7e9e293dc6fb69e1716208` | A: miniatura oficial da Arte (LWAE), bem `metal` (barra de bronze, `metal_v2`, refeita em 16/12) |
 | `assets/ui/itens/wool.png` | 183270 | `e63940a8b0624806628af357e93d2fb93dd7892dca9b4e1d76f1d1e3a2e45585` | A: miniatura oficial da Arte (LWAE), bem `wool` |
 | `assets/ui/itens/fabric.png` | 110021 | `215b595de968f51bb8442d2bd1b725d06739c0b11a41b42b887b6e298b70797b` | A: miniatura oficial da Arte (LWAE), bem `fabric` |
 | `assets/ui/itens/tool.png` | 59555 | `26d2f85d7efd969a212ee4fc99440b51f4def26dd0fe7c6aa517da1b3292483c` | A: miniatura oficial da Arte (LWAE), bem `tool` (martelo genérico; a Economia vai separar picaretas e machados por nível, então pode ser trocado) |
+| `assets/ui/itens/iron_ore.png` | 104890 | `96d379bb7766c7af8c66707fa11dd76ab6e73c6990741fc1932c58794a5d0a35` | A: miniatura oficial da Arte (LWAE), minério de ferro (`iron_ore_v4`); ainda não há bem com esse id na economia |
+| `assets/ui/itens/iron_bar.png` | 62573 | `ca456e54022de2223f4de1c256f3f52c19fb5696faf35d59ecdd97e65a7a059a` | A: miniatura oficial da Arte (LWAE), barra de ferro; ainda não há bem com esse id na economia |
+| `assets/ui/itens/steel_bar.png` | 71878 | `5622b1331c96b0970a57deb8f90df0d067370d2f9d171b0655765b17b1ea7edc` | A: miniatura oficial da Arte (LWAE), barra de aço; ainda não há bem com esse id na economia |
 | `assets/ui/personagem/guerreira_com_espada_provisorio.png` | 216576 | `93285f7d9c614f837089c6566b3db1be87d36149564d80bf1a3316e2e8d601a7` | D: as sete peças |
 | `assets/ui/personagem/guerreira_sem_espada_provisorio.png` | 201452 | `cf2db4bddd933f403ddd273ae70f3318e403e96904a3ae5685f02837a5f7b70a` | D: as seis peças do corpo |
 
