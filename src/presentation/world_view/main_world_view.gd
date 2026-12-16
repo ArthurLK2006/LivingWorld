@@ -19,6 +19,8 @@ const WORKSHOP_VIEW_NAME: String = "WorkshopView"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
 ## A mochila do jogo é o Livro do mercador (`Inventory2View`); só com esta variável de ambiente em "1" volta o painel anterior (`InventoryView`).
 const INVENTORY_CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
+## O mercado do jogo é a tela no estilo B (`Market2View`); só com esta variável de ambiente em "1" volta a tela anterior (`MarketView`).
+const MARKET_CLASSIC_ENV: String = "LW_MARKET_CLASSIC"
 
 ## Viagem visível dos comerciantes (LW-099b2b): com ele ligado a cena cria a reserva e a vista dos corpos das caravanas (`CaravanBodiesView`); DESLIGADO por padrão (nada é criado nem lido) até Arthur ver o resultado na janela.
 @export var caravans_visible: bool = false
@@ -126,7 +128,10 @@ func _set_plaza_lamps(state: DayNightCycle.LightState, plaza_view: MarketPlazaVi
 ## A tela de mercado (LW-106e): o jogador e a câmera ficam parados enquanto ela está aberta e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então só a tela lê o `interact`.
 ## `setup` que falha: a tela é descartada e a cena segue sem ela.
 func _setup_market_view(bridge: SimBridge) -> void:
-	_market_view = MarketView.new()
+	if OS.get_environment(MARKET_CLASSIC_ENV) == "1":
+		_market_view = MarketView.new()
+	else:
+		_market_view = Market2View.new()
 	_market_view.name = MARKET_VIEW_NAME
 	add_child(_market_view)
 	var frozen: Array[Node] = [_player, _camera]
