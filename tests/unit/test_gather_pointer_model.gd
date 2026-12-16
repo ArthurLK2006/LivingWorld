@@ -7,7 +7,8 @@ const FULL: int = 10
 const EMPTY: int = 0
 const MAX_STOCK: int = 40
 const TOLERANCE: float = 0.0001
-const REACH_M: float = 3.0
+## O alcance da interação, o mesmo da simulação (a ponte o repassa em cada ponto).
+const REACH_M: float = InteractionService.INTERACT_REACH_M
 
 
 func _point(id: String, x: float, z: float) -> BridgeReplies.PointReply:
@@ -66,6 +67,13 @@ func test_skips_a_node_whose_point_the_bridge_did_not_list() -> void:
 	var chosen: Array[GatherPointerModel.Target] = _choose(points, nodes, Vector2.ZERO)
 	assert_eq(chosen.size(), 1, "o bem sem nenhum ponto conhecido não ganha linha")
 	assert_eq(chosen[0].poi_id, "p_known")
+
+
+func test_equally_near_nodes_keep_the_first_one() -> void:
+	var points: Array[BridgeReplies.PointReply] = [_point("p_first", 90.0, 100.0), _point("p_second", 110.0, 100.0)]
+	var nodes: Array[BridgePlayerGatheringReplies.GatherNodeEntry] = [_node("n_first", "p_first", WOOD, FULL), _node("n_second", "p_second", WOOD, FULL)]
+	var target: GatherPointerModel.Target = _choose(points, nodes, Vector2(100.0, 100.0))[0]
+	assert_eq(target.poi_id, "p_first", "a 10 m dos dois: fica o que veio primeiro (a escolha não pula de um lado a outro)")
 
 
 func test_empty_inputs_give_no_target() -> void:

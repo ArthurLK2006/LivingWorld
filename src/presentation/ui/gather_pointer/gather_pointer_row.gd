@@ -10,6 +10,11 @@ const GAP_PX: int = 8
 const MARGIN_PX: int = 7
 const FONT_PX: int = 18
 const RADIUS_PX: int = 10
+const BORDER_PX: int = 1
+## A espessura (px) do contorno escuro da seta.
+const ARROW_EDGE_PX: float = 1.5
+const ALPHA_SHOWN: float = 1.0
+const ALPHA_HIDDEN: float = 0.0
 ## A linha de um bem sem estoque fica mais apagada.
 const DIMMED_ALPHA: float = 0.6
 ## Cores [HIP] da paleta do visual B (barra azul-petróleo, cobre, ouro e creme): a seta já nasce afinada com as telas novas.
@@ -51,7 +56,7 @@ class Arrow:
 		draw_set_transform(size * 0.5, angle, Vector2.ONE)
 		draw_colored_polygon(corners, GatherPointerRow.COLOR_ARROW)
 		corners.append(corners[0])
-		draw_polyline(corners, GatherPointerRow.COLOR_ARROW_EDGE, 1.5, true)
+		draw_polyline(corners, GatherPointerRow.COLOR_ARROW_EDGE, GatherPointerRow.ARROW_EDGE_PX, true)
 
 
 func _init() -> void:
@@ -59,7 +64,7 @@ func _init() -> void:
 	var back: StyleBoxFlat = StyleBoxFlat.new()
 	back.bg_color = COLOR_BACK
 	back.border_color = COLOR_EDGE
-	back.set_border_width_all(1)
+	back.set_border_width_all(BORDER_PX)
 	back.set_corner_radius_all(RADIUS_PX)
 	back.set_content_margin_all(MARGIN_PX)
 	add_theme_stylebox_override(&"panel", back)
@@ -88,13 +93,13 @@ func show_target(next: GatherPointerModel.Target, display_name: String) -> void:
 	if icon.icon_id != next.good_id:
 		icon.icon_id = next.good_id
 	name_label.text = display_name
-	modulate.a = 1.0 if next.has_stock else DIMMED_ALPHA
+	modulate.a = ALPHA_SHOWN if next.has_stock else DIMMED_ALPHA
 
 
 ## O que muda a cada quadro: o giro da seta, o texto da distância e, chegando ao ponto (`is_here`), a seta some (o espaço dela fica).
 func show_state(angle: float, distance_text: String, is_here: bool) -> void:
 	arrow.angle = angle
-	arrow.self_modulate.a = 0.0 if is_here else 1.0
+	arrow.self_modulate.a = ALPHA_HIDDEN if is_here else ALPHA_SHOWN
 	distance_label.text = distance_text
 
 
