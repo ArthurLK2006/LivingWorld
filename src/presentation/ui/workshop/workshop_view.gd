@@ -23,6 +23,7 @@ const KEY_TIER: String = "ui.craft.tier.%s"
 const KEY_MATERIAL: String = "ui.craft.material"
 const KEY_DURATION: String = "ui.craft.duration"
 const KEY_QUALITY: String = "ui.craft.quality"
+const KEY_OUTPUT: String = "ui.craft.output"
 const KEY_MAKE: String = "ui.craft.make"
 const KEY_LOCKED: String = "ui.craft.locked"
 const KEY_LOCKED_INSTRUCTOR: String = "ui.craft.locked_instructor"
@@ -38,6 +39,7 @@ const KEY_UNAVAILABLE: String = "ui.craft.unavailable"
 const KEY_CLOSE: String = "ui.craft.close"
 const KEY_HINTS: String = "ui.craft.hints"
 const KEY_FINISHED_PLAIN: String = "craft.finished_plain"
+const KEY_FINISHED_GOOD: String = "craft.finished_good"
 const KEY_ITEM_NAME: String = "item.%s.name"
 const KEY_QUALITY_TIER: String = "quality_tier.%s.name"
 const KEY_GOOD_NAME: String = "good.%s.name"
@@ -201,10 +203,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## O texto da conclusão: o da resposta (recusa) ou, no sucesso, "Você fabricou: Espada (Comum)." com o item e o patamar da instância mais nova da definição (sem ela, só o item).
+## O texto da conclusão: o da resposta (recusa) ou, no sucesso, "Você fabricou: Espada (Comum)." com o item e o patamar da instância mais nova da definição (sem ela, só o item); na receita de BEM (a resposta traz `output_good_id`), "Você fabricou: 3 × Metal." com a quantidade e o bem de saída.
 func _finish_text(reply: BridgePlayerCraftingReplies.FinishCraftReply) -> String:
 	if not reply.result.ok:
 		return _texts.get_text(reply.text_key)
+	if not reply.output_good_id.is_empty():
+		return _texts.get_text(KEY_FINISHED_GOOD, {"quantity": reply.output_quantity, "good": _good_name(reply.output_good_id)})
 	var crafted: WorkshopViewModel.ItemRow = _model.newest_item(reply.item_def_id)
 	if crafted == null:
 		return _texts.get_text(KEY_FINISHED_PLAIN, {"item": _item_name(reply.item_def_id)})
@@ -249,7 +253,7 @@ func _show() -> void:
 	_layout.bar.visible = is_active
 	_layout.remaining.visible = is_active and not _model.is_done()
 	if is_active:
-		_layout.progress.text = _texts.get_text(KEY_PROGRESS, {"item": _item_name(_model.item_def_id()), "percent": _model.percent()})
+		_layout.progress.text = _texts.get_text(KEY_PROGRESS, {"item": _session_name(), "percent": _model.percent()})
 		_layout.bar.value = _model.progress()
 		var remaining_key: String = KEY_REMAINING_ONE if _model.remaining_minutes() == 1 else KEY_REMAINING
 		_layout.remaining.text = _texts.get_text(remaining_key, {"minutes": _model.remaining_minutes()})
@@ -283,7 +287,7 @@ func _show_recipes() -> void:
 			nodes.make_button.text = _texts.get_text(KEY_MAKE)
 			nodes.make_button.pressed.connect(start_craft.bind(recipe.recipe_id))
 			_rows[recipe.recipe_id] = nodes
-		nodes.name_label.text = _item_name(recipe.item_def_id)
+		nodes.name_label.text = _good_name(recipe.output_good_id) if recipe.produces_good() else _item_name(recipe.item_def_id)
 		nodes.details_label.text = _details_text(recipe)
 		nodes.hint_label.visible = not recipe.is_known
 		if not recipe.is_known:
@@ -291,12 +295,15 @@ func _show_recipes() -> void:
 		nodes.make_button.disabled = not recipe.is_known or not can_make
 
 
-## "Metal 3 (você tem 6) · 20 min · Qualidade: Comum (30)": só chaves de texto e o separador.
+## "Metal 3 (você tem 6) · 20 min · Qualidade: Comum (30)" na receita de item; na de BEM (que não tem qualidade) a linha de saída no lugar dela: "Minério 6 (você tem 6) · 15 min · Produz: 3 × Metal". Só chaves de texto e o separador.
 func _details_text(recipe: WorkshopViewModel.RecipeRow) -> String:
 	var parts: PackedStringArray = []
-	parts.append(_texts.get_text(KEY_MATERIAL, {"good": _texts.get_text(KEY_GOOD_NAME % recipe.good_id), "quantity": recipe.quantity, "held": recipe.held}))
+	parts.append(_texts.get_text(KEY_MATERIAL, {"good": _good_name(recipe.good_id), "quantity": recipe.quantity, "held": recipe.held}))
 	parts.append(_texts.get_text(KEY_DURATION, {"minutes": recipe.duration_minutes}))
-	parts.append(_texts.get_text(KEY_QUALITY, {"tier": _tier_name(recipe.quality_tier_preview), "value": recipe.quality_preview}))
+	if recipe.produces_good():
+		parts.append(_texts.get_text(KEY_OUTPUT, {"quantity": recipe.output_quantity, "good": _good_name(recipe.output_good_id)}))
+	else:
+		parts.append(_texts.get_text(KEY_QUALITY, {"tier": _tier_name(recipe.quality_tier_preview), "value": recipe.quality_preview}))
 	return DETAIL_SEPARATOR.join(parts)
 
 
@@ -319,6 +326,17 @@ func _pack_text() -> String:
 
 func _item_name(def_id: String) -> String:
 	return _texts.get_text(KEY_ITEM_NAME % def_id)
+
+
+func _good_name(good_id: String) -> String:
+	return _texts.get_text(KEY_GOOD_NAME % good_id)
+
+
+## O nome do que a sessão em curso entrega: o do bem de saída na sessão de BEM e o do item na de item.
+func _session_name() -> String:
+	if not _model.output_good_id().is_empty():
+		return _good_name(_model.output_good_id())
+	return _item_name(_model.item_def_id())
 
 
 func _tier_name(tier_id: String) -> String:

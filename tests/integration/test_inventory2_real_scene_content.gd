@@ -117,7 +117,8 @@ func test_every_item_and_good_has_an_icon_and_every_polygon_is_drawable() -> voi
 	await _enter()
 	for path: String in [ITEMS_PATH, GOODS_PATH]:
 		for record: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(path)):
-			assert_true(Inventory2Icon.SHAPES.has(str(record["id"])), "Ícone de %s." % record["id"])
+			var figure_id: String = str(record["id"])
+			assert_true(Inventory2Icon.SHAPES.has(figure_id) or not Inventory2Icon.image_path(figure_id).is_empty(), "Figura de %s: a imagem ou, sem ela, a forma desenhada." % figure_id)
 	for icon_id: String in Inventory2Icon.SHAPES:
 		for shape: Array in Inventory2Icon.SHAPES[icon_id]:
 			var numbers: Array = shape[1]
