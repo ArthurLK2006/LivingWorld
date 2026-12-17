@@ -230,3 +230,9 @@ Arquivos gerados pelo próprio projeto (não são pacote baixado), em `assets/ch
 | `armaduras/homem/hair.glb` | 111172 | `174c4a841f3f0f93cbc565454d2358c3972073f8a6555395755c34f9eb8d6e77` |
 
 Pasta `armaduras/` com a leve: 14357406 bytes em 45 arquivos. O teto próprio do teste passa de 12 para 14 MiB, aceito por Arthur em 15/12/2026 ("Sim, publicar"); o teto de 20 MiB (só a Quaternius) não muda.
+
+- **Jazida de bronze (`poi_ore_b`):** modelo do ponto de coleta do minério de bronze, para `assets/world/jazidas/` (fora de `assets/characters/lwae/`; a tabela traz o caminho completo). Aceito por Arthur em 16/12/2026 ("Aceitar a família"; relato da lw-arte). Obra própria: geometria gerada por script do projeto (a engine LWAE, fora do repositório) e exportada pelo Blender 5.3 (exportador glTF); rochas e pepitas calculadas no próprio script, com as cores do projeto em cor por vértice (`COLOR_0`), sem textura nem imagem; sem modelo, textura, fonte nem HDRI de terceiros. As imagens de referência que Arthur enviou serviram só de guia de estilo e ficam fora do repositório: nada delas foi copiado, traçado nem importado. 780 triângulos em dois nós: `deposit_ore_bronze` (764) e `deposit_ore_bronze_base`, o disco de terra (16). As jazidas de ferro e de pedra ficam fora por ora; cada uma ganha a sua linha quando entrar.
+
+| Arquivo | Bytes | SHA-256 |
+|---|---|---|
+| `assets/world/jazidas/deposit_ore_bronze.glb` | 52908 | `bfd7b063f896838c771bc99cf2af4846d25799745f6db9105469f07c0ff7ec2d` |
