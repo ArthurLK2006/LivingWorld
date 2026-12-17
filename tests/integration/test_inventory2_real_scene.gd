@@ -228,7 +228,7 @@ func test_layout_fits_every_resolution_in_the_worst_case() -> void:
 		var left: float = UiProbe.screen_rect(_node("Inv2LeftPage")).size.x
 		var right: float = UiProbe.screen_rect(_node("Inv2RightPage")).size.x
 		if size.x >= RATIO_FROM_WIDTH:
-			assert_almost_eq(left / (left + right), Inventory2Layout.LEFT_STRETCH / (Inventory2Layout.LEFT_STRETCH + Inventory2Layout.RIGHT_STRETCH), RATIO_TOLERANCE, "As duas páginas dividem a largura pela razão do desenho do estilo B em %s: %s e %s." % [size, left, right])
+			assert_almost_eq(left / (left + right), LEFT_PAGE_SHARE, RATIO_TOLERANCE, "As duas páginas dividem a largura pela razão do desenho do estilo B em %s: %s e %s." % [size, left, right])
 		gut.p("MEDIDA %s: grade %s, prévia %s, o conteúdo pede %s (equipamento %s, mochila %s)" % [size, UiProbe.screen_rect(_node("Inv2Scroll")), UiProbe.screen_rect(_node("Inv2Preview")), needed, _node("Inv2LeftPage").get_combined_minimum_size(), _node("Inv2RightPage").get_combined_minimum_size()])
 
 

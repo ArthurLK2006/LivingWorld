@@ -332,9 +332,9 @@ func test_a_paused_clock_disables_the_buttons_and_sends_nothing() -> void:
 	assert_eq(_missing_texts(), [])
 	assert_true(_bridge.request_pause(false).ok)
 	_view.refresh()
-	for item_id: int in [sword, armor]:
-		_view.select("item_%d" % item_id)
-		assert_false(_action().disabled, "Andando, os dois botões voltam.")
+	for row: Array in [[sword, "ui.inventory2.equip"], [armor, "ui.inventory2.unequip"]]:
+		_view.select("item_%d" % row[0])
+		assert_eq([_action().text, _action().disabled], [_texts.get_text(row[1]), false], "Andando, Equipar (a solta) e Desequipar (a vestida) voltam, ativos.")
 	assert_eq(_result(), "", "E o aviso some.")
 
 
@@ -446,7 +446,8 @@ func test_the_focus_goes_to_an_entry_and_survives_a_rebuild() -> void:
 	_view.open()
 	await _settle()
 	var focused: Control = _port.gui_get_focus_owner()
-	assert_true(focused != null and String(focused.name).begins_with("Inv2Entry_"), "O foco abre numa entrada.")
+	var first: Node = _node("Inv2Grid").get_children().filter(func(child: Node) -> bool: return child is Button)[0]
+	assert_eq(focused, first, "O foco abre na primeira entrada da mochila.")
 	_tile(heavy).grab_focus()
 	assert_true(_bridge.request_equip(_actor_id, light).result.ok, "Por trás da tela, a leve é equipada: a tela refaz.")
 	_view.refresh()

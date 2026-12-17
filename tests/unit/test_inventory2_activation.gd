@@ -204,7 +204,7 @@ func test_the_keypad_enter_equips_too() -> void:
 	assert_eq(_slot_of(sword), "weapon", "O Enter do teclado numérico equipa.")
 
 
-## O estilo B (a imagem de Arthur de 15/12) não tem a barra de dicas de teclas no pé: ele joga no computador e as teclas já são as do jogo. O texto de dicas que o painel herdado escreve vai para um rótulo escondido.
+## O estilo B (a imagem de Arthur de 15/12) não tem a barra de dicas de teclas no pé: ele joga no computador e as teclas já são as do jogo.
 func test_the_foot_of_the_window_has_no_hint_bar() -> void:
 	var view: Inventory2View = await _open_in()
 	assert_null(view.find_child("Inv2Hints", true, false), "Sem a barra de dicas: nenhuma plaquinha de tecla no pé da janela.")

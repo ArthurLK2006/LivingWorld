@@ -11,9 +11,11 @@ const WIDTH_SETTING: String = "display/window/size/viewport_width"
 const HEIGHT_SETTING: String = "display/window/size/viewport_height"
 ## A primeira mal comporta o tamanho mínimo da janela (`Inventory2Window.MIN_SIZE` mais a folga de cada lado); a segunda é a base do jogo.
 const SIZES: Array[Vector2i] = [Vector2i(920, 590), Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1920, 1080)]
-## As duas páginas do livro têm a mesma largura (conferido da base para cima).
+## A razão das larguras das duas páginas é conferida da largura de base para cima.
 const RATIO_FROM_WIDTH: int = 1152
 const RATIO_TOLERANCE: float = 0.01
+## A parte da largura que é da página da esquerda (o equipamento), no desenho do estilo B: 45,5%, contra 54,5% da mochila.
+const LEFT_PAGE_SHARE: float = 0.455
 const SETTLEMENTS: Array[String] = ["test_settlement_a", "test_settlement_b", "test_settlement_c"]
 const SWORD: String = "item_sword"
 const LIGHT: String = "item_armor_light"

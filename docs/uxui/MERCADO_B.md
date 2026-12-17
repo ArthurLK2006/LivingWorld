@@ -38,7 +38,7 @@ Só o que a ponte já devolve: `peek_economy_markets` (preço, estoque, falta, c
 [LIM] Sem janela não há pixel: cor, contraste e desenho só pela prévia desenhada; nada foi visto numa janela real.
 
 ## Teste existente alterado (AGENTS 9.5): aguarda aprovação de Arthur
-`tests/integration/test_player_journey.gd` (+11 linhas): a jornada compra e vende pelos nós da tela de hoje (tabela, quantidade, Comprar), que a tela nova não tem. Ele passa a ligar `LW_MARKET_CLASSIC=1` no preparo e a devolver a variável no fim, como já faz com `LW_INVENTORY_CLASSIC`; a tela nova tem teste próprio. Alternativa, sem tocar no teste: o padrão do `main` continua a tela de hoje e a variável liga a nova.
+`tests/integration/test_player_journey.gd` (+11 linhas): a jornada compra e vende pelos nós da tela de hoje (tabela, quantidade, Comprar), que a tela nova não tem. Ele passa a ligar `LW_MARKET_CLASSIC=1` no preparo e a devolver a variável no fim; a tela nova tem teste próprio. Alternativa, sem tocar no teste: o padrão do `main` continua a tela de hoje e a variável liga a nova.
 
 ## Tamanho do PR (AGENTS 5.2)
 Passa do teto de ~300 linhas e ~8 arquivos: 6 arquivos de código (cerca de 1.100 linhas; o maior, a tela, tem 299 e 228 efetivas) e 7 de teste (cerca de 1.200; o da cena é o maior, com 405 linhas efetivas, dentro da tolerância de 1,5× do AGENTS 5.2), mais as 16 chaves de texto e a ligação de 7 linhas no mundo. Não dá para dividir sem deixar a tela quebrada no meio: a tela, a linha, a barra de pedido, o modelo, o apresentador e o layout dividem um só contrato.

@@ -135,9 +135,27 @@ func test_the_places_are_cards_with_the_piece_name_a_silhouette_when_empty_and_s
 			assert_gt(card.size.x, card.size.y, "Mais largo que alto: %s em %s." % [slot, size])
 			for part: String in ["Inv2SlotName_", "Inv2SlotIcon_"]:
 				assert_true(UiProbe.screen_rect(card).grow(UiProbe.SLACK_PX).encloses(UiProbe.screen_rect(_node(view, part + slot))), "%s dentro do cartão em %s: %s." % [part + slot, size, slot])
+			_assert_place(view, slot, sword_name)
 		gut.p("MEDIDA %s: cartão %s" % [size, plate.size])
 		view.unequip("weapon")
 		view.get_parent().free()
+
+
+## O que cada um dos oito lugares diz: a arma, com a espada (o nome da peça); o tronco, vazio; os demais, ainda fechados. Cada um com o nome do lugar e a silhueta dele.
+func _assert_place(view: Inventory2View, slot: String, sword_name: String) -> void:
+	var card: Button = _node(view, "Inv2Slot_" + slot) as Button
+	var title: Label = _node(view, "Inv2SlotName_" + slot) as Label
+	var state: Label = _node(view, "Inv2SlotState_" + slot) as Label
+	var art: Inventory2Icon = _node(view, "Inv2SlotIcon_" + slot) as Inventory2Icon
+	var place: String = _word("slot_short.armor" if slot == "armor" else "slot." + slot)
+	if slot == "weapon":
+		assert_eq([card.disabled, title.text, state.visible, card.tooltip_text], [false, sword_name, false, "%s: %s" % [place, sword_name]], "%s com peça." % slot)
+		return
+	var is_closed: bool = slot != "armor"
+	var said: String = _word("slot_closed" if is_closed else "slot_empty")
+	var hint: String = _word("slot_unavailable" if is_closed else "slot_empty")
+	assert_eq([card.disabled, card.text, title.text, state.text, state.visible, card.tooltip_text], [is_closed, "", place, said, true, hint], "%s: o nome do lugar e o que ele diz." % slot)
+	assert_eq([art.visible, art.icon_id, art.modulate.a < 1.0], [true, "slot_" + slot, is_closed], "%s: a silhueta do lugar, apagada só no fechado." % slot)
 
 
 func test_the_card_compares_only_a_piece_that_is_not_worn() -> void:
