@@ -1,0 +1,28 @@
+{
+	"version": 1,
+	"characters": [
+		{
+			"id": "guerreira",
+			"body": {"id": "lwae_guerreira", "gender": "female", "head_scene": "res://assets/characters/lwae/guerreira/head.glb"},
+			"hair": {"id": "guerreira_cabelo", "gender": "female", "scene": "res://assets/characters/lwae/guerreira/hair.glb"},
+			"eyebrow": {"id": "guerreira_sobrancelhas", "gender": "female", "scene": "res://assets/characters/lwae/guerreira/eyebrow.glb"},
+			"unarmored": {
+				"id": "guerreira",
+				"gender": "female",
+				"parts": {
+					"torso_arms": "res://assets/characters/lwae/guerreira/torso_arms.glb",
+					"legs": "res://assets/characters/lwae/guerreira/legs.glb",
+					"boots": "res://assets/characters/lwae/guerreira/boots.glb",
+					"extras": []
+				}
+			},
+			"armors": [
+				{"id": "item_armor_light", "outfit": "armadura_bronze_leve_mulher", "hides": []},
+				{"id": "item_armor_heavy", "outfit": "armadura_bronze_mulher", "hides": ["hair"]}
+			]
+		}
+	],
+	"weapons": [
+		{"id": "item_sword", "scene": "res://assets/characters/lwae/guerreira/espada_larga.glb", "attach": "res://assets/characters/lwae/guerreira/espada_larga.attach.json"}
+	]
+}
