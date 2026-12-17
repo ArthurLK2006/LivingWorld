@@ -10,8 +10,8 @@ func test_the_window_floats_over_the_world_and_the_x_closes_it() -> void:
 	assert_lt(veil.color.a, 1.0, "O véu deixa o mundo aparecer por baixo.")
 	var window: Rect2 = UiProbe.screen_rect(_node("Inv2Window"))
 	assert_true(window.position.x > 0.0 and window.position.y > 0.0 and window.end.x < veil.size.x and window.end.y < veil.size.y, "Sobra mundo ao redor da janela: %s." % window)
-	assert_eq((_node("Inv2CloseTop") as Button).focus_mode, Control.FOCUS_NONE, "O ✕ não entra na ordem do Tab.")
-	await _click("Inv2CloseTop")
+	assert_ne((_node("Inv2Close") as Button).focus_mode, Control.FOCUS_NONE, "O ✕ é o único botão de fechar (o estilo B não tem o de baixo): entra na ordem do Tab.")
+	await _click("Inv2Close")
 	assert_false(_inventory.is_open(), "O ✕ fecha o painel.")
 
 

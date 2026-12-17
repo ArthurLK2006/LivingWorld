@@ -142,7 +142,7 @@ func capacity() -> int:
 	return _capacity
 
 
-## O dinheiro do jogador como a ponte o devolveu (zero se o modelo é inválido). Fora do `signature`: o painel atual não o mostra.
+## O dinheiro do jogador como a ponte o devolveu (zero se o modelo é inválido). Fora do `signature`: muda sem refazer os nós (o rodapé o escreve a cada leitura).
 func funds() -> int:
 	return _funds
 
@@ -152,7 +152,7 @@ func is_over_capacity() -> bool:
 	return _total_weight > _capacity
 
 
-## Um resumo do que o painel atual mostra, para a tela só refazer os nós quando algo mudou (um clique em andamento não perde o botão pela releitura periódica). Ficam fora o dinheiro e a categoria dos bens.
+## Um resumo do que a tela mostra, para ela só refazer os nós quando algo mudou (um clique em andamento não perde o botão pela releitura periódica). Ficam fora o dinheiro e a categoria dos bens.
 func signature() -> String:
 	var parts: Array = [_is_valid, _slots, _total_weight, _capacity]
 	for row: ItemRow in _items:
