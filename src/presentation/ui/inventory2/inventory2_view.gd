@@ -1,7 +1,6 @@
 class_name Inventory2View
 extends InventoryView
-## O Inventário 2.0, a mochila do jogo, no estilo B (`docs/uxui/DIRECAO_VISUAL_B.md`); o painel anterior (`InventoryView`) volta com `LW_INVENTORY_CLASSIC=1` (`MainWorldView`). Herda dele o comportamento (tecla, Esc, congelar, bloqueio, pausa, `equip` e `unequip` pela ponte e o mesmo `InventoryViewModel`) e troca só o que se vê.
-## Para o `open` herdado servir sem mudar o painel anterior, o `_layout` herdado recebe os dois nós que ele usa: o texto das dicas (aqui escondido) e o botão de fechar (o ✕ do alto).
+## O Livro do mercador (Inventário 2.0), a mochila do jogo, no estilo B (`docs/uxui/DIRECAO_VISUAL_B.md`). Herda da `InventoryView` o comportamento (tecla, Esc, parada, bloqueio, pausa, `equip` e `unequip` pela ponte e o mesmo `InventoryViewModel`) e é quem desenha: `_show` e `_focus_first` são os dele.
 
 const KEY: String = "ui.inventory2.%s"
 ## O desenho apagado de um slot que opera e está vazio.
@@ -35,6 +34,8 @@ var _query: String = ""
 var _as_list: bool = false
 var _selected: String = ""
 var _detail: Inventory2Detail
+## O resumo do que os nós mostram agora, para só refazê-los se mudar.
+var _shown: String = ""
 var _hidden_layers: Inventory2HiddenLayers = Inventory2HiddenLayers.new()
 ## Há cartões acesos pelo arrasto (a beirada verde): ao fim dele o `_show_slots` os apaga.
 var _drop_lit: bool = false
@@ -55,8 +56,6 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	add_child(root)
 	_nodes.build(root)
 	_detail = Inventory2Detail.new(_nodes.card, _texts)
-	_layout.hints = _nodes.hints
-	_layout.close_button = _nodes.close_button
 	root.resized.connect(_fit_window.bind(root))
 	_fit_window(root)
 	_write_fixed()

@@ -106,7 +106,6 @@ var weight_bar: Inventory2Bar
 var coins: Label
 var result: Label
 ## O `open` herdado escreve o texto das dicas num rótulo: este fica escondido (o estilo B não tem a barra de dicas).
-var hints: Label
 ## Os botões das entradas de agora, pela chave da entrada.
 var tiles: Dictionary[String, Button] = {}
 ## Do livro-razão: o título da esquerda, os cabeçalhos de coluna (por coluna) e o "Vestindo agora".
@@ -438,8 +437,6 @@ func _build_bottom(column: Node) -> void:
 	var lines: VBoxContainer = Inventory2Nodes.add(bottom, VBoxContainer.new(), "Inv2Lines") as VBoxContainer
 	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	result = Inventory2Nodes.wrapped(lines, "Inv2Result", Inventory2Theme.ON_COVER)
-	hints = Inventory2Nodes.wrapped(lines, "Inv2HintsSink", Inventory2Theme.MUTED)
-	hints.visible = false
 
 
 func _slot_column(parent: Node, node_name: String, names: Array[String]) -> void:

@@ -1,19 +1,13 @@
 extends Inventory2SceneBase
-## O Livro do mercador na CENA PRINCIPAL REAL: o que ele FAZ (padrão e painel anterior, equipar, filtros, pausa, tamanhos da janela). Montagem em `support/inventory2_scene_base.gd`.
+## O Livro do mercador na CENA PRINCIPAL REAL: o que ele FAZ (é a mochila do jogo, equipar e trocar por clique, filtros, pausa, pior caso pelo teclado, tamanhos da janela). Montagem em `support/inventory2_scene_base.gd`.
+
+const ACTION_NEXT: StringName = &"ui_focus_next"
 
 
-func test_without_the_variable_the_book_is_the_backpack_of_the_game() -> void:
+func test_the_book_is_the_backpack_of_the_game() -> void:
 	await _enter()
-	assert_true(_inventory is Inventory2View, "Sem variável nenhuma, o Livro do mercador.")
-	assert_null(_node(InventoryLayout.PANEL_NAME))
+	assert_true(_inventory is Inventory2View, "O Livro do mercador é a mochila do jogo.")
 	assert_not_null(_node("Inv2Back"))
-
-
-func test_the_classic_variable_brings_the_previous_panel_back() -> void:
-	await _enter(true)
-	assert_false(_inventory is Inventory2View, "Com a variável, o painel anterior.")
-	assert_not_null(_node(InventoryLayout.PANEL_NAME))
-	assert_null(_node("Inv2Back"))
 
 
 func test_equip_and_unequip_by_click_change_the_simulation() -> void:
@@ -35,6 +29,81 @@ func test_equip_and_unequip_by_click_change_the_simulation() -> void:
 	assert_eq(_slot_of(sword), "", "Desequipar pelo V2 muda o character.")
 	await _click("Inv2Close")
 	assert_false(_inventory.is_open())
+
+
+## Portado de `test_inventory_real_scene` (o painel anterior saiu do jogo): trocar por CLIQUE e desequipar só a peça daquele lugar.
+func test_real_clicks_swap_the_armor_and_unequip_only_that_place() -> void:
+	await _enter()
+	var sword: int = _first(SWORD)
+	var light: int = _first(LIGHT)
+	var heavy: int = _create(HEAVY)
+	assert_eq([_slot_of(sword), _slot_of(light), _slot_of(heavy)], ["", "", ""], "As três peças começam na mochila.")
+	await _open()
+	await _click("Inv2Entry_item_%d" % light)
+	await _click("Inv2Action")
+	assert_eq(_slot_of(light), "armor", "Clicar Equipar veste a armadura leve.")
+	await _click("Inv2Entry_item_%d" % heavy)
+	await _click("Inv2Action")
+	assert_eq([_slot_of(heavy), _slot_of(light)], ["armor", ""], "Com o lugar ocupado, o clique troca.")
+	await _click("Inv2Entry_item_%d" % sword)
+	await _click("Inv2Action")
+	assert_eq(_slot_of(sword), "weapon")
+	_assert_clean_layout("dois lugares ocupados, depois dos cliques")
+	await _click("Inv2Slot_weapon")
+	await _click("Inv2Action")
+	assert_eq([_slot_of(sword), _slot_of(heavy)], ["", "armor"], "Desequipar devolve só a peça daquele lugar.")
+	assert_eq((_node("Inv2Slot_weapon") as Button).tooltip_text, _texts.get_text("ui.inventory2.slot_empty"), "E o lugar volta a vazio.")
+	assert_true(_inventory.is_open())
+	await _click("Inv2Close")
+	assert_false(_inventory.is_open(), "Clicar no ✕ fecha.")
+
+
+## Portado de `test_inventory_real_scene`: no pior caso (um de cada bem e peças até a capacidade) toda peça se alcança pelo teclado à vista, a releitura devolve o foco à mesma entrada e os cliques valem.
+func test_worst_case_every_piece_is_reachable_by_keyboard_and_stays_in_view() -> void:
+	await _enter()
+	_give_every_good()
+	while _carried_weight() + SWORD_WEIGHT <= CAPACITY:
+		_create(SWORD)
+	assert_between(_carried_weight(), CAPACITY - SWORD_WEIGHT + 1, CAPACITY, "Peso carregado junto da capacidade.")
+	var pieces: Array[ItemView] = _host.character.peek_inventory(_actor_id).items
+	assert_gt(pieces.size(), 5, "Várias peças.")
+	await _open()
+	assert_eq(_listed().size(), pieces.size() + _good_weights.size(), "Uma entrada por peça e por bem.")
+	_assert_clean_layout("pior caso, nada vestido")
+	var reached: Dictionary[String, bool] = {}
+	for step: int in 2 * (_listed().size() + 40):
+		_press(ACTION_NEXT)
+		await _settle()
+		var focused: Control = get_viewport().gui_get_focus_owner()
+		if focused != null and String(focused.name).begins_with("Inv2Entry_item_") and UiProbe.is_fully_in_view(focused):
+			reached[String(focused.name)] = true
+	var hidden: Array[String] = []
+	for piece: ItemView in pieces:
+		if not reached.has("Inv2Entry_item_%d" % piece.item_id):
+			hidden.append("Inv2Entry_item_%d" % piece.item_id)
+	assert_eq(hidden.size(), 0, "Toda peça fica à vista ao receber o foco do teclado; faltam %s." % str(hidden))
+	var last_name: String = "Inv2Entry_item_%d" % pieces.back().item_id
+	(_node(last_name) as Button).grab_focus()
+	await _settle()
+	var market_id: int = _host.economy.peek_market_of(SETTLEMENTS[0]).market_id
+	assert_true(_host.economy.request_transfer_goods(market_id, _actor_id, "bread", 1).ok, "Mais um pão: a releitura refaz as entradas.")
+	_goods_weight += 1
+	_inventory.refresh()
+	await _settle()
+	var again: Control = get_viewport().gui_get_focus_owner()
+	assert_eq(String(again.name) if again != null else "", last_name, "A releitura devolve o foco à mesma entrada.")
+	assert_true(again != null and UiProbe.is_fully_in_view(again), "E ela continua à vista depois de refeitas as entradas.")
+	var sword: int = _first(SWORD)
+	var light: int = _first(LIGHT)
+	for item_id: int in [light, sword]:
+		(_node("Inv2Entry_item_%d" % item_id) as Button).grab_focus()
+		await _settle()
+		await _click("Inv2Entry_item_%d" % item_id)
+		await _click("Inv2Action")
+	assert_eq([_slot_of(sword), _slot_of(light)], ["weapon", "armor"], "Os cliques valem também no pior caso.")
+	_assert_clean_layout("pior caso, dois lugares ocupados e a linha de resultado")
+	await _click("Inv2Close")
+	assert_false(_inventory.is_open(), "O ✕ continua à vista e clicável.")
 
 
 func test_unavailable_slots_and_tabs_have_no_enabled_action() -> void:

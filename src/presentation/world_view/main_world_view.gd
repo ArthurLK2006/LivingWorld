@@ -21,8 +21,6 @@ const WORKSHOP_VIEW_NAME: String = "WorkshopView"
 ## A oficina do jogo é o quadro de receitas (`Workshop2View`); só com esta variável de ambiente em "1" volta o painel anterior (`WorkshopView`).
 const WORKSHOP_CLASSIC_ENV: String = "LW_WORKSHOP_CLASSIC"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
-## A mochila do jogo é o Livro do mercador (`Inventory2View`); só com esta variável de ambiente em "1" volta o painel anterior (`InventoryView`).
-const INVENTORY_CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
 ## O mercado do jogo é a tela no estilo B (`Market2View`); só com esta variável de ambiente em "1" volta a tela anterior (`MarketView`).
 const MARKET_CLASSIC_ENV: String = "LW_MARKET_CLASSIC"
 
@@ -53,7 +51,7 @@ var _gather_view: GatherView
 ## A interface da oficina (LW-148 T6), criada em código como a da coleta: só existe se o jogador nasceu; a tecla `interact` perto da oficina a aciona pela `InteractionView`.
 var _workshop_view: WorkshopView
 ## A interface da mochila e do equipamento (LW-148b, parte 2), criada em código como a da oficina: só existe se o jogador nasceu; a tecla `inventory_toggle` a abre e fecha (ela mesma lê a tecla, sem passar pela `InteractionView`).
-var _inventory_view: InventoryView
+var _inventory_view: Inventory2View
 ## O painel de depuração de NPC (LW-082g): só existe em build de desenvolvimento (nulo fora dele).
 var _npc_inspector: NpcInspectorPanel
 ## O painel de depuração da economia (LW-108d): só existe em build de desenvolvimento (nulo fora dele).
@@ -196,10 +194,7 @@ func _setup_workshop_view(bridge: SimBridge) -> void:
 ## A interface da mochila e do equipamento (LW-148b, parte 2): no padrão da oficina, o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então o inventário ABERTO impede abrir o mercado e a oficina. No sentido contrário, o mercado e a oficina ABERTOS bloqueiam o inventário (a tecla do inventário não abre por cima): a oficina pelos sinais dela, o mercado por `_open_market` (a `MarketView` só emite `closed`).
 ## `setup` que falha: a tela é descartada e a cena segue sem ela.
 func _setup_inventory_view(bridge: SimBridge) -> void:
-	if OS.get_environment(INVENTORY_CLASSIC_ENV) == "1":
-		_inventory_view = InventoryView.new()
-	else:
-		_inventory_view = Inventory2View.new()
+	_inventory_view = Inventory2View.new()
 	_inventory_view.name = INVENTORY_VIEW_NAME
 	add_child(_inventory_view)
 	var frozen: Array[Node] = [_player, _camera]

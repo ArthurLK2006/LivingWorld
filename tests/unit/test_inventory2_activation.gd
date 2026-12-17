@@ -208,7 +208,6 @@ func test_the_keypad_enter_equips_too() -> void:
 func test_the_foot_of_the_window_has_no_hint_bar() -> void:
 	var view: Inventory2View = await _open_in()
 	assert_null(view.find_child("Inv2Hints", true, false), "Sem a barra de dicas: nenhuma plaquinha de tecla no pé da janela.")
-	assert_false((_node(view, "Inv2HintsSink") as Label).visible, "O texto do painel atual fica escondido.")
 
 
 func test_enter_on_a_good_only_chooses_it() -> void:

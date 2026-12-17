@@ -1,14 +1,12 @@
 class_name Inventory2SceneBase
 extends GutTest
 ## A montagem e os auxiliares comuns aos testes do Livro do mercador na cena real (não é um teste: sem o prefixo `test_`).
-## O Livro do mercador (Inventário 2.0), a mochila do jogo (`LW_INVENTORY_CLASSIC=1` traz o painel anterior), na CENA PRINCIPAL REAL, sem janela, no padrão de test_inventory_real_scene.gd: jogo novo num host próprio, teclas do InputMap e mouse pelo viewport.
+## O Livro do mercador (Inventário 2.0), a mochila do jogo, na CENA PRINCIPAL REAL, sem janela: jogo novo num host próprio, teclas do InputMap e mouse pelo viewport.
 ## [LIM] Sem janela não há pixel: desenho, cor e contraste não são conferidos.
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
 const GOODS_PATH: String = "res://data/economy/goods.json"
 const ITEMS_PATH: String = "res://data/character/items.json"
-## A variável que traz de volta o painel anterior (`main_world_view.gd`); sem ela, o livro.
-const CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
 const WIDTH_SETTING: String = "display/window/size/viewport_width"
 const HEIGHT_SETTING: String = "display/window/size/viewport_height"
 ## A primeira mal comporta o tamanho mínimo da janela (`Inventory2Window.MIN_SIZE` mais a folga de cada lado); a segunda é a base do jogo.
@@ -30,8 +28,6 @@ const WINDOW_SETTLE_FRAMES: int = 3
 var _app: GameAppNode
 var _original_host: SimulationHostNode
 var _original_size: Vector2i
-var _had_env: bool = false
-var _old_env: String = ""
 var _host: SimulationHostNode
 var _main: Node
 var _inventory: InventoryView
@@ -53,8 +49,6 @@ func _virtual_for(size: Vector2i) -> Vector2:
 
 
 func before_each() -> void:
-	_had_env = OS.has_environment(CLASSIC_ENV)
-	_old_env = OS.get_environment(CLASSIC_ENV)
 	_texts = UiText.from_file(UiText.DEFAULT_PATH).texts
 	_app = get_node("/root/GameApp") as GameAppNode
 	_original_host = _app._host
@@ -72,10 +66,6 @@ func after_each() -> void:
 	remove_child(_main)
 	_main.free()
 	_main = null
-	if _had_env:
-		OS.set_environment(CLASSIC_ENV, _old_env)
-	else:
-		OS.unset_environment(CLASSIC_ENV)
 	get_tree().root.size = _original_size
 	_app.bind_host(_original_host)
 	_app._bridge = null
@@ -84,11 +74,7 @@ func after_each() -> void:
 	_host.free()
 
 
-func _enter(classic: bool = false) -> void:
-	if classic:
-		OS.set_environment(CLASSIC_ENV, "1")
-	else:
-		OS.unset_environment(CLASSIC_ENV)
+func _enter() -> void:
 	_main = (load(MAIN_SCENE) as PackedScene).instantiate()
 	add_child(_main)
 	var player: PlayerBody = _main.get_node("PlayerBody") as PlayerBody
