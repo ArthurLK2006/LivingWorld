@@ -2,7 +2,7 @@
 
 Origem, licença, tamanho e SHA-256 de **todo** arquivo versionado em `assets/ui/`. O teste `tests/unit/test_ui_assets_manifest.gd` falha se um arquivo ficar sem registro, mudar de conteúdo ou sumir. Os `.import` são gerados pelo Godot e não entram na tabela.
 
-Total: **23 arquivos, 3.040.063 bytes** (letras 1.798.333; imagens de itens 775.722; imagens da personagem 418.028; texturas 47.980).
+Total: **30 arquivos, 3.648.182 bytes** (letras 2.082.052; imagens de itens 1.100.122; imagens da personagem 418.028; texturas 47.980).
 
 ## 1. Letras
 
@@ -21,6 +21,12 @@ Download autorizado por Arthur em 07/12/2026 ("Autorizo"), só estes três arqui
 | `assets/ui/fontes/EBGaramond-Italic-wght.ttf` | 754468 | `bba2c4499c93c9612b90b9825d32b07da52fce2fe57562a1eb6b833553f93c4e` | OFL 1.1 |
 | `assets/ui/fontes/OFL-IMFellEnglishSC.txt` | 4359 | `8548dead93b1e3272e6f107452f8f3698627b21172b91f7b0fbd505c394bd6d2` | texto da licença |
 | `assets/ui/fontes/OFL-EBGaramond.txt` | 4398 | `0985066662eb755ed3683ae5482a81a9195b49ce3f7e165cc2388b3dbece7dd7` | texto da licença |
+| `assets/ui/fontes/Lora-wght.ttf` | 212196 | `822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7` | OFL 1.1 |
+| `assets/ui/fontes/Figtree-wght.ttf` | 62712 | `26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714` | OFL 1.1 |
+| `assets/ui/fontes/OFL-Lora.txt` | 4423 | `1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716` | texto da licença |
+| `assets/ui/fontes/OFL-Figtree.txt` | 4388 | `140d37233e7f3ce7313798befa9600893bcceaf41a55fa0fa5ad52f7f657a268` | texto da licença |
+
+**Letras da direção R3 (11/12/2026).** Download autorizado por Arthur ("Sim, baixe"), só estes dois arquivos de letra e os dois textos de licença, de `github.com/google/fonts`, commit `97b86ff6f36da243cc5de16185f9e82eebec2970` (pastas `ofl/lora/` e `ofl/figtree/`), idênticos aos de origem (SHA-1 de blob conferido). Só o nome do arquivo mudou (`[wght]` virou `-wght`). Lora: Copyright 2011 The Lora Project Authors, nome reservado "Lora". Figtree: Copyright 2022 The Figtree Project Authors. As quatro letras e os textos acima da R3 ficam no projeto; a IM Fell e a EB Garamond não são mais usadas pelo tema (não foram apagadas).
 
 ## 2. Imagens e texturas
 
@@ -28,6 +34,8 @@ Todas geradas **neste projeto**, por `tools/uxui/render_inventory_art.py` (Blend
 
 - **P (própria):** geometria e textura criadas pelo próprio script; não há fonte de terceiros.
 - **D (derivada):** renderização das peças da guerreira feitas pela frente de Arte (ART-13b), hoje no `main` em `assets/characters/lwae/guerreira/`. As imagens foram geradas a partir do commit `4ec831c1`, cujas peças (`.glb`) são idênticas às do `main` (conferido em 08/12/2026). Aquelas peças são obra do projeto sobre o corpo **CC0** da Quaternius Universal Base Characters e estão registradas em `docs/arte/MANIFESTO_LICENCAS.md`, seção 8.
+
+**Origem A (Arte), 15/12/2026:** as três miniaturas sem sufixo (`item_sword.png`, `item_armor_light.png`, `item_armor_heavy.png`, 512x512) vêm de `~/LivingWorld-ArtDirection/29_miniaturas/png/` (script `gerar.sh`), obra da frente de Arte gerada pela LWAE a partir dos modelos aprovados, sobre o corpo CC0 da Quaternius. Segundo a Arte, Arthur as aprovou em 15/12/2026 (relato dela, sem registro próprio ainda). Cópia sem alteração (mesmo SHA-256 da origem). O jogo usa `<id>.png` antes de `<id>_provisorio.png`; os três provisórios correspondentes continuam aqui: só se apaga arquivo com autorização escrita de Arthur.
 
 As imagens com `_provisorio` no nome são provisórias: valem até a Arte entregar as miniaturas oficiais e Arthur aprovar. **Nenhuma delas é arte oficial.** As duas texturas (`pergaminho.webp` e `couro.webp`) não levam o sufixo, mas têm o mesmo estatuto: provisórias, sem aceite visual de Arthur; nada no jogo as usa hoje.
 
@@ -49,6 +57,9 @@ As imagens com `_provisorio` no nome são provisórias: valem até a Arte entreg
 | `assets/ui/itens/item_sword_provisorio.png` | 45190 | `21eb65b95f112e4e4433888a4700b21f3140157079bc9926b0ef1e3f24c10af6` | D: `espada_larga.glb` |
 | `assets/ui/itens/item_armor_heavy_provisorio.png` | 64555 | `5884a39a5f955147ba13b86a05784a72db70fa7dd781aca76c02a44dc02af5f3` | D: `torso_arms.glb`, aparado |
 | `assets/ui/itens/item_armor_light_provisorio.png` | 61792 | `0025a797c402c030b7b7ceb32bb9994927aa15cdcdb16766ea3a2894ee03201c` | D: `torso_arms.glb`, aparado e recolorido em couro |
+| `assets/ui/itens/item_sword.png` | 42127 | `830c5d92cd9789e5d716fd19c967b87d946e1a717477c9c6208bfe70129a1292` | A: miniatura oficial da Arte (LWAE), `espada_larga.glb` |
+| `assets/ui/itens/item_armor_light.png` | 110878 | `e4e6a44b5fb7098968f9ae7c0704ebf2a4d0803a5800b9ec61be8c0960ddd2aa` | A: miniatura oficial da Arte (LWAE), armadura leve de bronze da mulher |
+| `assets/ui/itens/item_armor_heavy.png` | 171395 | `61bb81494d26faa43ba774e1310e31eac69c7017c8ac2ec5dc9f487881cb1dac` | A: miniatura oficial da Arte (LWAE), armadura pesada |
 | `assets/ui/personagem/guerreira_com_espada_provisorio.png` | 216576 | `93285f7d9c614f837089c6566b3db1be87d36149564d80bf1a3316e2e8d601a7` | D: as sete peças |
 | `assets/ui/personagem/guerreira_sem_espada_provisorio.png` | 201452 | `cf2db4bddd933f403ddd273ae70f3318e403e96904a3ae5685f02837a5f7b70a` | D: as seis peças do corpo |
 

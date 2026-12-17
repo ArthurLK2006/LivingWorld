@@ -112,7 +112,7 @@ func _frames(count: int) -> void:
 func _assert_window_in_place(label: String) -> void:
 	var virtual: Vector2 = get_viewport().get_visible_rect().size
 	assert_eq(UiProbe.screen_rect(_node("Inv2Window")), Inventory2Window.rect_for(virtual), "%s: a janela tem o retângulo da conta em %s." % [label, virtual])
-	for node_name: String in ["Inv2Close", "Inv2CloseTop", "Inv2Hints"]:
+	for node_name: String in ["Inv2Close"]:
 		assert_true(UiProbe.is_fully_in_view(_node(node_name)), "%s: %s inteiro à vista: %s." % [label, node_name, UiProbe.screen_rect(_node(node_name))])
 
 

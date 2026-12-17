@@ -2,10 +2,11 @@ extends GutTest
 ## A janela do Inventário 2.0 (`Inventory2Window`): só conta, sem nó. O que a tela real mostra é conferido em `test_inventory2_real_scene.gd`.
 
 const BASE: Vector2 = Vector2(1152.0, 648.0)
-const STUDY_SIZE: Vector2 = Vector2(1088.0, 596.0)
+## O tamanho a 1152 x 648 no estilo B (98% da largura e 97% da altura): quase a tela inteira, como na imagem de Arthur.
+const STUDY_SIZE: Vector2 = Vector2(1128.0, 628.0)
 const SCREENS: Array[Vector2] = [Vector2(1152.0, 648.0), Vector2(1280.0, 720.0), Vector2(1920.0, 1080.0), Vector2(2560.0, 1080.0), Vector2(3840.0, 2160.0), Vector2(1000.0, 600.0), Vector2(1000.0, 1000.0), Vector2(900.0, 580.0), Vector2(800.0, 600.0), Vector2(320.0, 240.0)]
-## Uma tela que mal comporta o tamanho mínimo da janela com a folga de cada lado: 900 x 570 mais 8 px por lado, e 4 px de sobra em cada eixo.
-const JUST_ENOUGH: Vector2 = Vector2(920.0, 590.0)
+## Uma tela que mal comporta o tamanho mínimo da janela com a folga de cada lado (900 x 570 mais 8 px por lado, e 1 px de sobra em cada eixo) e em que a fração da tela ainda dá MENOS que o mínimo.
+const JUST_ENOUGH: Vector2 = Vector2(917.0, 587.0)
 const SMALLER_THAN_THE_MARGINS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(10.0, 10.0), Vector2(16.0, 300.0)]
 const WIDTHS: Array[float] = [320.0, 640.0, 800.0, 1000.0, 1152.0, 1280.0, 1600.0, 1920.0, 2560.0, 3840.0]
 const FIXED_HEIGHT: float = 720.0
@@ -16,7 +17,7 @@ const CENTER_SLACK_PX: float = 0.5
 
 
 func test_base_screen_gets_the_size_of_the_study() -> void:
-	assert_eq(Inventory2Window.rect_for(BASE).size, STUDY_SIZE, "A 1152 x 648 a janela tem o tamanho do estudo B.")
+	assert_eq(Inventory2Window.rect_for(BASE).size, STUDY_SIZE, "A 1152 x 648 a janela tem o tamanho do estilo B.")
 
 
 func test_window_is_inside_the_screen_centered_and_keeps_its_margin() -> void:
@@ -46,7 +47,7 @@ func test_the_minimum_holds_whenever_the_screen_allows_it() -> void:
 func test_a_screen_just_big_enough_gets_exactly_the_minimum() -> void:
 	var rect: Rect2 = Inventory2Window.rect_for(JUST_ENOUGH)
 	assert_eq(rect.size, Inventory2Window.MIN_SIZE, "A fração da tela daria menos que o mínimo: vale o mínimo.")
-	assert_eq(rect.position, Vector2(10.0, 10.0), "Centralizada: sobram 20 px em cada eixo, metade de cada lado.")
+	assert_eq(rect.position, Vector2(8.0, 8.0), "Centralizada: sobra 1 px em cada eixo e o meio pixel cai para baixo, na folga mínima.")
 
 
 func test_a_screen_smaller_than_the_margins_gets_an_empty_window_never_a_negative_one() -> void:
