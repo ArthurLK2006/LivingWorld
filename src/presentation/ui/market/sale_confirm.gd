@@ -44,6 +44,7 @@ func build(parent: Control, texts: UiText) -> void:
 	_question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var row: Node = _add(column, HBoxContainer.new(), "SaleConfirmRow")
 	_yes = _button(row, "SaleConfirmYes", _texts.get_text(KEY_YES))
+	_yes.theme_type_variation = MarketTheme.ACTION
 	_back = _button(row, "SaleConfirmBack", _texts.get_text(KEY_BACK))
 	_trap_focus(_yes, _back)
 	_trap_focus(_back, _yes)

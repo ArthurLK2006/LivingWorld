@@ -57,7 +57,8 @@ func test_the_layout_writes_no_text_and_sets_no_theme_only_role_variations() -> 
 	for control: Control in _controls(_root):
 		assert_true(String(control.name).begins_with("Market"), "O nome '%s' é fixo e legível." % control.name)
 		assert_null(control.theme, "O nó '%s' não tem tema próprio." % control.name)
-		assert_true(control.theme_type_variation.is_empty() or MarketTheme.VARIATIONS.has(control.theme_type_variation), "'%s' só usa variações do MarketTheme." % control.name)
+		var allowed: Array[StringName] = MarketTheme.BUTTON_VARIATIONS if control is Button else MarketTheme.VARIATIONS
+		assert_true(control.theme_type_variation.is_empty() or allowed.has(control.theme_type_variation), "'%s' só usa variações do MarketTheme." % control.name)
 		assert_true(control.get("text") in [null, ""], "O nó '%s' nasce sem texto (ou nem tem a propriedade)." % control.name)
 	for column: int in MarketLayout.COLUMN_COUNT:
 		assert_eq(_layout.goods.get_column_title(column), "", "A coluna %d nasce sem título." % column)
@@ -93,10 +94,15 @@ func test_the_theme_defines_fonts_styleboxes_and_every_exposed_variation() -> vo
 		for item: StringName in styleboxes[type_name]:
 			assert_true(theme.has_stylebox(item, type_name), "%s tem a StyleBox '%s'." % [type_name, item])
 	for value: Variant in (load(MARKET_DIR.path_join("market_theme.gd")) as GDScript).get_script_constant_map().values():
-		assert_true(typeof(value) != TYPE_STRING_NAME or MarketTheme.VARIATIONS.has(value), "Toda constante de variação está em VARIATIONS.")
+		assert_true(typeof(value) != TYPE_STRING_NAME or MarketTheme.VARIATIONS.has(value) or MarketTheme.BUTTON_VARIATIONS.has(value), "Toda constante de variação está numa das duas listas.")
 	for role: StringName in MarketTheme.VARIATIONS:
 		assert_eq(theme.get_type_variation_base(role), &"Label", "'%s' é variação de Label." % role)
 		assert_true(theme.has_font_size(&"font_size", role) and theme.has_color(&"font_color", role), "'%s' define fonte e cor." % role)
+	for role: StringName in MarketTheme.BUTTON_VARIATIONS:
+		assert_eq(theme.get_type_variation_base(role), &"Button", "'%s' é variação de Button." % role)
+		for item: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+			assert_true(theme.has_stylebox(item, role), "'%s' tem a StyleBox '%s'." % [role, item])
+	assert_eq([_layout.buy_button.theme_type_variation, _layout.sell_button.theme_type_variation, _layout.close_button.theme_type_variation], [MarketTheme.ACTION, MarketTheme.ACTION, &""], "Só o que fecha negócio é coral.")
 	_root.theme = theme
 	assert_eq(_layout.title.get_theme_font_size(&"font_size"), MarketTheme.FONT_SIZE_TITLE, "Aplicado ao parent, o título pega a variação TITLE.")
 	_root.theme = null

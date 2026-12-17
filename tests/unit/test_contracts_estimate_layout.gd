@@ -67,6 +67,10 @@ func test_the_danger_tint_works_on_a_label_changes_only_the_self_modulate_and_ke
 	assert_eq(_layout.verdict.self_modulate, Color.WHITE, "Sem perigo, a cor volta ao papel do tema.")
 	assert_gte(_ratio(MarketTheme.COLOR_RESULT, MarketTheme.COLOR_PANEL), MIN_RATIO, "Referência: o aviso sem matiz sobre o painel.")
 	assert_gte(_ratio(MarketTheme.COLOR_RESULT * ContractsLayout.DANGER_TINT, MarketTheme.COLOR_PANEL), MIN_RATIO, "O aviso de prejuízo, avermelhado, sobre o painel.")
+	# No fundo claro o matiz só se vê pelo realce: a caixa do resultado (da cor do painel) é tingida junto com o texto.
+	var box: StyleBoxFlat = MarketTheme.build().get_stylebox(&"normal", MarketTheme.RESULT) as StyleBoxFlat
+	assert_eq(box.bg_color, MarketTheme.COLOR_PANEL, "Sem matiz a caixa não aparece.")
+	assert_gte(_ratio(MarketTheme.COLOR_RESULT * ContractsLayout.DANGER_TINT, box.bg_color * ContractsLayout.DANGER_TINT), MIN_RATIO, "O texto continua legível sobre o realce.")
 	var button: Button = Button.new()
 	add_child_autofree(button)
 	ContractsLayout.mark_as_danger(button)

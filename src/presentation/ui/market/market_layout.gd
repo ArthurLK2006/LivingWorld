@@ -77,6 +77,8 @@ func build(parent: Control) -> void:
 	quantity.value = QUANTITY_DEFAULT
 	buy_button = _button(action_row, "MarketBuy")
 	sell_button = _button(action_row, "MarketSell")
+	for deal: Button in [buy_button, sell_button]:
+		deal.theme_type_variation = MarketTheme.ACTION
 	close_button = _button(action_row, "MarketClose")
 	result = _label(column, "MarketResult", MarketTheme.RESULT)
 	hints = _label(column, "MarketHints", MarketTheme.HINT)

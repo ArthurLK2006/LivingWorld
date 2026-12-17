@@ -61,6 +61,8 @@ func build(parent: Control) -> void:
 	var action_row: Node = _add(page, HBoxContainer.new(), "ContractsActionRow")
 	accept_button = _button(action_row, "ContractsAccept")
 	deliver_button = _button(action_row, "ContractsDeliver")
+	for deal: Button in [accept_button, deliver_button]:
+		deal.theme_type_variation = MarketTheme.ACTION
 	action_gap = _add(action_row, Control.new(), "ContractsActionGap") as Control
 	action_gap.custom_minimum_size.x = ACTION_GAP_PX
 	abandon_button = _button(action_row, "ContractsAbandon")

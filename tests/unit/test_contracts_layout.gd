@@ -54,7 +54,8 @@ func test_the_layout_writes_no_text_and_sets_no_theme_only_role_variations() -> 
 	assert_gte(_controls(_layout.page).size(), _fields().size() - 1, "A varredura enxerga ao menos os campos nomeados (menos a própria página).")
 	for control: Control in _controls(_layout.page):
 		assert_null(control.theme, "O nó '%s' não tem tema próprio." % control.name)
-		assert_true(control.theme_type_variation.is_empty() or MarketTheme.VARIATIONS.has(control.theme_type_variation), "'%s' só usa variações do MarketTheme." % control.name)
+		var allowed: Array[StringName] = MarketTheme.BUTTON_VARIATIONS if control is Button else MarketTheme.VARIATIONS
+		assert_true(control.theme_type_variation.is_empty() or allowed.has(control.theme_type_variation), "'%s' só usa variações do MarketTheme." % control.name)
 		assert_true(control.get("text") in [null, ""], "O nó '%s' nasce sem texto (ou nem tem a propriedade)." % control.name)
 	var roles: Dictionary = {_layout.title: MarketTheme.TITLE, _layout.open_title: MarketTheme.STATUS, _layout.mine_title: MarketTheme.STATUS, _layout.detail: MarketTheme.STATUS, _layout.result: MarketTheme.RESULT, _layout.hints: MarketTheme.HINT}
 	for label: Label in roles:

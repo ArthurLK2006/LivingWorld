@@ -9,6 +9,8 @@ const NAME_HEIGHT_PX: float = 34.0
 const ONE_LINE_PX: float = 17.0
 const NAME_SLACK_PX: float = 2.0
 const NAME_FONT_PX: int = 12
+## A quantidade no canto: um ponto menor que o nome, para o maior número carregável caber ao lado da imagem.
+const QUANTITY_FONT_PX: int = 11
 ## A faixa de cada lado reservada aos sinais: a imagem fica entre elas.
 const CORNER_PX: float = 21.0
 const EDGE_PX: float = 2.0
@@ -69,7 +71,7 @@ static func tile(parent: Node, entry: Inventory2Entries.Entry, badge: String, br
 	button.resized.connect(_arrange.bind(button, art, caption, warning))
 	if not badge.is_empty():
 		var quantity: Label = Inventory2Nodes.label(button, "Inv2Quantity", Inventory2Theme.SMALL)
-		quantity.add_theme_font_size_override(&"font_size", NAME_FONT_PX)
+		quantity.add_theme_font_size_override(&"font_size", QUANTITY_FONT_PX)
 		quantity.text = badge
 		quantity.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		quantity.grow_horizontal = Control.GROW_DIRECTION_BEGIN
