@@ -4,20 +4,21 @@ Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) �
 
 ## Atualização simples (17/12): vale sobre tudo o que está abaixo
 
-**Agora testamos por versões** (sua ordem de 16/12, DECISOES item 31): uma versão numerada, um link, um feedback geral.
+**Testamos por versões** (sua ordem de 16/12, DECISOES item 31): uma versão numerada, um link, um feedback geral.
 
-**Versão 0.0.2 "Forja"** (cópia local isolada, nada dela está no `main`):
-- Telas no visual do inventário novo: inventário, coleta, oficina e mercado.
-- Piloto de ferramentas: picaretas e machados de pedra, bronze, ferro e aço; comprar, coletar, fundir e forjar (início rápido só na versão).
-- Jazidas 3D de bronze e de ferro; seta para achar madeira e minério.
-- A guerreira usa o machado na árvore e a picareta na jazida, e mostra a armadura e a espada equipadas.
-- Combate da Prova 1 contra o boneco de treino; salvar e carregar (pasta própria).
+**Versão 0.0.2 "Forja":** testada por você em 17/12 (itens 33 a 36 das decisões). Ficou bom: corrida, pulo e a jazida. Reprovado: os gestos de coleta. Os atalhos com teclas F não funcionam no Mac; o teste ganhou letras.
 
-**Fora desta versão:** números de status (P66), outras armas por tipo e material (P67) e outras armaduras, o personagem do Livro ainda é imagem parada, animações de planta, carcaça, plantio e arar, e ícones de madeira, tecido e couro.
+**Versão 0.0.3** (cópia local isolada, nada dela está no `main`), em andamento:
+- Um toque em Shift liga e desliga a corrida: pronto.
+- Gestos de coleta sem o braço atravessar o corpo (Arte).
+- Árvore que é cortada e jazida que diminui, seguindo o estoque que já existe (Arte; depois a ligação no jogo).
+- Forja visível, com o minério derretendo (Arte).
+- Mercado mais visual, com o item grande (UX: opções primeiro).
+- Só desenho, sem integrar: casas, caminhos, morros, vegetação, animais e NPCs (Arte); mais opções de forja (Economia).
 
 **Progresso formal:** 98 de 192 (nenhum aceite novo).
 
-**O que depende de você:** testar a versão e dar um feedback geral (inclui: aceita os gestos de coleta? e o combate da Prova 1, ainda sem veredito).
+**O que depende de você:** escolher entre as opções de desenho quando chegarem. O combate da Prova 1 e a espada do jogo continuam sem o seu retorno.
 
 ## Detalhes (histórico de 05 a 07/12; vale o relatório acima)
 As suas mensagens de 05/12 estão em [DECISOES_ARTHUR_05-12.md](DECISOES_ARTHUR_05-12.md).
