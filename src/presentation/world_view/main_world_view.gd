@@ -15,10 +15,14 @@ const CARAVANS_VIEW_NAME: String = "CaravanBodiesView"
 const BODY_DRIVER_NAME: String = "NpcBodyDriver"
 const MARKET_VIEW_NAME: String = "MarketView"
 const GATHER_VIEW_NAME: String = "GatherView"
+## A coleta do jogo é a barra sobre o recurso (`Gather2View`); só com esta variável de ambiente em "1" volta o painel anterior (`GatherView`).
+const GATHER_CLASSIC_ENV: String = "LW_GATHER_CLASSIC"
 const WORKSHOP_VIEW_NAME: String = "WorkshopView"
+## A oficina do jogo é o quadro de receitas (`Workshop2View`); só com esta variável de ambiente em "1" volta o painel anterior (`WorkshopView`).
+const WORKSHOP_CLASSIC_ENV: String = "LW_WORKSHOP_CLASSIC"
 const INVENTORY_VIEW_NAME: String = "InventoryView"
-## A mochila do jogo é o Livro do mercador (`Inventory2View`); só com esta variável de ambiente em "1" volta o painel anterior (`InventoryView`).
-const INVENTORY_CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
+## O mercado do jogo é a tela no estilo B (`Market2View`); só com esta variável de ambiente em "1" volta a tela anterior (`MarketView`).
+const MARKET_CLASSIC_ENV: String = "LW_MARKET_CLASSIC"
 
 ## Viagem visível dos comerciantes (LW-099b2b): com ele ligado a cena cria a reserva e a vista dos corpos das caravanas (`CaravanBodiesView`); DESLIGADO por padrão (nada é criado nem lido) até Arthur ver o resultado na janela.
 @export var caravans_visible: bool = false
@@ -47,7 +51,7 @@ var _gather_view: GatherView
 ## A interface da oficina (LW-148 T6), criada em código como a da coleta: só existe se o jogador nasceu; a tecla `interact` perto da oficina a aciona pela `InteractionView`.
 var _workshop_view: WorkshopView
 ## A interface da mochila e do equipamento (LW-148b, parte 2), criada em código como a da oficina: só existe se o jogador nasceu; a tecla `inventory_toggle` a abre e fecha (ela mesma lê a tecla, sem passar pela `InteractionView`).
-var _inventory_view: InventoryView
+var _inventory_view: Inventory2View
 ## O painel de depuração de NPC (LW-082g): só existe em build de desenvolvimento (nulo fora dele).
 var _npc_inspector: NpcInspectorPanel
 ## O painel de depuração da economia (LW-108d): só existe em build de desenvolvimento (nulo fora dele).
@@ -126,7 +130,10 @@ func _set_plaza_lamps(state: DayNightCycle.LightState, plaza_view: MarketPlazaVi
 ## A tela de mercado (LW-106e): o jogador e a câmera ficam parados enquanto ela está aberta e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então só a tela lê o `interact`.
 ## `setup` que falha: a tela é descartada e a cena segue sem ela.
 func _setup_market_view(bridge: SimBridge) -> void:
-	_market_view = MarketView.new()
+	if OS.get_environment(MARKET_CLASSIC_ENV) == "1":
+		_market_view = MarketView.new()
+	else:
+		_market_view = Market2View.new()
 	_market_view.name = MARKET_VIEW_NAME
 	add_child(_market_view)
 	var frozen: Array[Node] = [_player, _camera]
@@ -148,20 +155,28 @@ func _open_market(market_id: int) -> void:
 ## A interface da coleta (LW-160e): a barra de progresso e a linha da mochila, ao lado da tela de mercado (as duas só leem a ponte); a tela se atualiza sozinha no próprio `_process` e a `InteractionView` avisa cada pedido da tecla (`gather_requested`)
 ## para ela reler a ponte na hora. `setup` que falha: a tela é descartada e a cena segue sem ela.
 func _setup_gather_view(bridge: SimBridge) -> void:
-	_gather_view = GatherView.new()
+	if OS.get_environment(GATHER_CLASSIC_ENV) == "1":
+		_gather_view = GatherView.new()
+	else:
+		_gather_view = Gather2View.new()
 	_gather_view.name = GATHER_VIEW_NAME
 	add_child(_gather_view)
 	if not _gather_view.setup(bridge, _texts, _player.get_actor_id()):
 		_gather_view.queue_free()
 		_gather_view = null
 		return
+	if _gather_view is Gather2View:
+		(_gather_view as Gather2View).follow(_camera)
 	_interaction_view.gather_requested.connect(_gather_view.refresh)
 
 
 ## A interface da oficina (LW-148 T6): o painel (lista de receitas e botão Fabricar) e a barra da fabricação, no padrão do mercado para abrir e fechar: o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então só a tela lê o `interact`. A tecla perto da oficina chega pelo sinal da `InteractionView` (`workshop_requested`: abre o painel ou, com a fabricação
 ## pronta, conclui). `setup` que falha: a tela é descartada e a cena segue sem ela (a oficina vira um ponto comum).
 func _setup_workshop_view(bridge: SimBridge) -> void:
-	_workshop_view = WorkshopView.new()
+	if OS.get_environment(WORKSHOP_CLASSIC_ENV) == "1":
+		_workshop_view = WorkshopView.new()
+	else:
+		_workshop_view = Workshop2View.new()
 	_workshop_view.name = WORKSHOP_VIEW_NAME
 	add_child(_workshop_view)
 	var frozen: Array[Node] = [_player, _camera]
@@ -169,6 +184,8 @@ func _setup_workshop_view(bridge: SimBridge) -> void:
 		_workshop_view.queue_free()
 		_workshop_view = null
 		return
+	if _workshop_view is Workshop2View:
+		(_workshop_view as Workshop2View).follow(_camera, _player)
 	_interaction_view.workshop_requested.connect(_workshop_view.activate)
 	_workshop_view.opened.connect(_interaction_view.set_blocked.bind(true))
 	_workshop_view.closed.connect(_interaction_view.set_blocked.bind(false))
@@ -177,10 +194,7 @@ func _setup_workshop_view(bridge: SimBridge) -> void:
 ## A interface da mochila e do equipamento (LW-148b, parte 2): no padrão da oficina, o jogador e a câmera ficam parados enquanto o painel está aberto e a `InteractionView` fica bloqueada (sem aviso e sem a tecla), então o inventário ABERTO impede abrir o mercado e a oficina. No sentido contrário, o mercado e a oficina ABERTOS bloqueiam o inventário (a tecla do inventário não abre por cima): a oficina pelos sinais dela, o mercado por `_open_market` (a `MarketView` só emite `closed`).
 ## `setup` que falha: a tela é descartada e a cena segue sem ela.
 func _setup_inventory_view(bridge: SimBridge) -> void:
-	if OS.get_environment(INVENTORY_CLASSIC_ENV) == "1":
-		_inventory_view = InventoryView.new()
-	else:
-		_inventory_view = Inventory2View.new()
+	_inventory_view = Inventory2View.new()
 	_inventory_view.name = INVENTORY_VIEW_NAME
 	add_child(_inventory_view)
 	var frozen: Array[Node] = [_player, _camera]

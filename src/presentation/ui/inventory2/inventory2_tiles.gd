@@ -3,7 +3,7 @@ extends RefCounted
 ## As casas da grade e as casas vazias do Inventário 2.0 (as linhas da lista são do `Inventory2Ledger`): só monta os nós. Na casa, a imagem fica no meio, o nome embaixo (uma linha, ou duas quando não cabe) e os sinais nos cantos de cima; nada se sobrepõe.
 
 ## Medidas [HIP] (px). A largura é o mínimo: a grade divide o que sobra entre as cinco colunas.
-const TILE_SIZE: Vector2 = Vector2(68.0, 84.0)
+const TILE_SIZE: Vector2 = Vector2(68.0, 74.0)
 const NAME_HEIGHT_PX: float = 34.0
 ## O pé do nome que cabe numa linha só: a imagem ganha o que sobra, como na maquete.
 const ONE_LINE_PX: float = 17.0
@@ -15,7 +15,7 @@ const QUANTITY_FONT_PX: int = 11
 const CORNER_PX: float = 21.0
 const EDGE_PX: float = 2.0
 ## Com o nome em duas linhas, a base da área da imagem: dali para baixo é o nome.
-const ART_BOTTOM_PX: float = 49.0
+const ART_BOTTOM_PX: float = 39.0
 ## Os sinais da peça, numa linha no alto à esquerda como na maquete: o losango e, ao lado, o número da qualidade.
 const GEM_PX: float = 7.0
 const GEM_LEFT_PX: float = 4.0

@@ -111,6 +111,26 @@
         "boots": "res://assets/characters/lwae/armaduras/cristal_homem/boots.glb",
         "extras": []
       }
+    },
+    {
+      "id": "armadura_bronze_leve_mulher",
+      "gender": "female",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/bronze_leve_mulher/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/bronze_leve_mulher/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/bronze_leve_mulher/boots.glb",
+        "extras": []
+      }
+    },
+    {
+      "id": "armadura_bronze_leve_homem",
+      "gender": "male",
+      "parts": {
+        "torso_arms": "res://assets/characters/lwae/armaduras/bronze_leve_homem/torso_arms.glb",
+        "legs": "res://assets/characters/lwae/armaduras/bronze_leve_homem/legs.glb",
+        "boots": "res://assets/characters/lwae/armaduras/bronze_leve_homem/boots.glb",
+        "extras": []
+      }
     }
   ],
   "eyebrows": [
@@ -130,6 +150,18 @@
       "id": "armadura_barba_homem",
       "gender": "male",
       "scene": "res://assets/characters/lwae/armaduras/homem/beard.glb"
+    }
+  ],
+  "hair": [
+    {
+      "id": "armadura_cabelo_mulher",
+      "gender": "female",
+      "scene": "res://assets/characters/lwae/guerreira/hair.glb"
+    },
+    {
+      "id": "armadura_cabelo_homem",
+      "gender": "male",
+      "scene": "res://assets/characters/lwae/armaduras/homem/hair.glb"
     }
   ]
 }

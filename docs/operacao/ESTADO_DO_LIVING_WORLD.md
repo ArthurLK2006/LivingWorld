@@ -1,36 +1,23 @@
-# ESTADO DO LIVING WORLD — 14/12/2026
+# ESTADO DO LIVING WORLD — 17/12/2026
 
 Relatório central e único, atualizado a cada marco ([MAESTRO.md](MAESTRO.md) §9; fila em [FILA.md](FILA.md); sua orientação de 10/12 em [DECISOES_ARTHUR_08-12.md](DECISOES_ARTHUR_08-12.md)). **Nenhum aceite é registrado em seu nome; o placar segue 98 de 192 e o `ROADMAP_STATUS.md` não foi alterado.**
 
-## Atualização simples (14/12): vale sobre tudo o que está abaixo
+## Atualização simples (17/12): vale sobre tudo o que está abaixo
 
-**O que você já pode jogar**
-- **Jogo oficial** (`.worktrees/jogar-oficial`): explorar, inventário novo, equipar, coletar (agora aos poucos e mais rápido), fabricar a espada, vender e salvar (F5/F9).
-- **Versão única de teste** (`.worktrees/jogar-experiencia`, local): tudo isso, mais o combate da Prova 1 contra o boneco de treino e a guerreira com espada no lugar da cápsula. Passou na bateria completa de testes (3.882); o último ajuste, a pasta de save, foi testado à parte.
+**Agora testamos por versões** (sua ordem de 16/12, DECISOES item 31): uma versão numerada, um link, um feedback geral.
 
-**O que falta para a primeira experiência completa**
-1. O seu aceite do combate; depois, corrigir e integrar.
-2. A sua avaliação da guerreira; depois, a espada só aparecer quando equipada.
-3. As telas novas (coleta, oficina, visual R3) nesta mesma versão.
-4. Fabricar e vender deixar de dar prejuízo.
+**Versão 0.0.2 "Forja"** (cópia local isolada, nada dela está no `main`):
+- Telas no visual do inventário novo: inventário, coleta, oficina e mercado.
+- Piloto de ferramentas: picaretas e machados de pedra, bronze, ferro e aço; comprar, coletar, fundir e forjar (início rápido só na versão).
+- Jazidas 3D de bronze e de ferro; seta para achar madeira e minério.
+- A guerreira usa o machado na árvore e a picareta na jazida, e mostra a armadura e a espada equipadas.
+- Combate da Prova 1 contra o boneco de treino; salvar e carregar (pasta própria).
 
-**O que cada frente entrega**
-- **Maestro:** as correções do seu teste, a integração do combate e a versão única.
-- **UX:** coleta e oficina prontas, com o visual R3 e a verificação verde na oficina.
-- **Economia:** o resultado da prova (coletar, fabricar e vender viável e divertido).
-- **Arte:** corrigir o que você apontar na guerreira.
+**Fora desta versão:** números de status (P66), outras armas por tipo e material (P67) e outras armaduras, o personagem do Livro ainda é imagem parada, animações de planta, carcaça, plantio e arar, e ícones de madeira, tecido e couro.
 
-**O único teste que depende de você** (cerca de 15 minutos)
-`"/Applications/Godot 2.app/Contents/MacOS/Godot" --path /Users/arthurlk/LivingWorld/.worktrees/jogar-experiencia -- --guerreira`
-1. **I**: equipe a espada.
-2. Vá até a praça do povoado A (a leste), clique no boneco, clique de novo (ataque automático) e use **1 a 4**.
-3. No mercado de A (**E**), compre uma ferramenta; colete madeira perto da oficina; venda.
-4. Compre 3 metais, fabrique a espada na oficina e venda.
-5. **F5**, feche, abra de novo e **F9**.
+**Progresso formal:** 98 de 192 (nenhum aceite novo).
 
-Diga só: combate **aprovado**, **com correções** ou **reprovado**, e o que incomodou no resto. O F5 desta cópia grava numa pasta própria e não mexe no seu save do jogo oficial. Limites já conhecidos: a espada aparece na mão mesmo sem equipar; no ataque automático o dano sai um pouco antes do golpe; as telas de coleta e oficina ainda são as antigas.
-
-**O que falta para a v0.1 oficial:** criaturas, ferimento e derrota, instrutor, crime, 8 eventos, casa do jogador, facções, política e militar, mapa, menus, salvamento completo, otimização e executável. Progresso oficial: **98 de 192 (51%)**, sem aceite novo desde 14/11; há 10 tarefas prontas esperando o seu aceite.
+**O que depende de você:** testar a versão e dar um feedback geral (inclui: aceita os gestos de coleta? e o combate da Prova 1, ainda sem veredito).
 
 ## Detalhes (histórico de 05 a 07/12; vale o relatório acima)
 As suas mensagens de 05/12 estão em [DECISOES_ARTHUR_05-12.md](DECISOES_ARTHUR_05-12.md).

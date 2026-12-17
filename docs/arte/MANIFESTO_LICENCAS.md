@@ -190,7 +190,7 @@ Arquivos gerados pelo próprio projeto (não são pacote baixado), em `assets/ch
 | `armaduras/bronze_mulher/boots.glb` | 154476 | `f96b01197ef37760872f7606f7fd2ef910012d05875d439a1f88b8705feb6493` |
 | `armaduras/bronze_mulher/legs.glb` | 206148 | `926c9d1a19dcb663b93e90c48bfc9bf7eb2bf26a684575b506dc1afc23ea71f0` |
 | `armaduras/bronze_mulher/torso_arms.glb` | 844764 | `8207a03f9715b65f0ecb2711320262f36a3a5697ebd49ba45d624beae343a666` |
-| `armaduras/conjuntos.json` | 4550 | `4d816c9e8c71ad90adf1cc10fb5619df5897061e94cf48f87c74881a30ce5714` |
+| `armaduras/conjuntos.json` | 5647 | `cbf64fb686e2d99d626e9f1ef0d8ece8638513c095a5d03f9baf894580df224c` |
 | `armaduras/cristal_homem/boots.glb` | 153492 | `ef477ad5e76b097dbed974a668a2fab1f980c5000cc15b685ab1647d6da3edff` |
 | `armaduras/cristal_homem/legs.glb` | 219052 | `3012cd45c4c89a80832c67873d119abf63f809b19d0acdc15a6655cde2e812c4` |
 | `armaduras/cristal_homem/torso_arms.glb` | 844780 | `381ee5a73c8766c539df27c345eae32605c9b163390dc394e329b4fc783c981d` |
@@ -212,3 +212,27 @@ Arquivos gerados pelo próprio projeto (não são pacote baixado), em `assets/ch
 | `armaduras/osso_mulher/boots.glb` | 168084 | `08cc7e79ed6a6628499a654a9431dc6ce64bda5fdfc2697ded866eb2871d3f25` |
 | `armaduras/osso_mulher/legs.glb` | 244716 | `a67cb40e8502412a024411f4c0ab24b6da22c92ebe28958218b7aca2a7412f48` |
 | `armaduras/osso_mulher/torso_arms.glb` | 790032 | `2b0021e6c738ad755568846080fa0d99ed1868fbc84442c5e0e067ee8e2cc4a4` |
+
+- **Armadura leve de bronze (ART-15c):** mulher e homem, aprovadas por Arthur (a da mulher em 10/12/2026; a do homem, peça própria, em 14/12/2026), e os contatos de chão das botas de bronze (leve e pesada). Mesma origem e licença da pesada. A mulher usa o cabelo da guerreira. A linha de `conjuntos.json` acima já é a nova.
+
+| Arquivo | Bytes | SHA-256 |
+|---|---|---|
+| `armaduras/bronze_homem/boots.ground.json` | 915 | `ee495abee578a54f54cd7f0d35f645265f44cff575a0155c991f59878b3a331e` |
+| `armaduras/bronze_leve_homem/boots.glb` | 101168 | `3fbc7779804f7a5b0ebcd22c0aacefb80b0c7ecf9ed413e335fbfae0204f50c7` |
+| `armaduras/bronze_leve_homem/boots.ground.json` | 535 | `fd65194feed4f99a52aaecfbb78968caab4245771a18a346bd5d6434d796c661` |
+| `armaduras/bronze_leve_homem/legs.glb` | 223220 | `a8de65f477450a47a71ad3d99922204b467900803f564f6c680b684d1ef2be02` |
+| `armaduras/bronze_leve_homem/torso_arms.glb` | 645656 | `b2b800108e91797b57b4469bd475fb7ff52b57ed4c522c9a367b0c6e2eed8978` |
+| `armaduras/bronze_leve_mulher/boots.glb` | 101196 | `a207184f950bf68df6616ff7b146a1757a004b7f642c0070c73379e9f4a7c716` |
+| `armaduras/bronze_leve_mulher/boots.ground.json` | 527 | `711e87bec3a354b09e8581c7ded76196a655d7b4935f74da9886d39c606ea253` |
+| `armaduras/bronze_leve_mulher/legs.glb` | 218724 | `915f6e6acce819a1d0f6d581e69663bdd858b35d159961e3aa360f61dcdbb470` |
+| `armaduras/bronze_leve_mulher/torso_arms.glb` | 644412 | `b91bb49945de4e67f279160509308187bd46b06afcbe3a7a525db0b5f0966fd2` |
+| `armaduras/bronze_mulher/boots.ground.json` | 786 | `50d1003c5ea66e649ac1dc48b23e8344c6bc21a71b78796df50bbc3fccc20b0c` |
+| `armaduras/homem/hair.glb` | 111172 | `174c4a841f3f0f93cbc565454d2358c3972073f8a6555395755c34f9eb8d6e77` |
+
+Pasta `armaduras/` com a leve: 14357406 bytes em 45 arquivos. O teto próprio do teste passa de 12 para 14 MiB, aceito por Arthur em 15/12/2026 ("Sim, publicar"); o teto de 20 MiB (só a Quaternius) não muda.
+
+- **Jazida de bronze (`poi_ore_b`):** modelo do ponto de coleta do minério de bronze, para `assets/world/jazidas/` (fora de `assets/characters/lwae/`; a tabela traz o caminho completo). Aceito por Arthur em 16/12/2026 ("Aceitar a família"; relato da lw-arte). Obra própria: geometria gerada por script do projeto (a engine LWAE, fora do repositório) e exportada pelo Blender 5.3 (exportador glTF); rochas e pepitas calculadas no próprio script, com as cores do projeto em cor por vértice (`COLOR_0`), sem textura nem imagem; sem modelo, textura, fonte nem HDRI de terceiros. As imagens de referência que Arthur enviou serviram só de guia de estilo e ficam fora do repositório: nada delas foi copiado, traçado nem importado. 780 triângulos em dois nós: `deposit_ore_bronze` (764) e `deposit_ore_bronze_base`, o disco de terra (16). As jazidas de ferro e de pedra ficam fora por ora; cada uma ganha a sua linha quando entrar.
+
+| Arquivo | Bytes | SHA-256 |
+|---|---|---|
+| `assets/world/jazidas/deposit_ore_bronze.glb` | 52908 | `bfd7b063f896838c771bc99cf2af4846d25799745f6db9105469f07c0ff7ec2d` |

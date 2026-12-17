@@ -61,7 +61,7 @@ func test_the_keyboard_focus_is_a_ring_in_the_text_color_and_a_film_that_show_ev
 		assert_eq([focus.border_width_left, focus.border_color], [Inventory2Theme.SELECTED_BORDER_PX, Inventory2Theme.COLOR_TEXT], "%s: o foco é uma borda grossa na cor do texto." % type)
 		assert_ne(focus.border_color, _box(&"pressed", type).border_color, "%s: o foco usa outra cor que a da seleção, senão sumiria no botão escolhido." % type)
 		assert_lte(focus.bg_color.a, MAX_FOCUS_TINT_ALPHA, "%s: a película do foco é translúcida: o fundo da seleção continua à vista." % type)
-		assert_gte(absf(resting.blend(focus.bg_color).get_luminance() - resting.get_luminance()), MIN_FOCUS_CHANGE, "%s: e o foco muda o tom do botão, não só a borda." % type)
+		assert_gte(resting.get_luminance() - resting.blend(focus.bg_color).get_luminance(), MIN_FOCUS_CHANGE, "%s: e o foco escurece o botão (a película verde-azulada sobre o fundo claro), não só a borda." % type)
 
 
 func test_the_bookmark_is_a_button_with_text_only_and_no_room_reserved_for_an_icon() -> void:

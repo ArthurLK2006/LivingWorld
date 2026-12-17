@@ -5,9 +5,9 @@ extends PanelContainer
 ## As linhas chave/valor, na ordem em que aparecem, duas por vez (a tela liga só as que a peça ou o bem tem).
 const FIELDS: Array[String] = ["type", "weight", "quality", "durability", "quantity"]
 ## Medidas [HIP] (px): o tamanho da imagem, o lado do losango e as folgas.
-const ICON_SIZE: Vector2 = Vector2(84.0, 112.0)
+const ICON_SIZE: Vector2 = Vector2(72.0, 92.0)
 ## A altura FIXA do arranjo compacto: se mudasse conforme a escolha, a rolagem da grade se mexeria sob o ponteiro entre os dois cliques de um duplo clique.
-const HEIGHT_PX: float = 140.0
+const HEIGHT_PX: float = 132.0
 const GEM_PX: float = 10.0
 const PICTURE_GAP_PX: int = 10
 const FIELD_GAP_PX: int = 12
@@ -23,6 +23,8 @@ const BIG_ACTION_SLOT_PX: float = 34.0
 const BIG_PLATE_MARGIN_PX: int = 8
 
 var is_large: bool = false
+## O estilo B: o cartão compacto é uma placa clara de cantos redondos (a do tema, `Inventory2ThemeB.CARD`) e a imagem fica num retrato; sem isso, é o filete do Livro do mercador.
+var is_framed: bool = false
 var stamp: Label
 var icon: Inventory2Icon
 var title: Label
@@ -67,6 +69,12 @@ func _init() -> void:
 	_build_foot(_column)
 	_build_large()
 	_reset()
+
+
+## Liga o estilo B (ver `is_framed`).
+func use_framed_look() -> void:
+	is_framed = true
+	_dress()
 
 
 ## Troca o arranjo movendo os mesmos nós (nada é criado nem copiado). Chame antes de mostrar a entrada.
@@ -229,13 +237,21 @@ func _dress() -> void:
 	_big.visible = is_large
 	custom_minimum_size = Vector2(0.0, 0.0 if is_large else HEIGHT_PX)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL if is_large else Control.SIZE_FILL
-	var panel: StyleBox = _ruled_box()
-	if is_large:
-		panel = StyleBoxEmpty.new()
-	add_theme_stylebox_override(&"panel", panel)
+	if is_framed and not is_large:
+		theme_type_variation = Inventory2ThemeB.CARD
+		remove_theme_stylebox_override(&"panel")
+	else:
+		theme_type_variation = &""
+		var panel: StyleBox = _ruled_box()
+		if is_large:
+			panel = StyleBoxEmpty.new()
+		add_theme_stylebox_override(&"panel", panel)
 	icon.custom_minimum_size = Vector2.ZERO if is_large else ICON_SIZE
 	_plate.size_flags_vertical = Control.SIZE_FILL if is_large else Control.SIZE_SHRINK_CENTER
-	if is_large:
+	if is_framed:
+		_plate.theme_type_variation = Inventory2ThemeB.PORTRAIT
+		_plate.remove_theme_stylebox_override(&"panel")
+	elif is_large:
 		_plate.add_theme_stylebox_override(&"panel", _plate_box())
 	else:
 		_plate.remove_theme_stylebox_override(&"panel")
