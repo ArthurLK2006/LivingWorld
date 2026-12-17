@@ -1,6 +1,6 @@
 extends GutTest
 ## LW-148 T5b1 (docs/modules/economy.md, 18.11; docs/modules/app.md, A7; docs/modules/character.md, E10): o CICLO COMPLETO da forja SEM ponte, no JOGO REAL (`CraftGame`: dados reais, `SimulationHostNode`, `GameModules.register`, sem janela): a receita da espada vem do `character.peek_craft_plan`, `economy.request_start_craft`, o tempo passa o `duration_minutes` pelo relógio do jogo, `economy.request_finish_craft` entrega a espada pela porta (o `ForgeDeliveryAdapter` que o `register` ligou), destrói o metal e só então registra o uso. O metal chega à mochila pelo estoque do mercado A (`request_transfer_goods`, a chamada que o teste da coleta já usa).
-## Contas à mão: 1 espada de qualidade 30 (Comum, Aprendiz), metal -3, 1 uso de `forging` (a `SkillRule`), `GoodsForged` 1 vez; depois um SEGUNDO ciclo (a proficiência subiu e a conta segue certa) e o `finish` seguinte dá `ECON_NO_ACTIVITY`. Os testes NÃO dependem da fila de eventos: rodam também sem nenhum ouvinte (o barramento descarta o `GoodsForged`) e o estado final é o mesmo.
+## Contas à mão: 1 espada de qualidade 30 (Comum, Aprendiz), metal -2, 1 uso de `forging` (a `SkillRule`), `GoodsForged` 1 vez; depois um SEGUNDO ciclo (a proficiência subiu e a conta segue certa) e o `finish` seguinte dá `ECON_NO_ACTIVITY`. Os testes NÃO dependem da fila de eventos: rodam também sem nenhum ouvinte (o barramento descarta o `GoodsForged`) e o estado final é o mesmo.
 
 var _games: Array[CraftGame] = []
 
@@ -37,7 +37,7 @@ func test_one_full_cycle_makes_exactly_one_sword_consumes_the_metal_and_register
 	var plan: CraftPlanQuery = game.plan()
 	assert_true(plan.result.ok, plan.result.message)
 	assert_eq([plan.item_def_id, plan.good_id, plan.quantity, plan.duration_minutes, plan.difficulty], [CraftGame.ITEM, CraftGame.METAL, CraftGame.QUANTITY, CraftGame.MINUTES, CraftGame.DIFFICULTY], "o plano que a ponte passará à economia, lido do character")
-	assert_eq([game.held(), game.item_ids(), game.skill()], [CraftGame.HELD, [] as Array[int], game.expected_skill(0)], "antes: 6 de metal, nenhuma instância, nenhum uso")
+	assert_eq([game.held(), game.item_ids(), game.skill()], [CraftGame.HELD, [] as Array[int], game.expected_skill(0)], "antes: 4 de metal, nenhuma instância, nenhum uso")
 	var start_minute: int = game.minute()
 	var started: ActivityReplies.ActivityResult = game.start()
 	assert_true(started.result.ok, started.result.message)
@@ -59,7 +59,7 @@ func test_one_full_cycle_makes_exactly_one_sword_consumes_the_metal_and_register
 	assert_eq(swords.size(), 1, "EXATAMENTE 1 espada na mochila do character")
 	assert_eq([swords[0].quality, swords[0].quality_tier], [CraftGame.QUALITY, CraftGame.QUALITY_TIER], "qualidade 30 (Comum, Aprendiz)")
 	assert_eq(game.item_ids().size(), 1, "e nenhuma outra instância")
-	assert_eq(game.held(), CraftGame.HELD - CraftGame.QUANTITY, "o metal consumido: 3")
+	assert_eq(game.held(), CraftGame.HELD - CraftGame.QUANTITY, "o metal consumido: 2")
 	assert_eq(game.forged_total(), CraftGame.QUANTITY, "destruído com o motivo forged, uma vez")
 	assert_eq(game.skill(), game.expected_skill(1), "UM uso de forging (a conta à mão da SkillRule)")
 	assert_false(game.session().active, "a sessão encerrou")
@@ -88,7 +88,7 @@ func test_a_second_cycle_keeps_every_count_right_after_the_proficiency_rose() ->
 	assert_eq(swords[0].item_id, first_sword[0], "a primeira continua intacta")
 	assert_ne(swords[1].item_id, first_sword[0], "a segunda é outra instância")
 	assert_eq([swords[1].quality, swords[1].quality_tier], [CraftGame.QUALITY, CraftGame.QUALITY_TIER], "a segunda também sai com a qualidade do patamar lido na hora")
-	assert_eq(game.held(), CraftGame.HELD - 2 * CraftGame.QUANTITY, "o metal consumido: 3 de cada vez")
+	assert_eq(game.held(), CraftGame.HELD - 2 * CraftGame.QUANTITY, "o metal consumido: 2 de cada vez")
 	assert_eq(game.forged_total(), 2 * CraftGame.QUANTITY)
 	assert_eq(game.skill(), game.expected_skill(2), "DOIS usos: a segunda conta parte da proficiência que a primeira deixou")
 	assert_true(game.conserved(), "bens e dinheiro fecham")

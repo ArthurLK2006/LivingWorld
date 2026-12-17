@@ -88,9 +88,9 @@ func _assert_rows(rows: Array[Array]) -> void:
 
 
 func test_the_nine_combinations_of_definition_and_tier_match_the_hand_computed_values() -> void:
-	# Base 60, 70 e 140 vezes 100% (Comum), 200% (Bem-feito) e 250% (Excelente).
+	# Base 100, 70 e 140 vezes 100% (Comum), 200% (Bem-feito) e 250% (Excelente).
 	_assert_rows([
-		[SWORD, 30, "common", 60], [SWORD, 55, "well_made", 120], [SWORD, 85, "excellent", 150],
+		[SWORD, 30, "common", 100], [SWORD, 55, "well_made", 200], [SWORD, 85, "excellent", 250],
 		[LIGHT, 30, "common", 70], [LIGHT, 55, "well_made", 140], [LIGHT, 85, "excellent", 175],
 		[HEAVY, 30, "common", 140], [HEAVY, 55, "well_made", 280], [HEAVY, 85, "excellent", 350],
 	])
@@ -98,8 +98,8 @@ func test_the_nine_combinations_of_definition_and_tier_match_the_hand_computed_v
 
 func test_the_value_changes_exactly_at_the_tier_limits() -> void:
 	_assert_rows([
-		[SWORD, 1, "common", 60], [SWORD, 49, "common", 60], [SWORD, 50, "well_made", 120],
-		[SWORD, 79, "well_made", 120], [SWORD, 80, "excellent", 150], [SWORD, 100, "excellent", 150],
+		[SWORD, 1, "common", 100], [SWORD, 49, "common", 100], [SWORD, 50, "well_made", 200],
+		[SWORD, 79, "well_made", 200], [SWORD, 80, "excellent", 250], [SWORD, 100, "excellent", 250],
 	])
 
 
@@ -129,11 +129,11 @@ func test_the_value_rounds_down_and_never_to_the_nearest() -> void:
 func test_the_value_ignores_the_durability() -> void:
 	var actor: int = _spawn()
 	var item_id: int = _create(actor, SWORD, 85)
-	assert_eq(_value(actor, item_id), 150, "Peça inteira.")
+	assert_eq(_value(actor, item_id), 250, "Peça inteira.")
 	assert_true(_module.request_wear_item(actor, item_id, 40).result.ok)
-	assert_eq(_value(actor, item_id), 150, "Peça gasta.")
+	assert_eq(_value(actor, item_id), 250, "Peça gasta.")
 	assert_eq(_module.request_wear_item(actor, item_id, 1000).durability, 0)
-	assert_eq(_value(actor, item_id), 150, "Peça quebrada.")
+	assert_eq(_value(actor, item_id), 250, "Peça quebrada.")
 
 
 func test_changing_a_value_bp_only_in_the_json_changes_the_value() -> void:
@@ -148,8 +148,8 @@ func test_changing_a_value_bp_only_in_the_json_changes_the_value() -> void:
 	assert_true(changed.result.ok, changed.result.message)
 	_build(changed)
 	var actor: int = _spawn()
-	assert_eq(_value(actor, _create(actor, SWORD, 85)), 180, "60 x 300%.")
-	assert_eq(_value(actor, _create(actor, SWORD, 55)), 120, "A faixa que não mudou.")
+	assert_eq(_value(actor, _create(actor, SWORD, 85)), 300, "100 x 300%.")
+	assert_eq(_value(actor, _create(actor, SWORD, 55)), 200, "A faixa que não mudou.")
 
 
 ## [ator, peça, código]: a ordem é ator, peça, dono, equipada; cada linha leva o PRIMEIRO código que se aplica.
@@ -185,7 +185,7 @@ func test_the_refusals_come_in_order_and_change_nothing() -> void:
 	assert_eq(_module.serialize(), before)
 	assert_eq(_world.state_hash(), hash_before)
 	assert_true(_module.request_unequip(actor, ItemDef.SLOT_WEAPON).ok)
-	assert_eq(_value(actor, armed), 150, "Desequipada, a espada se consulta e vale.")
+	assert_eq(_value(actor, armed), 250, "Desequipada, a espada se consulta e vale.")
 
 
 func test_a_module_that_is_not_ready_or_has_no_item_catalog_refuses() -> void:
@@ -201,7 +201,7 @@ func test_the_query_writes_nothing_and_publishes_nothing() -> void:
 	var before: Dictionary = _module.serialize()
 	var hash_before: String = _world.state_hash()
 	for attempt: int in 3:
-		assert_eq(_value(actor, item_id), 120, "Consulta %d." % attempt)
+		assert_eq(_value(actor, item_id), 200, "Consulta %d." % attempt)
 	_bus.dispatch()
 	assert_eq(_module.serialize(), before)
 	assert_eq(_world.state_hash(), hash_before)
