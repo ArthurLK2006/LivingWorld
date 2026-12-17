@@ -1,6 +1,6 @@
 class_name Inventory2Entries
 extends RefCounted
-## A lista que o Inventário 2.0 mostra: transforma as linhas do `InventoryViewModel` (a MESMA leitura do painel atual; não há segundo inventário) em entradas e aplica categoria, subfiltro, busca e ordem. Sem nó.
+## A lista que o Inventário 2.0 mostra: transforma as linhas do `InventoryViewModel` (uma única leitura; não há segundo inventário) em entradas e aplica categoria, subfiltro, busca e ordem. Sem nó.
 
 ## `ALL` entrou depois (marcador "Tudo" do livro, 07/12): os números das outras não mudaram.
 enum Category { EQUIPMENT, CONSUMABLES, RESOURCES, MISSION, ALL }

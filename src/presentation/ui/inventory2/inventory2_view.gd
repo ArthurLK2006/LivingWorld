@@ -1,13 +1,21 @@
 class_name Inventory2View
 extends InventoryView
-## O Livro do mercador (Inventário 2.0), a mochila do jogo; o painel anterior (`InventoryView`) volta com `LW_INVENTORY_CLASSIC=1` (`MainWorldView`). Herda dele o comportamento (tecla, Esc, congelar, bloqueio, pausa, `equip` e `unequip` pela ponte e o mesmo `InventoryViewModel`) e troca só o que se vê.
-## Para o `open` herdado servir sem mudar o painel anterior, o `_layout` herdado recebe os dois nós que ele usa: as dicas e o Fechar.
+## O Livro do mercador (Inventário 2.0), a mochila do jogo, no estilo B (`docs/uxui/DIRECAO_VISUAL_B.md`). Herda da `InventoryView` o comportamento (tecla, Esc, parada, bloqueio, pausa, `equip` e `unequip` pela ponte e o mesmo `InventoryViewModel`) e é quem desenha: `_show` e `_focus_first` são os dele.
 
 const KEY: String = "ui.inventory2.%s"
 ## O desenho apagado de um slot que opera e está vazio.
 const EMPTY_SLOT_ICONS: Dictionary[String, String] = {"weapon": "item_sword", "armor": "item_armor_light"}
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.35)
-const ACTION_NEXT: StringName = &"ui_focus_next"
+## A silhueta de um lugar do boneco sem peça ("slot_<lugar>", em `Inventory2Glyphs`) e o apagado dela nos lugares que ainda não operam.
+const SLOT_GLYPH: String = "slot_%s"
+const CLOSED_TINT: Color = Color(1.0, 1.0, 1.0, 0.55)
+## A aba da barra de cima que é esta tela: as outras ainda não existem.
+const NAV_HOME: String = "inventory"
+## O arrasto (estilo B): da mochila para o cartão do lugar (equipa) e do cartão para a mochila (guarda). O que se leva é um dicionário com de onde veio (`from`), a peça (`item_id`), o lugar dela (`slot`) e a imagem (`icon`).
+const DRAG_FROM_PACK: String = "pack"
+const DRAG_FROM_SLOT: String = "slot"
+const DRAG_PREVIEW_PX: float = 56.0
+const DRAG_PREVIEW_ALPHA: float = 0.85
 ## A tecla que equipa a entrada em foco: só o Enter (o `ui_text_submit` do Godot). O `ui_accept` inclui o Espaço, que no mundo é o pulo: nas entradas ele só escolhe, como um clique.
 const ACTION_EQUIP: StringName = &"ui_text_submit"
 ## Pela ordem de `Inventory2Entries.Category`.
@@ -26,7 +34,11 @@ var _query: String = ""
 var _as_list: bool = false
 var _selected: String = ""
 var _detail: Inventory2Detail
+## O resumo do que os nós mostram agora, para só refazê-los se mudar.
+var _shown: String = ""
 var _hidden_layers: Inventory2HiddenLayers = Inventory2HiddenLayers.new()
+## Há cartões acesos pelo arrasto (a beirada verde): ao fim dele o `_show_slots` os apaga.
+var _drop_lit: bool = false
 
 
 func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node]) -> bool:
@@ -40,12 +52,10 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 	var root: Control = Control.new()
 	root.name = ROOT_NAME
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.theme = Inventory2Theme.build()
+	root.theme = Inventory2ThemeB.build()
 	add_child(root)
 	_nodes.build(root)
 	_detail = Inventory2Detail.new(_nodes.card, _texts)
-	_layout.hints = _nodes.hints
-	_layout.close_button = _nodes.close_button
 	root.resized.connect(_fit_window.bind(root))
 	_fit_window(root)
 	_write_fixed()
@@ -60,23 +70,6 @@ func setup(bridge: SimBridge, texts: UiText, actor_id: int, frozen: Array[Node])
 ## Se a tela sair de cena ainda aberta, ela fecha: o que ela parou e o que ela escondeu voltam.
 func _exit_tree() -> void:
 	close()
-
-
-func open() -> void:
-	var was_open: bool = is_open()
-	super()
-	if is_open() and not was_open:
-		_nodes.hint_bar.show_hints(_hint_list())
-
-
-## As dicas do pé da janela: as teclas vêm do InputMap (se o jogador as trocar, a dica acompanha); o duplo clique é um gesto, não uma tecla.
-func _hint_list() -> Array[Inventory2Hints.Hint]:
-	return [
-		Inventory2Hints.Hint.new([_key_of(InputActions.INVENTORY_TOGGLE), _key_of(ACTION_CANCEL)], _word("hint.close")),
-		Inventory2Hints.Hint.new([_key_of(ACTION_NEXT)], _word("hint.focus")),
-		Inventory2Hints.Hint.new([_key_of(ACTION_EQUIP)], _word("hint.equip")),
-		Inventory2Hints.Hint.new([_word("hint.double_click")], _word("hint.equip")),
-	]
 
 
 func select_category(category: int) -> void:
@@ -250,15 +243,25 @@ func _fit_window(root: Control) -> void:
 
 
 func _write_fixed() -> void:
-	_nodes.close_button.text = _word("close")
-	_nodes.close_top.tooltip_text = _word("close")
+	_nodes.close_button.tooltip_text = _word("close")
+	_nodes.brand.name_label.text = _word("brand")
+	_nodes.plaque_title.text = _word("page.inventory")
+	for tab: String in _nodes.nav_tabs:
+		var nav: Button = _nodes.nav_tabs[tab]
+		nav.text = _word("nav." + tab)
+		nav.set_pressed_no_signal(tab == NAV_HOME)
+		if tab != NAV_HOME:
+			nav.disabled = true
+			nav.tooltip_text = _word("nav.soon")
 	_nodes.over_note.text = _word("over_note")
+	_nodes.load_title.text = _word("load_title")
 	_nodes.equipment_title.text = _word("page.equipment")
 	_nodes.backpack_title.text = _word("page.backpack")
 	for slot: String in _nodes.slot_names:
-		_nodes.slot_names[slot].text = _word("slot_short.armor" if slot == "armor" else "slot." + slot)
+		_nodes.slot_names[slot].text = _slot_word(slot)
 	for attribute: String in _nodes.attributes:
 		_nodes.attributes[attribute].text = _word("attr." + attribute)
+		_nodes.attribute_values[attribute].text = _word("value.none")
 	_nodes.attributes_note.text = _word("slots_note")
 	for category: int in _nodes.categories:
 		_nodes.categories[category].text = _word(CATEGORY_KEYS[category])
@@ -272,7 +275,7 @@ func _write_fixed() -> void:
 		_nodes.heads[column].text = _word("column." + ("item" if column == "name" else column))
 	_nodes.worn.title.text = _word("worn_now")
 	for slot: String in _nodes.worn.names:
-		_nodes.worn.names[slot].text = _word("slot_short.armor" if slot == "armor" else "slot." + slot)
+		_nodes.worn.names[slot].text = _slot_word(slot)
 	var unavailable: Array[Button] = [_nodes.categories[Inventory2Entries.Category.MISSION], _nodes.subfilters[Inventory2Entries.Subfilter.ACCESSORIES], _nodes.subfilters[Inventory2Entries.Subfilter.OTHERS]]
 	for button: Button in unavailable:
 		button.disabled = true
@@ -281,13 +284,23 @@ func _write_fixed() -> void:
 
 func _connect_controls() -> void:
 	_nodes.close_button.pressed.connect(close)
-	_nodes.close_top.pressed.connect(close)
+	_nodes.nav_tabs[NAV_HOME].toggled.connect(_keep_home_tab)
 	for category: int in _nodes.categories:
 		_nodes.categories[category].pressed.connect(select_category.bind(category))
 	for subfilter: int in _nodes.subfilters:
 		_nodes.subfilters[subfilter].pressed.connect(select_subfilter.bind(subfilter))
 	for slot: String in _nodes.slots:
-		_nodes.slots[slot].pressed.connect(press_slot.bind(slot))
+		var plate: Button = _nodes.slots[slot]
+		plate.pressed.connect(press_slot.bind(slot))
+		plate.set_drag_forwarding(_drag_from_slot.bind(plate, slot), _can_drop_on_slot.bind(slot), _drop_on_slot.bind(slot))
+	for page_part: Control in [_nodes.backpack_page, _nodes.scroll]:
+		page_part.set_drag_forwarding(Callable(), _can_drop_on_pack, _drop_on_pack)
+	# A ficha da peça também é mochila: o que nela não é botão (painel, espaçador) deixa o pedido de soltar subir até a página, porque o primeiro que o segura e recusa o encerra; o botão da ficha aceita por si.
+	for node: Node in [_nodes.card] + _nodes.card.find_children("*", "Control", true, false):
+		var part: Control = node as Control
+		if part.mouse_filter == Control.MOUSE_FILTER_STOP and not part is BaseButton:
+			part.mouse_filter = Control.MOUSE_FILTER_PASS
+	_nodes.card.action.set_drag_forwarding(Callable(), _can_drop_on_pack, _drop_on_pack)
 	_nodes.search.text_changed.connect(set_query)
 	_nodes.order.pressed.connect(_next_order)
 	_nodes.mode_grid.pressed.connect(_choose_mode.bind(false))
@@ -298,6 +311,11 @@ func _connect_controls() -> void:
 		_nodes.worn.plates[slot].pressed.connect(press_slot.bind(slot))
 	_nodes.card.action.pressed.connect(act)
 	_nodes.card.action.gui_input.connect(_action_input)
+
+
+## A aba aberta é a deste inventário: clicar nela de novo não a desliga.
+func _keep_home_tab(_is_on: bool) -> void:
+	_nodes.nav_tabs[NAV_HOME].set_pressed_no_signal(true)
 
 
 func _show_filters() -> void:
@@ -334,6 +352,7 @@ func _show_entries() -> void:
 		button.set_pressed_no_signal(entry.key == _selected)
 		button.pressed.connect(select.bind(entry.key))
 		button.gui_input.connect(_entry_input.bind(entry.key))
+		button.set_drag_forwarding(_drag_from_entry.bind(button, entry.key), _can_drop_on_pack, _drop_on_pack)
 	if not _as_list:
 		_nodes.fill_blanks()
 	_nodes.empty.visible = listed.is_empty()
@@ -365,24 +384,139 @@ func _entry_input(event: InputEvent, key: String) -> void:
 		activate(key)
 
 
-## Só os lugares que a ponte lista operam; os demais ficam desligados, com o "em breve". A prévia segue a arma na mão.
+## O nome curto do lugar (o do tronco é "Tronco", para caber no cartão).
+func _slot_word(slot: String) -> String:
+	return _word("slot_short.armor" if slot == "armor" else "slot." + slot)
+
+
+## O que a casa (ou a linha) da peça leva quando é arrastada; o bem não se veste: nada.
+func drag_data_of_entry(key: String) -> Variant:
+	var entry: Inventory2Entries.Entry = Inventory2Entries.find(_entries, key)
+	if entry == null or entry.item == null:
+		return null
+	return {"from": DRAG_FROM_PACK, "item_id": entry.item.item_id, "slot": entry.item.slot, "icon": entry.icon_id}
+
+
+## O que o cartão de um lugar com peça leva quando é arrastado; vazio ou fechado: nada.
+func drag_data_of_slot(slot: String) -> Variant:
+	var plate: Button = _nodes.slots.get(slot) as Button
+	var piece: InventoryViewModel.ItemRow = _model.equipped_in(slot)
+	if plate == null or plate.disabled or piece == null:
+		return null
+	return {"from": DRAG_FROM_SLOT, "item_id": piece.item_id, "slot": slot, "icon": piece.def_id}
+
+
+## O cartão de `slot` aceita a peça vinda da mochila que serve nele (e que ainda não está nele), com o jogo andando. Peça quebrada também cai: o `equip` herdado diz por que não veste.
+func can_drop_on_slot(data: Variant, slot: String) -> bool:
+	var plate: Button = _nodes.slots.get(slot) as Button
+	if plate == null or plate.disabled or not _is_dragged(data, DRAG_FROM_PACK) or _is_game_paused():
+		return false
+	var row: InventoryViewModel.ItemRow = _model.item_row(int(data["item_id"]))
+	return row != null and row.slot == slot and row.equipped_slot != slot
+
+
+func drop_on_slot(data: Variant, slot: String) -> void:
+	if can_drop_on_slot(data, slot):
+		equip(int(data["item_id"]))
+
+
+## A mochila aceita de volta a peça que veio de um cartão, com o jogo andando.
+func can_drop_on_pack(data: Variant) -> bool:
+	return _is_dragged(data, DRAG_FROM_SLOT) and not _is_game_paused()
+
+
+func drop_on_pack(data: Variant) -> void:
+	if can_drop_on_pack(data):
+		unequip(str(data["slot"]))
+
+
+func _is_dragged(data: Variant, from: String) -> bool:
+	return data is Dictionary and (data as Dictionary).get("from") == from
+
+
+func _drag_from_entry(_at: Vector2, source: Control, key: String) -> Variant:
+	return _start_drag(source, drag_data_of_entry(key))
+
+
+func _drag_from_slot(_at: Vector2, source: Control, slot: String) -> Variant:
+	return _start_drag(source, drag_data_of_slot(slot))
+
+
+func _can_drop_on_slot(_at: Vector2, data: Variant, slot: String) -> bool:
+	return can_drop_on_slot(data, slot)
+
+
+func _drop_on_slot(_at: Vector2, data: Variant, slot: String) -> void:
+	drop_on_slot(data, slot)
+
+
+func _can_drop_on_pack(_at: Vector2, data: Variant) -> bool:
+	return can_drop_on_pack(data)
+
+
+func _drop_on_pack(_at: Vector2, data: Variant) -> void:
+	drop_on_pack(data)
+
+
+## Sem nada para levar o arrasto não começa; com peça, a imagem dela, um pouco apagada, segue o mouse.
+func _start_drag(source: Control, data: Variant) -> Variant:
+	if data == null:
+		return null
+	var holder: Control = Control.new()
+	holder.modulate.a = DRAG_PREVIEW_ALPHA
+	var art: Inventory2Icon = Inventory2Nodes.icon(holder, "Inv2DragIcon", str(data["icon"]), DRAG_PREVIEW_PX)
+	art.position = Vector2(DRAG_PREVIEW_PX, DRAG_PREVIEW_PX) * -0.5
+	source.set_drag_preview(holder)
+	return data
+
+
+## Com a peça no ar, os cartões que a aceitam ganham a beirada verde; ao soltar (ou cancelar), voltam ao que eram.
+func _notification(what: int) -> void:
+	if _nodes.slots.is_empty():
+		return
+	if what == NOTIFICATION_DRAG_BEGIN:
+		_light_drop_targets()
+	elif what == NOTIFICATION_DRAG_END and _drop_lit:
+		_drop_lit = false
+		_show_slots()
+
+
+func _light_drop_targets() -> void:
+	var data: Variant = get_viewport().gui_get_drag_data()
+	for slot: String in _nodes.slots:
+		if can_drop_on_slot(data, slot):
+			_nodes.slots[slot].theme_type_variation = Inventory2ThemeB.SLOT_DROP
+			_drop_lit = true
+
+
+## Só os lugares que a ponte lista operam; os demais ficam desligados, com o "em breve". Cada cartão mostra a silhueta bege do lugar quando está vazio ou fechado e, com peça, a imagem dela, o nome e a qualidade. A prévia segue a arma na mão.
 func _show_slots() -> void:
 	var operable: Array[String] = _model.slots()
 	for slot: String in _nodes.slots:
-		var button: Button = _nodes.slots[slot]
+		var plate: Button = _nodes.slots[slot]
 		var icon: Inventory2Icon = _nodes.slot_icons[slot]
-		button.disabled = not operable.has(slot)
-		icon.visible = not button.disabled
-		if button.disabled:
-			button.text = _word("slot_closed")
-			button.tooltip_text = _word("slot_unavailable")
-			continue
-		var piece: InventoryViewModel.ItemRow = _model.equipped_in(slot)
-		button.text = ""
-		button.tooltip_text = _name_of(piece) if piece != null else _word("slot_empty")
-		icon.icon_id = piece.def_id if piece != null else EMPTY_SLOT_ICONS.get(slot, Inventory2Icon.UNKNOWN)
-		icon.modulate = Color.WHITE if piece != null else DIM
-		Inventory2Slots.mark_broken(button, icon, _word("broken_mark") if piece != null and piece.is_broken else "")
+		var is_closed: bool = not operable.has(slot)
+		var piece: InventoryViewModel.ItemRow = null if is_closed else _model.equipped_in(slot)
+		plate.disabled = is_closed
+		plate.theme_type_variation = Inventory2ThemeB.SLOT_ON if piece != null else Inventory2Theme.SLOT
+		icon.icon_id = piece.def_id if piece != null else SLOT_GLYPH % slot
+		icon.modulate = CLOSED_TINT if is_closed else Color.WHITE
+		if is_closed:
+			plate.tooltip_text = _word("slot_unavailable")
+			Inventory2Slots.show_texts(plate, slot, _slot_word(slot), _word("slot_closed"))
+		elif piece == null:
+			plate.tooltip_text = _word("slot_empty")
+			Inventory2Slots.show_texts(plate, slot, _slot_word(slot), _word("slot_empty"))
+		else:
+			plate.tooltip_text = "%s: %s" % [_slot_word(slot), _name_of(piece)]
+			Inventory2Slots.show_texts(plate, slot, _name_of(piece), "")
+		if piece == null:
+			Inventory2Slots.show_quality(plate, slot, "", Color.WHITE, Color.WHITE)
+		else:
+			Inventory2Slots.show_quality(plate, slot, str(piece.quality), Inventory2Theme.tier_color(piece.quality_tier), Inventory2Theme.rarity_color(piece.rarity))
+		Inventory2Slots.mark_broken(plate, slot, icon, _word("broken_mark") if piece != null and piece.is_broken else "")
+	if _drop_lit:
+		_light_drop_targets()
 	var has_picture: bool = _nodes.preview.show_weapon(_model.equipped_in("weapon") != null)
 	_nodes.preview_note.text = _word("preview.image" if has_picture else "preview.silhouette")
 	_show_worn()
@@ -403,10 +537,11 @@ func _show_worn() -> void:
 			_nodes.worn.show_slot(slot, piece.def_id, Color.WHITE, Inventory2Detail.tier_and_number(_texts, piece), Inventory2Theme.tier_color(piece.quality_tier), _name_of(piece))
 
 
-## O rodapé: o peso com a barra (a marca é o limite) e, acima dele, o texto em vermelho com o aviso; a capacidade e as moedas.
+## O rodapé: a carga ("X de Y") com a barra (a marca é o limite) e o aviso em vermelho quando passa; as moedas, aqui e na pílula do alto.
 func _show_footer() -> void:
 	var is_valid: bool = _model.is_valid()
 	_nodes.footer.visible = is_valid
+	_nodes.top_coins.text = str(_model.funds()) if is_valid else _word("value.none")
 	if not is_valid:
 		return
 	var is_over: bool = _model.is_over_capacity()
@@ -416,5 +551,4 @@ func _show_footer() -> void:
 	_nodes.weight.theme_type_variation = Inventory2Theme.WARN if is_over else &""
 	_nodes.over_note.visible = is_over
 	_nodes.weight_bar.show_load(float(carried), float(limit))
-	_nodes.capacity.text = _word("capacity", {"capacity": limit})
 	_nodes.coins.text = _word("coins", {"coins": _model.funds()})

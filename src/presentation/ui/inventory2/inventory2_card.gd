@@ -4,10 +4,10 @@ extends PanelContainer
 
 ## As linhas chave/valor, na ordem em que aparecem, duas por vez (a tela liga só as que a peça ou o bem tem).
 const FIELDS: Array[String] = ["type", "weight", "quality", "durability", "quantity"]
-## Medidas [HIP] (px): o lado da imagem e do losango, e as folgas.
-const ICON_PX: float = 84.0
+## Medidas [HIP] (px): o tamanho da imagem, o lado do losango e as folgas.
+const ICON_SIZE: Vector2 = Vector2(72.0, 92.0)
 ## A altura FIXA do arranjo compacto: se mudasse conforme a escolha, a rolagem da grade se mexeria sob o ponteiro entre os dois cliques de um duplo clique.
-const HEIGHT_PX: float = 150.0
+const HEIGHT_PX: float = 132.0
 const GEM_PX: float = 10.0
 const PICTURE_GAP_PX: int = 10
 const FIELD_GAP_PX: int = 12
@@ -23,6 +23,8 @@ const BIG_ACTION_SLOT_PX: float = 34.0
 const BIG_PLATE_MARGIN_PX: int = 8
 
 var is_large: bool = false
+## O estilo B: o cartão compacto é uma placa clara de cantos redondos (a do tema, `Inventory2ThemeB.CARD`) e a imagem fica num retrato; sem isso, é o filete do Livro do mercador.
+var is_framed: bool = false
 var stamp: Label
 var icon: Inventory2Icon
 var title: Label
@@ -69,6 +71,12 @@ func _init() -> void:
 	_reset()
 
 
+## Liga o estilo B (ver `is_framed`).
+func use_framed_look() -> void:
+	is_framed = true
+	_dress()
+
+
 ## Troca o arranjo movendo os mesmos nós (nada é criado nem copiado). Chame antes de mostrar a entrada.
 func arrange(large: bool) -> void:
 	if large == is_large:
@@ -105,7 +113,7 @@ func show_entry(icon_id: String, entry_name: String) -> void:
 	icon.visible = true
 	_plate.visible = true
 	title.text = entry_name
-	title.theme_type_variation = Inventory2Theme.TITLE if is_large else Inventory2Theme.HEADING
+	title.theme_type_variation = Inventory2Theme.BOOK_TITLE if is_large else Inventory2Theme.HEADING
 
 
 ## O estado em destaque; quando a peça está quebrada, em vermelho e com a imagem apagada como na grade.
@@ -161,7 +169,7 @@ func _build_picture(parent: Node) -> void:
 	_plate = _put(parent, PanelContainer.new(), "Inv2DetailPlate") as PanelContainer
 	_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon = _put(_plate, Inventory2Icon.new(), "Inv2DetailIcon") as Inventory2Icon
-	icon.custom_minimum_size = Vector2(ICON_PX, ICON_PX)
+	icon.custom_minimum_size = ICON_SIZE
 
 
 ## O estado e, ao lado dele, a raridade.
@@ -187,7 +195,7 @@ func _build_fields(parent: Node) -> void:
 		_rows[field] = _put(_table, HBoxContainer.new(), "Inv2Field_" + field) as HBoxContainer
 		_rows[field].size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_keys[field] = _text(_rows[field], "Inv2FieldKey", Inventory2Theme.KEY)
-		_keys[field].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_put(_rows[field], Inventory2Ornaments.Leader.new(), "Inv2FieldLeader")
 		_values[field] = _text(_rows[field], "Inv2FieldValue", Inventory2Theme.VALUE)
 		_values[field].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
@@ -213,10 +221,7 @@ func _build_large() -> void:
 	_big = _put(self, VBoxContainer.new(), "Inv2CardBig") as VBoxContainer
 	_big.add_theme_constant_override(&"separation", BIG_GAP_PX)
 	_big.visible = false
-	var rule: ColorRect = _put(_big, ColorRect.new(), "Inv2DetailRule") as ColorRect
-	rule.color = Inventory2Theme.COLOR_BORDER
-	rule.custom_minimum_size = Vector2(0.0, RULE_PX)
-	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_put(_big, Inventory2Ornaments.Divider.new(), "Inv2DetailRule")
 	_stage = _put(_big, Inventory2Stage.new(), "Inv2Stage") as Inventory2Stage
 	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stamp = _text(_stage, "Inv2Stamp", Inventory2Theme.STAMP)
@@ -232,13 +237,21 @@ func _dress() -> void:
 	_big.visible = is_large
 	custom_minimum_size = Vector2(0.0, 0.0 if is_large else HEIGHT_PX)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL if is_large else Control.SIZE_FILL
-	var panel: StyleBox = _ruled_box()
-	if is_large:
-		panel = StyleBoxEmpty.new()
-	add_theme_stylebox_override(&"panel", panel)
-	icon.custom_minimum_size = Vector2.ZERO if is_large else Vector2(ICON_PX, ICON_PX)
+	if is_framed and not is_large:
+		theme_type_variation = Inventory2ThemeB.CARD
+		remove_theme_stylebox_override(&"panel")
+	else:
+		theme_type_variation = &""
+		var panel: StyleBox = _ruled_box()
+		if is_large:
+			panel = StyleBoxEmpty.new()
+		add_theme_stylebox_override(&"panel", panel)
+	icon.custom_minimum_size = Vector2.ZERO if is_large else ICON_SIZE
 	_plate.size_flags_vertical = Control.SIZE_FILL if is_large else Control.SIZE_SHRINK_CENTER
-	if is_large:
+	if is_framed:
+		_plate.theme_type_variation = Inventory2ThemeB.PORTRAIT
+		_plate.remove_theme_stylebox_override(&"panel")
+	elif is_large:
 		_plate.add_theme_stylebox_override(&"panel", _plate_box())
 	else:
 		_plate.remove_theme_stylebox_override(&"panel")
@@ -290,14 +303,14 @@ static func _ruled_box() -> StyleBoxFlat:
 	return box
 
 
-## A placa da ficha grande: fundo mais escuro que a página, moldura e cantos cortados.
+## A placa da ficha grande: fundo mais escuro que a página, moldura e cantos arredondados.
 static func _plate_box() -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = Inventory2Theme.COLOR_PLATE
 	box.border_color = Inventory2Theme.COLOR_BORDER
 	box.set_border_width_all(RULE_PX)
 	box.set_corner_radius_all(Inventory2Theme.PANEL_RADIUS_PX)
-	box.corner_detail = Inventory2Theme.CHAMFER_DETAIL
+	box.corner_detail = Inventory2Theme.CORNER_DETAIL
 	box.set_content_margin_all(BIG_PLATE_MARGIN_PX)
 	return box
 

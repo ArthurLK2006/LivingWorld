@@ -1,6 +1,6 @@
 class_name Inventory2Icon
 extends Control
-## A figura de um item: a imagem de `assets/ui/itens/` (a oficial `<id>.png` quando houver, senão a `<id>_provisorio.png`) ou, sem imagem, uma forma própria desenhada em código. Os sinais da tela (cadeado, losango, selo, xis) são sempre desenhados. Cada forma é [cor HTML, números] numa caixa de 100 x 100: três números são um círculo (x, y, raio), senão um polígono.
+## A figura de um item: a imagem de `assets/ui/itens/` (a oficial `<id>.png` quando houver, senão a `<id>_provisorio.png`) ou, sem imagem, uma forma própria desenhada em código. Os sinais da tela (cadeado, losango, selo, xis) são sempre desenhados. Quando o desenho existe em `Inventory2Glyphs` (o estilo B), ele vale antes da forma de código: o losango, o selo, o xis e a moeda passam a vir de lá em toda tela que os use (hoje só o inventário os usa). Cada forma é [cor HTML, números] numa caixa de 100 x 100: três números são um círculo (x, y, raio), senão um polígono.
 
 const IMAGE_PATH: String = "res://assets/ui/itens/%s.png"
 const PROVISIONAL_PATH: String = "res://assets/ui/itens/%s_provisorio.png"
@@ -30,9 +30,9 @@ const SHAPES: Dictionary[String, Array] = {
 	"fabric": [["3d7fb5", [12, 38, 74, 28, 74, 68, 12, 78]], ["5a9fd4", [74, 48, 20]], ["2c618e", [74, 48, 8]]],
 	LOCK: [["8d7650", [32, 46, 32, 28, 40, 16, 60, 16, 68, 28, 68, 46, 60, 46, 60, 30, 55, 25, 45, 25, 40, 30, 40, 46]], ["8d7650", [24, 46, 76, 46, 76, 86, 24, 86]], ["e9dab4", [50, 64, 7]]],
 	GEM: [["ffffff", [50, 4, 96, 50, 50, 96, 4, 50]]],
-	EQUIPPED: [["f6ecd2", [50, 50, 48]], ["7a2a1a", [50, 50, 42]], ["f6ecd2", [28, 51, 36, 43, 45, 52, 64, 32, 72, 40, 45, 68]]],
+	EQUIPPED: [["f4fbf8", [50, 50, 50]], ["2e7d73", [50, 50, 43]], ["ffffff", [28, 51, 36, 43, 45, 52, 64, 32, 72, 40, 45, 68]]],
 	CLOSE: [["f6ecd2", [22, 8, 50, 36, 78, 8, 92, 22, 64, 50, 92, 78, 78, 92, 50, 64, 22, 92, 8, 78, 36, 50, 8, 22]]],
-	COIN: [["80520a", [50, 50, 46]], ["d8a53c", [50, 50, 34]], ["80520a", [50, 50, 20]]],
+	COIN: [["9a610b", [50, 50, 46]], ["d8a53c", [50, 50, 34]], ["9a610b", [50, 50, 20]]],
 	UNKNOWN: [["8d7650", [50, 50, 34]]],
 }
 
@@ -79,10 +79,41 @@ static func _load_image(id: String) -> Texture2D:
 	return null if path.is_empty() else load(path) as Texture2D
 
 
+## O desenho vetorial do id (`Inventory2Glyphs`), se houver; vem depois da imagem de arquivo e antes das formas de código. Falso se não há desenho para o id (e a forma de código assume).
+func _draw_glyph() -> bool:
+	if not Inventory2Glyphs.has(icon_id):
+		return false
+	var box: Vector2 = Inventory2Glyphs.box_of(icon_id)
+	var fitted: float = minf(size.x / box.x, size.y / box.y)
+	if fitted <= 0.0:
+		return true
+	var drawn: Vector2 = box * fitted
+	var texture: Texture2D = Inventory2Glyphs.texture(icon_id, maxf(drawn.x, drawn.y))
+	if texture == null:
+		return false
+	draw_texture_rect(texture, Rect2((size - drawn) * 0.5, drawn), false)
+	return true
+
+
+## O desenho vetorial que a figura mostra agora, para a prévia sem janela redesenhar: vazio quando mostra uma imagem de arquivo ou uma forma de código. Cada item: o SVG e o retângulo dele, em px do próprio controle.
+func preview_svgs() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if _image != null or not Inventory2Glyphs.has(icon_id):
+		return out
+	var box: Vector2 = Inventory2Glyphs.box_of(icon_id)
+	var fitted: float = minf(size.x / box.x, size.y / box.y)
+	if fitted > 0.0:
+		var drawn: Vector2 = box * fitted
+		out.append({"svg": Inventory2Glyphs.svg(icon_id), "rect": Rect2((size - drawn) * 0.5, drawn)})
+	return out
+
+
 func _draw() -> void:
 	if _image != null:
 		var drawn: Vector2 = _image.get_size() * minf(size.x / _image.get_width(), size.y / _image.get_height())
 		draw_texture_rect(_image, Rect2((size - drawn) * 0.5, drawn), false)
+		return
+	if _draw_glyph():
 		return
 	var side: float = minf(size.x, size.y)
 	var unit: float = side / BOX

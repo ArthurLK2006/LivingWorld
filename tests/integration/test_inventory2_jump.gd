@@ -3,8 +3,6 @@ extends GutTest
 ## O Espaço entra por `Input.parse_input_event`, que muda o estado que o corpo do jogador lê (e entrega o evento à tela).
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
-## Sem esta variável a mochila do jogo é o livro; o teste a tira para não herdar a do ambiente.
-const CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
 const SWORD: String = "item_sword"
 const QUALITY: int = 60
 ## Quadros de física: o tempo máximo para assentar no chão, o de olhar um pulo e o de pousar depois dele.
@@ -23,14 +21,9 @@ var _host: SimulationHostNode
 var _main: Node
 var _player: PlayerBody
 var _inventory: InventoryView
-var _had_env: bool = false
-var _old_env: String = ""
 
 
 func before_each() -> void:
-	_had_env = OS.has_environment(CLASSIC_ENV)
-	_old_env = OS.get_environment(CLASSIC_ENV)
-	OS.unset_environment(CLASSIC_ENV)
 	_app = get_node("/root/GameApp") as GameAppNode
 	_original_host = _app._host
 	_host = SimulationHostNode.new()
@@ -49,10 +42,6 @@ func after_each() -> void:
 	remove_child(_main)
 	_main.free()
 	_main = null
-	if _had_env:
-		OS.set_environment(CLASSIC_ENV, _old_env)
-	else:
-		OS.unset_environment(CLASSIC_ENV)
 	_app.bind_host(_original_host)
 	_app._bridge = null
 	await get_tree().process_frame
