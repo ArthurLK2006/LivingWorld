@@ -7,6 +7,8 @@ extends GutTest
 const MAIN_SCENE: String = "res://scenes/main.tscn"
 ## A variável que traz o painel anterior: o teste a tira (a mochila aqui é a do jogo, o livro) e a devolve no fim.
 const CLASSIC_ENV: String = "LW_INVENTORY_CLASSIC"
+## A variável que traz a tela de mercado anterior: a jornada dirige o mercado pelos nós dela (tabela, campo de quantidade, botões), então o teste a liga e a devolve no fim. A tela nova do mercado (`Market2View`) tem teste próprio.
+const MARKET_CLASSIC_ENV: String = "LW_MARKET_CLASSIC"
 ## Os nós da mochila do jogo (o Livro do mercador, `Inventory2View`).
 const WEIGHT_NODE: String = "Inv2Weight"
 const CLOSE_NODE: String = "Inv2Close"
@@ -53,6 +55,8 @@ var _market_position: Vector3
 var _actor_id: int = 0
 var _had_env: bool = false
 var _old_env: String = ""
+var _had_market_env: bool = false
+var _old_market_env: String = ""
 
 
 func before_all() -> void:
@@ -72,6 +76,9 @@ func before_each() -> void:
 	_had_env = OS.has_environment(CLASSIC_ENV)
 	_old_env = OS.get_environment(CLASSIC_ENV)
 	OS.unset_environment(CLASSIC_ENV)
+	_had_market_env = OS.has_environment(MARKET_CLASSIC_ENV)
+	_old_market_env = OS.get_environment(MARKET_CLASSIC_ENV)
+	OS.set_environment(MARKET_CLASSIC_ENV, "1")
 	_app = get_node("/root/GameApp") as GameAppNode
 	_original_host = _app._host
 	_original_directory = _app.dev_save_directory
@@ -94,6 +101,10 @@ func after_each() -> void:
 		OS.set_environment(CLASSIC_ENV, _old_env)
 	else:
 		OS.unset_environment(CLASSIC_ENV)
+	if _had_market_env:
+		OS.set_environment(MARKET_CLASSIC_ENV, _old_market_env)
+	else:
+		OS.unset_environment(MARKET_CLASSIC_ENV)
 	get_tree().root.size = _original_size
 	_app.take_dev_notice()
 	_app.dev_save_directory = _original_directory
