@@ -114,7 +114,7 @@ func test_the_player_sells_a_piece_and_the_money_the_piece_and_the_text_key_foll
 	var money_before: int = _economy.peek_conservation().sum
 	var sold: BridgePlayerSalesReplies.SellItemReply = _sell(sword)
 	assert_true(sold.result.ok, sold.result.message)
-	assert_eq([sold.item_id, sold.item_value, sold.paid, sold.text_key], [sword, SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE, "sale.sold"], "Bem-feito: o valor do `character` (120), metade no mercado (60) e a chave do sucesso.")
+	assert_eq([sold.item_id, sold.item_value, sold.paid, sold.text_key], [sword, SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE, "sale.sold"], "Bem-feito: o valor do `character` (200), metade no mercado (100) e a chave do sucesso.")
 	assert_eq([_funds() - funds_before, market_before - _market_funds()], [SaleAppGame.PAID_WELL_MADE, SaleAppGame.PAID_WELL_MADE], "O mercado perdeu EXATAMENTE o que o jogador ganhou.")
 	assert_eq(_economy.peek_conservation().sum, money_before, "Nenhuma moeda nasceu nem sumiu.")
 	assert_false(_ids().has(sword), "A peça saiu do `character`.")
@@ -123,7 +123,7 @@ func test_the_player_sells_a_piece_and_the_money_the_piece_and_the_text_key_foll
 	assert_eq(_economy.validate(), [] as Array[String])
 	var common: int = _add(SWORD, SaleAppGame.QUALITY_COMMON)
 	var common_sold: BridgePlayerSalesReplies.SellItemReply = _sell(common)
-	assert_eq([common_sold.result.ok, common_sold.item_value, common_sold.paid], [true, SaleAppGame.VALUE_COMMON, SaleAppGame.PAID_COMMON], "Comum: 60 e 30.")
+	assert_eq([common_sold.result.ok, common_sold.item_value, common_sold.paid], [true, SaleAppGame.VALUE_COMMON, SaleAppGame.PAID_COMMON], "Comum: 100 e 50.")
 	var again: BridgePlayerSalesReplies.SellItemReply = _sell(common)
 	assert_eq([again.result.ok, again.result.code, again.paid, again.item_value], [false, CharacterModule.CODE_ITEM_UNKNOWN, 0, 0], "Vender de novo a peça que já saiu é recusado, sem pagar nada.")
 
@@ -193,7 +193,7 @@ func test_the_offers_list_every_piece_with_the_numbers_of_the_economy_and_the_re
 	assert_eq([worn_row.sellable, worn_row.refusal_code, worn_row.refusal_key, worn_row.equipped_slot, worn_row.item_value, worn_row.paid], [false, CharacterModule.CODE_ITEM_IN_USE, "sale.in_use", "weapon", 0, 0], "A espada EQUIPADA: a recusa é do `character` (equipada), sem números, e o slot é dado copiado.")
 	assert_eq(worn_row.refusal_message, _economy.peek_sale_quote(_market_id, _actor_id, worn).result.message, "A mensagem da recusa é a da economia, como veio (a ponte não decide 'equipada').")
 	var good_row: BridgePlayerSalesReplies.SaleOfferEntry = by_id[well_made]
-	assert_eq([good_row.sellable, good_row.def_id, good_row.quality, good_row.quality_tier, good_row.equipped_slot, good_row.item_value, good_row.paid, good_row.refusal_code, good_row.refusal_message, good_row.refusal_key], [true, SWORD, SaleAppGame.QUALITY_WELL_MADE, "well_made", "", SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE, "", "", ""], "Bem-feito: 120 por 60, sem recusa.")
+	assert_eq([good_row.sellable, good_row.def_id, good_row.quality, good_row.quality_tier, good_row.equipped_slot, good_row.item_value, good_row.paid, good_row.refusal_code, good_row.refusal_message, good_row.refusal_key], [true, SWORD, SaleAppGame.QUALITY_WELL_MADE, "well_made", "", SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE, "", "", ""], "Bem-feito: 200 por 100, sem recusa.")
 	var armor_row: BridgePlayerSalesReplies.SaleOfferEntry = by_id[armor]
 	assert_eq([armor_row.sellable, armor_row.item_value, armor_row.paid], [true, ARMOR_VALUE, ARMOR_PAID], "Armadura leve Comum: 70 por 35.")
 	for entry: BridgePlayerSalesReplies.SaleOfferEntry in listed.offers:
@@ -207,7 +207,7 @@ func test_the_offers_list_every_piece_with_the_numbers_of_the_economy_and_the_re
 	for entry: BridgePlayerSalesReplies.SaleOfferEntry in poor.offers:
 		poor_by_id[entry.item_id] = entry
 	var broke: BridgePlayerSalesReplies.SaleOfferEntry = poor_by_id[well_made]
-	assert_eq([broke.sellable, broke.refusal_code, broke.refusal_key, broke.item_value, broke.paid], [false, EconomyCodes.MARKET_NO_FUNDS, "sale.market_no_funds", SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE], "Mercado sem fundos para a peça de 60: a recusa dele, com o que ele pagaria (120 e 60) para a tela mostrar.")
+	assert_eq([broke.sellable, broke.refusal_code, broke.refusal_key, broke.item_value, broke.paid], [false, EconomyCodes.MARKET_NO_FUNDS, "sale.market_no_funds", SaleAppGame.VALUE_WELL_MADE, SaleAppGame.PAID_WELL_MADE], "Mercado sem fundos para a peça de 100: a recusa dele, com o que ele pagaria (200 e 100) para a tela mostrar.")
 	assert_true(poor_by_id[armor].sellable, "A de 35 ainda cabe nos 40.")
 
 

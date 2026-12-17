@@ -1,7 +1,7 @@
 extends GutTest
 ## LW-148 T7 (docs/modules/economy.md, 18.11; docs/modules/app.md, A7): o CICLO DE FABRICAÇÃO do jogador PELA PONTE, no JOGO REAL do app (`CraftAppGame`: `GameAppNode.start_default_game`, a população de NPCs e os dados de `data/`; só `--headless`, sem janela). É o que a tela da oficina chama: nascer e abrir a conta, COMPRAR o metal no mercado A (`request_trade`),
 ## ir para junto da oficina (`request_report_position`), `peek_recipes`, `request_start_craft`, o relógio andar a duração da receita e `request_finish_craft`. Tudo o que se confere é lido PELAS LEITURAS DA PONTE (`peek_player_items`, `peek_craft_skill`, `peek_player_economy`, `peek_craft`) e pelos livros da economia.
-## Prova: UMA espada nova de qualidade 30 (Comum) além das do kit de origem, o metal desce 3, UM uso de `forging` (a conta à mão pela `SkillRule`), a sessão encerrada, o jogador pagando o que o mercado recebe, o `GoodsForged` saindo UMA vez, a conservação do dinheiro e dos bens e o `world.validate()` fechando a cada passo; um segundo ciclo (a proficiência subiu); as recusas pela ponte (sem metal, receita travada, longe, ocupado, mochila cheia) sem mudar nada.
+## Prova: UMA espada nova de qualidade 30 (Comum) além das do kit de origem, o metal desce 2, UM uso de `forging` (a conta à mão pela `SkillRule`), a sessão encerrada, o jogador pagando o que o mercado recebe, o `GoodsForged` saindo UMA vez, a conservação do dinheiro e dos bens e o `world.validate()` fechando a cada passo; um segundo ciclo (a proficiência subiu); as recusas pela ponte (sem metal, receita travada, longe, ocupado, mochila cheia) sem mudar nada.
 
 const MAX_CYCLES: int = 14
 const FINISHED_KEY: String = "craft.finished"
@@ -79,8 +79,8 @@ func test_the_first_cycle_buys_the_metal_forges_one_sword_and_every_book_closes(
 	assert_eq([made[0].def_id, made[0].quality, made[0].quality_tier], [CraftAppGame.ITEM, CraftAppGame.QUALITY, QUALITY_TIER], "De qualidade 30 (Comum).")
 	for kept: int in kit_ids:
 		assert_true(_game.item_ids().has(kept), "O item %d do kit de origem continua." % kept)
-	assert_eq(_game.held(), 0, "O metal desceu 3: os 3 comprados.")
-	assert_eq(_game.forged_total(), CraftAppGame.QUANTITY, "O livro de bens registra os 3 como destruídos com o motivo `forged`.")
+	assert_eq(_game.held(), 0, "O metal desceu 2: os 2 comprados.")
+	assert_eq(_game.forged_total(), CraftAppGame.QUANTITY, "O livro de bens registra os 2 como destruídos com o motivo `forged`.")
 	assert_eq(_game.skill(), _game.expected_skill(1), "UM uso de `forging`: nível e pontos são os da regra da habilidade.")
 	assert_false(_game.session().active, "A sessão encerrou.")
 	assert_eq(_game.funds(), funds_at_start - paid, "Fabricar não move dinheiro.")
@@ -104,7 +104,7 @@ func test_a_second_cycle_after_the_proficiency_rose_keeps_the_account_right() ->
 	var made_first: Array[BridgePlayerItemsReplies.PlayerItemEntry] = _game.new_swords(kit_ids)
 	assert_eq(made_first.size(), 1)
 	assert_eq(_game.skill(), _game.expected_skill(1))
-	## Com 100 moedas só cabe UMA compra de 3 de metal: o metal do segundo ciclo vem do ESTOQUE do mercado, pela economia (nenhum dinheiro se move).
+	## A compra já se conferiu no primeiro ciclo: o metal do segundo vem do ESTOQUE do mercado, pela economia (nenhum dinheiro se move).
 	var funds_before: int = _game.funds()
 	assert_true(_game.give(CraftAppGame.QUANTITY).ok, "O estoque do mercado dá o metal do segundo ciclo.")
 	var preview: BridgePlayerCraftingReplies.RecipeEntry = _game.recipe_entry()
@@ -121,7 +121,7 @@ func test_a_second_cycle_after_the_proficiency_rose_keeps_the_account_right() ->
 	assert_eq([newest.quality, newest.quality_tier], [preview.quality_preview, preview.quality_tier_preview], "A segunda espada tem a qualidade que a lista anunciava para a proficiência de então.")
 	assert_true(newest.quality >= made_first[0].quality, "Com a proficiência maior a qualidade não cai.")
 	assert_eq(_game.skill(), _game.expected_skill(2), "DOIS usos: a conta à mão da regra da habilidade continua certa.")
-	assert_eq([_game.held(), _game.funds(), _game.forged_total()], [0, funds_before, 2 * CraftAppGame.QUANTITY], "O metal desceu 3 outra vez; nenhum dinheiro se moveu.")
+	assert_eq([_game.held(), _game.funds(), _game.forged_total()], [0, funds_before, 2 * CraftAppGame.QUANTITY], "O metal desceu 2 outra vez; nenhum dinheiro se moveu.")
 	_game.wait(1)
 	assert_eq(forged.size(), 2, "Um `GoodsForged` por ciclo.")
 	assert_eq(_game.broken(), [] as Array[String])

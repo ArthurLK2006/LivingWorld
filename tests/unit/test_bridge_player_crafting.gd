@@ -16,8 +16,8 @@ const SWORD: String = "forge_sword"
 const LIGHT: String = "forge_armor_light"
 const HEAVY: String = "forge_armor_heavy"
 const SWORD_ITEM: String = "item_sword"
-## A espada (`forge_recipes.json`): 3 de metal e 18 minutos.
-const SWORD_METAL: int = 3
+## A espada (`forge_recipes.json`): 2 de metal e 18 minutos.
+const SWORD_METAL: int = 2
 const SWORD_MINUTES: int = 18
 ## Metal de sobra para qualquer receita (a pesada gasta 8).
 const HEAVY_METAL: int = 8
