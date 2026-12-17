@@ -1,5 +1,7 @@
 # Demonstração do piloto (cópia J): roteiro e dados (16/12, para o Maestro adaptar)
 
+**Para a versão 0.0.2, o roteiro do ciclo é `ROTEIRO_0.0.2_PILOTO.md`.** Este documento fica como registro da cópia J.
+
 Texto pronto para a entrega da demonstração (J). Não é aceite nem teste obrigatório. A cópia J (ramo local `eco-demo-piloto-j`, sem push) é a cópia de interface do Maestro (`jogar-experiencia-2`: visual B no inventário, na coleta, na oficina com as 12 receitas e no mercado; ícones novos de minério e barras; jazida de bronze em 3D) mais o piloto inteiro (#417) e o ganho 16 da forja, que vale só nela. Partida nova e saves separados (o Maestro monta). A cópia de teste anterior de Arthur continua como está.
 
 ## Como começar: a medição de verdade é a COMPLETA
@@ -9,7 +11,7 @@ Texto pronto para a entrega da demonstração (J). Não é aceite nem teste obri
 
 ## Roteiro para Arthur (palavras simples)
 
-Teclas: W A S D andam, Shift corre, **E interage** (mercado, oficina, coleta, concluir), **I** abre a mochila, Esc fecha, P pausa, 1 e 2 mudam a velocidade do tempo. Você começa (na completa) com 100 moedas, a Espada e a Armadura leve (**Peso: 10 de 60**).
+Teclas: W A S D andam, Shift corre, **E interage** (mercado, oficina, coleta, concluir), **I** abre a mochila, Esc fecha, P pausa, - e = mudam a velocidade do tempo (1 a 4 são golpes de combate). Você começa (na completa) com 100 moedas, a Espada e a Armadura leve (**Peso: 10 de 60**).
 
 1. **Mercado do povoado A** (E): compre a **Picareta de pedra** (cerca de 28) e o **Machado de pedra** (cerca de 26). As duas aparecem na mochila (I).
 2. **Jazida de minério** (a uns 450 m do mercado A, no sentido +x do mundo; o jogo ainda não tem mapa nem bússola, a seta com a distância foi pedida à UX, e a jazida só aparece a menos de uns 380 m): colete umas 6 vezes, 2 Minérios cada. Entra **Minério** na mochila.
