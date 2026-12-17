@@ -1,0 +1,9 @@
+{
+	"version": 1,
+	"models": [
+		{"id": "deposit_ore_bronze", "path": "res://assets/world/jazidas/deposit_ore_bronze.glb", "bytes": 52908, "sha256": "bfd7b063f896838c771bc99cf2af4846d25799745f6db9105469f07c0ff7ec2d", "triangles": 780}
+	],
+	"deposits": [
+		{"poi_id": "poi_ore_b", "model": "deposit_ore_bronze"}
+	]
+}
