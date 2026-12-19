@@ -1,0 +1,5 @@
+[
+	{"id": "front", "max_angle_deg": 60, "damage_pct": 100},
+	{"id": "side", "max_angle_deg": 120, "damage_pct": 125},
+	{"id": "back", "max_angle_deg": 180, "damage_pct": 150}
+]
