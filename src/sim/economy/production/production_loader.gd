@@ -99,14 +99,17 @@ static func _check_lines(bundle: DataBundle) -> void:
 				bundle.add_issue(file_path, item, "good_id", "o bem '%s' é insumo e saída da receita '%s' (insumo na linha '%s')" % [record["good_id"], record["recipe_id"], inputs_seen[pair]])
 
 
-## Toda receita com ao menos uma saída, todo bem produzido por exatamente uma receita e a regra de margem.
+## Toda receita com ao menos uma saída, todo bem produzido por exatamente uma receita e a regra de margem. A FERRAMENTA POR NÍVEL (o bem com `tool_kind`, contrato 18.14, R21) é a exceção da segunda regra: o jogador a compra ou a fabrica na oficina dele e nenhum NPC precisa produzi-la, então ela pode ter zero receita de produção; o limite de UMA continua valendo.
 static func _check_recipes(bundle: DataBundle) -> void:
 	if not bundle.tables.has(RECIPES_TABLE) or not bundle.tables.has(OUTPUTS_TABLE) or not bundle.tables.has(GoodsLoader.GOODS_TABLE):
 		return
 	var values: Dictionary[String, int] = {}
+	var leveled_tools: Dictionary[String, bool] = {}
 	for good: Dictionary in bundle.tables[GoodsLoader.GOODS_TABLE]:
 		if typeof(good.get("base_value")) == TYPE_INT:
 			values[str(good["id"])] = good["base_value"]
+		if not str(good.get("tool_kind", "")).is_empty():
+			leveled_tools[str(good["id"])] = true
 	var produced_by: Dictionary[String, Array] = {}
 	var output_value: Dictionary[String, int] = {}
 	for record: Dictionary in bundle.tables[OUTPUTS_TABLE]:
@@ -130,7 +133,10 @@ static func _check_recipes(bundle: DataBundle) -> void:
 				bundle.add_issue(recipes_path, recipe_id, "wage_per_hour", "regra de margem: os produtos valem %d e os insumos mais o salário do lote custam %d; esperado produtos de maior valor" % [int(output_value[recipe_id]), cost])
 	for good_id: String in values:
 		var producers: Array = produced_by.get(good_id, [])
-		if producers.size() != 1:
+		if leveled_tools.has(good_id):
+			if producers.size() > 1:
+				bundle.add_issue(bundle.file_paths[OUTPUTS_TABLE], "", "good_id", "o bem '%s' é produzido por %d receita(s); esperada no máximo 1 (ferramenta por nível: o jogador a compra ou a fabrica, nenhum NPC precisa produzi-la)" % [good_id, producers.size()])
+		elif producers.size() != 1:
 			bundle.add_issue(bundle.file_paths[OUTPUTS_TABLE], "", "good_id", "o bem '%s' é produzido por %d receita(s); esperada exatamente 1" % [good_id, producers.size()])
 
 
