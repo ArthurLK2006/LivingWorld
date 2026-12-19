@@ -1,0 +1,6 @@
+[
+	{"id": "heavy_strike", "name_key": "combat_skill.heavy_strike.name", "prepare_ms": 700, "recover_ms": 900, "damage": 30, "stamina_cost": 30, "armor_pierce_pct": 0},
+	{"id": "quick_strike", "name_key": "combat_skill.quick_strike.name", "prepare_ms": 200, "recover_ms": 400, "damage": 10, "stamina_cost": 12, "armor_pierce_pct": 0},
+	{"id": "piercing_strike", "name_key": "combat_skill.piercing_strike.name", "prepare_ms": 400, "recover_ms": 600, "damage": 16, "stamina_cost": 20, "armor_pierce_pct": 50},
+	{"id": "sword_power_strike", "name_key": "combat_skill.sword_power_strike.name", "prepare_ms": 900, "recover_ms": 1100, "damage": 40, "stamina_cost": 40, "armor_pierce_pct": 0}
+]
