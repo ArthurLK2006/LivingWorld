@@ -342,6 +342,7 @@
 	"ui.dev.quick_save_failed": "Não foi possível salvar no slot de teste: {reason}",
 	"ui.dev.quick_load_failed": "Não foi possível carregar o slot de teste: {reason}",
 	"ui.save.blocked_integrity": "O jogo encontrou uma falha de integridade e não pode ser salvo agora; reabra o jogo e carregue o último salvamento.",
+	"ui.save.goods_changed": "Este save é de uma versão anterior do jogo, sem os bens novos desta versão de teste, e não pode ser carregado aqui. O arquivo não foi alterado: abra-o na versão antiga ou comece um jogo novo.",
 	"economy.contract.accepted": "Contrato aceito. Recompensa na entrega: {reward}.",
 	"economy.contract.delivered": "Entrega feita. Você recebeu {reward}.",
 	"economy.contract.not_open": "Este contrato não está mais aberto.",
