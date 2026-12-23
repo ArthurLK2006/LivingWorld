@@ -79,7 +79,7 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 7. Subconjunto armado (ART-14b): a regra da 4 (só o esqueleto, o `skin` e as 2 animações, valores copiados sem alteração), mas só com as trilhas que o `CharacterRetarget` lê: a rotação de todo osso e a translação de `root` e `pelvis` (`READ_MOVING` no script, que o teste do armado confere contra `CharacterRetarget.MOVING_BONES`); a escala e a translação dos demais ossos ficam de fora, e os `samplers` que ficariam sem canal também. O arquivo do Standard não passa por esse filtro. Com o mesmo molde de `.import` do Standard. Regerar SÓ este arquivo, sem os zips do Fantasy e do UBC (o modo confere apenas o SHA-256 do zip da UAL): `godot --headless --path . -s res://tools/assets/process_quaternius.gd -- --armed <ual.zip> [pasta_de_saida]`, com o zip em caminho absoluto (o Godot roda dentro da pasta do projeto), e depois `godot --headless --path . --import`. Duas execuções seguidas deram o mesmo arquivo (Godot 4.7.2). A regeneração completa (os 3 zips) também escreve este arquivo, logo depois do Standard.
 8. Subconjunto do salto (ART-14e): a regra da 7 aplicada às 3 animações do salto, em arquivo à parte, para os outros dois seguirem byte a byte; mesmo esqueleto de 65 ossos, sem malha, mesmo molde de `.import`. Regerar SÓ ele: `godot --headless --path . -s res://tools/assets/process_quaternius.gd -- --jump <ual.zip> [pasta_de_saida]` e depois `godot --headless --path . --import`. A regeneração completa também o escreve.
 
-**Tamanho final.** 123 arquivos e 19.593.386 bytes (18,7 MiB; a conversão das licenças para LF tirou 54 bytes de CR; o teto do teste é 20 MiB e sobram 1.378.134 bytes): 64 de conteúdo (24 texturas WebP, 12,13 MB; 35 GLB, 7,40 MB; a receita `armed_states.json`; 3 licenças e o README) e 59 `.import`. Compactado (`tar | gzip` do diretório): cerca de 15,1 MB (14,4 MiB). Na GPU, com S3TC, mipmaps e 1024 px, a ART-12a mediu cerca de 17 MB.
+**Tamanho final.** 124 arquivos e 19.593.910 bytes (18,7 MiB; a conversão das licenças para LF tirou 54 bytes de CR; o teto do teste é 20 MiB e sobram 1.377.610 bytes): 65 de conteúdo (24 texturas WebP, 12,13 MB; 35 GLB, 7,40 MB; as receitas `armed_states.json` e `gather_states.json`; 3 licenças e o README) e 59 `.import`. Compactado (`tar | gzip` do diretório): cerca de 15,1 MB (14,4 MiB). Na GPU, com S3TC, mipmaps e 1024 px, a ART-12a mediu cerca de 17 MB.
 
 **Arquivos versionados e SHA-256.** O teste confere que este manifesto cita o SHA-256 de cada um (os `.import` são gerados pelo Godot e ficam de fora). Os hashes valem para os arquivos do Git; regenerar em outro sistema pode dar WebP e GLB com bytes diferentes (bibliotecas de compressão).
 
@@ -93,6 +93,7 @@ Autorização de Arthur (14/11/2026): incluir no Git o subconjunto PROCESSADO (c
 | `animations/UAL1_Jump_Subset.glb` | 230784 | `70e13b7b934526dc8835e8e396ca6e91385ee560ac06cbcbe18c98fbe4a21887` |
 | `animations/UAL1_Standard_Subset.glb` | 1111172 | `f2d72a837477931922f74c32e40af62588eddda415a90cf2fa06646ae0dad7f3` |
 | `animations/armed_states.json` | 674 | `943b2182229f225f5f07c8df4b8bf2ee750f95f2a740010c9c3513718881e6aa` |
+| `animations/gather_states.json` | 524 | `69950429402a5dd781d0feec1c17ca62dbe49bc914c12299f8d6ec1d3600365a` |
 | `base/Superhero_Female_Head.glb` | 171040 | `ae3fd5c00632f1753fd1f9903e30d069836a9ff356f0f789033f0d35a8b7f6d5` |
 | `base/Superhero_Male_Head.glb` | 163472 | `45c08c2ef19f467d13748cd64fe6807c5742d0f0715ba64964a08a3e28c0a660` |
 | `base/textures/T_Eye_Brown.webp` | 20792 | `d59e2920dc9cd6529b324b1d1bb55c24a597ddddf8df6e8f2e4f11d3fd4ef879` |
@@ -236,3 +237,12 @@ Pasta `armaduras/` com a leve: 14357406 bytes em 45 arquivos. O teto próprio do
 | Arquivo | Bytes | SHA-256 |
 |---|---|---|
 | `assets/world/jazidas/deposit_ore_bronze.glb` | 52908 | `bfd7b063f896838c771bc99cf2af4846d25799745f6db9105469f07c0ff7ec2d` |
+
+- **Clipes de coleta (ART-16a):** `gather_chop` (cortar madeira com o machado, 1,2 s) e `gather_mine` (minerar com a picareta, 1,3 s), aceitos por Arthur em 16/12/2026 ("Aceitar os dois") depois de ver as tiras de quadros. Gerados por script do projeto (a engine LWAE, fora do repositório, assim como scripts e receitas), em Python puro: cinemática inversa dos braços e das pernas, giro da coluna e olhar sobre o esqueleto de 65 ossos da Universal Animation Library da Quaternius (CC0, seção 7.1, `assets/characters/quaternius/License_UAL.txt`); os ossos que o script não move ficam na pose do quadro 0 do `Idle_Loop` da mesma biblioteca. No formato do `UAL1_Armed_Subset.glb`: só o esqueleto, o `skin` e uma animação, com a rotação de todo osso e a translação de `root` e `pelvis`, 30 quadros por segundo, laço fechado, sem malha. O `gather_states.json` (ART-16a) é dado, não modelo: obra própria, no formato fechado descrito em `docs/arte/ENTREGA_ART-16a.md`; fica em `assets/characters/quaternius/animations/`, ao lado do `armed_states.json`, e por isso a linha dele está na tabela da seção 7.1, não nesta. O `gather_pick` dele aponta para o `PickUp_Table` que já está no `UAL1_Standard_Subset.glb` (nenhum arquivo novo).
+
+| Arquivo | Bytes | SHA-256 |
+|---|---|---|
+| `animacoes/gather_chop.glb` | 72940 | `5ffcb97655b987f59a09c458f0484b21a9fa53a2b83cb1fb8cc9b94a152363ed` |
+| `animacoes/gather_mine.glb` | 76144 | `bd49ce9bc469b2be5885adf12e12da77641a9c74e23020f9ca6ca308b753b057` |
+
+Pasta `animacoes/`: 149084 bytes em 2 arquivos (fora do teto de 20 MiB, que conta só os ativos da Quaternius, e do orçamento das armaduras).

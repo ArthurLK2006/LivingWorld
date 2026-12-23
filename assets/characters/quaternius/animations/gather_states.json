@@ -1,0 +1,23 @@
+{
+	"version": 1,
+	"actions": {
+		"gather_chop": {
+			"file": "res://assets/characters/lwae/animacoes/gather_chop.glb",
+			"clip": "Gather_Chop",
+			"loop": true,
+			"contact_s": 0.4667
+		},
+		"gather_mine": {
+			"file": "res://assets/characters/lwae/animacoes/gather_mine.glb",
+			"clip": "Gather_Mine",
+			"loop": true,
+			"contact_s": 0.5
+		},
+		"gather_pick": {
+			"file": "res://assets/characters/quaternius/animations/UAL1_Standard_Subset.glb",
+			"clip": "PickUp_Table",
+			"loop": true,
+			"contact_s": 0.25
+		}
+	}
+}
