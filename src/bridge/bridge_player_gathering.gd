@@ -109,14 +109,14 @@ static func skill(character: CharacterModule, actor_id: int) -> BridgePlayerGath
 	return BridgePlayerGatheringReplies.GatherSkillReply.new(Result.success(), query.level, query.points, query.tier)
 
 
-## Os nós de recurso, SÓ LEITURA: uma linha por nó (`node_id`, `poi_id`, `good_id`, `stock`, `max_stock`, `opened`), na ordem em que a economia entrega (por `node_id` crescente), para a interface mostrar o estoque perto do ponto.
+## Os nós de recurso, SÓ LEITURA: uma linha por nó (`node_id`, `poi_id`, `good_id`, `stock`, `max_stock`, `opened` e o requisito de ferramenta: `tool_kind`, `min_tool_level`, `tool_good_id`), na ordem em que a economia entrega (por `node_id` crescente), para a interface mostrar o estoque perto do ponto.
 static func nodes(economy: EconomyModule) -> BridgePlayerGatheringReplies.GatherNodesReply:
 	var listed: ResourceNodeReplies.ResourceNodesQuery = economy.peek_resource_nodes()
 	if not listed.result.ok:
 		return BridgePlayerGatheringReplies.GatherNodesReply.new(listed.result)
 	var entries: Array[BridgePlayerGatheringReplies.GatherNodeEntry] = []
 	for row: ResourceNodeReplies.ResourceNodeQuery in listed.rows:
-		entries.append(BridgePlayerGatheringReplies.GatherNodeEntry.new(row.node_id, row.poi_id, row.good_id, row.stock, row.max_stock, row.opened))
+		entries.append(BridgePlayerGatheringReplies.GatherNodeEntry.new(row.node_id, row.poi_id, row.good_id, row.stock, row.max_stock, row.opened, row.tool_kind, row.min_tool_level, row.tool_good_id))
 	return BridgePlayerGatheringReplies.GatherNodesReply.new(listed.result, entries)
 
 

@@ -124,6 +124,7 @@ static func peek_activity(state: EconomyState, owner_id: int, now: int) -> Activ
 	reply.remaining_minutes = maxi(0, row.ends_minute - now)
 	reply.tier_id = row.tier_id
 	reply.quantity = row.quantity
+	reply.tool_good_id = row.tool_good_id
 	return reply
 
 
@@ -190,7 +191,7 @@ static func _by_good_id(found: Array[EconomyReplies.GoodQuery]) -> EconomyReplie
 
 
 static func _good_query(good: GoodDef) -> EconomyReplies.GoodQuery:
-	return EconomyReplies.GoodQuery.new(Result.success(), good.id, good.need_id, good.need_relief, good.base_value, good.weight, good.category)
+	return EconomyReplies.GoodQuery.new(Result.success(), good.id, good.need_id, good.need_relief, good.base_value, good.weight, good.category, good.tool_kind, good.tool_level, good.work_time_bp, good.yield_bonus)
 
 
 static func _check_traded(state: EconomyState, market_id: int, good_id: String, operation: String) -> Result:
